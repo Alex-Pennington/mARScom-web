@@ -1,0 +1,464 @@
+{
+  "keys": {
+    "msg-activity": {
+      "back": {
+        "help": "Back one screen.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      },
+      "clearView": {
+        "help": "Clear this tab on the screen only; the core's log is untouched.",
+        "key": "c",
+        "label": "Clear view"
+      },
+      "down": {
+        "help": "Down",
+        "key": "ArrowDown",
+        "label": "Down"
+      },
+      "eventsOf": {
+        "help": "Type a message id, call, serial or word: EVENTS shows the lines of the messages that match.",
+        "key": "/",
+        "label": "Events of"
+      },
+      "first": {
+        "help": "First",
+        "key": "Home",
+        "label": "First"
+      },
+      "lastTab": {
+        "help": "The tab before.",
+        "key": "ArrowLeft",
+        "label": "Last tab",
+        "show": "Left"
+      },
+      "newest": {
+        "help": "Newest",
+        "key": "End",
+        "label": "Newest"
+      },
+      "nextTab": {
+        "help": "The next tab: IN/OUT, APP, EVENTS.",
+        "key": "ArrowRight",
+        "label": "Next tab",
+        "show": "Right"
+      },
+      "pageDown": {
+        "help": "Page down",
+        "key": "PageDown",
+        "label": "Page down"
+      },
+      "pageUp": {
+        "help": "Page up",
+        "key": "PageUp",
+        "label": "Page up"
+      },
+      "up": {
+        "help": "Up",
+        "key": "ArrowUp",
+        "label": "Up"
+      }
+    },
+    "msg-inbox": {
+      "back": {
+        "help": "Back one screen.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      },
+      "doneProcessed": {
+        "help": "Mark it dealt with, at once: it leaves this list (P shows it again; u puts it back).",
+        "key": "x",
+        "label": "Done (PROCESSED)"
+      },
+      "export": {
+        "help": "The core writes it to the station's export folder, at once.",
+        "key": "e",
+        "label": "Export"
+      },
+      "find": {
+        "help": "Show only the rows holding what you type. Esc leaves the box. Filters with no button: M mine only, D hide confirmed delivery, P show done.",
+        "key": "/",
+        "label": "Find"
+      },
+      "gotItQsl": {
+        "help": "Mark it received by this station (QSL), at once. Nothing is sent.",
+        "key": "k",
+        "label": "Got it (QSL)"
+      },
+      "gotItReceipt": {
+        "help": "QSL, and queue the receipt to the sender: traffic, asks first (press y).",
+        "key": "K",
+        "label": "Got it + receipt"
+      },
+      "hideDelivered": {
+        "help": "Hide messages confirmed received by the addressee (D).",
+        "key": "D",
+        "label": "Hide confirmed delivery"
+      },
+      "mineOnly": {
+        "help": "Show only messages for this station (M).",
+        "key": "M",
+        "label": "Mine only"
+      },
+      "new": {
+        "help": "A new message (MSG-COMPOSE).",
+        "key": "n",
+        "label": "New"
+      },
+      "read": {
+        "help": "Open the selected message (MSG-VIEW). Opening it marks it read.",
+        "key": "Enter",
+        "label": "Read"
+      },
+      "reply": {
+        "help": "A reply to its sender, in New message (COMPOSE): To, Subject and Urgency (PRECEDENCE) filled in for you.",
+        "key": "r",
+        "label": "Reply"
+      },
+      "showDone": {
+        "help": "Show messages already marked processed or discarded (P).",
+        "key": "P",
+        "label": "Show done"
+      }
+    },
+    "msg-list": {
+      "down": {
+        "help": "Down",
+        "key": "ArrowDown",
+        "label": "Pick",
+        "show": "Up/Down"
+      },
+      "end": {
+        "help": "Last",
+        "key": "End",
+        "label": "Last"
+      },
+      "home": {
+        "help": "First",
+        "key": "Home",
+        "label": "First"
+      },
+      "pageDown": {
+        "help": "Page down",
+        "key": "PageDown",
+        "label": "Page down"
+      },
+      "pageUp": {
+        "help": "Page up",
+        "key": "PageUp",
+        "label": "Page up"
+      },
+      "undo": {
+        "help": "Undo the last change made here (nothing to undo yet).",
+        "key": "u",
+        "label": "Undo"
+      },
+      "up": {
+        "help": "Up",
+        "key": "ArrowUp",
+        "label": "Up"
+      }
+    },
+    "msg-monthly": {
+      "back": {
+        "help": "Back one screen.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      },
+      "read": {
+        "help": "Read the entered month. A blank month uses the current UTC month.",
+        "key": "g",
+        "label": "Read report"
+      }
+    },
+    "msg-outbox": {
+      "back": {
+        "help": "Back one screen.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      },
+      "cancel": {
+        "help": "Stop it going (CANCEL). Asks first.",
+        "key": "x",
+        "label": "Cancel"
+      },
+      "export": {
+        "help": "The core writes it to the station's export folder, at once.",
+        "key": "e",
+        "label": "Export"
+      },
+      "find": {
+        "help": "Show only the rows holding what you type. Esc leaves the box.",
+        "key": "/",
+        "label": "Find"
+      },
+      "hold": {
+        "help": "Keep a queued message from going until it is released (HOLD), at once. l releases it.",
+        "key": "h",
+        "label": "Hold"
+      },
+      "new": {
+        "help": "A new message (MSG-COMPOSE).",
+        "key": "n",
+        "label": "New"
+      },
+      "read": {
+        "help": "Open the selected message (MSG-VIEW).",
+        "key": "Enter",
+        "label": "Read"
+      },
+      "release": {
+        "help": "Let a held message go (RELEASE): traffic, asks first (press y).",
+        "key": "r",
+        "label": "Release"
+      },
+      "sendAgain": {
+        "help": "Send it again (REQUEUE): puts a message back in Waiting to send (OUTBOX) if it got no frame ACK, failed, was cancelled, expired, is held, or is ready and not on the air. It goes on the air, so it asks first (press y).",
+        "key": "a",
+        "label": "Send again"
+      }
+    },
+    "msg-pending": {
+      "allDone": {
+        "help": "Mark every message listed here processed: one question naming exactly which, keyboard y only.",
+        "key": "X",
+        "label": "All done"
+      },
+      "back": {
+        "help": "Back one screen.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      },
+      "discard": {
+        "help": "Discard the selected format error, at once (u puts it back).",
+        "key": "d",
+        "label": "Discard"
+      },
+      "discardAll": {
+        "help": "Discard every format error listed here: one question naming exactly which, keyboard y only.",
+        "key": "D",
+        "label": "Discard all"
+      },
+      "done": {
+        "help": "Mark the selected message processed, at once (u puts it back).",
+        "key": "x",
+        "label": "Done"
+      },
+      "otherList": {
+        "help": "Move between Needs action and Format errors.",
+        "key": "Tab",
+        "label": "Other list"
+      },
+      "read": {
+        "help": "Open the selected message (MSG-VIEW).",
+        "key": "Enter",
+        "label": "Read"
+      },
+      "readAgain": {
+        "help": "Ask the core for both lists again.",
+        "key": "g",
+        "label": "Read again"
+      }
+    },
+    "msg-reports": {
+      "back": {
+        "help": "Back one screen.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      },
+      "comtrafstat": {
+        "key": "2",
+        "label": "Traffic still pending (COMTRAFSTAT)"
+      },
+      "comtrafsum": {
+        "key": "3",
+        "label": "Period summary, as a draft (COMTRAFICSUM)"
+      },
+      "days": {
+        "help": "Put the cursor in the first day. Tab moves on; Esc leaves the fields.",
+        "key": "/",
+        "label": "Days"
+      },
+      "export": {
+        "help": "Write the report shown to the station's export folder, as KIND-FROM-TO.txt (an older one of that name is replaced). Nothing is sent.",
+        "key": "e",
+        "label": "Export"
+      },
+      "pageDown": {
+        "help": "Page down",
+        "key": "PageDown",
+        "label": "Page down"
+      },
+      "pageUp": {
+        "help": "Page up",
+        "key": "PageUp",
+        "label": "Page up"
+      },
+      "station_log": {
+        "key": "1",
+        "label": "Station log"
+      }
+    },
+    "msg-search": {
+      "back": {
+        "help": "Back one screen.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      },
+      "fields": {
+        "help": "Put the cursor in the first field. Tab moves on; Esc leaves the fields.",
+        "key": "/",
+        "label": "Fields"
+      },
+      "newSearch": {
+        "help": "Empty every field and box (nothing is asked until Ctrl+Enter).",
+        "key": "n",
+        "label": "New search"
+      },
+      "read": {
+        "help": "Open the selected message (MSG-VIEW).",
+        "key": "Enter",
+        "label": "Read"
+      },
+      "search": {
+        "help": "Ask the core for the messages that match (Enter in a field does the same).",
+        "key": "Ctrl+Enter",
+        "label": "Search"
+      }
+    },
+    "msg-view": {
+      "back": {
+        "help": "Back to the list.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      },
+      "close": {
+        "help": "Close the tag box without changing anything.",
+        "key": "Escape",
+        "label": "Close",
+        "show": "Esc"
+      },
+      "close2": {
+        "help": "Close the editor without saving.",
+        "key": "Escape",
+        "label": "Close",
+        "show": "Esc"
+      },
+      "close3": {
+        "help": "Close without sending.",
+        "key": "Escape",
+        "label": "Close",
+        "show": "Esc"
+      },
+      "copyGroups": {
+        "help": "Copy its cipher groups (or its text when it has none) to the clipboard.",
+        "key": "y",
+        "label": "Copy groups"
+      },
+      "correct": {
+        "help": "Type a corrected copy. The message as received is kept.",
+        "key": "c",
+        "label": "Correct"
+      },
+      "discard": {
+        "help": "Mark it discarded (DISCARD), at once (u puts it back).",
+        "key": "d",
+        "label": "Discard"
+      },
+      "done": {
+        "help": "Mark it dealt with (PROCESSED), at once (u puts it back).",
+        "key": "x",
+        "label": "Done"
+      },
+      "down": {
+        "help": "Scroll down.",
+        "key": "ArrowDown",
+        "label": "Down"
+      },
+      "export": {
+        "help": "The core writes it to the station's export folder, at once.",
+        "key": "e",
+        "label": "Export"
+      },
+      "gotItQsl": {
+        "help": "Mark it received by this station (QSL), at once. Nothing is sent.",
+        "key": "k",
+        "label": "Got it (QSL)"
+      },
+      "gotItReceipt": {
+        "help": "QSL, and queue the receipt to the sender: traffic, asks first (press y).",
+        "key": "K",
+        "label": "Got it + receipt"
+      },
+      "nextTab": {
+        "help": "Next tab.",
+        "key": "ArrowRight",
+        "label": "Next tab"
+      },
+      "pageDown": {
+        "help": "Scroll a page down.",
+        "key": "PageDown",
+        "label": "Page down"
+      },
+      "pageUp": {
+        "help": "Scroll a page up.",
+        "key": "PageUp",
+        "label": "Page up"
+      },
+      "previousTab": {
+        "help": "Previous tab.",
+        "key": "ArrowLeft",
+        "label": "Previous tab"
+      },
+      "reply": {
+        "help": "A reply to its sender, in New message (COMPOSE): To, Subject and Urgency (PRECEDENCE) filled in for you.",
+        "key": "r",
+        "label": "Reply"
+      },
+      "saveTheCopy": {
+        "help": "Save the corrected copy, at once (u undoes it). The message as received is kept.",
+        "key": "Ctrl+Enter",
+        "label": "Save the copy"
+      },
+      "sendAgain": {
+        "help": "Send it again (RETRANSMIT): pick the values, then one question (press y). Traffic.",
+        "key": "a",
+        "label": "Send again"
+      },
+      "sendItAgain": {
+        "help": "Queue it again with these values: traffic, asks first (press y).",
+        "key": "Ctrl+Enter",
+        "label": "Send it again"
+      },
+      "setTheTag": {
+        "help": "Set the operator tag, at once (u puts the old one back). Enter in the box does the same.",
+        "key": "Ctrl+Enter",
+        "label": "Set the tag"
+      },
+      "tag": {
+        "help": "Set or clear the operator tag (one line).",
+        "key": "t",
+        "label": "Tag"
+      },
+      "up": {
+        "help": "Scroll up.",
+        "key": "ArrowUp",
+        "label": "Up"
+      }
+    }
+  },
+  "layout": {
+    "msg-list.bar": [
+      "down"
+    ]
+  },
+  "look": {}
+}

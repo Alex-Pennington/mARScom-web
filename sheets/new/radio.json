@@ -1,0 +1,528 @@
+{
+  "keys": {
+    "radio-CALLS": {
+      "again": {
+        "help": "Read the word log again now.",
+        "key": "g",
+        "label": "Read again"
+      },
+      "all": {
+        "help": "Clear the station filter.",
+        "key": "x",
+        "label": "All stations"
+      },
+      "back": {
+        "help": "Back one screen.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      },
+      "details": {
+        "help": "The picked transmission in full, below the list.",
+        "key": "Enter",
+        "label": "Details"
+      },
+      "done": {
+        "help": "Close the filter box; the filter stays.",
+        "key": "Escape",
+        "label": "Close",
+        "show": "Esc"
+      },
+      "filter": {
+        "help": "Show only the calls from or to a station: type part of its address.",
+        "key": "/",
+        "label": "Station"
+      },
+      "stations": {
+        "help": "Every station heard, and your favourites (HEARD).",
+        "key": "s",
+        "label": "Stations heard"
+      }
+    },
+    "radio-CAPTURES": {
+      "again": {
+        "help": "Read the recordings list again now.",
+        "key": "g",
+        "label": "Read again"
+      },
+      "back": {
+        "help": "Back one screen.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      },
+      "play": {
+        "help": "Play the picked recording on this box's speakers (never on the radio).",
+        "key": "A",
+        "label": "Play"
+      },
+      "stop": {
+        "help": "Stop playing.",
+        "key": "t",
+        "label": "Stop"
+      }
+    },
+    "radio-DETAILS": {
+      "again": {
+        "help": "Read the calls and stations again now.",
+        "key": "g",
+        "label": "Read again"
+      },
+      "back": {
+        "help": "Back one screen.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      },
+      "calls": {
+        "help": "Every call heard (CALLS).",
+        "key": "k",
+        "label": "Calls"
+      },
+      "health": {
+        "help": "The full station health (HEALTH).",
+        "key": "h",
+        "label": "Health"
+      },
+      "stations": {
+        "help": "Every station heard (HEARD).",
+        "key": "w",
+        "label": "Stations"
+      }
+    },
+    "radio-HEALTH": {
+      "again": {
+        "help": "Read the station health again now.",
+        "key": "g",
+        "label": "Read again"
+      },
+      "back": {
+        "help": "Back one screen.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      }
+    },
+    "radio-HEARD": {
+      "again": {
+        "help": "Read the stations heard again now.",
+        "key": "g",
+        "label": "Read again"
+      },
+      "back": {
+        "help": "Back one screen.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      },
+      "fav": {
+        "help": "Show the favourites only, or every station. The favourites list comes with the box; it is not edited here.",
+        "key": "f",
+        "label": "Favourites only"
+      },
+      "fav-all": {
+        "help": "Show the favourites only, or every station. The favourites list comes with the box; it is not edited here.",
+        "key": "f",
+        "label": "All stations"
+      },
+      "open": {
+        "help": "The calls from and to the picked station (CALLS).",
+        "key": "Enter",
+        "label": "Its calls"
+      }
+    },
+    "radio-HELP": {
+      "back": {
+        "help": "Back to the screen you came from.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      }
+    },
+    "radio-HELP-frame": {
+      "back": {
+        "help": "back one screen (right click too)",
+        "key": "Esc",
+        "label": ""
+      },
+      "colour": {
+        "help": "the next colour theme",
+        "key": "F12",
+        "label": ""
+      },
+      "guide": {
+        "help": "the guide page for this screen",
+        "key": "? or F1",
+        "label": ""
+      },
+      "help": {
+        "help": "this page: every key, and the states",
+        "key": "Shift+F1",
+        "label": ""
+      },
+      "layer": {
+        "help": "Station setup, and back to Operate",
+        "key": "F8",
+        "label": ""
+      },
+      "start": {
+        "help": "the start screen (MAIN)",
+        "key": "q",
+        "label": ""
+      },
+      "text-size": {
+        "help": "text bigger, smaller, as it was",
+        "key": "Ctrl+= Ctrl+- Ctrl+0",
+        "label": ""
+      },
+      "yes": {
+        "help": "yes to a question, on the keyboard only; any other key is no",
+        "key": "y",
+        "label": ""
+      }
+    },
+    "radio-NO-DATA": {
+      "back": {
+        "help": "Back one screen.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      },
+      "go-on": {
+        "help": "Back to the screen you came from; the band stays on every screen until the drive is back.",
+        "key": "Enter",
+        "label": "Go on"
+      }
+    },
+    "radio-RADIO": {
+      "again-scanner": {
+        "help": "Read the scanner's state again now.",
+        "key": "g",
+        "label": "Read again"
+      },
+      "again-table": {
+        "help": "Read the radio table again now.",
+        "key": "g",
+        "label": "Read again"
+      },
+      "audio-down": {
+        "help": "Lower the picked sound-card level by {n}. Nothing transmits; the station keeps it across a restart.",
+        "key": "[",
+        "label": "Level down"
+      },
+      "audio-next": {
+        "help": "Pick the next sound-card level: a radio's receive level or transmit drive.",
+        "key": "a",
+        "label": "Pick a level"
+      },
+      "audio-up": {
+        "help": "Raise the picked sound-card level by {n}. Nothing transmits; the station keeps it across a restart.",
+        "key": "]",
+        "label": "Level up"
+      },
+      "back": {
+        "help": "Back one screen.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      },
+      "close": {
+        "help": "Close the box; no order is given.",
+        "key": "Escape",
+        "label": "Close",
+        "show": "Esc"
+      },
+      "hold": {
+        "help": "Stay on the window shown for {s} s (at once; r releases it). Nothing is transmitted.",
+        "key": "h",
+        "label": "Hold"
+      },
+      "hold-window": {
+        "help": "Type the window, and the seconds if not 600 (at most 900): held at once.",
+        "key": "H",
+        "label": "Hold a window"
+      },
+      "record": {
+        "help": "Type a channel by its name and the seconds (at most 900): one question, then it records.",
+        "key": "c",
+        "label": "Record"
+      },
+      "release": {
+        "help": "Scan again (at once; h holds again).",
+        "key": "r",
+        "label": "Release"
+      },
+      "submit-hold": {
+        "help": "Give the order typed. Enter in the box does the same.",
+        "key": "Ctrl+Enter",
+        "label": "Hold it"
+      },
+      "submit-record": {
+        "help": "Give the order typed. Enter in the box does the same.",
+        "key": "Ctrl+Enter",
+        "label": "Record, after a question"
+      },
+      "trim": {
+        "help": "{help} Then the core tells the scanner.",
+        "key": "Alt+t",
+        "label": "Trim"
+      },
+      "trim-off": {
+        "help": "{help} Then the core tells the scanner.",
+        "key": "Alt+t",
+        "label": "Trim off"
+      }
+    },
+    "radio-RX-LOG": {
+      "again": {
+        "help": "Read the whole log again now.",
+        "key": "g",
+        "label": "Read again"
+      },
+      "back": {
+        "help": "Back one screen.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      },
+      "clear": {
+        "help": "Show every stream and every result.",
+        "key": "c",
+        "label": "Clear filters"
+      },
+      "close": {
+        "help": "Back to the log.",
+        "key": "Escape",
+        "label": "Close",
+        "show": "Esc"
+      },
+      "open": {
+        "help": "The picked line's burst: its lines and why, and the recording it came from.",
+        "key": "Enter",
+        "label": "Open burst"
+      },
+      "play": {
+        "help": "Play the recording this burst came from on this box's speakers (never on the radio).",
+        "key": "A",
+        "label": "Play"
+      },
+      "result": {
+        "help": "Show one result; again for the next, round to all.",
+        "key": "r",
+        "label": "Result"
+      },
+      "stop": {
+        "help": "Stop playing.",
+        "key": "t",
+        "label": "Stop"
+      },
+      "stream": {
+        "help": "Show one radio or one of its streams; again for the next, round to all.",
+        "key": "s",
+        "label": "Stream"
+      }
+    },
+    "radio-SETTINGS": {
+      "again": {
+        "help": "Read the settings again now.",
+        "key": "g",
+        "label": "Read again"
+      },
+      "ale-off": {
+        "help": "Stop answering ALE calls to this station (asks first).",
+        "key": "a",
+        "label": "ALE answers OFF"
+      },
+      "ale-on": {
+        "help": "Answer ALE calls to this station by itself: a standing grant, with its own y.",
+        "key": "a",
+        "label": "ALE answers ON"
+      },
+      "back": {
+        "help": "Back one screen.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      },
+      "book": {
+        "help": "The station book (BOOK).",
+        "key": "b",
+        "label": "Book"
+      },
+      "change": {
+        "help": "Change the picked setting. A locked one says why and stays as it is.",
+        "key": "Enter",
+        "label": "Change"
+      },
+      "channels": {
+        "help": "The channel plan and the channel table of record (CHANNELS): labels, modes and sources, never a frequency.",
+        "key": "c",
+        "label": "Channels"
+      },
+      "close": {
+        "help": "Close the box; nothing changes.",
+        "key": "Escape",
+        "label": "Close",
+        "show": "Esc"
+      },
+      "emcon-off": {
+        "help": "Turn radio silence (EMCON) off: sends go out again; no standing grant comes back by itself (asks first).",
+        "key": "e",
+        "label": "Radio silence OFF"
+      },
+      "emcon-on": {
+        "help": "Turn radio silence (EMCON) on: nothing is sent, and every standing grant is revoked (asks first).",
+        "key": "e",
+        "label": "Radio silence ON"
+      },
+      "find": {
+        "help": "Show only the settings whose label holds what you type. Enter or Esc leaves the box.",
+        "key": "/",
+        "label": "Find"
+      },
+      "follow-on-off": {
+        "help": "Revoke automatic replies to AQC follow-on channel proposals.",
+        "key": "f",
+        "label": "ALE follow-on replies OFF"
+      },
+      "follow-on-on": {
+        "help": "Grant automatic replies to AQC follow-on channel proposals, after confirmation.",
+        "key": "f",
+        "label": "ALE follow-on replies ON"
+      },
+      "reset": {
+        "help": "Drop your value of the picked setting: the config's or the default stands again (asks first).",
+        "key": "r",
+        "label": "Reset"
+      },
+      "save": {
+        "help": "Asks first, by the setting's gate. Enter in the box does the same.",
+        "key": "Ctrl+Enter",
+        "label": "Set"
+      },
+      "schedule": {
+        "help": "The net schedule (SCHEDULE).",
+        "key": "n",
+        "label": "Schedule"
+      },
+      "services": {
+        "help": "Turn a service off or on: the pick, then one y.",
+        "key": "s",
+        "label": "Services"
+      },
+      "steps": {
+        "help": "The station steps (STEPS): the dummy load, the first on-air key and ALE ANSWER.",
+        "key": "p",
+        "label": "Steps"
+      },
+      "svc-set": {
+        "help": "Set the services worked as picked: one y, then in force at once. Nothing keys.",
+        "key": "Ctrl+Enter",
+        "label": "Set"
+      },
+      "svc-toggle": {
+        "help": "Turn the picked service off or on in the pick (nothing is set yet).",
+        "key": " ",
+        "label": "Off / on",
+        "show": "Space"
+      }
+    },
+    "radio-TUNER": {
+      "again": {
+        "help": "Ask the core for the tuner's status again.",
+        "key": "g",
+        "label": "Read again"
+      },
+      "antenna-1": {
+        "help": "Antenna port 1 (no RF). The tuner refuses while the radio is keyed. Under a channel it is an override: the next channel change puts ant_rx back.",
+        "key": "1",
+        "label": "Antenna 1"
+      },
+      "antenna-2": {
+        "help": "Antenna port 2 (no RF). The tuner refuses while the radio is keyed. Under a channel it is an override: the next channel change puts ant_rx back.",
+        "key": "2",
+        "label": "Antenna 2"
+      },
+      "ask-again": {
+        "help": "Ask the core for the tuner's status again.",
+        "key": "g",
+        "label": "Ask again"
+      },
+      "back": {
+        "help": "Back one screen.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      },
+      "bypass": {
+        "help": "Bypass the tuner (no RF). The tuner refuses while the radio is keyed.",
+        "key": "b",
+        "label": "Bypass"
+      },
+      "close": {
+        "help": "No tune: nothing is done.",
+        "key": "Escape",
+        "label": "Close",
+        "show": "Esc"
+      },
+      "full": {
+        "help": "A full tune (up to about 20 s): a transmit, one question, keyboard y only.",
+        "key": "f",
+        "label": "Full tune"
+      },
+      "memory": {
+        "help": "A memory tune (up to about 6 s): a transmit, one question, keyboard y only.",
+        "key": "m",
+        "label": "Memory tune"
+      },
+      "recall": {
+        "help": "The relays held for the channel the radio is on (no RF). gale-web never holds the value for that channel, so it recalls nothing and says why, naming the transmit radio and its label when the core gives them.",
+        "key": "r",
+        "label": "Recall"
+      },
+      "store": {
+        "help": "Store the relays in the tuner's memory for its channel: one question.",
+        "key": "s",
+        "label": "Store"
+      },
+      "tune": {
+        "help": "A tune puts RF on the antenna: pick memory or full, then one question, keyboard y only. Refused while TX is locked and in Practice traffic.",
+        "key": "t",
+        "label": "Tune (a transmit)"
+      }
+    }
+  },
+  "layout": {
+    "details-panels": [
+      "table",
+      "panes",
+      "box"
+    ],
+    "help-frame": [
+      "back",
+      "start",
+      "guide",
+      "help",
+      "layer",
+      "text-size",
+      "colour",
+      "yes"
+    ],
+    "help-states": [
+      "incoming",
+      "hold",
+      "scanning",
+      "no-radio",
+      "no-data",
+      "idle"
+    ],
+    "settings-panels": [
+      "emcon",
+      "ale",
+      "services",
+      "find",
+      "table"
+    ]
+  },
+  "look": {}
+}

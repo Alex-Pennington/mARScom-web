@@ -1,0 +1,295 @@
+{
+  "keys": {
+    "chat": {
+      "back": {
+        "help": "Back one screen.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      },
+      "read-again": {
+        "help": "Read station links and chat again.",
+        "key": "g",
+        "label": "Read again"
+      },
+      "send": {
+        "help": "Open the send question for this line.",
+        "key": "Ctrl+Enter",
+        "label": "Send chat"
+      }
+    },
+    "compose": {
+      "back": {
+        "help": "Leave the field, or go back. With a message typed, asks first: it is not kept.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      },
+      "leaveDropIt": {
+        "help": "Leave COMPOSE. What is typed is not kept. Nothing is sent.",
+        "key": "y",
+        "label": "Leave, drop it"
+      },
+      "pasteCopied": {
+        "help": "Paste the groups copied with y on a message (the app's own buffer) into the field.",
+        "key": "Ctrl+V",
+        "label": "Paste copied",
+        "show": "Ctrl+Shift+V"
+      },
+      "procedure": {
+        "help": "Pick the procedure the message is built and sent in, from those its kind of message may go in.",
+        "key": "Alt+r",
+        "label": "Procedure",
+        "show": "Alt+R"
+      },
+      "send": {
+        "help": "Send the message (asks first; press y on the keyboard).",
+        "key": "Ctrl+Enter",
+        "label": "Send"
+      },
+      "stay": {
+        "help": "Stay here, with the message as it is.",
+        "key": "n",
+        "label": "Stay"
+      },
+      "stay2": {
+        "help": "Stay here, with the message as it is.",
+        "key": "Escape",
+        "label": "Stay",
+        "show": "Esc"
+      },
+      "template": {
+        "help": "Pick the kind of message (the template): compose_templates.",
+        "key": "Alt+t",
+        "label": "Template",
+        "show": "Alt+T"
+      },
+      "urgency": {
+        "help": "Pick the precedence: Routine, Priority, Immediate, Flash.",
+        "key": "Alt+p",
+        "label": "Urgency",
+        "show": "Alt+P"
+      }
+    },
+    "duty": {
+      "back": {
+        "help": "Back one screen.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      },
+      "close": {
+        "help": "Close these boxes.",
+        "key": "Escape",
+        "label": "Close",
+        "show": "Esc"
+      },
+      "entry": {
+        "help": "Write a note, COMSPOT or BEADWINDOW.",
+        "key": "a",
+        "label": "Add log entry"
+      },
+      "off": {
+        "help": "End the shift and leave a turnover.",
+        "key": "f",
+        "label": "Off duty"
+      },
+      "on": {
+        "help": "Enter the operator and an opening note.",
+        "key": "o",
+        "label": "On duty"
+      },
+      "read-again": {
+        "help": "Read duty and the log again.",
+        "key": "g",
+        "label": "Read again"
+      },
+      "save": {
+        "help": "Ask to save this entry.",
+        "key": "Ctrl+Enter",
+        "label": "Save"
+      }
+    },
+    "main": {
+      "decode-close": {
+        "help": "Close the decode's details.",
+        "key": "Escape",
+        "label": "Close"
+      },
+      "decode-view": {
+        "help": "Open this decode in MSG-VIEW.",
+        "key": "Enter",
+        "label": "Open in MSG-VIEW"
+      },
+      "guide": {
+        "help": "The guide page for this screen.",
+        "key": "?",
+        "label": "Guide"
+      },
+      "received-down": {
+        "help": "Pick the next row of the Received panel.",
+        "key": "ArrowDown",
+        "label": "Pick a Received row",
+        "show": "Up/Down"
+      },
+      "received-open": {
+        "help": "Open the picked Received row: a decode's details, a message in MSG-VIEW.",
+        "key": "Enter",
+        "label": "Details"
+      },
+      "received-up": {
+        "help": "Pick the previous row of the Received panel.",
+        "key": "ArrowUp",
+        "label": "Previous Received row"
+      },
+      "trim-off": {
+        "key": "T",
+        "label": "Trim off"
+      },
+      "trim-on": {
+        "key": "T",
+        "label": "Trim the scan"
+      }
+    },
+    "net": {
+      "back": {
+        "help": "Back one screen.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      },
+      "back-to-nets": {
+        "help": "Return to the net list.",
+        "key": "Escape",
+        "label": "Back to nets",
+        "show": "Esc"
+      },
+      "call-missing": {
+        "help": "Prepare a call-up to ALL for the stations still missing.",
+        "key": "c",
+        "label": "Call missing"
+      },
+      "call-roster": {
+        "help": "Prepare a call-up to ALL for the full roster.",
+        "key": "C",
+        "label": "Call full roster"
+      },
+      "check-in": {
+        "help": "Check a station in by hand.",
+        "key": "i",
+        "label": "Check in"
+      },
+      "check-out": {
+        "help": "Check out the selected station.",
+        "key": "o",
+        "label": "Check out"
+      },
+      "close": {
+        "help": "Ask to close the selected net.",
+        "key": "x",
+        "label": "Close net"
+      },
+      "open-by-hand": {
+        "help": "Enter the details of a new net.",
+        "key": "a",
+        "label": "Open by hand"
+      },
+      "open-slot": {
+        "help": "Ask to open the selected scheduled net.",
+        "key": "Enter",
+        "label": "Open scheduled net"
+      },
+      "pick-station-next": {
+        "help": "Move through the check-in list.",
+        "key": "j",
+        "label": "Pick station"
+      },
+      "pick-station-prev": {
+        "help": "Move through the check-in list.",
+        "key": "k",
+        "label": "Pick station"
+      },
+      "read-again": {
+        "help": "Read the nets and check-ins again.",
+        "key": "g",
+        "label": "Read again"
+      },
+      "read-again-schedule": {
+        "help": "Read the schedule again.",
+        "key": "g",
+        "label": "Read again"
+      },
+      "save": {
+        "help": "Ask to save these details.",
+        "key": "Ctrl+Enter",
+        "label": "Save"
+      },
+      "schedule": {
+        "help": "Pick a scheduled net to open.",
+        "key": "s",
+        "label": "Schedule"
+      }
+    }
+  },
+  "layout": {
+    "compose-fields": [
+      "to",
+      "service",
+      "subject",
+      "text",
+      "asked",
+      "transport",
+      "payload-mode",
+      "voice",
+      "template",
+      "procedure",
+      "precedence"
+    ],
+    "compose-shown": [
+      "derived",
+      "shown",
+      "class",
+      "dtg",
+      "from",
+      "serial",
+      "route",
+      "service",
+      "key",
+      "training"
+    ],
+    "main-left": [
+      "incoming",
+      "received"
+    ],
+    "main-right": [
+      "contacts",
+      "call"
+    ],
+    "main-signal": [
+      "sig-ch",
+      "sig-sinad",
+      "sig-sync"
+    ],
+    "net-checkin-columns": [
+      "station",
+      "via",
+      "roster",
+      "traffic",
+      "status",
+      "remark"
+    ],
+    "net-columns": [
+      "name",
+      "channel",
+      "status"
+    ],
+    "net-slot-columns": [
+      "name",
+      "time",
+      "channel",
+      "roster",
+      "state"
+    ]
+  },
+  "look": {}
+}

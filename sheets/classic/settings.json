@@ -1,0 +1,279 @@
+{
+  "keys": {
+    "book": {
+      "add": {
+        "help": "Add an entry to the station book.",
+        "key": "a",
+        "label": "Add"
+      },
+      "add-heard": {
+        "help": "Turn on or off adding calls heard to the book by themselves (asks first).",
+        "key": "t",
+        "label": "Add heard"
+      },
+      "ale-call": {
+        "help": "Place a 2G ALE call to the picked station: pick the channel (Enter on the first row: the radio's channel, as now), then one question naming its address, the service and the channel, then y. It keys the radio.",
+        "key": "l",
+        "label": "ALE call"
+      },
+      "back": {
+        "help": "Back one screen.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      },
+      "close": {
+        "help": "Close it; nothing changes.",
+        "key": "Escape",
+        "label": "Close",
+        "show": "Esc"
+      },
+      "edit": {
+        "help": "Change the picked entry: its boxes open filled in.",
+        "key": "Enter",
+        "label": "Edit"
+      },
+      "end-link": {
+        "help": "End the ALE call placed here that is up: one question, then y; the station keys its TWAS.",
+        "key": "r",
+        "label": "End link"
+      },
+      "export": {
+        "help": "Show the book as CSV, a service column on each row (read only).",
+        "key": "X",
+        "label": "Export"
+      },
+      "import": {
+        "help": "Type or paste CSV (name, call, note, service, ...): one question, then the core adds or replaces the rows.",
+        "key": "I",
+        "label": "Import"
+      },
+      "import-save": {
+        "help": "Asks one question first (keyboard y), then the core adds or replaces the rows.",
+        "key": "Ctrl+Enter",
+        "label": "Import"
+      },
+      "pick-ask": {
+        "help": "Asks one question for a call on the picked channel, then y.",
+        "key": "Enter",
+        "label": "Call on it"
+      },
+      "pick-close": {
+        "help": "Close the pick; nothing is asked.",
+        "key": "Escape",
+        "label": "Close",
+        "show": "Esc"
+      },
+      "pick-to": {
+        "help": "Type an ALE address, a comma-separated group, AllCall or AnyCall. Enter returns to channel selection.",
+        "key": "t",
+        "label": "Address"
+      },
+      "remove": {
+        "help": "Remove the picked entry: one question.",
+        "key": "Delete",
+        "label": "Remove",
+        "show": "Del"
+      },
+      "reread": {
+        "help": "Read the book and the ALE calls again now.",
+        "key": "g",
+        "label": "Read again"
+      },
+      "save": {
+        "help": "Asks one question first (keyboard y). Enter in a box does the same.",
+        "key": "Ctrl+Enter",
+        "label": "Save"
+      }
+    },
+    "channels": {
+      "add": {
+        "help": "Add a channel: its designator, label, use, service and antenna ports.",
+        "key": "a",
+        "label": "Add"
+      },
+      "back": {
+        "help": "Back one screen.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      },
+      "close": {
+        "help": "Close the boxes; nothing changes.",
+        "key": "Escape",
+        "label": "Close",
+        "show": "Esc"
+      },
+      "edit": {
+        "help": "Change the picked channel: its boxes open filled in.",
+        "key": "Enter",
+        "label": "Edit"
+      },
+      "reload": {
+        "help": "Reload the station's channel table of record into the core's labels: one question.",
+        "key": "r",
+        "label": "Reload"
+      },
+      "remove": {
+        "help": "Remove the picked channel: one question. A channel of the table of record is not removed here.",
+        "key": "Delete",
+        "label": "Remove",
+        "show": "Del"
+      },
+      "reread": {
+        "help": "Read the plan again now.",
+        "key": "g",
+        "label": "Read again"
+      },
+      "save": {
+        "help": "Asks first: a new channel or a new transmit antenna has its designator typed, then y; anything else one y. Enter in a box does the same.",
+        "key": "Ctrl+Enter",
+        "label": "Save"
+      }
+    },
+    "schedule": {
+      "add": {
+        "help": "Add a net to the schedule.",
+        "key": "a",
+        "label": "Add"
+      },
+      "back": {
+        "help": "Back one screen.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      },
+      "close": {
+        "help": "Close the boxes; nothing changes.",
+        "key": "Escape",
+        "label": "Close",
+        "show": "Esc"
+      },
+      "edit": {
+        "help": "Change the picked net: its boxes open filled in.",
+        "key": "Enter",
+        "label": "Edit"
+      },
+      "remove": {
+        "help": "Remove the picked net: one question.",
+        "key": "Delete",
+        "label": "Remove",
+        "show": "Del"
+      },
+      "reread": {
+        "help": "Read the schedule again now.",
+        "key": "g",
+        "label": "Read again"
+      },
+      "save": {
+        "help": "Asks one question first (keyboard y). Enter in a box does the same.",
+        "key": "Ctrl+Enter",
+        "label": "Save"
+      }
+    },
+    "setup": {
+      "set": {
+        "help": "Set this station's call (asks first; press y on the keyboard). Enter in the field does the same.",
+        "key": "Ctrl+Enter",
+        "label": "Set the call"
+      }
+    },
+    "station": {
+      "back": {
+        "help": "Back one screen.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      },
+      "change": {
+        "help": "Change the picked setting: the call, the modem mode, a service's calls, the cipher.",
+        "key": "Enter",
+        "label": "Change"
+      },
+      "close": {
+        "help": "Close the box; nothing changes.",
+        "key": "Escape",
+        "label": "Close",
+        "show": "Esc"
+      },
+      "done": {
+        "help": "You have the fingerprint: go to the start screen. i brings this screen back.",
+        "key": "Enter",
+        "label": "Done: to the start screen"
+      },
+      "reread": {
+        "help": "Read this station's settings, services and their calls, and keying file again.",
+        "key": "g",
+        "label": "Read again"
+      },
+      "service-call": {
+        "help": "Set this station's call in a service that has calls of its own (the call typed again, then asked).",
+        "key": "a",
+        "label": "Service call"
+      },
+      "set": {
+        "help": "Asks first, by the setting's gate. Enter in the box does the same.",
+        "key": "Ctrl+Enter",
+        "label": "Set"
+      }
+    },
+    "steps": {
+      "back": {
+        "help": "Back one screen.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      },
+      "make": {
+        "help": "Ask the picked step: its question, its typed answer, then y. A step that keys keys the radio.",
+        "key": "Enter",
+        "label": "Make the step"
+      },
+      "reread": {
+        "help": "Read the steps again now.",
+        "key": "g",
+        "label": "Read again"
+      },
+      "run-test": {
+        "help": "Start the round-trip test: one question, then y. It keys both radios into their dummy loads; the dummy load must be confirmed here first.",
+        "key": "r",
+        "label": "Run test"
+      },
+      "service": {
+        "help": "Pick the service a step that keys is made in (first on-air).",
+        "key": "v",
+        "label": "Service"
+      }
+    },
+    "training": {
+      "again": {
+        "help": "Empty the practice store and fill it again with the sample traffic, as new (turns Practice traffic on if it is off): one question.",
+        "key": "R",
+        "label": "Start the practice over"
+      },
+      "back": {
+        "help": "Back one screen.",
+        "key": "Escape",
+        "label": "Back",
+        "show": "Esc"
+      },
+      "enter": {
+        "help": "A practice store of made-up traffic where nothing is sent: one question, keyboard y.",
+        "key": "t",
+        "label": "Enter Practice traffic"
+      },
+      "leave": {
+        "help": "Back to the station's own store: one question, keyboard y.",
+        "key": "t",
+        "label": "Leave Practice traffic"
+      },
+      "reread": {
+        "help": "Read Practice traffic's state from the core again.",
+        "key": "g",
+        "label": "Read again"
+      }
+    }
+  },
+  "layout": {},
+  "look": {}
+}

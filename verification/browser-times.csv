@@ -1,0 +1,21 @@
+step,phase6_ms,web_ms,delta_ms
+leg 1: both stations up,263,425,162
+leg 1: each station in the other's book,6,23,17
+leg 1: A sends to B,6,35,29
+leg 1: A's outbox follows the core,296,108,-188
+leg 1: B's inbox shows it,62,75,13
+leg 1: B opens it (MSG-VIEW),88,80,-8
+"leg 1: MSG-VIEW shows how it was heard, as get gives it",83,64,-19
+leg 1: B sends the receipt,7,7,0
+leg 1: B's core has the receipt out,374,434,60
+leg 1: A's outbox shows the receipt,441,107,-334
+leg 2: both stations up,24,25,1
+leg 2: each station in the other's book,0,0,0
+leg 2: A sends to B,5,7,2
+leg 2: A's outbox follows the core,472,890,418
+leg 2: B's inbox shows it,68,53,-15
+leg 2: B opens it (MSG-VIEW),76,212,136
+"leg 2: MSG-VIEW shows how it was heard, as get gives it",72,98,26
+leg 2: B sends the receipt,8,6,-2
+leg 2: B's core has the receipt out,161,655,494
+leg 2: A's outbox shows the receipt,759,183,-576
