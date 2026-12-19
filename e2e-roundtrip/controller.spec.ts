@@ -75,6 +75,9 @@ test('protected traffic on simulated radios', async ({ browser }) => {
     const page = b.ui.page;
     await goTo(b.ui,'MSG-INBOX');
     await page.getByTestId('inbox').locator(`[data-id="${tape}"]`).dblclick();
+    // The action strip mounts before the selected message can seed retransmit.
+    await expect(page.getByTestId('view-from')).toContainText(a.addr);
+    await expect(page.getByTestId('view-title')).toContainText(tape);
     await page.getByTestId('action-a').click();
     await expect(page.getByTestId('f-tx-to')).toHaveValue(a.addr);
     await page.keyboard.press('Control+Enter');
