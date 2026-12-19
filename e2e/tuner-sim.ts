@@ -8,7 +8,10 @@ import net from 'node:net';
 import { join, resolve } from 'node:path';
 
 const REPO = resolve(import.meta.dirname, '..');
-const station = process.env.MARSCOM_STATION ?? resolve(REPO, '../mARScom-station');
+const assembled = resolve(REPO, '../..');
+const station = process.env.MARSCOM_STATION ??
+  (existsSync(join(assembled, 'tools', 'ldg_tuner.py')) && REPO === join(assembled, 'apps', 'gale-web')
+    ? assembled : resolve(REPO, '../mARScom-station'));
 const LDG_TUNER = join(station, 'tools', 'ldg_tuner.py');
 const SCRATCH = join(REPO, '.tmp');
 
