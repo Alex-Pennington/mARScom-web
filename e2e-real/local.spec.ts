@@ -17,6 +17,7 @@ test('no controller blocks a protected send before confirmation or queue mutatio
   }));
   await open(page);
   await page.keyboard.press('F2');
+  await expect(page.getByTestId('shown')).toHaveAttribute('data-compose-ready', 'ready');
   await page.getByTestId('f-to_station').fill(PEER);
   await page.keyboard.press('Tab');
   await page.keyboard.type('LOCAL CHECK');
