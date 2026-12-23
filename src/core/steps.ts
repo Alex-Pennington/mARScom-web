@@ -19,7 +19,11 @@ type O = Record<string, unknown>;
 const obj = (v: unknown): O | null => (v && typeof v === 'object' && !Array.isArray(v) ? (v as O) : null);
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
-export type StepName = 'dummy_load' | 'bench' | 'ptt_line' | 'first_on_air' | 'ale_answer';
+export type StepName = 'dummy_load' | 'dummy_load_clear' | 'bench' | 'ptt_line' | 'first_on_air' | 'ale_answer';
+/**
+ * The rows of the steps reply. dummy_load_clear is a step of its own but never a row: the dummy_load row
+ * says whether there is a confirmation to clear (docs/station-controller.md, "Local requests: the steps").
+ */
 export const STEP_NAMES: readonly StepName[] = ['dummy_load', 'bench', 'ptt_line', 'first_on_air', 'ale_answer'];
 /**
  * The rows of the operator kiosk's STEPS screen. Alex, 2026-12-04: BENCH and PTT LINE leave the operator
@@ -52,6 +56,7 @@ export const STEP_ID_PREFIX = 'SP-';
 
 export const STEP_LABEL: Record<StepName, string> = {
   get dummy_load() { return t('step.label.dummy_load'); },
+  get dummy_load_clear() { return t('step.label.dummy_load_clear'); },
   get bench() { return t('step.label.bench'); },
   get ptt_line() { return t('step.label.ptt_line'); },
   get first_on_air() { return t('step.label.first_on_air'); },
@@ -61,6 +66,7 @@ export const STEP_LABEL: Record<StepName, string> = {
 /** What the agent attests, said on each step's question (docs/gale-tx.md, "Who attests, and how"). */
 export const STEP_ATTEST: Record<StepName, string> = {
   get dummy_load() { return t('step.attest.dummy_load'); },
+  get dummy_load_clear() { return t('step.attest.dummy_load_clear'); },
   get bench() { return t('step.attest.bench'); },
   get ptt_line() { return t('step.attest.ptt_line'); },
   get first_on_air() { return t('step.attest.first_on_air'); },

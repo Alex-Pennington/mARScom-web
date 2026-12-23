@@ -13,19 +13,24 @@
 // interlock is the unit's transmit gate (the Pi's tx-enabled file); bench, the PTT line and first
 // on-air do not apply there, each with applies false and its why, and their prepares are refused
 // with it (greybeard-ale docs/station-controller.md, "Local requests: the steps", "The dummy-load
-// interlock"). headDry stands for draws-dry-run = yes: steps carries its note.
+// interlock"). dummy_load_clear removes that confirmation on both profiles: it keys nothing, takes no
+// service, is made under EMCON, writes no marker, and is not a row of steps. headDry stands for
+// draws-dry-run = yes: steps carries its note.
 
 import type { CoreReply } from './types';
 
-export type StepName = 'dummy_load' | 'bench' | 'ptt_line' | 'first_on_air' | 'ale_answer';
-const STEPS: readonly StepName[] = ['dummy_load', 'bench', 'ptt_line', 'first_on_air', 'ale_answer'];
+export type StepName = 'dummy_load' | 'dummy_load_clear' | 'bench' | 'ptt_line' | 'first_on_air' | 'ale_answer';
+const STEPS: readonly StepName[] = ['dummy_load', 'dummy_load_clear', 'bench', 'ptt_line', 'first_on_air', 'ale_answer'];
 const KEYING: readonly StepName[] = ['bench', 'first_on_air'];
-const PHRASE: Record<StepName, string> = { dummy_load: 'DUMMY LOAD', bench: 'y', ptt_line: 'IT KEYED', first_on_air: 'ON AIR', ale_answer: 'ALE ANSWER' };
+const PHRASE: Record<StepName, string> = { dummy_load: 'DUMMY LOAD', dummy_load_clear: 'CLEAR', bench: 'y', ptt_line: 'IT KEYED', first_on_air: 'ON AIR', ale_answer: 'ALE ANSWER' };
 /** The controller's question for ALE ANSWER (docs/station-controller.md, "Local requests: the steps"). */
 export const ALE_ANSWER_QUESTION = "Answer ALE calls to this station's own address, under automatic control, until the run ends or it is turned off.";
+/** The controller's question for the clear step, and its refusal with no confirmation there (gale_key.py CLEAR_QUESTION, NOTHING_TO_CLEAR). */
+export const CLEAR_QUESTION = 'Clear the dummy-load confirmation: nothing keys into the dummy load until it is confirmed again.';
+export const NOTHING_TO_CLEAR = 'the dummy load is not confirmed: there is nothing to clear';
 const HOUR_MS = 3600_000;
 /** The steps that do not apply on a radio head, with the controller's why (gale_rx.py UNIT_STEP_WHY). */
-export const HEAD_WHY: Record<Exclude<StepName, 'dummy_load' | 'ale_answer'>, string> = {
+export const HEAD_WHY: Record<Exclude<StepName, 'dummy_load' | 'dummy_load_clear' | 'ale_answer'>, string> = {
   bench: 'not on the 857Draws unit: every key on it needs the dummy-load interlock, and a send from COMPOSE is its bench key',
   ptt_line: "not on the 857Draws unit: its PTT is the Pi's DRAWS hardware line, keyed by draws-send, and no gale-key keys it",
   first_on_air: 'not on the 857Draws unit: it is tested on the dummy load only (Alex, 2026-11-28), so every key on it needs the dummy-load interlock',
@@ -189,6 +194,8 @@ export class StubSteps {
 
   /** gale-key's gates for a prepare of `step`, or why not. */
   private gate(step: StepName): string {
+    // A voided confirmation may be cleared: only none at all is refused.
+    if (step === 'dummy_load_clear') return this.dummyAt === null ? NOTHING_TO_CLEAR : '';
     if (this.isHead) return step === 'dummy_load' ? '' : step === 'ale_answer' ? HEAD_ALE_WHY : HEAD_WHY[step];
     if (step === 'ale_answer') {
       const row = this.h.ale?.();
@@ -207,6 +214,7 @@ export class StubSteps {
   private question(d: Dialog): string {
     switch (d.step) {
       case 'dummy_load': return "The radio's antenna output goes to a dummy load, now.";
+      case 'dummy_load_clear': return CLEAR_QUESTION;
       case 'ptt_line': return `On the bench key at ${iso(this.bench!.at)} (rts), the radio went to transmit and back.`;
       case 'bench': return `This keys the radio into the dummy load: a 1000 Hz tone for 5 s on ${d.channel} (${d.service}), PTT rts.`;
       case 'ale_answer': return ALE_ANSWER_QUESTION;
@@ -240,7 +248,7 @@ export class StubSteps {
     if (ale && this.h.emcon()) return { ok: false, error: 'EMCON is on: the ALE answer is not granted until it is off; nothing sent' };
     if (this.silent) return { ok: false, error: `${CTL} isn't answering: no reply in 45 s; not prepared` };
     this.sent.push({ cmd: 'step_prepare', step, ...(service ? { service } : {}), ...(s('channel') ? { channel: s('channel') } : {}) });
-    if (this.isHead && step !== 'dummy_load') return refusal(step === 'ale_answer' ? HEAD_ALE_WHY : HEAD_WHY[step]);
+    if (this.isHead && step !== 'dummy_load' && step !== 'dummy_load_clear') return refusal(step === 'ale_answer' ? HEAD_ALE_WHY : HEAD_WHY[step]);
     let channel = '';
     if (keying) {
       if (this.heldNow()) return refusal('a step is under way');
@@ -295,6 +303,11 @@ export class StubSteps {
       this.antennaChanged = false; // the confirmation is bound to the antenna setup now
       this.dummyAttested = 'agent';
       return { ok: true, step: d.step, marker: { name: 'DUMMY_LOAD_CONFIRMED', written: iso(now).replace(/\.\d+Z$/, 'Z') } };
+    }
+    if (d.step === 'dummy_load_clear') {
+      this.dummyAt = null;
+      this.antennaChanged = false;
+      return { ok: true, step: d.step }; // no marker: none is written
     }
     if (d.step === 'ptt_line') {
       this.pttAt = now;

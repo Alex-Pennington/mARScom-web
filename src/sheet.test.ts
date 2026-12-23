@@ -307,11 +307,15 @@ describe('classic is today (Task 4.2)', () => {
       'ask-next': { help: 'Go to the box to ask the next question.', key: 'Enter', label: 'Ask more' },
       'new-conversation': { help: 'Start a new conversation: forget the answers so far and ask a fresh question.', key: 'N', label: 'New conversation' },
     };
+    // And STEPS' clear of the dummy-load confirmation (#7).
+    const ADDED_STEPS = {
+      clear: { help: 'Clear the dummy-load confirmation: its question, CLEAR typed, then y. On the 857Draws unit this closes its transmit gate; on other stations it stops the bench key, not on-air keying.', key: 'c', label: 'Clear dummy load' },
+    };
     const without = (o: object, added: object) => Object.fromEntries(Object.entries(o).filter(([k]) => !(k in added)));
     for (const sect of ['keys', 'layout'] as const) {
       const got = SHEETS.classic[sect] as Record<string, unknown>;
       const rest = sect === 'keys'
-        ? { ...got, 'radio-SETTINGS': without(got['radio-SETTINGS'] as object, ADDED_ACTIONS), 'radio-RADIO': without(got['radio-RADIO'] as object, ADDED_AUDIO), guide: without(got.guide as object, ADDED_GUIDE) }
+        ? { ...got, 'radio-SETTINGS': without(got['radio-SETTINGS'] as object, ADDED_ACTIONS), 'radio-RADIO': without(got['radio-RADIO'] as object, ADDED_AUDIO), guide: without(got.guide as object, ADDED_GUIDE), steps: without(got.steps as object, ADDED_STEPS) }
         : got;
       expect(without(rest, ADDED[sect])).toEqual(want[sect]);
       for (const [k, v] of Object.entries(ADDED[sect])) expect(got[k], `${sect}.${k}`).toEqual(v);
@@ -319,5 +323,6 @@ describe('classic is today (Task 4.2)', () => {
     expect((SHEETS.classic.keys as Record<string, unknown>)['radio-SETTINGS']).toMatchObject(ADDED_ACTIONS);
     expect((SHEETS.classic.keys as Record<string, unknown>)['radio-RADIO']).toMatchObject(ADDED_AUDIO);
     expect((SHEETS.classic.keys as Record<string, unknown>).guide).toMatchObject(ADDED_GUIDE);
+    expect((SHEETS.classic.keys as Record<string, unknown>).steps).toMatchObject(ADDED_STEPS);
   });
 });

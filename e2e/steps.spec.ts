@@ -142,3 +142,65 @@ test('STEPS on the head profile: the controller makes the dummy-load step; each 
   await noDial(page, 'STEPS, head');
   await page.screenshot({ path: join(SHOTS, 'steps-head.png') });
 });
+
+// #7: the transmit gate is set and cleared from this screen. What clearing does differs by station: on the
+// head profile it closes the unit's gate (nothing keys), with gale-key it stops the bench key and not
+// on-air keying, and the question says which.
+for (const head of [true, false]) {
+  test(`STEPS clears the dummy-load confirmation with c, CLEAR and y, ${head ? 'on the head profile' : 'with gale-key'}: the screen shows it set, then cleared`, async ({ page }) => {
+    await openSteps(page, head ? '&profile=head' : '');
+    const line = page.getByTestId(head ? 'steps-head' : 'steps-next');
+    const dummy = row(page, 'DUMMY LOAD');
+    const gate = () => page.evaluate(() => (window as unknown as Stub).__galeStub.core.steps.dummyAt);
+    const cleared = async () => {
+      await expect(dummy).toContainText(notDoneNext());
+      await expect(dummy).toContainText(head ? 'the dummy load has not been confirmed' : 'the dummy load is not confirmed');
+      await expect(dummy).not.toContainText(lead('step.dummy-holds-when'));
+      await expectHolds(line, head ? 'steps-head.next' : 'steps-next.next', { step: label('dummy_load') });
+    };
+    const set = async () => {
+      await expect(dummy).toContainText(lead('step.dummy-holds-when'));
+      await expect(dummy).not.toContainText(words('step.state-not-done'));
+      if (head) await expect(line).toContainText(lead('step.dummy-holds-when'));
+    };
+    await cleared();
+
+    // Nothing to clear: the station controller's refusal, and no question.
+    await page.keyboard.press('c');
+    await expect(help(page)).toContainText(words('step.controller-refused', { reason: 'the dummy load is not confirmed: there is nothing to clear' }));
+    await expect(page.getByTestId('confirm')).toHaveCount(0);
+
+    // Set.
+    await make(page, 'DUMMY LOAD', 'DUMMY LOAD', /The radio's antenna output goes to a dummy load, now\./);
+    await set();
+    expect(await gate()).not.toBeNull();
+
+    // No leaves it set.
+    await page.keyboard.press('c');
+    const q = page.getByTestId('confirm');
+    await expect(q).toBeFocused();
+    await expect(q).toContainText('Clear the dummy-load confirmation: nothing keys into the dummy load until it is confirmed again.');
+    await expectHolds(q, head ? 'steps-spec.clear-head' : 'steps-spec.clear');
+    await expectHolds(q, 'step.attest.dummy_load_clear');
+    await expectFrame(page);
+    await page.screenshot({ path: join(SHOTS, `steps-clear${head ? '-head' : ''}.png`) });
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Escape');
+    await expect(q).toHaveCount(0);
+    await set();
+    expect(await gate()).not.toBeNull();
+
+    // Clear: its own typed answer, then y.
+    await page.keyboard.press('c');
+    await expect(q).toBeFocused();
+    await page.keyboard.type('CLEAR');
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('confirm-typed')).toHaveAttribute('data-done', 'true');
+    await yes(page);
+    await expect(help(page)).toContainText(words('step.done', { name: label('dummy_load_clear') }));
+    await cleared();
+    expect(await gate()).toBeNull();
+    const answers = await page.evaluate(() => (window as unknown as Stub).__galeStub.core.calls.filter((c) => c.cmd === 'step_confirm').map((c) => c.answer));
+    expect(answers).toEqual(['DUMMY LOAD', 'CLEAR']);
+  });
+}
