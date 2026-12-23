@@ -50,5 +50,5 @@ RESENDS resends again back drop read send send-all when-net when-now
 SCHEDULE schedule add back close edit remove reread save
 FIRST-RUN setup set
 STATION station back change close done reread service-call set
-STEPS steps back make reread run-test service
+STEPS steps back clear make reread run-test service
 TRAINING training again back enter leave reread

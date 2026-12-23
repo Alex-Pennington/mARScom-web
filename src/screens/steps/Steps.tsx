@@ -18,6 +18,12 @@
 // they read "for bench work only" when not done, next skips them, and the line says the station is on
 // air (docs/gale-tx.md, "The state reported up").
 //
+// c clears the dummy-load confirmation (dummy_load_clear; #7), prepared and confirmed as a step is, with
+// its own typed answer (CLEAR). It is always offered: the controller says when there is nothing to
+// clear. What clearing does to keying differs by station, and the question says which (greybeard-ale
+// docs/gale-tx.md and docs/station-controller.md, "The dummy-load interlock"): on a radio head it
+// closes the unit's gate, so nothing keys; with gale-key it stops the bench key and not on-air keying.
+//
 // v picks the service a step that keys is made in, among the services this station sends in.
 //
 // ALE ANSWER (ale_answer; Alex, 2026-11-30: "it should grant ale like we grant dummy load") grants the
@@ -67,13 +73,17 @@ const COLS = (): Column<Row>[] => [
   { head: t('steps-col.why'), cell: (r) => (r.ok ? r.detail || t('settings.none') : r.why || t('settings.none')) },
 ];
 
-/** The question for one step. Its words are the core's prepare's (confirm/controller.ts spec.step). */
-export function stepSpec(step: StepName, service: string, done: () => void): ConfirmSpec {
+/**
+ * The question for one step. Its words are the core's prepare's (confirm/controller.ts spec.step).
+ * `head`: the station is a radio head, where the clear step closes the unit's transmit gate.
+ */
+export function stepSpec(step: StepName, service: string, done: () => void, head = false): ConfirmSpec {
   return {
     title: t('steps-spec.title', { label: STEP_LABEL[step] }),
     lines: KEYING.includes(step) ? [t('steps-spec.keys', { service })]
       : step === 'ale_answer' ? [t('steps-spec.ale', { service })]
-        : [t('steps-spec.records')],
+        : step === 'dummy_load_clear' ? [t(head ? 'steps-spec.clear-head' : 'steps-spec.clear')]
+          : [t('steps-spec.records')],
     question: '',
     refused: t('steps-spec.refused', { label: STEP_LABEL[step] }),
     step: { step, ...(FOR_SERVICE.includes(step) ? { service } : {}), done },
@@ -149,6 +159,10 @@ export function Steps() {
     }
     ask(stepSpec(r.step, service, after));
   };
+  const clearDummy = () => {
+    if (state.status?.training === true) return say(t('steps-say.training', { label: STEP_LABEL.dummy_load_clear }), true);
+    ask(stepSpec('dummy_load_clear', '', after, head));
+  };
   // The entry shows only where the core reports the unit (Gangleri); Har has none (phoenix_nest_mars #8).
   const rtHere = rt.reply?.ok === true && rt.reply.unit !== null && rt.reply.unit !== undefined;
   const runTest = () => {
@@ -178,6 +192,7 @@ export function Steps() {
   };
   const actions: Action[] = [
     act('steps', 'make', () => go(cur), { changes: true }),
+    act('steps', 'clear', clearDummy, { changes: true }),
     ...(head ? [] : [act('steps', 'service', pickService)]),
     ...(rtHere ? [act('steps', 'run-test', runTest, { changes: true })] : []),
     act('steps', 'reread', () => void readAgain(say, t('steps-say.what'), [read.load(), rt.load()])),

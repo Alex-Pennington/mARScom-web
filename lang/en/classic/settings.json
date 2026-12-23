@@ -619,6 +619,8 @@
     "steps-say.training": "{label}: not done: Practice traffic: the station's steps are not taken in practice",
     "steps-say.what": "the steps",
     "steps-spec.ale": "It keys nothing now: it grants ALE answers in the {service} service.",
+    "steps-spec.clear": "The bench key and the round-trip test are refused until the dummy load is confirmed again. On-air keying does not need this approval: clearing it does not stop on-air keying.",
+    "steps-spec.clear-head": "It closes the 857Draws unit's transmit gate (removes tx-enabled on the Pi): the unit keys nothing until the dummy load is confirmed again.",
     "steps-spec.keys": "It keys the radio, in the {service} service.",
     "steps-spec.records": "It keys nothing: it records the answer as a root-held approval.",
     "steps-spec.refused": "{label}: not done",

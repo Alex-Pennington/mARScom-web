@@ -224,6 +224,11 @@
         "label": "Back",
         "show": "Esc"
       },
+      "clear": {
+        "help": "Clear the dummy-load confirmation: its question, CLEAR typed, then y. On the 857Draws unit this closes its transmit gate; on other stations it stops the bench key, not on-air keying.",
+        "key": "c",
+        "label": "Clear dummy load"
+      },
       "make": {
         "help": "Ask the picked step: its question, its typed answer, then y. A step that keys keys the radio.",
         "key": "Enter",

@@ -11,7 +11,7 @@ import { makeApi } from '../../core/api';
 import { StubCore, StubTransport } from '../../core/stub';
 import { Confirmer, type ConfirmSpec } from '../../confirm/controller';
 import { withYes } from '../../core/yes';
-import { ALE_ANSWER_QUESTION, ANTENNA_CHANGED, HEAD_DRY_NOTE, HEAD_ALE_WHY, HEAD_DUMMY_WHY, HEAD_WHY } from '../../core/stub-steps';
+import { ALE_ANSWER_QUESTION, ANTENNA_CHANGED, CLEAR_QUESTION, HEAD_DRY_NOTE, HEAD_ALE_WHY, HEAD_DUMMY_WHY, HEAD_WHY, NOTHING_TO_CLEAR } from '../../core/stub-steps';
 import { ENGINEERING_STEPS, OPERATOR_STEPS, stepResult, stepsView, stepText, type StepName } from '../../core/steps';
 import { forgetRemembered } from '../msg/MsgList';
 import { aleService, rtLines, rtQuestion, rtTitle, rtNote, stepSpec } from './Steps';
@@ -194,6 +194,52 @@ describe('STEPS: one question, its typed answer, then y; the core holds the toke
     m = await make(r, 'dummy_load');
     expect(m.note).toBe(t('steps-spec.refused', { label: stepLabel('dummy_load') }) + ": the station controller isn't answering: no reply in 45 s; not prepared");
   });
+});
+
+describe.each([false, true])('the dummy-load clear (#7), head profile %s', (head) => {
+  const dummy = async (r: ReturnType<typeof rig>) => (await r.steps()).rows.find((x) => x.step === 'dummy_load')!;
+
+  it('is prepared, asked and confirmed as a step of its own, with no service; the gate reads set, then cleared', async () => {
+    const r = rig(head);
+    await make(r, 'dummy_load');
+    expect((await dummy(r)).ok).toBe(true);
+    r.core.emcon = true; // it keys nothing: EMCON does not stop it
+    r.ask(stepSpec('dummy_load_clear', '', () => undefined, head));
+    await r.asked();
+    const q = r.c.open!;
+    expect(r.ops().at(-1)).toEqual({ cmd: 'step_prepare', step: 'dummy_load_clear' });
+    expect([q.spec.question, q.spec.typed]).toEqual([CLEAR_QUESTION, 'CLEAR']);
+    expect(q.lines[0]).toBe(expectedSheetText(head ? 'steps-spec.clear-head' : 'steps-spec.clear'));
+    await r.c.yes(q);
+    expect(r.ops().at(-1)).toEqual({ cmd: 'step_confirm', prepare_id: q.prepareIds[0], answer: 'CLEAR', confirm: 'Y' });
+    expect(r.notes.at(-1)).toBe(t('step.done', { name: stepLabel('dummy_load_clear') })); // no marker is written
+    const v = await r.steps();
+    expect(v.next).toBe('dummy_load');
+    expect(v.rows.map((x) => x.step)).not.toContain('dummy_load_clear');
+    expect(await dummy(r)).toMatchObject({ ok: false, when: '', attested: '' });
+  });
+
+  it('is refused with nothing to clear; a voided confirmation may be cleared', async () => {
+    const r = rig(head);
+    let m = await make(r, 'dummy_load_clear');
+    expect(m.q).toBeNull();
+    expect(m.note).toBe(`${t('steps-spec.refused', { label: stepLabel('dummy_load_clear') })}: the station controller: ${NOTHING_TO_CLEAR}`);
+    await make(r, 'dummy_load');
+    r.core.steps.antennaChanged = true;
+    expect((await dummy(r)).why).toBe(ANTENNA_CHANGED);
+    m = await make(r, 'dummy_load_clear');
+    expect(m.note).toBe(t('step.done', { name: stepLabel('dummy_load_clear') }));
+    expect((await dummy(r)).why).not.toBe(ANTENNA_CHANGED);
+  });
+});
+
+it('with gale-key, the clear leaves the PTT line and first on-air approvals: on-air keying is not stopped', async () => {
+  const r = rig();
+  await make(r, 'dummy_load');
+  r.core.steps.pttAt = r.core.steps.onAirAt = Date.now();
+  await make(r, 'dummy_load_clear');
+  const ok = Object.fromEntries((await r.steps()).rows.map((x) => [x.step, x.ok]));
+  expect(ok).toMatchObject({ dummy_load: false, ptt_line: true, first_on_air: true });
 });
 
 describe('steps answers while a step that keys is pending (core dbbece9: its step_confirm waits on its own thread)', () => {
