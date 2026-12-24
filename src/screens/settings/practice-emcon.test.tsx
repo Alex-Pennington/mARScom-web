@@ -62,7 +62,7 @@ describe.each(['en', 'ste'])('radio silence, new:%s', (lang) => {
     const core = setup({ layer: 'station', screen: 'SETTINGS' });
     await practise(core);
     f11();
-    await waitFor(() => expect(text('settings-emcon')).toBe(t('practice-emcon.settings-before') + t('settings-emcon.on') + t('practice-emcon.settings-after')), { timeout: 3000 });
+    await waitFor(() => expect(text('settings-emcon')).toBe(t('settings-emcon.before') + t('settings-emcon.on') + t('practice-emcon.settings-after')), { timeout: 3000 });
     await shows('settings-emcon-real', t('practice-emcon.settings-real') + t('settings-emcon.off'));
   });
 

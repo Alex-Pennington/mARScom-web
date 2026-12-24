@@ -33,7 +33,7 @@ const NEW_ONLY_TEXT: readonly string[] = [
   'band.training-silent', 'strip.emcon-on-practice', 'strip.emcon.help-practice', 'outbox-emcon-practice',
   'resends-emcon-practice', 'resends-acts.emcon-now-practice', 'resends.state.HELD-EMCON-practice',
   ...['done-off', 'done-unknown', 'done-silent', 'off-done', 'off-done-silent', 'ask-on', 'ask-off', 'question-on',
-    'question-off', 'settings-before', 'settings-after', 'settings-real'].map((x) => `practice-emcon.${x}`),
+    'question-off', 'settings-after', 'settings-real'].map((x) => `practice-emcon.${x}`),
 ].map((id) => `/text/${id}`);
 
 describe('the sheets', () => {

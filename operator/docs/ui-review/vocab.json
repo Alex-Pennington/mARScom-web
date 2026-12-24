@@ -37,7 +37,7 @@
      "apps/gale-web/src/screens/radio/acts.ts:45",
      "apps/gale-web/src/screens/radio/audio.ts:58",
      "apps/gale-web/src/screens/radio/radios.ts:122",
-     "apps/gale-web/src/screens/resends/Resends.tsx:74",
+     "apps/gale-web/src/screens/resends/Resends.tsx:76",
      "apps/gale-web/src/screens/rxlog/rx.ts:151",
      "apps/gale-web/src/screens/settings/Book.tsx:312",
      "apps/gale-web/src/screens/settings/rows.ts:234",
@@ -96,8 +96,8 @@
      "apps/gale-web/src/screens/keys/Keys.tsx:175",
      "apps/gale-web/src/screens/keys/Keys.tsx:200",
      "apps/gale-web/src/screens/keys/acts.ts:49",
-     "apps/gale-web/src/screens/parity/Settings.tsx:104",
-     "apps/gale-web/src/screens/parity/Settings.tsx:122",
+     "apps/gale-web/src/screens/parity/Settings.tsx:105",
+     "apps/gale-web/src/screens/parity/Settings.tsx:123",
      "apps/gale-web/src/screens/radio/Calls.tsx:114",
      "apps/gale-web/src/screens/radio/Captures.tsx:253",
      "apps/gale-web/src/screens/radio/Health.tsx:137",
@@ -149,26 +149,26 @@
      "apps/gale-web/src/screens/rxlog/rx.ts:313",
      "apps/gale-web/src/screens/settings/Book.tsx:119",
      "apps/gale-web/src/screens/settings/Book.tsx:312",
-     "apps/gale-web/src/screens/settings/acts.ts:304",
-     "apps/gale-web/src/screens/settings/acts.ts:334",
-     "apps/gale-web/src/screens/settings/acts.ts:368",
-     "apps/gale-web/src/screens/settings/acts.ts:521",
-     "apps/gale-web/src/screens/settings/acts.ts:57",
-     "apps/gale-web/src/screens/settings/acts.ts:60",
-     "apps/gale-web/src/screens/settings/acts.ts:67",
+     "apps/gale-web/src/screens/settings/acts.ts:305",
+     "apps/gale-web/src/screens/settings/acts.ts:335",
+     "apps/gale-web/src/screens/settings/acts.ts:369",
+     "apps/gale-web/src/screens/settings/acts.ts:522",
+     "apps/gale-web/src/screens/settings/acts.ts:58",
+     "apps/gale-web/src/screens/settings/acts.ts:61",
+     "apps/gale-web/src/screens/settings/acts.ts:68",
      "apps/gale-web/src/screens/settings/rows.ts:234",
      "apps/gale-web/src/screens/settings/rows.ts:75",
      "apps/gale-web/src/screens/settings/rows.ts:76"
     ],
     "warning": [
-     "apps/gale-web/src/screens/settings/acts.ts:57"
+     "apps/gale-web/src/screens/settings/acts.ts:58"
     ],
     "why": [
      "apps/gale-web/src/confirm/controller.ts:718",
      "apps/gale-web/src/core/steps.ts:289",
      "apps/gale-web/src/core/steps.ts:291",
      "apps/gale-web/src/core/steps.ts:292",
-     "apps/gale-web/src/frame/parts.tsx:352",
+     "apps/gale-web/src/frame/parts.tsx:355",
      "apps/gale-web/src/frame/radio-state.ts:159",
      "apps/gale-web/src/frame/radio-state.ts:84",
      "apps/gale-web/src/screens/Station.tsx:100",
@@ -177,7 +177,7 @@
      "apps/gale-web/src/screens/keys/Keys.tsx:104",
      "apps/gale-web/src/screens/msg/direct.ts:166",
      "apps/gale-web/src/screens/parity/Details.tsx:62",
-     "apps/gale-web/src/screens/parity/Settings.tsx:104",
+     "apps/gale-web/src/screens/parity/Settings.tsx:105",
      "apps/gale-web/src/screens/radio/Health.tsx:137",
      "apps/gale-web/src/screens/radio/Health.tsx:49",
      "apps/gale-web/src/screens/radio/acts.ts:45",
@@ -191,7 +191,7 @@
     "BANDS": {
      "internal": 1,
      "operator": 16,
-     "standard": 0
+     "standard": 1
     },
     "BBS-GUARD": {
      "internal": 0,
@@ -326,7 +326,7 @@
     "MSG-OUTBOX": {
      "internal": 2,
      "operator": 16,
-     "standard": 6
+     "standard": 7
     },
     "MSG-PENDING": {
      "internal": 0,
@@ -366,7 +366,7 @@
     "RESENDS": {
      "internal": 4,
      "operator": 91,
-     "standard": 14
+     "standard": 18
     },
     "RX-LOG": {
      "internal": 7,
@@ -380,13 +380,13 @@
     },
     "SETTINGS": {
      "internal": 18,
-     "operator": 104,
-     "standard": 17
+     "operator": 105,
+     "standard": 21
     },
     "SHARED": {
      "internal": 100,
-     "operator": 783,
-     "standard": 65
+     "operator": 784,
+     "standard": 69
     },
     "STATION": {
      "internal": 4,
@@ -396,7 +396,7 @@
     "STATUS-STRIP": {
      "internal": 17,
      "operator": 33,
-     "standard": 23
+     "standard": 25
     },
     "STEPS": {
      "internal": 3,
@@ -887,13 +887,13 @@
      "layer": "both"
     }
    },
-   "source_digest": "6bd0e44d2cd1f809c42a8e716ed44235deb69de26961d8524e7eaeb903607a1a",
+   "source_digest": "f5916e767f0f5e854dd0b5a4256fd82f7c2112a15eed420153b16f204f3bd7e3",
    "standard_terms": [
     {
      "first_uses": [
       "apps/gale-web/src/confirm/controller.ts:977",
-      "apps/gale-web/src/screens/msg/Outbox.tsx:102",
       "apps/gale-web/src/screens/msg/Outbox.tsx:103",
+      "apps/gale-web/src/screens/msg/Outbox.tsx:104",
       "apps/gale-web/src/screens/msg/View.tsx:374",
       "apps/gale-web/src/screens/msg/View.tsx:382"
      ],
@@ -909,7 +909,7 @@
       "apps/gale-web/src/screens.ts:58",
       "apps/gale-web/src/screens/Compose.tsx:950",
       "apps/gale-web/src/screens/msg/Inbox.tsx:28",
-      "apps/gale-web/src/screens/msg/Outbox.tsx:85",
+      "apps/gale-web/src/screens/msg/Outbox.tsx:86",
       "apps/gale-web/src/screens/msg/Pending.tsx:22"
      ],
      "id": "dtg",
@@ -922,7 +922,7 @@
     {
      "first_uses": [
       "apps/gale-web/src/screens/msg/Inbox.tsx:29",
-      "apps/gale-web/src/screens/msg/Outbox.tsx:86",
+      "apps/gale-web/src/screens/msg/Outbox.tsx:87",
       "apps/gale-web/src/screens/msg/View.tsx:370",
       "apps/gale-web/src/screens/compose/keys.ts:35"
      ],
@@ -935,10 +935,10 @@
     },
     {
      "first_uses": [
+      "apps/gale-web/src/App.tsx:436",
       "apps/gale-web/src/confirm/gate.ts:55",
       "apps/gale-web/src/confirm/gate.ts:67",
       "apps/gale-web/src/core/services.ts:279",
-      "apps/gale-web/src/screens.ts:162",
       "apps/gale-web/src/screens.ts:162"
      ],
      "id": "emcon",
@@ -946,22 +946,22 @@
      "predecessor_context": "",
      "standard_basis": "ACP 167(I) Glossary of CE Terms, 'Emission Control (EMCON)', PDF p.102; not found in AM 6 Annexes B (and Sup 3), C, G, I, the Net Plan (SEP 2019 and 4 Jan 2021), the TTP 60 m or the Region 4 appendix (Annexes D and E not read)",
      "term": "EMCON",
-     "uses": 23
+     "uses": 34
     },
     {
      "first_uses": [
+      "apps/gale-web/src/App.tsx:436",
       "apps/gale-web/src/confirm/gate.ts:55",
       "apps/gale-web/src/confirm/gate.ts:67",
       "apps/gale-web/src/core/services.ts:279",
-      "apps/gale-web/src/screens.ts:162",
-      "apps/gale-web/src/frame/guards.ts:52"
+      "apps/gale-web/src/screens.ts:162"
      ],
      "id": "radio-silence",
      "note": "",
      "predecessor_context": "",
      "standard_basis": "ACP 167(I) Glossary of CE Terms, 'Radio Silence', PDF p.170; not found in the AM 6 documents listed under EMCON",
      "term": "radio silence",
-     "uses": 19
+     "uses": 33
     },
     {
      "first_uses": [
@@ -1071,8 +1071,8 @@
     },
     {
      "first_uses": [
-      "apps/gale-web/src/screens/msg/Outbox.tsx:28",
-      "apps/gale-web/src/screens/msg/Outbox.tsx:100",
+      "apps/gale-web/src/screens/msg/Outbox.tsx:29",
+      "apps/gale-web/src/screens/msg/Outbox.tsx:101",
       "apps/gale-web/src/screens/msg/View.tsx:397",
       "apps/gale-web/src/screens/msg/acts.ts:239",
       "apps/gale-web/src/screens/msg/keys.ts:53"
@@ -1112,7 +1112,7 @@
      "predecessor_context": "",
      "standard_basis": "AM 6 Net Plan (final, 4 Jan 2021), access control section, PDF p.5 (Free Net, Net Control Station, Directed Net, listen-before-transmit); ACP 131(F) Operating Signals, contents 'Circuit discipline and net control', PDF p.5",
      "term": "net / net control (NCS, Directed Net, Free Net)",
-     "uses": 63
+     "uses": 64
     },
     {
      "first_uses": [
@@ -1140,7 +1140,7 @@
     },
     {
      "first_uses": [
-      "apps/gale-web/src/screens/settings/acts.ts:131"
+      "apps/gale-web/src/screens/settings/acts.ts:132"
      ],
      "id": "exercise",
      "note": "The interface says TRAINING and 'practice'; the standards say exercise.",
@@ -1169,7 +1169,7 @@
       "apps/gale-web/src/screens.ts:159",
       "apps/gale-web/src/frame/guards.ts:52",
       "apps/gale-web/src/screens.ts:61",
-      "apps/gale-web/src/screens/settings/acts.ts:533"
+      "apps/gale-web/src/screens/settings/acts.ts:534"
      ],
      "id": "machine-mode",
      "note": "",
@@ -1195,7 +1195,7 @@
     },
     {
      "first_uses": [
-      "apps/gale-web/lang/en/new/frame.json:220",
+      "apps/gale-web/lang/en/new/frame.json:221",
       "apps/gale-web/sheets/new/frame.json:26",
       "apps/gale-web/src/screens/msg/Reports.tsx:26",
       "apps/gale-web/src/screens/msg/Reports.tsx:27",
@@ -1347,7 +1347,7 @@
      "word": "Idle"
     }
    ],
-   "strings": 3951
+   "strings": 3969
   }
  },
  "core_fields": {
@@ -1386,7 +1386,7 @@
    "apps/gale-web/src/screens/radio/acts.ts:45",
    "apps/gale-web/src/screens/radio/audio.ts:58",
    "apps/gale-web/src/screens/radio/radios.ts:122",
-   "apps/gale-web/src/screens/resends/Resends.tsx:74",
+   "apps/gale-web/src/screens/resends/Resends.tsx:76",
    "apps/gale-web/src/screens/rxlog/rx.ts:151",
    "apps/gale-web/src/screens/settings/Book.tsx:312",
    "apps/gale-web/src/screens/settings/rows.ts:234",
@@ -1446,8 +1446,8 @@
    "apps/gale-web/src/screens/keys/Keys.tsx:175",
    "apps/gale-web/src/screens/keys/Keys.tsx:200",
    "apps/gale-web/src/screens/keys/acts.ts:49",
-   "apps/gale-web/src/screens/parity/Settings.tsx:104",
-   "apps/gale-web/src/screens/parity/Settings.tsx:122",
+   "apps/gale-web/src/screens/parity/Settings.tsx:105",
+   "apps/gale-web/src/screens/parity/Settings.tsx:123",
    "apps/gale-web/src/screens/radio/Calls.tsx:114",
    "apps/gale-web/src/screens/radio/Captures.tsx:253",
    "apps/gale-web/src/screens/radio/Health.tsx:137",
@@ -1499,26 +1499,26 @@
    "apps/gale-web/src/screens/rxlog/rx.ts:313",
    "apps/gale-web/src/screens/settings/Book.tsx:119",
    "apps/gale-web/src/screens/settings/Book.tsx:312",
-   "apps/gale-web/src/screens/settings/acts.ts:304",
-   "apps/gale-web/src/screens/settings/acts.ts:334",
-   "apps/gale-web/src/screens/settings/acts.ts:368",
-   "apps/gale-web/src/screens/settings/acts.ts:521",
-   "apps/gale-web/src/screens/settings/acts.ts:57",
-   "apps/gale-web/src/screens/settings/acts.ts:60",
-   "apps/gale-web/src/screens/settings/acts.ts:67",
+   "apps/gale-web/src/screens/settings/acts.ts:305",
+   "apps/gale-web/src/screens/settings/acts.ts:335",
+   "apps/gale-web/src/screens/settings/acts.ts:369",
+   "apps/gale-web/src/screens/settings/acts.ts:522",
+   "apps/gale-web/src/screens/settings/acts.ts:58",
+   "apps/gale-web/src/screens/settings/acts.ts:61",
+   "apps/gale-web/src/screens/settings/acts.ts:68",
    "apps/gale-web/src/screens/settings/rows.ts:234",
    "apps/gale-web/src/screens/settings/rows.ts:75",
    "apps/gale-web/src/screens/settings/rows.ts:76"
   ],
   "warning": [
-   "apps/gale-web/src/screens/settings/acts.ts:57"
+   "apps/gale-web/src/screens/settings/acts.ts:58"
   ],
   "why": [
    "apps/gale-web/src/confirm/controller.ts:718",
    "apps/gale-web/src/core/steps.ts:289",
    "apps/gale-web/src/core/steps.ts:291",
    "apps/gale-web/src/core/steps.ts:292",
-   "apps/gale-web/src/frame/parts.tsx:352",
+   "apps/gale-web/src/frame/parts.tsx:355",
    "apps/gale-web/src/frame/radio-state.ts:159",
    "apps/gale-web/src/frame/radio-state.ts:84",
    "apps/gale-web/src/screens/Station.tsx:100",
@@ -1527,7 +1527,7 @@
    "apps/gale-web/src/screens/keys/Keys.tsx:104",
    "apps/gale-web/src/screens/msg/direct.ts:166",
    "apps/gale-web/src/screens/parity/Details.tsx:62",
-   "apps/gale-web/src/screens/parity/Settings.tsx:104",
+   "apps/gale-web/src/screens/parity/Settings.tsx:105",
    "apps/gale-web/src/screens/radio/Health.tsx:137",
    "apps/gale-web/src/screens/radio/Health.tsx:49",
    "apps/gale-web/src/screens/radio/acts.ts:45",
@@ -1730,7 +1730,7 @@
   },
   "SETTINGS": {
    "internal": 18,
-   "operator": 104,
+   "operator": 106,
    "standard": 17
   },
   "SHARED": {
@@ -1745,7 +1745,7 @@
   },
   "STATUS-STRIP": {
    "internal": 25,
-   "operator": 25,
+   "operator": 27,
    "standard": 23
   },
   "STEPS": {
@@ -2241,13 +2241,13 @@
    "layer": "both"
   }
  },
- "source_digest": "6bd0e44d2cd1f809c42a8e716ed44235deb69de26961d8524e7eaeb903607a1a",
+ "source_digest": "f5916e767f0f5e854dd0b5a4256fd82f7c2112a15eed420153b16f204f3bd7e3",
  "standard_terms": [
   {
    "first_uses": [
     "apps/gale-web/src/confirm/controller.ts:977",
-    "apps/gale-web/src/screens/msg/Outbox.tsx:102",
     "apps/gale-web/src/screens/msg/Outbox.tsx:103",
+    "apps/gale-web/src/screens/msg/Outbox.tsx:104",
     "apps/gale-web/src/screens/msg/View.tsx:374",
     "apps/gale-web/src/screens/msg/View.tsx:382"
    ],
@@ -2263,7 +2263,7 @@
     "apps/gale-web/src/screens.ts:58",
     "apps/gale-web/src/screens/Compose.tsx:950",
     "apps/gale-web/src/screens/msg/Inbox.tsx:28",
-    "apps/gale-web/src/screens/msg/Outbox.tsx:85",
+    "apps/gale-web/src/screens/msg/Outbox.tsx:86",
     "apps/gale-web/src/screens/msg/Pending.tsx:22"
    ],
    "id": "dtg",
@@ -2276,7 +2276,7 @@
   {
    "first_uses": [
     "apps/gale-web/src/screens/msg/Inbox.tsx:29",
-    "apps/gale-web/src/screens/msg/Outbox.tsx:86",
+    "apps/gale-web/src/screens/msg/Outbox.tsx:87",
     "apps/gale-web/src/screens/msg/View.tsx:370",
     "apps/gale-web/src/screens/compose/keys.ts:35"
    ],
@@ -2307,8 +2307,8 @@
     "apps/gale-web/src/core/services.ts:279",
     "apps/gale-web/src/screens.ts:162",
     "apps/gale-web/src/frame/guards.ts:52",
-    "apps/gale-web/src/screens/resends/Resends.tsx:35",
-    "apps/gale-web/src/screens/resends/Resends.tsx:35"
+    "apps/gale-web/src/screens/resends/Resends.tsx:37",
+    "apps/gale-web/src/screens/resends/Resends.tsx:37"
    ],
    "id": "radio-silence",
    "note": "",
@@ -2425,8 +2425,8 @@
   },
   {
    "first_uses": [
-    "apps/gale-web/src/screens/msg/Outbox.tsx:28",
-    "apps/gale-web/src/screens/msg/Outbox.tsx:100",
+    "apps/gale-web/src/screens/msg/Outbox.tsx:29",
+    "apps/gale-web/src/screens/msg/Outbox.tsx:101",
     "apps/gale-web/src/screens/msg/View.tsx:397",
     "apps/gale-web/src/screens/msg/acts.ts:239",
     "apps/gale-web/src/screens/msg/keys.ts:53"
@@ -2494,7 +2494,7 @@
   },
   {
    "first_uses": [
-    "apps/gale-web/src/screens/settings/acts.ts:131"
+    "apps/gale-web/src/screens/settings/acts.ts:132"
    ],
    "id": "exercise",
    "note": "The interface says TRAINING and 'practice'; the standards say exercise.",
@@ -2701,5 +2701,5 @@
    "word": "Idle"
   }
  ],
- "strings": 3924
+ "strings": 3928
 }

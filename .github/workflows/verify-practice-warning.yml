@@ -84,6 +84,7 @@ jobs:
           echo "===== unit tests on the base"
           npx vitest run src/screens/settings/practice-emcon.test.tsx scripts/guide-page.test.mjs --reporter=verbose || true
           echo "===== end-to-end on the base"
+          rm src/screens/settings/practice-emcon.test.tsx src/sheet.test.ts && git checkout -q -- src/sheet.test.ts
           npx playwright test e2e/emcon.spec.ts || true
       - name: screens outside practice, base against head (words)
         if: always()

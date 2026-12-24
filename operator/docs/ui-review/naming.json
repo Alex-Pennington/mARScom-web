@@ -2,8 +2,8 @@
  "by_profile": {
   "new": {
    "counts": {
-    "files": 155,
-    "operator_strings": 6914
+    "files": 156,
+    "operator_strings": 6942
    },
    "features": [
     {
@@ -320,6 +320,57 @@
      "tier": "B"
     },
     {
+     "basis": "One control: core call `emcon` (core/api.ts:256), SETTINGS e, status strip st-emcon.",
+     "feature": "Radio silence / EMCON",
+     "flagged": true,
+     "id": "radio-silence",
+     "names": [
+      {
+       "count": 50,
+       "name": "radio silence",
+       "surfaces": [
+        "F-key help",
+        "body text",
+        "help line",
+        "status strip / frame"
+       ]
+      },
+      {
+       "count": 9,
+       "name": "EMCON alone",
+       "surfaces": [
+        "F-key bar",
+        "action bar",
+        "body text",
+        "status strip / frame"
+       ]
+      },
+      {
+       "count": 2,
+       "name": "silence (bare)",
+       "surfaces": [
+        "body text"
+       ]
+      }
+     ],
+     "navigation_names": [
+      "EMCON alone"
+     ],
+     "ruling": "Converge on the one fixed pairing the UI already uses most, \"Radio silence (EMCON)\", at every place; both terms are standard.",
+     "same_screen": {
+      "RESENDS": [
+       "EMCON alone",
+       "radio silence"
+      ],
+      "SETTINGS": [
+       "radio silence",
+       "silence (bare)"
+      ]
+     },
+     "standard": "ACP 167(I) pdf p170 defines Radio Silence and pdf p102 defines Emission Control (EMCON) as two terms; MIL-STD-188-141B pdf p329 (AMD table) names the state \"Commencing EMCON\". The standards name both; none makes one a synonym of the other.",
+     "tier": "B"
+    },
+    {
      "basis": "One screen: RESENDS (screens.ts:65), e.",
      "feature": "Parts asked for again",
      "flagged": true,
@@ -374,7 +425,7 @@
      "id": "training",
      "names": [
       {
-       "count": 76,
+       "count": 93,
        "name": "Practice traffic / practice store",
        "surfaces": [
         "action bar",
@@ -574,46 +625,6 @@
       ]
      },
      "standard": "ACP 127(G) pdf p27 (PRECEDENCE: ROUTINE, PRIORITY, IMMEDIATE, FLASH with prosign letters; para 150b: FLASH Z, IMMEDIATE O, PRIORITY P, ROUTINE R) and Annex B, format line 5 \"Precedence; Date-Time Group\"; ACP 121(I) pdf p37-39; ACP 167(I) pdf p160 defines Precedence; AM 6 Net Plan Annex I (Text Message Formats and Reports, SEP 2019, Distribution A) pdf p21; locator only (FOUO): AM 6 Net Plan Annex J (Message Procedures, MAR2016) pdf p6. No standard uses \"urgency\" for it.",
-     "tier": "B"
-    },
-    {
-     "basis": "One control: core call `emcon` (core/api.ts:256), SETTINGS e, status strip st-emcon.",
-     "feature": "Radio silence / EMCON",
-     "flagged": true,
-     "id": "radio-silence",
-     "names": [
-      {
-       "count": 35,
-       "name": "radio silence",
-       "surfaces": [
-        "F-key help",
-        "body text",
-        "help line",
-        "status strip / frame"
-       ]
-      },
-      {
-       "count": 8,
-       "name": "EMCON alone",
-       "surfaces": [
-        "F-key bar",
-        "action bar",
-        "body text",
-        "status strip / frame"
-       ]
-      }
-     ],
-     "navigation_names": [
-      "EMCON alone"
-     ],
-     "ruling": "Converge on the one fixed pairing the UI already uses most, \"Radio silence (EMCON)\", at every place; both terms are standard.",
-     "same_screen": {
-      "RESENDS": [
-       "EMCON alone",
-       "radio silence"
-      ]
-     },
-     "standard": "ACP 167(I) pdf p170 defines Radio Silence and pdf p102 defines Emission Control (EMCON) as two terms; MIL-STD-188-141B pdf p329 (AMD table) names the state \"Commencing EMCON\". The standards name both; none makes one a synonym of the other.",
      "tier": "B"
     },
     {
@@ -853,7 +864,7 @@
      "found": "What happened (EVENTS)",
      "found_at": "apps/gale-web/src/screens/msg/View.tsx:37",
      "kind": "cross-reference names a screen with a term that is not its own",
-     "menu_at": "apps/gale-web/lang/en/new/frame.json:390",
+     "menu_at": "apps/gale-web/lang/en/new/frame.json:391",
      "menu_label": "What happened (ACTIVITY)",
      "screen": "MSG-ACTIVITY"
     },
@@ -861,7 +872,7 @@
      "found": "~ (~)",
      "found_at": "apps/gale-web/src/screens/forms/FormEdit.tsx:195",
      "kind": "heading differs from menu/title-bar label",
-     "menu_at": "apps/gale-web/lang/en/new/frame.json:374",
+     "menu_at": "apps/gale-web/lang/en/new/frame.json:375",
      "menu_label": "Fill in a form (FORM)",
      "screen": "FORM-EDIT"
     },
@@ -869,7 +880,7 @@
      "found": "Start|Start",
      "found_at": "apps/gale-web/src/screens/Main.tsx:266",
      "kind": "heading differs from menu/title-bar label",
-     "menu_at": "apps/gale-web/lang/en/new/frame.json:386",
+     "menu_at": "apps/gale-web/lang/en/new/frame.json:387",
      "menu_label": "Start (MAIN)",
      "screen": "MAIN"
     },
@@ -877,7 +888,7 @@
      "found": "{m ? inbound ? `From $~: $~` : `To $~: $~` : `Message $~`}",
      "found_at": "apps/gale-web/src/screens/msg/View.tsx:356",
      "kind": "heading differs from menu/title-bar label",
-     "menu_at": "apps/gale-web/lang/en/new/frame.json:404",
+     "menu_at": "apps/gale-web/lang/en/new/frame.json:405",
      "menu_label": "Read a message (MSG-VIEW)",
      "screen": "MSG-VIEW"
     },
@@ -885,7 +896,7 @@
      "found": "* NO DATA",
      "found_at": "apps/gale-web/src/screens/parity/NoData.tsx:30",
      "kind": "heading differs from menu/title-bar label",
-     "menu_at": "apps/gale-web/lang/en/new/frame.json:408",
+     "menu_at": "apps/gale-web/lang/en/new/frame.json:409",
      "menu_label": "No data (NO DATA)",
      "screen": "NO-DATA"
     },
@@ -893,7 +904,7 @@
      "found": "Guide: ~",
      "found_at": "apps/gale-web/src/screens/guide/Guide.tsx:388",
      "kind": "heading differs from menu/title-bar label",
-     "menu_at": "apps/gale-web/lang/en/new/frame.json:430",
+     "menu_at": "apps/gale-web/lang/en/new/frame.json:431",
      "menu_label": "Guide (GUIDE)",
      "screen": "guide"
     }
@@ -924,8 +935,8 @@
   }
  },
  "counts": {
-  "files": 155,
-  "operator_strings": 6914
+  "files": 156,
+  "operator_strings": 6927
  },
  "features": [
   {
@@ -1072,7 +1083,7 @@
      ]
     },
     {
-     "count": 20,
+     "count": 21,
      "name": "OUTBOX/Outbox",
      "surfaces": [
       "body text"
@@ -1114,6 +1125,7 @@
     ],
     "MSG-OUTBOX": [
      "Messages waiting to go",
+     "OUTBOX/Outbox",
      "Waiting to send (OUTBOX)"
     ],
     "RESENDS": [
@@ -1433,7 +1445,7 @@
    "id": "training",
    "names": [
     {
-     "count": 76,
+     "count": 79,
      "name": "Practice traffic / practice store",
      "surfaces": [
       "action bar",
@@ -1645,7 +1657,7 @@
    "id": "radio-silence",
    "names": [
     {
-     "count": 28,
+     "count": 29,
      "name": "radio silence",
      "surfaces": [
       "F-key help",
@@ -1655,7 +1667,7 @@
      ]
     },
     {
-     "count": 15,
+     "count": 16,
      "name": "EMCON alone",
      "surfaces": [
       "F-key bar",

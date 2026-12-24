@@ -67,10 +67,10 @@
         ],
         "ui_asks_all": [],
         "ui_settings_list_calls": [
-          "apps/gale-web/src/App.tsx:214",
+          "apps/gale-web/src/App.tsx:238",
           "apps/gale-web/src/confirm/other-names.ts:79",
           "apps/gale-web/src/screens/radio/engineering.ts:33",
-          "apps/gale-web/src/screens/settings/acts.ts:28",
+          "apps/gale-web/src/screens/settings/acts.ts:29",
           "apps/gale-web/src/screens/settings/parts.tsx:17"
         ]
       },
@@ -78,11 +78,12 @@
       "lost_anchors": [],
       "rows": {
         "by_severity": {
+          "high": 1,
           "info": 58,
           "low": 36,
           "medium": 19
         },
-        "total": 113
+        "total": 114
       },
       "rules": [
         {
@@ -121,7 +122,7 @@
           "why": "a control look-alike with no action"
         }
       ],
-      "source_digest": "0a2b2d56ae8648ad",
+      "source_digest": "7cd2368140356bc6",
       "standards": {
         "141B-C526": {
           "doc": "MIL-STD-188-141B",
@@ -324,10 +325,10 @@
     ],
     "ui_asks_all": [],
     "ui_settings_list_calls": [
-      "apps/gale-web/src/App.tsx:214",
+      "apps/gale-web/src/App.tsx:238",
       "apps/gale-web/src/confirm/other-names.ts:79",
       "apps/gale-web/src/screens/radio/engineering.ts:33",
-      "apps/gale-web/src/screens/settings/acts.ts:28",
+      "apps/gale-web/src/screens/settings/acts.ts:29",
       "apps/gale-web/src/screens/settings/parts.tsx:17"
     ]
   },
@@ -383,7 +384,7 @@
       "why": "a control look-alike with no action"
     }
   ],
-  "source_digest": "0a2b2d56ae8648ad",
+  "source_digest": "7cd2368140356bc6",
   "standards": {
     "141B-C526": {
       "doc": "MIL-STD-188-141B",
