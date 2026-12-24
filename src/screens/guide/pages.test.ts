@@ -38,27 +38,28 @@ describe('the core\'s own guide pages (src/core/core-guide, a copy of the core\'
     station.settings.op.op['screen-profile'] = 'new:ste';
     const source = readFileSync('src/core/core-guide/ste/MAIN.page', 'utf8');
     const body = source.split('BEGIN_TEXT\n')[1].split('\nEND')[0];
-    expect(station.handle({ cmd: 'guide_help', screen: 'MAIN' }).page).toMatchObject({
-      language: 'ste', fallback: false, stale: false, text: body,
+    expect(station.handle({ cmd: 'guide_help', screen: 'MAIN' })).toMatchObject({
+      language: 'ste', fallback: false, stale: false, page: { text: body },
     });
     const list = station.handle({ cmd: 'guide_list' }).pages as { id: string; language: string }[];
     expect(list.filter(p => p.language === 'ste').map(p => p.id)).toEqual(core);
-    expect(station.handle({ cmd: 'guide_start' }).page).toMatchObject({ language: 'ste' });
-    expect(station.handle({ cmd: 'guide_get', id: 'MAIN', language: 'en' }).page).toMatchObject({ language: 'en' });
+    expect(station.handle({ cmd: 'guide_start' })).toMatchObject({ language: 'ste' });
+    expect(station.handle({ cmd: 'guide_get', id: 'MAIN', language: 'en' })).toMatchObject({ language: 'en', fallback: false, stale: false });
+    expect(station.handle({ cmd: 'guide_get', id: 'MAIN', language: 'fr' })).toMatchObject({ ok: false });
   });
 
   it('marks missing translations and stale translations on edited English pages', () => {
     const row = { ...ctx, screenProfile: 'new:ste' };
     const request = { cmd: 'guide_help', screen: 'MAIN' };
-    const english = new StubGuide().handle(request, ctx).page as object;
-    expect(new StubGuide({}).handle(request, row).page).toEqual({
-      ...english, language: 'en', fallback: true, stale: false,
+    const english = new StubGuide().handle(request, ctx).page;
+    expect(new StubGuide({}).handle(request, row)).toMatchObject({
+      language: 'en', fallback: true, stale: false, page: english,
     });
     const guide = new StubGuide();
     const text = CORE_PAGES['./core-guide/MAIN.page'].replace(/^TITLE .+$/m, 'TITLE Changed');
     expect(guide.handle({ cmd: 'guide_page_put', text }, row).result).toBe('replaced');
-    expect(guide.handle(request, row).page).toMatchObject({
-      language: 'en', fallback: true, stale: true, title: 'Changed',
+    expect(guide.handle(request, row)).toMatchObject({
+      language: 'en', fallback: true, stale: true, page: { title: 'Changed' },
     });
   });
 

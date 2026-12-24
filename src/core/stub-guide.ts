@@ -118,7 +118,7 @@ export class StubGuide {
 
   // Match Library::select_ste. Edits are English and invalidate the bundled translation.
   private localize(p: Page, ste: boolean) {
-    if (!ste) return { p, flags: { language: 'en' } };
+    if (!ste) return { p, flags: { language: 'en', fallback: false, stale: false } };
     const fallback = (stale: boolean) => ({ p, flags: { language: 'en', fallback: true, stale } });
     const source = this.translations[`./core-guide/ste/${p.id}.page`];
     if (!source || !p.written) return fallback(false);
@@ -180,11 +180,16 @@ export class StubGuide {
   handle(req: CoreRequest, c: GuideCtx): CoreReply {
     const s = (k: string) => (req[k] === undefined ? '' : String(req[k]));
     const t = c.training;
-    const language = req.language === undefined ? s('lang') : s('language');
-    const ste = language ? language.toLowerCase() === 'ste' : c.screenProfile === 'new:ste';
-    const render = (page: Page, origin: string) => {
+    // v1/guide.md: the request's language, else the row's; guide_page_* stay English.
+    const wanted = req.language;
+    if (wanted !== undefined && wanted !== 'en' && wanted !== 'ste' && /^guide_(list|get|help|start)$/.test(String(req.cmd))) {
+      return { ok: false, error: 'language must be en or ste' };
+    }
+    const ste = wanted === undefined ? c.screenProfile === 'new:ste' : wanted === 'ste';
+    // The three members are the reply's own and describe `page`.
+    const served = (page: Page, origin: string) => {
       const { p, flags } = this.localize(page, ste);
-      return { ...flags, ...write(p, origin, t) };
+      return { ...flags, page: write(p, origin, t) };
     };
     switch (req.cmd) {
       case 'guide_list': {
@@ -212,12 +217,12 @@ export class StubGuide {
         }
         if (!e) {
           const main = this.find('MAIN')!;
-          return { ok: true, found: false, asked, training: t, page: render(main.p, 'built in') };
+          return { ok: true, found: false, asked, training: t, ...served(main.p, 'built in') };
         }
-        const out: CoreReply = { ok: true, found: true, asked, training: t, page: render(e.p, e.origin) };
+        const out: CoreReply = { ok: true, found: true, asked, training: t, ...served(e.p, e.origin) };
         if (req.cmd === 'guide_help' && s('type')) {
           const ty = this.find(`TYPE-${s('type')}`);
-          if (ty) out.type = render(ty.p, 'built in');
+          if (ty) out.type = write(this.localize(ty.p, ste).p, 'built in', t);
         }
         return out;
       }
@@ -228,7 +233,7 @@ export class StubGuide {
         return {
           ok: true, training: t, done: steps.filter((x) => x.done).length, of: steps.length, steps,
           ...(next ? { next: next.id, next_title: next.title, next_screen: next.screen } : { next: '', next_title: 'Every step is done' }),
-          page: render(start.p, start.origin),
+          ...served(start.p, start.origin),
         };
       }
       case 'guide_page_get': {
