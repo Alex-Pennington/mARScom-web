@@ -10,13 +10,13 @@
 // Nothing here reaches a radio: the pair is wired back to back inside one process, and training's
 // practice station has no radio at all.
 import { expect, test, type Page } from '@playwright/test';
-import { API, line, open, sameConnection, yes } from './core';
+import { API, act, actionId, expectGuide, fkey, inState, line, literal, open, pattern, sameConnection, screenKey, words, wordsLike, yes } from './core';
 
 test.skip(process.env.GALE_REAL_MODE === 'fresh', 'runs against a loopback pair, not a fresh core');
 
 const help = (page: Page) => page.getByTestId('help-line');
 const pageShown = (page: Page) => page.getByTestId('guide-page');
-const linesOf = (r: Record<string, unknown>, k = 'page') => ((r[k] as { lines: string[] }).lines).join('\n');
+const saveHead = (): RegExp => new RegExp(literal(words('bbs-acts.save-head')));
 
 test.beforeAll(async () => {
   await line(API, { cmd: 'training', on: 'N' });
@@ -30,21 +30,21 @@ test.afterAll(async () => {
 
 test('GUIDE on the real core: each page is the core\'s lines for the screen id; type, walkthrough, contents, next step', async ({ page }) => {
   await open(page);
-  await page.keyboard.press('m');
-  await page.keyboard.press('?');
+  await page.keyboard.press(screenKey('MSG-INBOX'));
+  await page.keyboard.press(act('placeholder', 'guide'));
   await expect(pageShown(page)).toHaveAttribute('data-page', 'MSG-INBOX');
   const inbox = await line(API, { cmd: 'guide_help', screen: 'MSG-INBOX' });
-  expect(await pageShown(page).textContent()).toBe(linesOf(inbox));
+  await expectGuide(page, inbox.page);
   // The next step, as the core's walkthrough has it.
   const start = await line(API, { cmd: 'guide_start' });
   expect(start.of).toBe(7);
-  await expect(page.getByTestId('guide-next')).toHaveText(`Next step: ${String(start.next_title)} (${String(start.next_screen)}). n goes there.`);
+  await expect(page.getByTestId('guide-next')).toHaveText(`${words('guide-next.label')}${String(start.next_title)}${words('guide-next.screen', { screen: String(start.next_screen) })}${words('guide-next.n')}${words('guide-next.goes')}`);
   // The walkthrough: seven steps, ticked as the core ticks them.
   await page.getByTestId('guide-topic-start').click();
   for (const s of start.steps as { id: string; n: number; done: boolean }[]) {
-    await expect(page.getByTestId(`guide-step-${s.id}`)).toContainText(`${s.done ? '[x]' : '[ ]'}${s.n}`);
+    await expect(page.getByTestId(`guide-step-${s.id}`)).toContainText(`${words(s.done ? 'guide-steps.done' : 'guide-steps.open')}${s.n}`);
   }
-  expect(await pageShown(page).textContent()).toBe(linesOf(start));
+  await expectGuide(page, start.page);
   // Every page by id: forms and message types among them.
   const list = await line(API, { cmd: 'guide_list' });
   await page.getByTestId('guide-topic-contents').click();
@@ -53,51 +53,51 @@ test('GUIDE on the real core: each page is the core\'s lines for the screen id; 
   await expect(page.getByTestId('guide-entry-TYPE-GENADMIN_SIMPLE')).toBeVisible();
   await page.getByTestId('guide-entry-FORM-SETUP').dblclick();
   await expect(pageShown(page)).toHaveAttribute('data-page', 'FORM-SETUP');
-  expect(await pageShown(page).textContent()).toBe(linesOf(await line(API, { cmd: 'guide_get', id: 'FORM-SETUP' })));
+  await expectGuide(page, (await line(API, { cmd: 'guide_get', id: 'FORM-SETUP' })).page);
   // The station now has a dedicated guide page.
-  await page.keyboard.press('Escape');
-  await page.keyboard.press('Escape');
-  await page.keyboard.press('q');
-  await page.keyboard.press('i');
-  await page.keyboard.press('?');
-  expect(await pageShown(page).textContent()).toBe(linesOf(await line(API, { cmd: 'guide_help', screen: 'STATION' })));
+  await page.keyboard.press(act('guide', 'back'));
+  await page.keyboard.press(act('guide', 'back'));
+  await page.keyboard.press(act('bar-end', 'main'));
+  await page.keyboard.press(screenKey('STATION'));
+  await page.keyboard.press(act('placeholder', 'guide'));
+  await expectGuide(page, (await line(API, { cmd: 'guide_help', screen: 'STATION' })).page);
   // Compose: the message type's page.
-  await page.keyboard.press('Escape');
-  await page.keyboard.press('F2');
-  await page.keyboard.press('F1');
+  await page.keyboard.press(act('guide', 'back'));
+  await page.keyboard.press(fkey('compose'));
+  await page.keyboard.press(fkey('guide'));
   await page.getByTestId('guide-topic-type').click();
   await expect(pageShown(page)).toHaveAttribute('data-page', 'TYPE-GENADMIN_SIMPLE');
   const typed = await line(API, { cmd: 'guide_help', screen: 'MSG-COMPOSE', type: 'GENADMIN_SIMPLE' });
-  expect(await pageShown(page).textContent()).toBe(linesOf(typed, 'type'));
+  await expectGuide(page, typed.type);
 });
 
 test('GUIDE on the real core: a page edited from the Station layer after a y, and put back after a y', async ({ page }) => {
   await open(page);
-  await page.keyboard.press('m');
-  await page.keyboard.press('?');
+  await page.keyboard.press(screenKey('MSG-INBOX'));
+  await page.keyboard.press(act('placeholder', 'guide'));
   await expect(pageShown(page)).toHaveAttribute('data-page', 'MSG-INBOX');
-  await expect(page.getByTestId('action-E')).toHaveCount(0);
-  await page.keyboard.press('Escape');
-  await page.keyboard.press('F8');
-  await page.keyboard.press('?');
+  await expect(page.getByTestId(actionId('guide', 'edit'))).toHaveCount(0);
+  await page.keyboard.press(act('guide', 'back'));
+  await page.keyboard.press(fkey('layer-station'));
+  await page.keyboard.press(act('placeholder', 'guide'));
   // E is offered once the page is read and is one a box may edit.
   await expect(pageShown(page)).toHaveAttribute('data-page', 'MSG-INBOX');
-  await expect(page.getByTestId('action-E')).toBeVisible();
-  await page.keyboard.press('E');
+  await expect(page.getByTestId(actionId('guide', 'edit'))).toBeVisible();
+  await page.keyboard.press(act('guide', 'edit'));
   const box = page.getByTestId('guide-editor-text');
   await expect(box).toBeFocused();
   const text = await box.inputValue();
   expect(text).toMatch(/^PAGE MSG-INBOX\n/m);
   await box.fill(text.replace(/^TITLE .*$/m, 'TITLE In Box, practice edit'));
-  await page.keyboard.press('Control+Enter');
-  await yes(page, /Change guide page MSG-INBOX.*Change it\?/);
-  await expect(help(page)).toHaveText('page MSG-INBOX: replaced');
+  await page.keyboard.press(act('guide', 'save-page'));
+  await yes(page, new RegExp(`${literal(words('guide-acts.put-title', { want: 'MSG-INBOX' }))}.*${literal(words('guide-acts.put-question'))}`));
+  await expect(help(page)).toHaveText(words('guide-acts.put-done', { id: 'MSG-INBOX', result: 'replaced' }));
   const got = await line(API, { cmd: 'guide_page_get', id: 'MSG-INBOX' });
   expect(got.origin).toBe('edited here');
   await expect(pageShown(page)).toContainText('In Box, practice edit');
-  await page.keyboard.press('R');
-  await yes(page, /Put back guide page MSG-INBOX.*Put it back\?/);
-  await expect(help(page)).toHaveText('page MSG-INBOX: put back as built');
+  await page.keyboard.press(act('guide', 'put-back'));
+  await yes(page, new RegExp(`${literal(words('guide-acts.reset-title', { want: 'MSG-INBOX' }))}.*${literal(words('guide-acts.reset-question'))}`));
+  await expect(help(page)).toHaveText(words('guide-acts.reset-done', { want: 'MSG-INBOX' }));
   expect((await line(API, { cmd: 'guide_page_get', id: 'MSG-INBOX' })).origin).toBe('built in');
   await expect(pageShown(page)).not.toContainText('practice edit');
 });
@@ -107,26 +107,26 @@ test('TRAINING on the real core: the practice store on every screen, nothing sen
   const real0 = await line(API, { cmd: 'status' });
   const bbs0 = await line(API, { cmd: 'bbs_get' });
   await open(page);
-  await page.keyboard.press('m');
+  await page.keyboard.press(screenKey('MSG-INBOX'));
   const own = await line(API, { cmd: 'list', dir: 'in', limit: '1' });
   expect(own.ok).toBe(true);
   const ownFirst = (own.messages as { id: string }[])[0]?.id;
   if (ownFirst) await expect(page.getByTestId('inbox-row-0')).toHaveAttribute('data-id', ownFirst);
   // Entered from the Station layer only, after a y.
-  await page.keyboard.press('q');
-  await page.keyboard.press('t');
-  await expect(help(page)).toContainText('under Station setup: press F8 first');
-  await page.keyboard.press('F8');
-  await page.keyboard.press('t');
+  await page.keyboard.press(act('bar-end', 'main'));
+  await page.keyboard.press(screenKey('TRAINING'));
+  await expect(help(page)).toContainText(wordsLike('note.station-only'));
+  await page.keyboard.press(fkey('layer-station'));
+  await page.keyboard.press(screenKey('TRAINING'));
   await expect(page.getByTestId('screen-id')).toHaveText('TRAINING');
-  await expect(page.getByTestId('training-on')).toContainText('OFF');
-  await page.keyboard.press('t');
-  await yes(page, /Enter Practice traffic/);
-  await expect(help(page)).toHaveText(/^Practice traffic on: \d+ sample messages in the practice store; nothing is sent$/, { timeout: 30_000 });
-  await expect(page.getByTestId('training')).toHaveText('TRAINING');
+  await expect(page.getByTestId('training-on')).toContainText(words('training-on.off').split(':')[0]);
+  await page.keyboard.press(act('training', 'enter'));
+  await yes(page, words('training-ask.on.ask'));
+  await expect(help(page)).toHaveText(new RegExp(`^${pattern('training-ask.done-on', { n: /\d+/ }).source}$`), { timeout: 30_000 });
+  await expect(page.getByTestId('training')).toHaveText(words('training'));
   expect((await line(API, { cmd: 'training_status' })).on).toBe(true);
   // The in box reads the practice store: the core's practice list, row for row.
-  await page.keyboard.press('F3');
+  await page.keyboard.press(fkey('inbox'));
   const practice = await line(API, { cmd: 'list', dir: 'in', limit: '5' });
   expect(practice.training).toBe(true);
   await expect(page.getByTestId('inbox-row-0')).toHaveAttribute('data-id', String((practice.messages as { id: string }[])[0].id));
@@ -136,7 +136,7 @@ test('TRAINING on the real core: the practice store on every screen, nothing sen
   expect((await line(API, { cmd: 'book_put', name: 'AAM492', kind: 'station', call: 'AAM492', service: 'mars', expect_store: 'training' }))).toMatchObject({ ok: true });
   // Nothing is sent: the send is refused before any question, in the practice store and the real one.
   const outBefore = ((await line(API, { cmd: 'list', dir: 'out', limit: '200' })).messages as unknown[]).length;
-  await page.keyboard.press('F2');
+  await page.keyboard.press(fkey('compose'));
   await expect(page.getByTestId('f-to_station')).toBeFocused();
   await page.keyboard.type('AAM492');
   await page.keyboard.press('Tab');
@@ -146,49 +146,49 @@ test('TRAINING on the real core: the practice store on every screen, nothing sen
   // The form first: sent before compose_form answers, the request has no address fields and the
   // check refuses it before the training gate is reached.
   await expect(page.getByTestId('shown-prec')).toBeAttached();
-  await page.keyboard.press('Control+Enter');
-  await expect(help(page)).toContainText('Practice traffic is on');
+  await page.keyboard.press(act('compose', 'send'));
+  await expect(help(page)).toContainText(words('gate.training-refused'));
   await expect(page.getByTestId('confirm')).toHaveCount(0);
   expect(((await line(API, { cmd: 'list', dir: 'out', limit: '200' })).messages as unknown[]).length).toBe(outBefore);
   const st = await line(API, { cmd: 'training_status' });
   expect((st.real as { queued: number }).queued).toBe(real0.queued);
   // A BBS change lands in the practice store, and the result line says so.
   // Still in the Station layer (training was entered there): to the start screen, then b.
-  await page.keyboard.press('Escape');
-  await page.keyboard.press('q');
-  await expect(page.getByTestId('layer')).toHaveText('Station setup');
-  await page.keyboard.press('b');
+  await page.keyboard.press(act('compose', 'back'));
+  await page.keyboard.press(act('bar-end', 'main'));
+  await expect(page.getByTestId('layer')).toHaveText(words('layer.station'));
+  await page.keyboard.press(screenKey('BBS-SETUP'));
   await expect(page.getByTestId('screen-id')).toHaveText('BBS-SETUP');
   await expect(page.getByTestId('training')).toBeVisible();
   const pDays = Number((await line(API, { cmd: 'bbs_get' })).purge_days);
   const days = pDays === 41 ? 42 : 41;
   await page.getByTestId('bbs-row-purge_days').click();
-  await page.keyboard.press('Enter');
+  await page.keyboard.press(act('bbs-setup', 'change'));
   await page.getByTestId('f-bbs-value').fill(String(days));
   await page.getByTestId('f-bbs-value').press('Enter');
-  await page.keyboard.press('s');
-  await yes(page, /Save these machine mode settings, and only these:/);
-  await expect(help(page)).toHaveText('machine mode settings saved (practice store)');
+  await page.keyboard.press(act('bbs-setup', 'save'));
+  await yes(page, saveHead());
+  await expect(help(page)).toHaveText(words('bbs-acts.save-done', { practice: words('bbs-practice') }));
   expect((await line(API, { cmd: 'bbs_get' })).purge_days).toBe(days);
   // Start the practice over: a y, and the practice store is new.
-  await page.keyboard.press('Escape');
-  await page.keyboard.press('q');
-  await page.getByRole('button', { name: 't Practice traffic (TRAINING)', exact: true }).click();
+  await page.keyboard.press(act('bbs-setup', 'back'));
+  await page.keyboard.press(act('bar-end', 'main'));
+  await page.getByTestId('rail-TRAINING').click();
   await expect(page.getByTestId('screen-id')).toHaveText('TRAINING');
-  await page.keyboard.press('R');
-  await yes(page, /Start the practice over\?/);
-  await expect(help(page)).toHaveText(/^practice started over: \d+ sample messages in the practice store; nothing is sent$/, { timeout: 30_000 });
+  await page.keyboard.press(act('training', 'again'));
+  await yes(page, words('training-reload.ask'));
+  await expect(help(page)).toHaveText(new RegExp(`^${pattern('training-reload.done', { n: /\d+/, on: '' }).source}$`), { timeout: 30_000 });
   await expect(page.getByTestId('training')).toBeVisible();
   // Leave training after a y: the station's own store, untouched.
-  await page.getByTestId('action-t').click();
-  await yes(page, /Leave Practice traffic\?/);
-  await expect(help(page)).toHaveText("Practice traffic off: the station's own store");
+  await page.getByTestId(actionId('training', 'leave')).click();
+  await yes(page, words('training-ask.off.ask'));
+  await expect(help(page)).toHaveText(words('training-ask.done-off'));
   await expect(page.getByTestId('training')).toHaveCount(0);
   expect((await line(API, { cmd: 'training_status' })).on).toBe(false);
   const bbs1 = await line(API, { cmd: 'bbs_get' });
   expect(bbs1.training).toBeUndefined();
   expect(bbs1.purge_days).toBe(bbs0.purge_days);
-  await page.keyboard.press('F3');
+  await page.keyboard.press(fkey('inbox'));
   if (ownFirst) await expect(page.getByTestId('inbox-row-0')).toHaveAttribute('data-id', ownFirst);
   const real1 = await line(API, { cmd: 'status' });
   for (const k of ['queued', 'sent', 'failed']) expect(real1[k], k).toBe(real0[k]);
@@ -199,13 +199,13 @@ test('TRAINING on the real core: purge runs its dry run on the practice store, w
   try {
     await open(page);
     await expect(page.getByTestId('training')).toBeVisible();
-    await page.keyboard.press('F8');
-    await page.keyboard.press('b');
+    await page.keyboard.press(fkey('layer-station'));
+    await page.keyboard.press(screenKey('BBS-SETUP'));
     // The practice store was just filled, so nothing in it is old enough: the dry run, answered
     // by the practice station, counts nothing and nothing is asked.
-    await page.keyboard.press('P');
+    await page.keyboard.press(act('bbs-setup', 'purge'));
     await page.keyboard.press('Enter');
-    await expect(help(page)).toHaveText(/^nothing to purge \(kept back: /);
+    await expect(help(page)).toHaveText(new RegExp(`^${wordsLike('bbs-acts.purge-nothing').source}`));
     await expect(page.getByTestId('confirm')).toHaveCount(0);
   } finally {
     // One connection while training is toggled (the core's crash, api_server.cpp:2608-2612).
@@ -230,19 +230,20 @@ test('B1 on the real core: a save asked in training, training off from outside, 
   for (let i = 1; i <= 4; i++) {
     if (i > 1) expect((await core.send({ cmd: 'training', on: 'Y' })).on).toBe(true);
     await open(page);
-    await page.keyboard.press('F8');
-    await page.keyboard.press('b');
+    await page.keyboard.press(fkey('layer-station'));
+    await page.keyboard.press(screenKey('BBS-SETUP'));
     await expect(page.getByTestId('training')).toBeVisible();
     await page.getByTestId('bbs-row-purge_days').click();
-    await page.keyboard.press('Enter');
+    await page.keyboard.press(act('bbs-setup', 'change'));
     await page.getByTestId('f-bbs-value').fill(String(pbase + i));
     await page.getByTestId('f-bbs-value').press('Enter');
-    await page.keyboard.press('s');
+    await page.keyboard.press(act('bbs-setup', 'save'));
     await expect(page.getByTestId('confirm')).toBeFocused();
     await page.waitForTimeout(350);
     expect((await core.send({ cmd: 'training', on: 'N' })).on).toBe(false);
-    await page.keyboard.press('y');
-    await expect(help(page)).toHaveText(/^(not saved: Practice traffic was turned off since the question, which was about the practice store \(Practice traffic on\); nothing was done|question closed: Practice traffic was turned off, so another store answers now)$/);
+    await page.keyboard.press(act('confirm', 'yes'));
+    const refused = words('confirm.training-flipped-off', { refused: words('bbs-acts.save-refused'), store: words('store.practice') });
+    await expect(help(page)).toHaveText(new RegExp(`^(${literal(refused)}|${literal(words('confirm.closed-training-off'))})$`));
     expect(Number((await line(API, { cmd: 'bbs_get' })).purge_days), `try ${i}: the station's own store`).toBe(base);
     expect((await core.send({ cmd: 'training', on: 'Y' })).on).toBe(true);
     expect(Number((await line(API, { cmd: 'bbs_get' })).purge_days), `try ${i}: the practice store`).toBe(pbase);
@@ -267,14 +268,15 @@ test('W4 re-check on the real core: a rule moved at once in training, training o
   const core = await sameConnection(page);
   try {
     await open(page);
-    await page.keyboard.press('F8');
-    await page.keyboard.press('u');
+    await page.keyboard.press(fkey('layer-station'));
+    await page.keyboard.press(screenKey('BBS-ROUTES'));
     await expect(page.getByTestId('training')).toBeVisible();
     await expect(page.getByTestId('routes-row-1')).toBeVisible();
     await page.getByTestId('routes-row-1').click();
     expect((await core.send({ cmd: 'training', on: 'N' })).on).toBe(false);
-    await page.keyboard.press('-');
-    await expect(help(page)).toHaveText(/^(not moved: Practice traffic was turned off since the key was pressed, which was about the practice store \(Practice traffic on\); nothing was done|pick a rule first.*)$/);
+    await page.keyboard.press(act('bbs-routes', 'up'));
+    const moved = words('bbs-direct.not-moved', { why: words('store.moved-off', { store: words('store.practice') }) });
+    await expect(help(page)).toHaveText(new RegExp(`^(${literal(moved)}|${literal(words('bbs-routes.pick-rule').split(':')[0])}.*)$`));
     expect((await rules()).map((r) => r.match), "the station's own rules").toEqual(['AAM493', 'AAM494']);
     expect((await core.send({ cmd: 'training', on: 'Y' })).on).toBe(true);
     expect((await rules()).map((r) => r.match), 'the practice rules').toEqual(['AAM493', 'AAM494']);

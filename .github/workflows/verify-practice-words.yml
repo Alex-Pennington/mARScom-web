@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      BASE: e110ace1740c5d88e515004b0aee3be93de8da0e
+      BASE: 829c69633a054daa4144c5f7244cbad92b068db2
       ROADMAP_FILE: ${{ github.workspace }}/../ROADMAP.md
     steps:
       - uses: actions/checkout@v4
@@ -78,12 +78,12 @@ jobs:
           cp src/zz-verify-dump.test.tsx "$RUNNER_TEMP/base/src/"
           (cd "$RUNNER_TEMP/base" && npm ci >/dev/null && DUMP_OUT="$RUNNER_TEMP/out/screens.base.json" npx vitest run src/zz-verify-dump.test.tsx)
           # The new tests on the base as it is.
-          for f in src/screens/settings/practice-words.test.tsx src/screens/settings/practice-emcon.test.tsx e2e/emcon.spec.ts; do cp $f "$RUNNER_TEMP/base/$f"; done
+          for f in src/screens/settings/practice-words.test.tsx src/screens/settings/practice-emcon.test.tsx src/screens/guide/served.test.ts src/screens/guide/guide-served.test.tsx e2e/emcon.spec.ts; do cp $f "$RUNNER_TEMP/base/$f"; done
           cd "$RUNNER_TEMP/base"
           echo "===== unit tests on the base"
-          npx vitest run src/screens/settings/practice-words.test.tsx src/screens/settings/practice-emcon.test.tsx --reporter=verbose || true
+          npx vitest run src/screens/settings/practice-words.test.tsx src/screens/settings/practice-emcon.test.tsx src/screens/guide/served.test.ts src/screens/guide/guide-served.test.tsx --reporter=verbose || true
           echo "===== end-to-end on the base"
-          rm src/screens/settings/practice-words.test.tsx
+          rm src/screens/settings/practice-words.test.tsx src/screens/guide/served.test.ts src/screens/guide/guide-served.test.tsx
           npx playwright test e2e/emcon.spec.ts || true
       - name: screens outside practice, base against head (words)
         if: always()

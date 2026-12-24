@@ -89,7 +89,7 @@ def task_sections(root):
 
 def task_cover(root, letter):
     src = read(root, os.path.join(E2E_DIR, "walk.spec.ts"))
-    m = re.search(r"new TaskWalk\(page, '%s'" % letter, src)
+    m = re.search(r"new TaskWalk\((?:new PlaywrightUI\(page\)|page), '%s'" % letter, src)
     if not m:
         return []
     titles = re.findall(r"test\('([^']*)'", src[: m.start()])

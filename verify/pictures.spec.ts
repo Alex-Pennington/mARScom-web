@@ -30,6 +30,7 @@ for (const row of ['en', 'ste']) {
       await page.keyboard.press('y');
       await page.getByTestId('training-band').waitFor();
       await shot(page, n('training-on'));
+      await page.keyboard.press('F10');
       await page.getByTestId('fkey-F11').hover();
       await shot(page, n('f11-help'));
     });

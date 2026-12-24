@@ -11,7 +11,7 @@
 //    capture_audio is ever sent.
 // Nothing here reaches a radio: the pair is wired back to back.
 import { expect, test, type Page } from '@playwright/test';
-import { API, ME, PEER, PEER_API, line, open, yes } from './core';
+import { API, ME, PEER, PEER_API, act, fkey, lead, line, literal, open, pattern, screenKey, words, yes } from './core';
 
 test.skip(process.env.GALE_REAL_MODE === 'fresh', 'runs against a loopback pair, not a fresh core');
 
@@ -48,9 +48,9 @@ test('the state word, the start screen and the strip on the real core: no scanne
   const sent = await watchFrames(page);
   await open(page);
   await expect(page.getByTestId('state-word')).toHaveAttribute('data-state', /^(Idle|No radio)$/);
-  await expect(page.getByTestId('main-incoming')).toContainText(/Idle - the scanner is not running|No radio - /);
-  await expect(page.getByTestId('sig-ch')).toHaveText('CH -');
-  await expect(page.getByTestId('main-log')).toContainText('core log ');
+  await expect(page.getByTestId('main-incoming')).toContainText(new RegExp(`${literal(words('inc-idle'))}|${literal(lead('inc-noradio'))}`));
+  await expect(page.getByTestId('sig-ch')).toHaveText(words('sig-ch'));
+  await expect(page.getByTestId('main-log')).toContainText(lead('main-log'));
   await expect(page.getByTestId('st-clock')).toBeVisible();
   await noDial(page);
   // Reads only: nothing the start screen and frame sent carried a store.
@@ -62,19 +62,21 @@ test('the state word, the start screen and the strip on the real core: no scanne
 test('HELP, DETAILS and SETTINGS on the real core: they only read; SETTINGS names what the core does not serve', async ({ page }) => {
   const sent = await watchFrames(page);
   await open(page);
-  await page.keyboard.press('Shift+F1');
+  await page.keyboard.press(act('radio-HELP-frame', 'help'));
   await expect(id(page)).toHaveText('HELP');
-  await page.keyboard.press('Escape');
-  await page.keyboard.press('n');
+  await page.keyboard.press(act('radio-HELP', 'back'));
+  await page.keyboard.press(screenKey('DETAILS'));
   await expect(id(page)).toHaveText('DETAILS');
   await expect(page.getByTestId('details-clock')).toContainText(/NOT SET|set by/);
-  await page.keyboard.press('q');
-  await page.keyboard.press('F8');
-  await page.keyboard.press('x');
-  await expect(id(page)).toHaveText('SETTINGS');
+  // "What this box runs with" is on DETAILS (layout details-panels); SETTINGS keeps what can be changed.
   await expect(page.getByTestId('set-station')).toContainText(ME);
   await expect(page.getByTestId('set-audio')).toHaveCount(0);
   await expect(page.getByTestId('set-words')).toBeVisible();
+  await page.keyboard.press(act('bar-end', 'main'));
+  await page.keyboard.press(fkey('layer-station'));
+  await page.keyboard.press(screenKey('SETTINGS'));
+  await expect(id(page)).toHaveText('SETTINGS');
+  await expect(page.getByTestId('set-station')).toHaveCount(0);
   for (const s of ['DETAILS', 'SETTINGS', 'HELP', 'FORMS', 'NO-DATA']) expect((await line(API, { cmd: 'guide_help', screen: s })).found, s).toBe(true);
   await noDial(page);
   expect(sent.filter((f) => f.expect_store !== undefined)).toEqual([]);
@@ -86,8 +88,8 @@ test('FORMS on the real core: the core\'s forms; CARD_SEND to the peer asks with
   const before = await line(API, { cmd: 'queue', limit: '200' });
   const sent = await watchFrames(page);
   await open(page);
-  await page.keyboard.press('F8');
-  await page.keyboard.press('f');
+  await page.keyboard.press(fkey('layer-station'));
+  await page.keyboard.press(screenKey('FORMS'));
   await expect(id(page)).toHaveText('FORMS');
   await expect(page.getByTestId('forms-list')).toContainText('CARD_SEND');
   await page.getByTestId('forms-list').getByText('CARD_SEND', { exact: true }).dblclick();
@@ -96,10 +98,10 @@ test('FORMS on the real core: the core\'s forms; CARD_SEND to the peer asks with
   await page.getByTestId('ff-to').fill(PEER.toLowerCase());
   await expect(page.getByTestId('ff-to')).toHaveValue(PEER);
   await page.getByTestId('ff-to').blur();
-  await expect(page.getByTestId('form-ready')).toHaveText("The core's check: ready.");
-  await page.keyboard.press('Control+Enter');
-  await yes(page, /card_send queues traffic for the air.*Loopback practice/s);
-  await expect(help(page)).toContainText('CARD_SEND: card_send done');
+  await expect(page.getByTestId('form-ready')).toHaveText(words('form-ready.ready'));
+  await page.keyboard.press(act('form-edit', 'queue'));
+  await yes(page, new RegExp(`${pattern('forms-gates.queues-line', { action: 'card_send' }).source}.*${literal(words('gate.loopback'))}`, 's'));
+  await expect(help(page)).toContainText(words('forms-gates.done', { form: 'CARD_SEND', action: 'card_send', notDone: '', next: '' }));
   const after = await line(API, { cmd: 'queue', limit: '200' });
   const ids = (r: Record<string, unknown>) => ((r.queue ?? r.messages ?? []) as { id: string }[]).map((m) => m.id);
   expect(ids(after).length + Number(after.sent ?? 0)).toBeGreaterThanOrEqual(ids(before).length);
@@ -107,7 +109,7 @@ test('FORMS on the real core: the core\'s forms; CARD_SEND to the peer asks with
   expect(subs).toHaveLength(1);
   expect(subs[0]).toMatchObject({ form: 'CARD_SEND', to: PEER, expect_store: 'real' });
   // The core's own page for the form.
-  await page.keyboard.press('F1');
+  await page.keyboard.press(fkey('guide'));
   await expect(page.getByTestId('guide-page')).toHaveAttribute('data-page', 'FORM-CARD_SEND');
 });
 
@@ -117,25 +119,25 @@ test('KEYS on the real core: the peer\'s card checked by its fingerprint after a
   const imp = await line(API, { cmd: 'card_import', text: String(card.card), source: 'test' });
   expect(imp.ok || /same|held/.test(String(imp.error)), String(imp.error)).toBe(true);
   await open(page);
-  await page.keyboard.press('F8');
-  await page.keyboard.press('j');
+  await page.keyboard.press(fkey('layer-station'));
+  await page.keyboard.press(screenKey('KEYS'));
   await expect(id(page)).toHaveText('KEYS');
   const row = page.getByTestId('keys-list').locator('tr', { hasText: PEER }).filter({ hasText: 'card' }).first();
   await row.click();
-  await page.keyboard.press('c');
+  await page.keyboard.press(act('keys', 'check'));
   await page.getByTestId('f-fingerprint').fill(String(card.fingerprint));
-  await page.keyboard.press('Control+Enter');
-  await yes(page, `Mark ${PEER}'s card checked?`);
-  await expect(help(page)).toContainText(`${PEER}'s card is checked`);
+  await page.keyboard.press(act('keys', 'check-go'));
+  await yes(page, words('keys-acts.check-question', { station: PEER }));
+  await expect(help(page)).toContainText(words('keys-acts.checked', { station: PEER }));
   const cards = await line(API, { cmd: 'cards_list' });
   expect((cards.cards as { station: string; checked: boolean }[]).find((c) => c.station === PEER)?.checked).toBe(true);
   // A wrong fingerprint: the core refuses, in its words, and no keymaster is named.
   await row.click();
-  await page.keyboard.press('a');
+  await page.keyboard.press(act('keys', 'accept'));
   await page.getByTestId('f-fingerprint').fill('AAAA BBBB CCCC DDDD');
-  await page.keyboard.press('Control+Enter');
-  await yes(page, `Accept ${PEER} as your keymaster?`);
-  await expect(help(page)).toContainText('not accepted: ');
+  await page.keyboard.press(act('keys', 'accept-go'));
+  await yes(page, words('keys-acts.accept-question', { station: PEER }));
+  await expect(help(page)).toContainText(lead('keys-acts.accept-failed'));
   const km = await line(API, { cmd: 'keymaster_list' });
   expect(((km.accepted ?? []) as { station: string }[]).some((k) => k.station === PEER)).toBe(false);
 });
@@ -143,24 +145,24 @@ test('KEYS on the real core: the peer\'s card checked by its fingerprint after a
 test('Compose on the real core: the core\'s templates in the picker; Priority goes in compose_check', async ({ page }) => {
   const sent = await watchFrames(page);
   await open(page);
-  await page.keyboard.press('F2');
+  await page.keyboard.press(fkey('compose'));
   await expect(page.getByTestId('shown-prec')).toBeVisible();
   const tpl = await line(API, { cmd: 'compose_templates' });
   await expect(page.getByTestId('f-template').locator('option')).toHaveCount((tpl.templates as unknown[]).length);
   await page.keyboard.type(PEER);
   await page.getByTestId('f-prec').selectOption('P');
-  await expect(page.getByTestId('shown-prec')).toContainText('Priority (PRECEDENCE P)');
+  await expect(page.getByTestId('shown-prec')).toContainText(words('shown-prec', { word: words('prec-P'), value: 'P' }));
   await expect.poll(() => sent.filter((f) => f.cmd === 'compose_check').at(-1)?.prec).toBe('P');
 });
 
 test('CAPTURES on the real core: a missing recording is refused, and no capture_audio is sent', async ({ page }) => {
   const sent = await watchFrames(page);
   await open(page);
-  await page.keyboard.press('F8');
-  await page.keyboard.press('v');
+  await page.keyboard.press(fkey('layer-station'));
+  await page.keyboard.press(screenKey('CAPTURES'));
   await expect(page.getByTestId('captures-play-note')).toContainText('not served by this core');
-  await page.keyboard.press('A');
-  await expect(help(page)).toHaveText(/pick a recording first|not served by this core/);
+  await page.keyboard.press(act('radio-CAPTURES', 'play'));
+  await expect(help(page)).toHaveText(new RegExp(`${literal(words('captures.pick'))}|not served by this core`));
   expect(sent.filter((f) => f.cmd === 'capture_audio')).toEqual([]);
   const r = await line(API, { cmd: 'capture_audio', id: 'x' });
   expect(String(r.error)).toMatch(/^id: no recording with that id$/);
@@ -201,8 +203,8 @@ test('a form\'s fixed value on the real core: the question shows it, and form_su
     expect(g.fixed).toEqual([{ key: 'note', value: 'SET BY THE FORM' }]);
     const sent = await watchFrames(page);
     await open(page);
-    await page.keyboard.press('F8');
-    await page.keyboard.press('f');
+    await page.keyboard.press(fkey('layer-station'));
+    await page.keyboard.press(screenKey('FORMS'));
     await page.getByTestId('forms-list').getByText(form, { exact: true }).dblclick();
     await expect(id(page)).toHaveText('FORM-EDIT');
     await expect(page.getByTestId('form-gate')).toHaveAttribute('data-gate', 'unknown');
@@ -210,19 +212,19 @@ test('a form\'s fixed value on the real core: the question shows it, and form_su
     await page.getByTestId('ff-call').fill(PEER);
     await page.getByTestId('ff-note').fill('TYPED');
     await page.getByTestId('ff-note').blur();
-    await page.keyboard.press('Control+Enter');
+    await page.keyboard.press(act('form-edit', 'run'));
     const q = page.getByTestId('confirm');
-    await expect(q).toContainText('Note: SET BY THE FORM (set by the form; what is typed in that box is not used)');
-    await expect(q).toContainText('The core names: book_put.');
+    await expect(q).toContainText(words('forms-gates.fixed-line', { label: 'Note', value: 'SET BY THE FORM', typed: words('forms-gates.fixed-typed') }).trim());
+    await expect(q).toContainText(words('forms-gates.unknown-names', { calls: 'book_put' }).split('. ')[0] + '.');
     await expect(q).not.toContainText('TYPED');
     // N10: a form changed here takes its ID, typed, then Enter, before the y.
-    await expect(page.getByTestId('confirm-typed')).toContainText(`Type ${form} on the keyboard`);
+    await expect(page.getByTestId('confirm-typed')).toContainText(words('confirm.typed-ask', { expect: form }).split(',')[0]);
     await page.waitForTimeout(400);
     await page.keyboard.type(form);
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('confirm-typed')).toHaveAttribute('data-done', 'true');
-    await yes(page, `Type ${form}, Enter, then y to run it.`);
-    await expect(help(page)).toContainText(`${form}: book_put done`);
+    await yes(page, words('forms-gates.type-question', { form }));
+    await expect(help(page)).toContainText(words('forms-gates.done', { form, action: 'book_put', notDone: '', next: '' }));
     expect(sent.filter((f) => f.cmd === 'form_submit')).toHaveLength(1);
     const book = await line(API, { cmd: 'form_get', form: 'BOOK', name: 'WEBTEST1' });
     const note = ((book.fields ?? []) as { key: string; value?: string }[]).find((f) => f.key === 'note');

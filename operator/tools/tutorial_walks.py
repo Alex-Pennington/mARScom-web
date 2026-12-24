@@ -38,6 +38,8 @@ def run_specs(covers, work):
     env = dict(os.environ, **inputs["env"], GALE_TASK_WALK_CHECK="1", PLAYWRIGHT_JSON_OUTPUT_FILE=report)
     files = sorted({re.escape(file) + "$" for file, _ in covers})
     titles = "|".join(sorted({re.escape(title) for _, title in covers}))
+    # The record is complete only with the three lesson-only walks beside the review tasks (e2e/task-walk.ts, LESSONS).
+    titles += "|walked and recorded (?:start|practice|ask)$"
     with agent_walk.t0_e2e_ports_lock():
         result = subprocess.run(
             ["node_modules/.bin/playwright", "test", *files, "--grep", titles,
