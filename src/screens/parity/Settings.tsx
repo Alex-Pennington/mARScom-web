@@ -323,9 +323,7 @@ export function Settings() {
     ),
     emcon: (
       <Fragment key="emcon">
-        {practice && emconOn
-          ? <p data-testid="settings-emcon">{t('practice-emcon.settings-before')}<b {...tt('settings-emcon.on')} />{t('practice-emcon.settings-after')}</p>
-          : <p data-testid="settings-emcon">{t('settings-emcon.before')}<b {...tt(emconOn ? 'settings-emcon.on' : 'settings-emcon.off')} />{t(emconOn ? 'settings-emcon.after.off' : 'settings-emcon.after.on')}</p>}
+        <p data-testid="settings-emcon">{t('settings-emcon.before')}<b {...tt(emconOn ? 'settings-emcon.on' : 'settings-emcon.off')} />{t(practice && emconOn ? 'practice-emcon.settings-after' : emconOn ? 'settings-emcon.after.off' : 'settings-emcon.after.on')}</p>
         {practice && state.realEmcon !== null && (
           <p data-testid="settings-emcon-real">{t('practice-emcon.settings-real')}<b {...tt(state.realEmcon ? 'settings-emcon.on' : 'settings-emcon.off')} /></p>
         )}
