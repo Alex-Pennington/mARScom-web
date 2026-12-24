@@ -25,7 +25,7 @@
    "apps/gale-web/src/screens/forms/gates.ts:227",
    "apps/gale-web/src/screens/forms/gates.ts:229",
    "apps/gale-web/src/screens/forms/gates.ts:297",
-   "apps/gale-web/src/screens/guide/Guide.tsx:328",
+   "apps/gale-web/src/screens/guide/Guide.tsx:331",
    "apps/gale-web/src/screens/radio/Calls.tsx:114",
    "apps/gale-web/src/screens/radio/Captures.tsx:253",
    "apps/gale-web/src/screens/radio/Health.tsx:146",
@@ -166,7 +166,7 @@
    "apps/gale-web/src/core/steps.ts:289",
    "apps/gale-web/src/core/steps.ts:291",
    "apps/gale-web/src/core/steps.ts:292",
-   "apps/gale-web/src/frame/parts.tsx:346",
+   "apps/gale-web/src/frame/parts.tsx:345",
    "apps/gale-web/src/frame/radio-state.ts:159",
    "apps/gale-web/src/frame/radio-state.ts:84",
    "apps/gale-web/src/screens/Station.tsx:100",
@@ -253,8 +253,8 @@
   },
   "F-KEY-BAR": {
    "internal": 0,
-   "operator": 23,
-   "standard": 3
+   "operator": 60,
+   "standard": 7
   },
   "FORM-EDIT": {
    "internal": 8,
@@ -288,8 +288,8 @@
   },
   "KEY-RAIL": {
    "internal": 8,
-   "operator": 66,
-   "standard": 15
+   "operator": 65,
+   "standard": 16
   },
   "KEYS": {
    "internal": 1,
@@ -379,7 +379,7 @@
   "SETTINGS": {
    "internal": 18,
    "operator": 105,
-   "standard": 19
+   "standard": 21
   },
   "SHARED": {
    "internal": 100,
@@ -394,7 +394,7 @@
   "STATUS-STRIP": {
    "internal": 17,
    "operator": 33,
-   "standard": 25
+   "standard": 26
   },
   "STEPS": {
    "internal": 3,
@@ -408,8 +408,8 @@
   },
   "TRAINING": {
    "internal": 5,
-   "operator": 31,
-   "standard": 3
+   "operator": 29,
+   "standard": 5
   },
   "TUNER": {
    "internal": 29,
@@ -428,7 +428,7 @@
   },
   "guide": {
    "internal": 4,
-   "operator": 95,
+   "operator": 97,
    "standard": 0
   }
  },
@@ -888,7 +888,7 @@
    "layer": "both"
   }
  },
- "source_digest": "f6cfed3b32def7376caeaba74519c9986faf75255fc1312f0872aecca3358065",
+ "source_digest": "156c0ea584ebf034b84359a22a5b4128848940f7bf6c64c44cf2865699877426",
  "standard_terms": [
   {
    "first_uses": [
@@ -940,14 +940,14 @@
     "apps/gale-web/src/confirm/gate.ts:55",
     "apps/gale-web/src/confirm/gate.ts:67",
     "apps/gale-web/src/core/services.ts:279",
-    "apps/gale-web/src/screens.ts:162"
+    "apps/gale-web/src/frame/parts.tsx:372"
    ],
    "id": "emcon",
    "note": "ACP 167 defines EMCON as selective control of emissions and 'Radio Silence' (PDF p.170) as all or certain radio equipment kept inoperative; the status strip says both, 'radio silence ON (EMCON)'.",
    "predecessor_context": "",
    "standard_basis": "ACP 167(I) Glossary of CE Terms, 'Emission Control (EMCON)', PDF p.102; not found in AM 6 Annexes B (and Sup 3), C, G, I, the Net Plan (SEP 2019 and 4 Jan 2021), the TTP 60 m or the Region 4 appendix (Annexes D and E not read)",
    "term": "EMCON",
-   "uses": 32
+   "uses": 41
   },
   {
    "first_uses": [
@@ -955,14 +955,14 @@
     "apps/gale-web/src/confirm/gate.ts:55",
     "apps/gale-web/src/confirm/gate.ts:67",
     "apps/gale-web/src/core/services.ts:279",
-    "apps/gale-web/src/screens.ts:162"
+    "apps/gale-web/src/frame/parts.tsx:372"
    ],
    "id": "radio-silence",
    "note": "",
    "predecessor_context": "",
    "standard_basis": "ACP 167(I) Glossary of CE Terms, 'Radio Silence', PDF p.170; not found in the AM 6 documents listed under EMCON",
    "term": "radio silence",
-   "uses": 31
+   "uses": 38
   },
   {
    "first_uses": [
@@ -1167,17 +1167,17 @@
   {
    "first_uses": [
     "apps/gale-web/src/core/services.ts:191",
+    "apps/gale-web/src/frame/parts.tsx:372",
     "apps/gale-web/src/screens.ts:159",
     "apps/gale-web/src/frame/guards.ts:52",
-    "apps/gale-web/src/screens.ts:61",
-    "apps/gale-web/src/screens/settings/acts.ts:534"
+    "apps/gale-web/src/screens.ts:61"
    ],
    "id": "machine-mode",
    "note": "",
    "predecessor_context": "Message Machine Operator Instruction Manual (GRSS, 2020), predecessor context only: Machine Mode, contents PDF p.4",
    "standard_basis": "none found",
    "term": "machine mode (BBS)",
-   "uses": 8
+   "uses": 9
   },
   {
    "first_uses": [
@@ -1348,5 +1348,5 @@
    "word": "Idle"
   }
  ],
- "strings": 3950
+ "strings": 3996
 }

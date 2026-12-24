@@ -1,7 +1,7 @@
 {
  "counts": {
-  "files": 156,
-  "operator_strings": 6892
+  "files": 157,
+  "operator_strings": 6932
  },
  "features": [
   {
@@ -25,7 +25,7 @@
      ]
     },
     {
-     "count": 19,
+     "count": 21,
      "name": "Station setup",
      "surfaces": [
       "F-key bar",
@@ -91,7 +91,7 @@
    "id": "outbox",
    "names": [
     {
-     "count": 44,
+     "count": 46,
      "name": "Waiting to send (OUTBOX)",
      "surfaces": [
       "F-key bar",
@@ -223,7 +223,7 @@
    "id": "inbox",
    "names": [
     {
-     "count": 9,
+     "count": 10,
      "name": "Received (INBOX)",
      "surfaces": [
       "F-key help",
@@ -283,13 +283,14 @@
      ]
     },
     {
-     "count": 6,
+     "count": 7,
      "name": "Machine mode / MACHINE MODE",
      "surfaces": [
       "F-key help",
       "body text",
       "help line",
-      "help line (menu)"
+      "help line (menu)",
+      "status strip / frame"
      ]
     },
     {
@@ -324,17 +325,18 @@
    "id": "radio-silence",
    "names": [
     {
-     "count": 49,
+     "count": 59,
      "name": "radio silence",
      "surfaces": [
       "F-key help",
       "body text",
       "help line",
+      "help line (menu)",
       "status strip / frame"
      ]
     },
     {
-     "count": 9,
+     "count": 11,
      "name": "EMCON alone",
      "surfaces": [
       "F-key bar",
@@ -423,7 +425,7 @@
    "id": "training",
    "names": [
     {
-     "count": 93,
+     "count": 98,
      "name": "Practice traffic / practice store",
      "surfaces": [
       "action bar",
@@ -523,7 +525,7 @@
      ]
     },
     {
-     "count": 17,
+     "count": 18,
      "name": "Guard list / GUARD LIST",
      "surfaces": [
       "F-key help",
@@ -531,7 +533,8 @@
       "body text",
       "help line",
       "help line (menu)",
-      "panel heading"
+      "panel heading",
+      "status strip / frame"
      ]
     }
    ],
@@ -632,7 +635,7 @@
    "id": "recordings",
    "names": [
     {
-     "count": 38,
+     "count": 39,
      "name": "Recordings",
      "surfaces": [
       "F-key help",
@@ -643,6 +646,7 @@
       "menu + title bar",
       "panel heading",
       "screen heading",
+      "status strip / frame",
       "title bar"
      ]
     },
@@ -678,7 +682,7 @@
    "id": "routing",
    "names": [
     {
-     "count": 8,
+     "count": 10,
      "name": "Pass traffic on",
      "surfaces": [
       "F-key bar",
@@ -688,17 +692,19 @@
       "help line",
       "menu + title bar",
       "screen heading",
+      "status strip / frame",
       "title bar"
      ]
     },
     {
-     "count": 33,
+     "count": 34,
      "name": "Routing / ROUTING",
      "surfaces": [
       "F-key help",
       "body text",
       "help line",
-      "help line (menu)"
+      "help line (menu)",
+      "status strip / frame"
      ]
     }
    ],
@@ -722,7 +728,7 @@
    "id": "scanner",
    "names": [
     {
-     "count": 76,
+     "count": 77,
      "name": "scanner",
      "surfaces": [
       "F-key help",
@@ -801,7 +807,7 @@
    "id": "activity",
    "names": [
     {
-     "count": 9,
+     "count": 10,
      "name": "What happened (ACTIVITY)",
      "surfaces": [
       "F-key help",
@@ -809,6 +815,7 @@
       "help line",
       "menu + title bar",
       "screen heading",
+      "status strip / frame",
       "title bar"
      ]
     },
@@ -903,7 +910,7 @@
   },
   {
    "found": "Guide: ~",
-   "found_at": "apps/gale-web/src/screens/guide/Guide.tsx:388",
+   "found_at": "apps/gale-web/src/screens/guide/Guide.tsx:391",
    "kind": "heading differs from menu/title-bar label",
    "menu_at": "apps/gale-web/lang/en/new/frame.json:430",
    "menu_label": "Guide (GUIDE)",
