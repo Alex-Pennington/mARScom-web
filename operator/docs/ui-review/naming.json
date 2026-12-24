@@ -3,7 +3,7 @@
   "new": {
    "counts": {
     "files": 155,
-    "operator_strings": 6913
+    "operator_strings": 6914
    },
    "features": [
     {
@@ -13,7 +13,7 @@
      "id": "settings",
      "names": [
       {
-       "count": 42,
+       "count": 46,
        "name": "Settings / SETTINGS",
        "surfaces": [
         "action bar",
@@ -108,10 +108,11 @@
        ]
       },
       {
-       "count": 10,
+       "count": 16,
        "name": "OUTBOX/Outbox",
        "surfaces": [
-        "body text"
+        "body text",
+        "help line"
        ]
       },
       {
@@ -637,7 +638,7 @@
        ]
       },
       {
-       "count": 8,
+       "count": 9,
        "name": "CAPTURES / captures",
        "surfaces": [
         "body text"
@@ -703,6 +704,49 @@
       ]
      },
      "standard": "ACP 127(G) uses routing line / routing indicator (RI) for message routing (pdf p28); no term for the rule list. ACP 193(A) is the ALE ground routing protocol.",
+     "tier": "B"
+    },
+    {
+     "basis": "One subsystem: the scanner (screens.ts:53 RADIO), title-bar state word, MAIN strip.",
+     "feature": "The radio / scanner",
+     "flagged": true,
+     "id": "scanner",
+     "names": [
+      {
+       "count": 76,
+       "name": "scanner",
+       "surfaces": [
+        "F-key help",
+        "body text",
+        "help line",
+        "help line (menu)",
+        "menu + title bar",
+        "screen heading",
+        "status strip / frame",
+        "title bar"
+       ]
+      },
+      {
+       "count": 7,
+       "name": "RADIO (id)",
+       "surfaces": [
+        "body text",
+        "help line",
+        "status strip / frame"
+       ]
+      }
+     ],
+     "navigation_names": [
+      "scanner"
+     ],
+     "ruling": "",
+     "same_screen": {
+      "RADIO": [
+       "RADIO (id)",
+       "scanner"
+      ]
+     },
+     "standard": "MIL-STD-188-141B pdf p113 uses scanning/sounding for the ALE scan; the state words Scanning and Hold come from gale-term (screens/parity/Help.tsx:15).",
      "tier": "B"
     },
     {
@@ -773,43 +817,6 @@
      "ruling": "",
      "same_screen": {},
      "standard": "none found.",
-     "tier": "C"
-    },
-    {
-     "basis": "One subsystem: the scanner (screens.ts:53 RADIO), title-bar state word, MAIN strip.",
-     "feature": "The radio / scanner",
-     "flagged": true,
-     "id": "scanner",
-     "names": [
-      {
-       "count": 76,
-       "name": "scanner",
-       "surfaces": [
-        "F-key help",
-        "body text",
-        "help line",
-        "help line (menu)",
-        "menu + title bar",
-        "screen heading",
-        "status strip / frame",
-        "title bar"
-       ]
-      },
-      {
-       "count": 2,
-       "name": "RADIO (id)",
-       "surfaces": [
-        "body text",
-        "status strip / frame"
-       ]
-      }
-     ],
-     "navigation_names": [
-      "scanner"
-     ],
-     "ruling": "",
-     "same_screen": {},
-     "standard": "MIL-STD-188-141B pdf p113 uses scanning/sounding for the ALE scan; the state words Scanning and Hold come from gale-term (screens/parity/Help.tsx:15).",
      "tier": "C"
     },
     {
@@ -884,7 +891,7 @@
     },
     {
      "found": "Guide: ~",
-     "found_at": "apps/gale-web/src/screens/guide/Guide.tsx:384",
+     "found_at": "apps/gale-web/src/screens/guide/Guide.tsx:388",
      "kind": "heading differs from menu/title-bar label",
      "menu_at": "apps/gale-web/lang/en/new/frame.json:430",
      "menu_label": "Guide (GUIDE)",
@@ -918,7 +925,7 @@
  },
  "counts": {
   "files": 155,
-  "operator_strings": 6913
+  "operator_strings": 6914
  },
  "features": [
   {
@@ -1867,7 +1874,7 @@
   },
   {
    "found": "Guide: ~",
-   "found_at": "apps/gale-web/src/screens/guide/Guide.tsx:384",
+   "found_at": "apps/gale-web/src/screens/guide/Guide.tsx:388",
    "kind": "heading differs from menu/title-bar label",
    "menu_at": "apps/gale-web/lang/en/classic/frame.json:430",
    "menu_label": "Guide (GUIDE)",

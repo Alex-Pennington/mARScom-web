@@ -704,6 +704,14 @@ export interface AudioRadio {
   playback: AudioLevel | null;
 }
 
+/** One guide_list row. language, fallback and stale describe its title and the page guide_get serves for it (v1/guide.md in mARScom-contracts). */
+export interface GuidePageEntry {
+  language?: string;
+  fallback?: boolean;
+  stale?: boolean;
+  [field: string]: unknown;
+}
+
 /** The reply to get, when ok. */
 export interface GetReply {
   ok: boolean;
@@ -717,6 +725,36 @@ export interface GetReply {
   decoded_note?: string;
   corrected_text?: string;
   inbox_error?: string;
+}
+
+/** The reply to guide_get, when ok. */
+export interface GuideGetReply {
+  language?: string;
+  fallback?: boolean;
+  stale?: boolean;
+  [field: string]: unknown;
+}
+
+/** The reply to guide_help, when ok. */
+export interface GuideHelpReply {
+  language?: string;
+  fallback?: boolean;
+  stale?: boolean;
+  [field: string]: unknown;
+}
+
+/** The reply to guide_list, when ok. */
+export interface GuideListReply {
+  pages: GuidePageEntry[];
+  [field: string]: unknown;
+}
+
+/** The reply to guide_start, when ok. */
+export interface GuideStartReply {
+  language?: string;
+  fallback?: boolean;
+  stale?: boolean;
+  [field: string]: unknown;
 }
 
 /** The reply to handout_import, when ok. */
@@ -935,6 +973,10 @@ export interface WordFeedReply {
 /** Every declared reply, by command. */
 export interface Replies {
   get: GetReply;
+  guide_get: GuideGetReply;
+  guide_help: GuideHelpReply;
+  guide_list: GuideListReply;
+  guide_start: GuideStartReply;
   handout_import: HandoutImportReply;
   heard_stations: HeardStationsReply;
   key_import: KeyImportReply;

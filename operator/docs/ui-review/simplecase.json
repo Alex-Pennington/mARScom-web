@@ -1,6 +1,6 @@
 {
  "audit": "4, simple case",
- "source_digest": "f6f2581f0b48fe5b",
+ "source_digest": "0bd5a2fbb75d89ff",
  "definitions": {
   "keys": "buttons that take a key: key-rail entries, action-bar keys, F-key bar keys, question buttons",
   "fields": "labelled values and boxes: inputs, pickers, label-value pairs, table columns, status-strip counters, title-bar items",
@@ -167,7 +167,7 @@
     "why": "MAIN says 'Answer and Decline: not available' (panels.ts). The core's command list has ale_call_prepare/confirm/cancel/release and no answer or decline command; answering is the standing 'ale' grant (SETTINGS a). ROADMAP.md names no Answer/Decline item as not built: NOT DETERMINABLE from the roadmap which stage owns them.",
     "basis": [
      "apps/gale-web/src/screens/main/panels.ts:166",
-     "apps/gale-web/src/core/core-api.json:38",
+     "apps/gale-web/src/core/core-api.json:39",
      "ROADMAP.md: \"The standing mode `ale` is ruled\""
     ]
    },
@@ -1161,15 +1161,15 @@
    "backed_by": [
     {
      "call": "key_import {text}: tape, net, added, already, expired",
-     "basis": "apps/gale-web/src/core/core-api.json:111"
+     "basis": "apps/gale-web/src/core/core-api.json:112"
     },
     {
      "call": "rally_status.keys_now (current now)",
-     "basis": "apps/gale-web/src/core/core-api.json:150"
+     "basis": "apps/gale-web/src/core/core-api.json:151"
     },
     {
      "call": "keys_list (held, usable)",
-     "basis": "apps/gale-web/src/core/core-api.json:120"
+     "basis": "apps/gale-web/src/core/core-api.json:121"
     }
    ],
    "not_available_part": null,
@@ -1361,7 +1361,7 @@
  "by_profile": {
   "new": {
    "audit": "4, simple case",
-   "source_digest": "d0b04c87ce00a377",
+   "source_digest": "5a0d83566d2000eb",
    "definitions": {
     "keys": "buttons that take a key: key-rail entries, action-bar keys, F-key bar keys, question buttons",
     "fields": "labelled values and boxes: inputs, pickers, label-value pairs, table columns, status-strip counters, title-bar items",
@@ -1528,7 +1528,7 @@
       "why": "MAIN says 'Answer and Decline: not available' (panels.ts). The core's command list has ale_call_prepare/confirm/cancel/release and no answer or decline command; answering is the standing 'ale' grant (SETTINGS a). ROADMAP.md names no Answer/Decline item as not built: NOT DETERMINABLE from the roadmap which stage owns them.",
       "basis": [
        "apps/gale-web/src/screens/main/panels.ts:166",
-       "apps/gale-web/src/core/core-api.json:38",
+       "apps/gale-web/src/core/core-api.json:39",
        "ROADMAP.md: \"The standing mode `ale` is ruled\""
       ]
      },
@@ -2522,15 +2522,15 @@
      "backed_by": [
       {
        "call": "key_import {text}: tape, net, added, already, expired",
-       "basis": "apps/gale-web/src/core/core-api.json:111"
+       "basis": "apps/gale-web/src/core/core-api.json:112"
       },
       {
        "call": "rally_status.keys_now (current now)",
-       "basis": "apps/gale-web/src/core/core-api.json:150"
+       "basis": "apps/gale-web/src/core/core-api.json:151"
       },
       {
        "call": "keys_list (held, usable)",
-       "basis": "apps/gale-web/src/core/core-api.json:120"
+       "basis": "apps/gale-web/src/core/core-api.json:121"
       }
      ],
      "not_available_part": null,

@@ -39,7 +39,7 @@ ACPs and MIL-STD-188-141B are from the library in `~/msc-handoff/standards/` on 
 
 - Status: **completed**
 - Start: `?stub=1`
-- Keys (5): `F2` `Tab` `Tab` `Control+Enter` `y`
+- Keys (5): `F2` `Tab` `Tab` `Ctrl+Enter` `y`
 - Screens: MAIN > MSG-COMPOSE
 
 | # | Key or typed | Screen (layer) | Read on screen | Standard |
@@ -51,7 +51,7 @@ ACPs and MIL-STD-188-141B are from the library in `~/msc-handoff/standards/` on 
 | 5 | typed "NET CHECK-IN"<br>Subject | MSG-COMPOSE (Operate) |  | AM 6 Net Plan Annex I, Text Message Formats and Reports (SEP 2019) GENADMIN Message, Table 1 GENADMIN Schematic, p. I-3 (PDF 3): MSGID, SUBJ and GENTEXT, the sets the form fills and the view shows |
 | 6 | `Tab` | MSG-COMPOSE (Operate) |  |  |
 | 7 | typed "ALL WELL HERE"<br>Text; the urgency is filled in: routine unless changed; filled in by the core, never typed | MSG-COMPOSE (Operate) | f-prec: "Routine (PRECEDENCE R)"<br>shown-dtg: "Date-time group stamped by the core when it is sent (DTG)"<br>shown-service: "Service MARS (the only service this station works; AAM492 is not in the address book)" | AM 6 Net Plan Annex I, Text Message Formats and Reports (SEP 2019) GENADMIN Message, Table 1 GENADMIN Schematic, p. I-3 (PDF 3): MSGID, SUBJ and GENTEXT, the sets the form fills and the view shows<br>ACP 127(G) paras 150-151, Precedence, p. 1-17 (PDF 27): four degrees of precedence; routine is R, repeated in the routing line (RR); para 150b: FLASH Z, IMMEDIATE O, PRIORITY P, ROUTINE R; Annex B format line 5 is "Precedence; Date-Time Group"<br>ACP 127(G) para 113, Date-Time Group, p. 1-4 (PDF 14): the DTG of the message: "six digits followed by a zone suffix and the month expressed by the first three letters"<br>AM 6 Net Plan Annex J, Message Procedures (FOUO, MAR 2016; locator only) Table J-1, Contrast of ACP-125, ACP-126 and ACP-127 Schematic Diagrams, p. J-5 (PDF 6): the precedence and DTG the screens show<br>AM 6 Net Plan Annex J, Message Procedures (FOUO, MAR 2016; locator only) Table J-1, Contrast of ACP-125, ACP-126 and ACP-127 Schematic Diagrams, p. J-5 (PDF 6): the precedence and DTG the screens show |
-| 8 | `Control+Enter` | MSG-COMPOSE (Operate) | confirm: "Queue on the station's outbox as audio (WAV); the radio is not keyed." | AM 6 Net Plan of 4 Jan 2021 section 3, messages are sent by text: "Messages are sent by text using the HQs MARS provided MSC software"<br>AM 6 Net Plan Annex J, Message Procedures (FOUO, MAR 2016; locator only) J.1.4.1 PLAINDRESS, p. J-4 (PDF 5): the message type the station sends |
+| 8 | `Ctrl+Enter` | MSG-COMPOSE (Operate) | confirm: "Queue on the station's outbox as audio (WAV); the radio is not keyed." | AM 6 Net Plan of 4 Jan 2021 section 3, messages are sent by text: "Messages are sent by text using the HQs MARS provided MSC software"<br>AM 6 Net Plan Annex J, Message Procedures (FOUO, MAR 2016; locator only) J.1.4.1 PLAINDRESS, p. J-4 (PDF 5): the message type the station sends |
 | 9 | `y` | MSG-COMPOSE (Operate) | help-line: "Queued AAM491-17 to AAM492: it is in Waiting to send (OUTBOX). AAM491-17: asked of gale-key; the message stays written until gale-key's BURST.key.json says keyed (sent) or refused (failed)"<br>st-queued: "waiting 1" |  |
 
 Notes:
@@ -68,7 +68,7 @@ Notes:
 | # | Key or typed | Screen (layer) | Read on screen | Standard |
 |---|---|---|---|---|
 | 1 | (no key)<br>power-on: the start screen; the status strip counts receipts back; it does not say for which message | MAIN (Operate) | st-counts: "in 4 acked 0 no frame ACK 0 receipted 1" |  |
-| 2 | `o`<br>the State column says "Next hop receipted"; the receipt column names the addressee | MSG-OUTBOX (Operate) | screen-MSG-OUTBOX: "Waiting 0 Held 0 Failed 0 Receipted 1"<br>outbox-row (AAM491-17): "13 3290411 Routine (R) AAM492 AAM491-17 - Sent (SENT) · Next hop receipted Station receipt (QSL) from AAM492 at YYYY-MM-DD HH:MMZ" | ACP 131(F) operating signal QSL, p. 2-25 (PDF 35); also 3-54 (PDF 138): QSL: "I am acknowledging receipt"<br>AM 6 Net Plan Annex J, Message Procedures (FOUO, MAR 2016; locator only) J.1.2.4 ACP-131; J.2 Common operating signals used in the handling of messages, p. J-3 (PDF 4); J-8 (PDF 9): the operating signals the screens name |
+| 2 | `o`<br>the State column says "Next hop receipted"; the receipt column names the addressee | MSG-OUTBOX (Operate) | screen-MSG-OUTBOX: "Waiting 0 Held 0 Failed 0 Receipted 1"<br>outbox-row: "13 3290411 Routine (R) AAM492 AAM491-17 - Sent (SENT) · Next hop receipted Station receipt (QSL) from AAM492 at YYYY-MM-DD HH:MMZ"<br>outbox-row: "13 3290411 Routine (R) AAM492 AAM491-17 - Sent (SENT) · Next hop receipted Station receipt (QSL) from AAM492 at YYYY-MM-DD HH:MMZ" | ACP 131(F) operating signal QSL, p. 2-25 (PDF 35); also 3-54 (PDF 138): QSL: "I am acknowledging receipt"<br>AM 6 Net Plan Annex J, Message Procedures (FOUO, MAR 2016; locator only) J.1.2.4 ACP-131; J.2 Common operating signals used in the handling of messages, p. J-3 (PDF 4); J-8 (PDF 9): the operating signals the screens name |
 | 3 | `ArrowDown` | MSG-OUTBOX (Operate) |  |  |
 | 4 | `Enter` | MSG-VIEW (Operate) | screen-MSG-VIEW: "Sent (SENT) - Station receipt (QSL) from AAM492 at YYYY-MM-DD HH:MMZ" | ACP 131(F) operating signal QSL, p. 2-25 (PDF 35); also 3-54 (PDF 138): QSL: "I am acknowledging receipt"<br>AM 6 Net Plan Annex J, Message Procedures (FOUO, MAR 2016; locator only) J.1.2.4 ACP-131; J.2 Common operating signals used in the handling of messages, p. J-3 (PDF 4); J-8 (PDF 9): the operating signals the screens name |
 
@@ -122,7 +122,7 @@ NOT DETERMINABLE:
 |---|---|---|---|---|
 | 1 | (no key)<br>power-on: the start screen; MAIN's Contacts panel lists stations heard, with how long ago, with no key | MAIN (Operate) | main-contacts: "AAM493 N min ago 14.1/?" |  |
 | 2 | `F8`<br>HEARD is in the Station setup layer only | MAIN (Station setup) |  |  |
-| 3 | `w` | HEARD (Station setup) | heard-list-row (AAM493): "AAM493 N min ago PRAC-A 1 1 1 14.1 dB unknown"<br>heard-list-row (AAM495): "AAM495 N h ago PRAC-C 1 1 1 9.5 dB unknown" |  |
+| 3 | `w` | HEARD (Station setup) | heard-list-row: "AAM493 N min ago PRAC-A 1 1 1 14.1 dB unknown" |  |
 
 Notes:
 
@@ -132,7 +132,7 @@ Notes:
 
 - Status: **stopped**: KEYS after the load: the loaded key PRACX01 shows under the keys held, and the keys in use still name PRAC1. KEYS offers no key that puts a held key into use.
 - Start: `?stub=1`
-- Keys (6): `F8` `j` `L` `Control+Enter` `Enter` `y`
+- Keys (6): `F8` `j` `L` `Ctrl+Enter` `Enter` `y`
 - Screens: MAIN > KEYS
 
 | # | Key or typed | Screen (layer) | Read on screen | Standard |
@@ -141,8 +141,8 @@ Notes:
 | 2 | `F8`<br>KEYS is in the Station setup layer only | MAIN (Station setup) |  |  |
 | 3 | `j` | KEYS (Station setup) | keys-now: "Keys now: PRAC1 (PRACTICE-NET, not CNSA 2.0 compliant)."<br>keys-tape: "Keys held: PRAC1 (PRACTICE-NET, not CNSA 2.0 compliant). Cipher slot: pna-aes (built in), version 1." |  |
 | 4 | `L` | KEYS (Station setup) |  |  |
-| 5 | typed "TAPE PRACX\nKEY 00 MADEUPKEYMATERIALQX7"<br>the key tape, pasted into a masked box | KEYS (Station setup) |  |  |
-| 6 | `Control+Enter` | KEYS (Station setup) | confirm: "Type LOAD, Enter, then y to load it." |  |
+| 5 | typed "[masked]"<br>the key tape, pasted into a masked box | KEYS (Station setup) |  |  |
+| 6 | `Ctrl+Enter` | KEYS (Station setup) | confirm: "Type LOAD, Enter, then y to load it." |  |
 | 7 | typed "LOAD" | KEYS (Station setup) |  |  |
 | 8 | `Enter` | KEYS (Station setup) |  |  |
 | 9 | `y`<br>the loaded key is listed as held; the key in use is still the one that was in use before | KEYS (Station setup) | help-line: "loaded: tape PRACX for PRACX-NET (not CNSA 2.0 compliant): 1 key(s) added, 0 held already, 0 expired"<br>keys-tape: "Keys held: PRAC1 (PRACTICE-NET, not CNSA 2.0 compliant), PRACX01 (PRACX-NET, not CNSA 2.0 compliant). Cipher slot: pna-aes (built in), version 1."<br>keys-now: "Keys now: PRAC1 (PRACTICE-NET, not CNSA 2.0 compliant)." |  |
@@ -159,14 +159,14 @@ NOT DETERMINABLE:
 
 - Status: **completed**
 - Start: `?stub=1`
-- Keys (17): `F8` `x` `ArrowDown` `ArrowDown` `ArrowDown` `ArrowDown` `ArrowDown` `ArrowDown` `ArrowDown` `ArrowDown` `ArrowDown` `ArrowDown` `ArrowDown` `Enter` `Backspace` `Control+Enter` `y`
+- Keys (17): `F8` `x` `ArrowDown` `ArrowDown` `ArrowDown` `ArrowDown` `ArrowDown` `ArrowDown` `ArrowDown` `ArrowDown` `ArrowDown` `ArrowDown` `ArrowDown` `Enter` `Backspace` `Ctrl+Enter` `y`
 - Screens: MAIN > SETTINGS
 
 | # | Key or typed | Screen (layer) | Read on screen | Standard |
 |---|---|---|---|---|
 | 1 | (no key)<br>power-on: the start screen | MAIN (Operate) |  |  |
 | 2 | `F8`<br>SETTINGS is in the Station setup layer only | MAIN (Station setup) |  |  |
-| 3 | `x` | SETTINGS (Station setup) | settings-rows: "Tries before a message fails 3 1 to 20 operator, none" |  |
+| 3 | `x` | SETTINGS (Station setup) | settings-rows: "Setting Value May be Class, gate" |  |
 | 4 | `ArrowDown` | SETTINGS (Station setup) |  |  |
 | 5 | `ArrowDown` | SETTINGS (Station setup) |  |  |
 | 6 | `ArrowDown` | SETTINGS (Station setup) |  |  |
@@ -177,12 +177,12 @@ NOT DETERMINABLE:
 | 11 | `ArrowDown` | SETTINGS (Station setup) |  |  |
 | 12 | `ArrowDown` | SETTINGS (Station setup) |  |  |
 | 13 | `ArrowDown` | SETTINGS (Station setup) |  |  |
-| 14 | `ArrowDown` | SETTINGS (Station setup) | settings-rows-row (Tries before a message fails): "Tries before a message fails 3 1 to 20 operator, none" |  |
+| 14 | `ArrowDown` | SETTINGS (Station setup) | settings-rows-row: "Tries before a message fails 3 1 to 20 operator, none" |  |
 | 15 | `Enter` | SETTINGS (Station setup) |  |  |
 | 16 | `Backspace`<br>the box opens holding the value now, with the cursor after it | SETTINGS (Station setup) |  |  |
 | 17 | typed "5" | SETTINGS (Station setup) |  |  |
-| 18 | `Control+Enter` | SETTINGS (Station setup) | confirm: "Set it?" |  |
-| 19 | `y`<br>saved, and when it takes effect: at the next start; the row shows the new value and when it takes effect; the screen's own line on when settings take effect | SETTINGS (Station setup) | help-line: "Tries before a message fails is 5; RESTART NEEDED: it takes effect at the next start"<br>settings-rows-row (Tries before a message fails): "Tries before a message fails 5 (next start) 1 to 20 operator, none"<br>screen-SETTINGS: "Every setting is yours to change: some at once, some at the next start. A row marked locked is one this box refuses: Enter says why. r drops your value." |  |
+| 18 | `Ctrl+Enter` | SETTINGS (Station setup) | confirm: "Set it?" |  |
+| 19 | `y`<br>saved, and when it takes effect: at the next start; the row shows the new value and when it takes effect; the screen's own line on when settings take effect | SETTINGS (Station setup) | help-line: "Tries before a message fails is 5; RESTART NEEDED: it takes effect at the next start"<br>settings-rows-row: "Tries before a message fails 5 (next start) 1 to 20 operator, none"<br>screen-SETTINGS: "Every setting is yours to change: some at once, some at the next start. A row marked locked is one this box refuses: Enter says why. r drops your value." |  |
 
 Notes:
 
