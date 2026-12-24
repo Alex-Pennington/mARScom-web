@@ -38,7 +38,8 @@ import { keyDef } from '../bbs/keydef';
 import { guideLines } from '../../guide-page.mjs';
 import { AUDIO_STEP } from '../radio/audio';
 import { HOLD_DEFAULT_S } from '../radio/direct';
-import { coreText, layoutOf, sheet, t, tt } from '../../sheet';
+import { coreText, lang, layoutOf, sheet, t, tt } from '../../sheet';
+import { servedNote } from './served';
 
 export const guideNotServed = (): string => t('guide.not-served');
 
@@ -269,6 +270,8 @@ export function Guide() {
   } else if (topic === 'contents') {
     reply = list;
   }
+  // The reply's language members describe `page`, not the message type's page (Contracts v1/guide.md).
+  const served = page && (top || topic !== 'type') ? servedNote(reply, lang() === 'ste') : null;
   const steps = stepsOf(start);
   const entries = entriesOf(list);
   const listing = !top && (topic === 'start' ? steps : topic === 'contents' ? entries : null);
@@ -386,6 +389,7 @@ export function Guide() {
   return (
     <section className={state.link === 'up' ? css.screen : `${css.screen} ${css.stale}`} data-testid="screen-guide">
       <h1 data-testid="guide-title" className={css.h1} {...tt('guide-title', { from: shownFrom })} />
+      {served && !editor && <p className={css.dim} data-testid="guide-served" {...tt(`guide-served.${served}`)} />}
       <div className={css.tabs} role="tablist">
         {topics.map((tp, i) => (
           <button type="button" key={tp.key} role="tab" aria-selected={tp.key === topic} data-testid={`guide-topic-${tp.key}`}

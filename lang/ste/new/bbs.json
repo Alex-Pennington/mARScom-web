@@ -867,6 +867,8 @@
     "guide-reading": "wait...",
     "guide-see": "See also:",
     "guide-see.chip": "{n} {id}",
+    "guide-served.fallback": "This page is not available in Simplified Technical English. This is the English page.",
+    "guide-served.stale": "The English page is newer than the Simplified Technical English text. This is the English page.",
     "guide-steps.done": "[x]",
     "guide-steps.open": "[ ]",
     "guide-title": "Guide: {from}",
