@@ -868,7 +868,7 @@
     "training-not-served": "Practice traffic is not available from this core",
     "training-on.off": "OFF: the station's own store",
     "training-on.on": "ON: the practice store answers. The core sends nothing",
-    "training-real.again": " (press R in Messages to send to send them again)",
+    "training-real.again": " (press {key:msg-outbox.sendAgain} in Messages to send to send them again)",
     "training-real.counts": "{received} received, {waiting} queued{key}, {unacked} with no frame ACK{again}{emcon}",
     "training-real.emcon": ", radio silence (EMCON) on",
     "training-real.key": " ({n} wait for the key)",

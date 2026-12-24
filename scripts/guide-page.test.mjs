@@ -59,7 +59,12 @@ function expectedSheet(lang) {
   for (const [table, entries] of Object.entries(words)) {
     for (const [name, entry] of Object.entries(entries)) Object.assign(keys[table][name], entry);
   }
-  return { keys, text };
+  // {key:table.action}, filled as sheet.ts fillKeys() fills it.
+  const fill = s => s.replace(/\{key:([\w-]+)\.([\w-]+)\}/g, (_, table, name) => keys[table][name].show ?? keys[table][name].key);
+  for (const entries of Object.values(keys)) {
+    for (const entry of Object.values(entries)) if (entry.help) entry.help = fill(entry.help);
+  }
+  return { keys, text: Object.fromEntries(Object.entries(text).map(([tag, s]) => [tag, fill(s)])) };
 }
 
 // Check screen pages independently of guide-features.json. Most screens

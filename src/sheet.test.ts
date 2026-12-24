@@ -331,3 +331,30 @@ describe('classic is today (Task 4.2)', () => {
     expect((SHEETS.classic.keys as Record<string, unknown>).steps).toMatchObject(ADDED_STEPS);
   });
 });
+
+/** A key typed by hand next to what it does (release, stop, send again, requeue, turn on or off). */
+const TYPED_KEY = [
+  /(?<![\w'’.{}+:-])(?:(?:Alt|Ctrl|Shift)\+)?[A-Za-z](?= (?:releases|stops|turns (?:it|them) (?:on|off)|sends (?:it|them|one) again|\(release\)|\(requeue\)|in [^.]{0,60}? (?:sends (?:it|them|one) again|to send (?:it|them|one) again)))/,
+  /[Pp]ress (?:(?:Alt|Ctrl|Shift)\+)?[A-Za-z?/](?= (?:to (?:release|stop|turn (?:it|them) (?:on|off)|send (?:it|them|one) again)|\(requeue\)|in [^.]{0,60}? to send (?:it|them|one) again))/,
+];
+
+describe('no key is typed by hand next to what it does', () => {
+  it('the check sees the forms it is for', () => {
+    for (const bad of ['l releases it', 'Press l to release it.', 'T stops it.', '(A sends them again)', 'R (requeue) puts it back',
+      'R in Waiting to send (OUTBOX) sends one again', 'Press R in Messages to send (OUTBOX) to send one again.', '(press e to turn it on.']) {
+      expect(TYPED_KEY.some((re) => re.test(bad)), bad).toBe(true);
+    }
+    expect(TYPED_KEY.some((re) => re.test('{key:msg-outbox.release} releases it'))).toBe(false);
+  });
+  it('no new-profile sheet or language file does it', () => {
+    const bad: string[] = [];
+    const walk = (value: unknown, at: string) => {
+      if (typeof value === 'string') { if (TYPED_KEY.some((re) => re.test(value))) bad.push(`${at}: ${value}`); }
+      else if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) walk(v, `${at}.${k}`);
+    };
+    for (const dir of ['sheets/new', 'lang/en/new', 'lang/ste/new']) {
+      for (const f of readdirSync(dir).filter((n) => n.endsWith('.json'))) walk(JSON.parse(readFileSync(`${dir}/${f}`, 'utf8')), `${dir}/${f}`);
+    }
+    expect(bad).toEqual([]);
+  });
+});

@@ -89,6 +89,22 @@ def _own_table(lang, profile, web):
     return table
 
 
+def _fill_keys(s, profile, web):
+    """sheet.ts fillKeys(): {key:table.action} is the profile sheet's shown key, else its key."""
+    if "{key:" not in s:
+        return s
+    keys = {}
+    for path in sorted(glob.glob(os.path.join(web, "sheets", profile, "*.json"))):
+        with open(path, encoding="utf-8") as f:
+            keys.update(json.load(f).get("keys", {}))
+
+    def key(m):
+        e = keys[m.group(1)][m.group(2)]
+        return e.get("show") or e["key"]
+
+    return re.sub(r"\{key:([\w-]+)\.([\w-]+)\}", key, s)
+
+
 def text_table(profile, lang=None, web=None):
     """Every `text` entry of lang/<lang>/<profile>/*.json, one table (the files hold disjoint tags), the default
     language's under it: an entry the language lacks is the default's, as sheet.ts reads it."""
@@ -104,7 +120,7 @@ def text_table(profile, lang=None, web=None):
             if _lang_dir(lang, profile, web) is None and not any(_lang_dir(lang, p, web) for p in profiles(web)):
                 raise ValueError(f"no language {lang!r} under {os.path.join(web, 'lang')}")
             table = {**table, **_own_table(lang, profile, web)}
-        _TEXT[key] = table
+        _TEXT[key] = {tag: _fill_keys(s, profile, web) for tag, s in table.items()}
     return _TEXT[key]
 
 

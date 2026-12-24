@@ -150,6 +150,18 @@ export interface Composed extends Sheet {
   fromDefault: ReadonlySet<string>;
 }
 
+/**
+ * Words name a key as {key:table.action}, never by hand: the profile's own sheet fills it, as the action
+ * bar shows it (show, else key). A token that names no key throws.
+ */
+export function fillKeys(s: string, keys: Sheet['keys']): string {
+  return s.replace(/\{key:([\w-]+)\.([\w-]+)\}/g, (m, table: string, name: string) => {
+    const e = keys[table]?.[name];
+    if (e?.key === undefined) throw new Error(`sheet: ${m} names no key`);
+    return e.show ?? e.key;
+  });
+}
+
 /** A profile's sheet in a language: the profile's own sections, and the language's words over the default's. */
 function compose(p: Profile, code: string): Composed {
   const base = langSheet(DEFAULT_LANG, p) ?? joinSheet(`${DEFAULT_LANG}/${p}`, {}, LANG_SECTIONS);
@@ -192,7 +204,12 @@ function compose(p: Profile, code: string): Composed {
     for (const k of Object.keys(base.text)) fromDefault.add(k);
     for (const k of Object.keys(base.formats)) fromDefault.add(`formats.${k}`);
   }
-  return { ...PROFILE_SHEETS[p], keys, text, formats, fromDefault };
+  // Every word of the row, with its keys filled from the profile's own sheet.
+  const own_keys = PROFILE_SHEETS[p].keys;
+  const filled = (o: Record<string, string>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, fillKeys(v, own_keys)]));
+  const named = Object.fromEntries(Object.entries(keys).map(([table, actions]) => [table, Object.fromEntries(Object.entries(actions).map(([name, e]) =>
+    [name, { ...e, ...(e.label === undefined ? {} : { label: fillKeys(e.label, own_keys) }), ...(e.help === undefined ? {} : { help: fillKeys(e.help, own_keys) }) }]))]));
+  return { ...PROFILE_SHEETS[p], keys: named, text: filled(text), formats: filled(formats), fromDefault };
 }
 
 /** Each profile's sheet in the default language. */

@@ -203,7 +203,7 @@
         "label": "Find"
       },
       "hold": {
-        "help": "Keep a queued message from going until it is released (HOLD), at once. l releases it.",
+        "help": "Keep a queued message from going until it is released (HOLD), at once. {key:msg-outbox.release} releases it.",
         "key": "h",
         "label": "Hold"
       },
