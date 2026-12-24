@@ -276,8 +276,10 @@ class AppendixC(tg.Base):
         self.assertEqual(v[0]["payload_file"], STEM + ".appc.1.bin")
         self.assertEqual(pathlib.Path(self.d, "captures", v[0]["payload_file"]).read_bytes(), b"APPC-CLEAN-PAYLOAD")
         self.assertNotIn("payload_file", v[1], "a burst that is not clean keeps no payload")
-        self.assertEqual(v[0]["why"], "modem quality only: no content check for this waveform")
-        self.assertEqual(v[0]["content"], {"verdict": "UNVERIFIED", "why": v[0]["why"]})
+        # The fakes hold no reencode_serial.py: the 110D and Appendix C check says so and passes nothing.
+        self.assertEqual(v[0]["why"], "content check: not checked (re-encode check not installed)")
+        self.assertEqual(v[0]["content"], {"verdict": "UNVERIFIED", "why": v[0]["why"], "check": {
+            "verdict": "not checked", "why": "re-encode check not installed"}})
         self.assertEqual(v[1]["content"], {"verdict": "no decode", "why": v[1]["why"]})
         self.assertTrue(v[1]["why"].startswith("not clean: signal_lost"))
         self.assertEqual((out["appc"]["detected"], out["appc"]["received"], out["appc"]["ok"]), (2, 1, True))
