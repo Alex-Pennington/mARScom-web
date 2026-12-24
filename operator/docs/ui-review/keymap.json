@@ -826,7 +826,7 @@
    ],
    "findings": [
     {
-     "detail": "The rail draws each start-screen letter beside its screen on every screen, but a letter opens a screen only on MAIN (keys.ts frameKey, MAIN only). On 34 screens, 118 rail letter and layer pairings are also a different action there; 61 of them change state at once (examples: BBS-GUARD: rail 'What happened (ACTIVITY)' = a, here 'Add'; BBS-ROUTES: rail 'What happened (ACTIVITY)' = a, here 'Add'; BBS-ROUTES: rail 'Waiting to send (OUTBOX)' = o, here 'Routing OFF | Routing ON'; BBS-SETUP: rail 'Find a message (SEARCH)' = s, here 'Save').",
+     "detail": "The rail draws each start-screen letter beside its screen on every screen, but a letter opens a screen only on MAIN (keys.ts frameKey, MAIN only). On 34 screens, 119 rail letter and layer pairings are also a different action there; 62 of them change state at once (examples: BBS-GUARD: rail 'What happened (ACTIVITY)' = a, here 'Add'; BBS-ROUTES: rail 'What happened (ACTIVITY)' = a, here 'Add'; BBS-ROUTES: rail 'Waiting to send (OUTBOX)' = o, here 'Routing OFF | Routing ON'; BBS-SETUP: rail 'Find a message (SEARCH)' = s, here 'Save').",
      "id": "K1",
      "loc": [
       "apps/gale-web/src/screens/Station.tsx:139",
@@ -844,7 +844,7 @@
      "title": "A letter drawn on the key rail does something else on the screen you are on"
     },
     {
-     "detail": "Across 50 screen and layer pairs the rail draws 986 letters that are bound to nothing on that screen (on average 20 per screen of the 9-28 letters drawn); pressed there the key does nothing and says nothing (frameKey returns none). Press q first, then the letter.",
+     "detail": "Across 50 screen and layer pairs the rail draws 985 letters that are bound to nothing on that screen (on average 20 per screen of the 9-28 letters drawn); pressed there the key does nothing and says nothing (frameKey returns none). Press q first, then the letter.",
      "id": "K2",
      "loc": [
       "apps/gale-web/src/keys.ts:113"
@@ -1337,6 +1337,9 @@
      ],
      "check a card": [
       "KEYS"
+     ],
+     "clear dummy load": [
+      "STEPS"
      ],
      "clear filters": [
       "RX-LOG"
@@ -2923,12 +2926,22 @@
      "screen": "STATION"
     },
     {
+     "action": "Clear dummy load",
+     "bar": true,
+     "changes": true,
+     "key": "c",
+     "layer": "station",
+     "loc": "apps/gale-web/src/screens/steps/Steps.tsx:195",
+     "rail_label": "New message (COMPOSE)",
+     "screen": "STEPS"
+    },
+    {
      "action": "Read again",
      "bar": true,
      "changes": false,
      "key": "g",
      "layer": "station",
-     "loc": "apps/gale-web/src/screens/steps/Steps.tsx:183",
+     "loc": "apps/gale-web/src/screens/steps/Steps.tsx:198",
      "rail_label": "Calls we deliver for (GUARD LIST)",
      "screen": "STEPS"
     },
@@ -2938,7 +2951,7 @@
      "changes": true,
      "key": "r",
      "layer": "station",
-     "loc": "apps/gale-web/src/screens/steps/Steps.tsx:182",
+     "loc": "apps/gale-web/src/screens/steps/Steps.tsx:197",
      "rail_label": "Reports (REPORTS)",
      "screen": "STEPS"
     },
@@ -2948,7 +2961,7 @@
      "changes": false,
      "key": "v",
      "layer": "station",
-     "loc": "apps/gale-web/src/screens/steps/Steps.tsx:181",
+     "loc": "apps/gale-web/src/screens/steps/Steps.tsx:196",
      "rail_label": "Recordings (CAPTURES)",
      "screen": "STEPS"
     },
@@ -3133,7 +3146,7 @@
     }
    },
    "screens": {
-    "bindings": 353,
+    "bindings": 354,
     "count": 41
    },
    "standards": {
@@ -3962,7 +3975,7 @@
  ],
  "findings": [
   {
-   "detail": "The rail draws each start-screen letter beside its screen on every screen, but a letter opens a screen only on MAIN (keys.ts frameKey, MAIN only). On 34 screens, 112 rail letter and layer pairings are also a different action there; 59 of them change state at once (examples: BBS-GUARD: rail 'What happened (ACTIVITY)' = a, here 'Add'; BBS-ROUTES: rail 'What happened (ACTIVITY)' = a, here 'Add'; BBS-ROUTES: rail 'Waiting to send (OUTBOX)' = o, here 'Routing OFF | Routing ON'; BBS-SETUP: rail 'Find a message (SEARCH)' = s, here 'Save').",
+   "detail": "The rail draws each start-screen letter beside its screen on every screen, but a letter opens a screen only on MAIN (keys.ts frameKey, MAIN only). On 34 screens, 113 rail letter and layer pairings are also a different action there; 60 of them change state at once (examples: BBS-GUARD: rail 'What happened (ACTIVITY)' = a, here 'Add'; BBS-ROUTES: rail 'What happened (ACTIVITY)' = a, here 'Add'; BBS-ROUTES: rail 'Waiting to send (OUTBOX)' = o, here 'Routing OFF | Routing ON'; BBS-SETUP: rail 'Find a message (SEARCH)' = s, here 'Save').",
    "id": "K1",
    "loc": [
     "apps/gale-web/src/screens/Station.tsx:139",
@@ -3980,7 +3993,7 @@
    "title": "A letter drawn on the key rail does something else on the screen you are on"
   },
   {
-   "detail": "Across 50 screen and layer pairs the rail draws 993 letters that are bound to nothing on that screen (on average 20 per screen of the 9-28 letters drawn); pressed there the key does nothing and says nothing (frameKey returns none). Press q first, then the letter.",
+   "detail": "Across 50 screen and layer pairs the rail draws 992 letters that are bound to nothing on that screen (on average 20 per screen of the 9-28 letters drawn); pressed there the key does nothing and says nothing (frameKey returns none). Press q first, then the letter.",
    "id": "K2",
    "loc": [
     "apps/gale-web/src/keys.ts:113"
@@ -4493,6 +4506,9 @@
    ],
    "check a card": [
     "KEYS"
+   ],
+   "clear dummy load": [
+    "STEPS"
    ],
    "clear filters": [
     "RX-LOG"
@@ -6017,12 +6033,22 @@
    "screen": "STATION"
   },
   {
+   "action": "Clear dummy load",
+   "bar": true,
+   "changes": true,
+   "key": "c",
+   "layer": "station",
+   "loc": "apps/gale-web/src/screens/steps/Steps.tsx:195",
+   "rail_label": "New message (COMPOSE)",
+   "screen": "STEPS"
+  },
+  {
    "action": "Read again",
    "bar": true,
    "changes": false,
    "key": "g",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/steps/Steps.tsx:183",
+   "loc": "apps/gale-web/src/screens/steps/Steps.tsx:198",
    "rail_label": "Calls we deliver for (GUARD LIST)",
    "screen": "STEPS"
   },
@@ -6032,7 +6058,7 @@
    "changes": true,
    "key": "r",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/steps/Steps.tsx:182",
+   "loc": "apps/gale-web/src/screens/steps/Steps.tsx:197",
    "rail_label": "Reports (REPORTS)",
    "screen": "STEPS"
   },
@@ -6042,7 +6068,7 @@
    "changes": false,
    "key": "v",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/steps/Steps.tsx:181",
+   "loc": "apps/gale-web/src/screens/steps/Steps.tsx:196",
    "rail_label": "Recordings (CAPTURES)",
    "screen": "STEPS"
   },
@@ -6264,7 +6290,7 @@
   }
  },
  "screens": {
-  "bindings": 352,
+  "bindings": 353,
   "count": 41
  },
  "standards": {

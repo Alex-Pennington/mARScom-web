@@ -30,8 +30,8 @@ Predecessor context only (Message Machine Operator Instruction Manual, GRSS 2020
 
 | # | Severity | Finding | Where | What it says | What it is there for | Standard basis |
 |---|---|---|---|---|---|---|
-| K1 | high | A letter drawn on the key rail does something else on the screen you are on | all screens with a rail ; apps/gale-web/src/screens/Station.tsx:139, apps/gale-web/src/screens/bbs/BbsGuard.tsx:113, apps/gale-web/src/screens/bbs/BbsRoutes.tsx:181, apps/gale-web/src/screens/bbs/BbsRoutes.tsx:190 | The rail draws each start-screen letter beside its screen on every screen, but a letter opens a screen only on MAIN (keys.ts frameKey, MAIN only). On 34 screens, 112 rail letter and layer pairings are also a different action there; 59 of them change state at once (examples: BBS-GUARD: rail 'What happened (ACTIVITY)' = a, here 'Add'; BBS-ROUTES: rail 'What happened (ACTIVITY)' = a, here 'Add'; BBS-ROUTES: rail 'Waiting to send (OUTBOX)' = o, here 'Routing OFF \| Routing ON'; BBS-SETUP: rail 'Find a message (SEARCH)' = s, here 'Save'). | The rail is the click-and-learn map of the start screen (gale-web-screens.md:40 section 2 item 2: the key map is always visible); its letters are the gale-term start-screen keys (gale-term-mm-bbs-screens.md section 2). | none found |
-| K2 | high | Rail letters that do nothing off the start screen | all screens with a rail ; apps/gale-web/src/keys.ts:113 | Across 50 screen and layer pairs the rail draws 993 letters that are bound to nothing on that screen (on average 20 per screen of the 9-28 letters drawn); pressed there the key does nothing and says nothing (frameKey returns none). Press q first, then the letter. | Same as K1. | none found |
+| K1 | high | A letter drawn on the key rail does something else on the screen you are on | all screens with a rail ; apps/gale-web/src/screens/Station.tsx:139, apps/gale-web/src/screens/bbs/BbsGuard.tsx:113, apps/gale-web/src/screens/bbs/BbsRoutes.tsx:181, apps/gale-web/src/screens/bbs/BbsRoutes.tsx:190 | The rail draws each start-screen letter beside its screen on every screen, but a letter opens a screen only on MAIN (keys.ts frameKey, MAIN only). On 34 screens, 113 rail letter and layer pairings are also a different action there; 60 of them change state at once (examples: BBS-GUARD: rail 'What happened (ACTIVITY)' = a, here 'Add'; BBS-ROUTES: rail 'What happened (ACTIVITY)' = a, here 'Add'; BBS-ROUTES: rail 'Waiting to send (OUTBOX)' = o, here 'Routing OFF \| Routing ON'; BBS-SETUP: rail 'Find a message (SEARCH)' = s, here 'Save'). | The rail is the click-and-learn map of the start screen (gale-web-screens.md:40 section 2 item 2: the key map is always visible); its letters are the gale-term start-screen keys (gale-term-mm-bbs-screens.md section 2). | none found |
+| K2 | high | Rail letters that do nothing off the start screen | all screens with a rail ; apps/gale-web/src/keys.ts:113 | Across 50 screen and layer pairs the rail draws 992 letters that are bound to nothing on that screen (on average 20 per screen of the 9-28 letters drawn); pressed there the key does nothing and says nothing (frameKey returns none). Press q first, then the letter. | Same as K1. | none found |
 | K8 | medium | One command shown in more than one place, under different keys | CALLS, DETAILS, FORMS, MAIN, MSG-INBOX, MSG-OUTBOX ; see json: duplicates | 46 screen and layer pairs show a command on the action bar and again on the rail or F-key bar; 15 of them under different keys. Examples: MSG-INBOX (operate): MSG-COMPOSE = rail c, F-key bar F2, action bar n; MSG-INBOX (station): MSG-COMPOSE = rail c, F-key bar F2, action bar n; MAIN (operate): MSG-COMPOSE = rail c, F-key bar F2, action bar c. On MAIN every letter is drawn twice, on the rail and on the action bar, and five are drawn a third time in the sentence under the title. | The rail and F-key bar are the frame (gale-web-screens.md:36-46 section 2 items 2 and 6); the action bar is the screen's own. | none found |
 | K6 | medium | Start-screen letters with no mnemonic | MAIN (and the rail) ; apps/gale-web/src/screens/Main.tsx:132 | 14 of MAIN's 28 letters pass no mnemonic test: m (Received), z (Run a net), 0 (Duty and station log), 1 (Monthly station report), 2 (Plain chat), b (Answer by itself), l (Antenna tuner), k (Calls heard), w (Stations heard), v (Recordings), y (Modem receive log), n (Details), x (Settings), j (Keymasters and cards). Weak: i (This station), u (Pass traffic on), e (Parts asked for again), d (The scanner). | screens.ts comments say several are free letters picked for gale-term parity (v recordings, x settings, f forms, n details); the core spec lists only m p o c s a r b g u e for the start screen (gale-web-screens.md:53-54). | none found; the start-screen letters m p o c s a r b g u e come from the core spec (gale-term-mm-bbs-screens.md section 2), not a standard |
 | K5 | high | Two actions differ only in letter case, and the pair is unrelated | MAIN, MSG-VIEW, RX-LOG, guide ; apps/gale-web/src/screens/Main.tsx:146, apps/gale-web/src/screens/msg/View.tsx:304, apps/gale-web/src/screens/msg/View.tsx:299, apps/gale-web/src/screens/rxlog/RxLog.tsx:214 | MAIN: t 'Practice traffic' / T 'Trim off \| Trim the scan'; MSG-VIEW: e 'Export' / E 'Correct'; MSG-VIEW: t 'Tag' / T 'Send again'; RX-LOG: s 'Stream' / S 'Stop'; guide: n 'Next step' / N 'New conversation'. With Caps Lock on, one does the other's job. screens.ts says no two start-screen keys differ only in case; MAIN has t (TRAINING) and T (trim the scan). | MAIN t: Practice traffic (TRAINING): Practice traffic: a practice store of made-up traffic where nothing goes on the air. Turn it on or off, or start the practice over. \| MAIN T: <dynamic: trim.help>; MSG-VIEW e: The core writes it to the station's export folder, at once. \| MSG-VIEW E: Type a corrected copy. The message as received is kept.; MSG-VIEW t: Set or clear the operator tag (one line). \| MSG-VIEW T: Send it again (RETRANSMIT): pick the values, then one question (press y). Traffic.; RX-LOG s: Show one radio or one of its streams; again for the next, round to all. \| RX-LOG S: Stop playing.; guide n: <dynamic: `The next first-start step: ${nextTitle}.`> \| guide N: Start a new conversation: forget the answers so far and ask a fresh question. | none found |
@@ -142,9 +142,10 @@ Predecessor context only (Message Machine Operator Instruction Manual, GRSS 2020
 | SETTINGS | station | s | Find a message (SEARCH) | Services | yes | apps/gale-web/src/screens/parity/Settings.tsx:292 |
 | STATION | station | a | What happened (ACTIVITY) | Service call | yes | apps/gale-web/src/screens/Station.tsx:139 |
 | STATION | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/Station.tsx:140 |
-| STEPS | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/steps/Steps.tsx:183 |
-| STEPS | station | r | Reports (REPORTS) | Run test | yes | apps/gale-web/src/screens/steps/Steps.tsx:182 |
-| STEPS | station | v | Recordings (CAPTURES) | Service | no | apps/gale-web/src/screens/steps/Steps.tsx:181 |
+| STEPS | station | c | New message (COMPOSE) | Clear dummy load | yes | apps/gale-web/src/screens/steps/Steps.tsx:195 |
+| STEPS | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/steps/Steps.tsx:198 |
+| STEPS | station | r | Reports (REPORTS) | Run test | yes | apps/gale-web/src/screens/steps/Steps.tsx:197 |
+| STEPS | station | v | Recordings (CAPTURES) | Service | no | apps/gale-web/src/screens/steps/Steps.tsx:196 |
 | TRAINING | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/training/Training.tsx:54 |
 | TUNER | station | 1 | Monthly station report (MONTHLY) | Antenna 1 | yes | apps/gale-web/src/screens/tuner/Tuner.tsx:184 |
 | TUNER | station | 2 | Plain chat (CHAT) | Antenna 2 | yes | apps/gale-web/src/screens/tuner/Tuner.tsx:185 |
@@ -244,7 +245,7 @@ Predecessor context only (Message Machine Operator Instruction Manual, GRSS 2020
 | X | all done: MSG-PENDING; export: BOOK; mark all done: DEV-CONFIRM |
 | a | MAIN opens what happened: MAIN; accept: KEYS; add: BBS-GUARD/BBS-ROUTES/BOOK/CHANNELS/SCHEDULE; add log entry: DUTY; ale answers off \| ale answers on: SETTINGS; auxfog 1.1: guide; open by hand: NET; pick a level: RADIO; service call: STATION |
 | b | MAIN opens answer by itself: MAIN; book: SETTINGS; bypass: TUNER |
-| c | MAIN opens new message: MAIN; call missing: NET; channels: SETTINGS; check a card: KEYS; clear filters: RX-LOG; clear view: MSG-ACTIVITY; record: RADIO |
+| c | MAIN opens new message: MAIN; call missing: NET; channels: SETTINGS; check a card: KEYS; clear dummy load: STEPS; clear filters: RX-LOG; clear view: MSG-ACTIVITY; record: RADIO |
 | d | MAIN opens the scanner: MAIN; discard: MSG-PENDING/MSG-VIEW; drop: RESENDS |
 | e | MAIN opens parts asked for again: MAIN; export: MSG-INBOX/MSG-OUTBOX/MSG-REPORTS/MSG-VIEW; radio silence off \| radio silence on: SETTINGS |
 | f | MAIN opens forms: MAIN; ale follow-on replies off \| ale follow-on replies on: SETTINGS; all stations \| favourites only: HEARD; full tune: TUNER; nifog 2.02: guide; off duty: DUTY |
@@ -366,8 +367,8 @@ Rule: pass: a conventional key name (Enter, Esc, Delete, Tab, arrows, Page keys,
 | BOOK | l | ALE call | weak | 'l' is inside 'ALE' | apps/gale-web/src/screens/settings/Book.tsx:342 |
 | BOOK | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/settings/Book.tsx:345 |
 | SCHEDULE | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/settings/Schedule.tsx:147 |
-| STEPS | v | Service | weak | 'v' is inside 'Service' | apps/gale-web/src/screens/steps/Steps.tsx:181 |
-| STEPS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/steps/Steps.tsx:183 |
+| STEPS | v | Service | weak | 'v' is inside 'Service' | apps/gale-web/src/screens/steps/Steps.tsx:196 |
+| STEPS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/steps/Steps.tsx:198 |
 | TRAINING | R | Start the practice over | weak | 'R' is inside 'Start' | apps/gale-web/src/screens/training/Training.tsx:51 |
 | TRAINING | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/training/Training.tsx:54 |
 | TUNER | g | Ask again \| Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/tuner/Tuner.tsx:170 |
@@ -1039,11 +1040,12 @@ Layer: station. File: apps/gale-web/src/screens/steps/Steps.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Enter | Make the step | yes | action bar: Enter Make the step | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/steps/Steps.tsx:180 |
-| v | Service (conditional) |  | action bar: v Service | weak ('v' is inside 'Service') | no | none found | apps/gale-web/src/screens/steps/Steps.tsx:181 |
-| r | Run test (conditional) | yes | action bar: r Run test | strong (first letter of 'Run') | no | none found | apps/gale-web/src/screens/steps/Steps.tsx:182 |
-| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/steps/Steps.tsx:183 |
-| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/steps/Steps.tsx:184 |
+| Enter | Make the step | yes | action bar: Enter Make the step | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/steps/Steps.tsx:194 |
+| c | Clear dummy load | yes | action bar: c Clear dummy load | strong (first letter of 'Clear') | no | none found | apps/gale-web/src/screens/steps/Steps.tsx:195 |
+| v | Service (conditional) |  | action bar: v Service | weak ('v' is inside 'Service') | no | none found | apps/gale-web/src/screens/steps/Steps.tsx:196 |
+| r | Run test (conditional) | yes | action bar: r Run test | strong (first letter of 'Run') | no | none found | apps/gale-web/src/screens/steps/Steps.tsx:197 |
+| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/steps/Steps.tsx:198 |
+| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/steps/Steps.tsx:199 |
 
 ### TRAINING (Practice traffic (TRAINING))
 
@@ -1176,8 +1178,8 @@ Predecessor context only (Message Machine Operator Instruction Manual, GRSS 2020
 
 | # | Severity | Finding | Where | What it says | What it is there for | Standard basis |
 |---|---|---|---|---|---|---|
-| K1 | high | A letter drawn on the key rail does something else on the screen you are on | all screens with a rail ; apps/gale-web/src/screens/Station.tsx:139, apps/gale-web/src/screens/bbs/BbsGuard.tsx:113, apps/gale-web/src/screens/bbs/BbsRoutes.tsx:181, apps/gale-web/src/screens/bbs/BbsRoutes.tsx:190 | The rail draws each start-screen letter beside its screen on every screen, but a letter opens a screen only on MAIN (keys.ts frameKey, MAIN only). On 34 screens, 118 rail letter and layer pairings are also a different action there; 61 of them change state at once (examples: BBS-GUARD: rail 'What happened (ACTIVITY)' = a, here 'Add'; BBS-ROUTES: rail 'What happened (ACTIVITY)' = a, here 'Add'; BBS-ROUTES: rail 'Waiting to send (OUTBOX)' = o, here 'Routing OFF \| Routing ON'; BBS-SETUP: rail 'Find a message (SEARCH)' = s, here 'Save'). | The rail is the click-and-learn map of the start screen (gale-web-screens.md:40 section 2 item 2: the key map is always visible); its letters are the gale-term start-screen keys (gale-term-mm-bbs-screens.md section 2). | none found |
-| K2 | high | Rail letters that do nothing off the start screen | all screens with a rail ; apps/gale-web/src/keys.ts:113 | Across 50 screen and layer pairs the rail draws 986 letters that are bound to nothing on that screen (on average 20 per screen of the 9-28 letters drawn); pressed there the key does nothing and says nothing (frameKey returns none). Press q first, then the letter. | Same as K1. | none found |
+| K1 | high | A letter drawn on the key rail does something else on the screen you are on | all screens with a rail ; apps/gale-web/src/screens/Station.tsx:139, apps/gale-web/src/screens/bbs/BbsGuard.tsx:113, apps/gale-web/src/screens/bbs/BbsRoutes.tsx:181, apps/gale-web/src/screens/bbs/BbsRoutes.tsx:190 | The rail draws each start-screen letter beside its screen on every screen, but a letter opens a screen only on MAIN (keys.ts frameKey, MAIN only). On 34 screens, 119 rail letter and layer pairings are also a different action there; 62 of them change state at once (examples: BBS-GUARD: rail 'What happened (ACTIVITY)' = a, here 'Add'; BBS-ROUTES: rail 'What happened (ACTIVITY)' = a, here 'Add'; BBS-ROUTES: rail 'Waiting to send (OUTBOX)' = o, here 'Routing OFF \| Routing ON'; BBS-SETUP: rail 'Find a message (SEARCH)' = s, here 'Save'). | The rail is the click-and-learn map of the start screen (gale-web-screens.md:40 section 2 item 2: the key map is always visible); its letters are the gale-term start-screen keys (gale-term-mm-bbs-screens.md section 2). | none found |
+| K2 | high | Rail letters that do nothing off the start screen | all screens with a rail ; apps/gale-web/src/keys.ts:113 | Across 50 screen and layer pairs the rail draws 985 letters that are bound to nothing on that screen (on average 20 per screen of the 9-28 letters drawn); pressed there the key does nothing and says nothing (frameKey returns none). Press q first, then the letter. | Same as K1. | none found |
 | K8 | medium | One command shown in more than one place, under different keys | CALLS, DETAILS, FORMS, MAIN, MSG-INBOX, MSG-OUTBOX ; see json: duplicates | 46 screen and layer pairs show a command on the action bar and again on the rail or F-key bar; 15 of them under different keys. Examples: MSG-INBOX (operate): MSG-COMPOSE = rail c, F-key bar F2, action bar n; MSG-INBOX (station): MSG-COMPOSE = rail c, F-key bar F2, action bar n; MAIN (operate): MSG-COMPOSE = rail c, F-key bar F2, action bar c. On MAIN every letter is drawn twice, on the rail and on the action bar, and five are drawn a third time in the sentence under the title. | The rail and F-key bar are the frame (gale-web-screens.md:36-46 section 2 items 2 and 6); the action bar is the screen's own. | none found |
 | K6 | medium | Start-screen letters with no mnemonic | MAIN (and the rail) ; apps/gale-web/src/screens/Main.tsx:132 | 14 of MAIN's 28 letters pass no mnemonic test: m (Received), z (Run a net), 0 (Duty and station log), 1 (Monthly station report), 2 (Plain chat), b (Answer by itself), l (Antenna tuner), k (Calls heard), w (Stations heard), v (Recordings), y (Modem receive log), n (Details), x (Settings), j (Keymasters and cards). Weak: i (This station), u (Pass traffic on), e (Parts asked for again), d (The scanner). | screens.ts comments say several are free letters picked for gale-term parity (v recordings, x settings, f forms, n details); the core spec lists only m p o c s a r b g u e for the start screen (gale-web-screens.md:53-54). | none found; the start-screen letters m p o c s a r b g u e come from the core spec (gale-term-mm-bbs-screens.md section 2), not a standard |
 | K5 | high | Two actions differ only in letter case, and the pair is unrelated | guide ; apps/gale-web/src/screens/guide/Guide.tsx:359 | guide: n 'Next step' / N 'New conversation'. With Caps Lock on, one does the other's job. screens.ts says no two start-screen keys differ only in case; MAIN has t (TRAINING) and T (trim the scan). | guide n: <dynamic: `The next first-start step: ${nextTitle}.`> \| guide N: Start a new conversation: forget the answers so far and ask a fresh question. | none found |
@@ -1294,9 +1296,10 @@ Predecessor context only (Message Machine Operator Instruction Manual, GRSS 2020
 | SETTINGS | station | s | Find a message (SEARCH) | Services | yes | apps/gale-web/src/screens/parity/Settings.tsx:292 |
 | STATION | station | a | What happened (ACTIVITY) | Service call | yes | apps/gale-web/src/screens/Station.tsx:139 |
 | STATION | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/Station.tsx:140 |
-| STEPS | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/steps/Steps.tsx:183 |
-| STEPS | station | r | Reports (REPORTS) | Run test | yes | apps/gale-web/src/screens/steps/Steps.tsx:182 |
-| STEPS | station | v | Recordings (CAPTURES) | Service | no | apps/gale-web/src/screens/steps/Steps.tsx:181 |
+| STEPS | station | c | New message (COMPOSE) | Clear dummy load | yes | apps/gale-web/src/screens/steps/Steps.tsx:195 |
+| STEPS | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/steps/Steps.tsx:198 |
+| STEPS | station | r | Reports (REPORTS) | Run test | yes | apps/gale-web/src/screens/steps/Steps.tsx:197 |
+| STEPS | station | v | Recordings (CAPTURES) | Service | no | apps/gale-web/src/screens/steps/Steps.tsx:196 |
 | TRAINING | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/training/Training.tsx:54 |
 | TUNER | station | 1 | Monthly station report (MONTHLY) | Antenna 1 | yes | apps/gale-web/src/screens/tuner/Tuner.tsx:184 |
 | TUNER | station | 2 | Plain chat (CHAT) | Antenna 2 | yes | apps/gale-web/src/screens/tuner/Tuner.tsx:185 |
@@ -1391,7 +1394,7 @@ Predecessor context only (Message Machine Operator Instruction Manual, GRSS 2020
 | X | all done: MSG-PENDING; mark all done: DEV-CONFIRM |
 | a | MAIN opens what happened: MAIN; accept: KEYS; add: BBS-GUARD/BBS-ROUTES/BOOK/CHANNELS/SCHEDULE; add log entry: DUTY; ale answers off \| ale answers on: SETTINGS; auxfog 1.1: guide; open by hand: NET; pick a level: RADIO; send again: MSG-OUTBOX/MSG-VIEW; service call: STATION |
 | b | MAIN opens answer by itself: MAIN; book: SETTINGS; bypass: TUNER |
-| c | MAIN opens new message: MAIN; call missing: NET; channels: SETTINGS; check a card: KEYS; clear filters: RX-LOG; clear view: MSG-ACTIVITY; correct: MSG-VIEW; record: RADIO |
+| c | MAIN opens new message: MAIN; call missing: NET; channels: SETTINGS; check a card: KEYS; clear dummy load: STEPS; clear filters: RX-LOG; clear view: MSG-ACTIVITY; correct: MSG-VIEW; record: RADIO |
 | d | MAIN opens the scanner: MAIN; discard: MSG-PENDING/MSG-VIEW; drop: RESENDS |
 | e | MAIN opens parts asked for again: MAIN; export: BOOK/MSG-INBOX/MSG-OUTBOX/MSG-REPORTS/MSG-VIEW; radio silence off \| radio silence on: SETTINGS |
 | f | MAIN opens forms: MAIN; ale follow-on replies off \| ale follow-on replies on: SETTINGS; all stations \| favourites only: HEARD; full tune: TUNER; nifog 2.02: guide; off duty: DUTY |
@@ -1509,8 +1512,8 @@ Rule: pass: a conventional key name (Enter, Esc, Delete, Tab, arrows, Page keys,
 | BOOK | l | ALE call | weak | 'l' is inside 'ALE' | apps/gale-web/src/screens/settings/Book.tsx:342 |
 | BOOK | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/settings/Book.tsx:345 |
 | SCHEDULE | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/settings/Schedule.tsx:147 |
-| STEPS | v | Service | weak | 'v' is inside 'Service' | apps/gale-web/src/screens/steps/Steps.tsx:181 |
-| STEPS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/steps/Steps.tsx:183 |
+| STEPS | v | Service | weak | 'v' is inside 'Service' | apps/gale-web/src/screens/steps/Steps.tsx:196 |
+| STEPS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/steps/Steps.tsx:198 |
 | TRAINING | R | Start the practice over | weak | 'R' is inside 'Start' | apps/gale-web/src/screens/training/Training.tsx:51 |
 | TRAINING | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/training/Training.tsx:54 |
 | TUNER | g | Ask again \| Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/tuner/Tuner.tsx:170 |
@@ -2183,11 +2186,12 @@ Layer: station. File: apps/gale-web/src/screens/steps/Steps.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Enter | Make the step | yes | action bar: Enter Make the step | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/steps/Steps.tsx:180 |
-| v | Service (conditional) |  | action bar: v Service | weak ('v' is inside 'Service') | no | none found | apps/gale-web/src/screens/steps/Steps.tsx:181 |
-| r | Run test (conditional) | yes | action bar: r Run test | strong (first letter of 'Run') | no | none found | apps/gale-web/src/screens/steps/Steps.tsx:182 |
-| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/steps/Steps.tsx:183 |
-| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/steps/Steps.tsx:184 |
+| Enter | Make the step | yes | action bar: Enter Make the step | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/steps/Steps.tsx:194 |
+| c | Clear dummy load | yes | action bar: c Clear dummy load | strong (first letter of 'Clear') | no | none found | apps/gale-web/src/screens/steps/Steps.tsx:195 |
+| v | Service (conditional) |  | action bar: v Service | weak ('v' is inside 'Service') | no | none found | apps/gale-web/src/screens/steps/Steps.tsx:196 |
+| r | Run test (conditional) | yes | action bar: r Run test | strong (first letter of 'Run') | no | none found | apps/gale-web/src/screens/steps/Steps.tsx:197 |
+| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/steps/Steps.tsx:198 |
+| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/steps/Steps.tsx:199 |
 
 ### TRAINING (Practice traffic (TRAINING))
 
