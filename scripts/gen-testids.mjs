@@ -519,7 +519,9 @@ export function checkCanonical(sheets) {
       for (const q of have) {
         if (p === q) continue;
         for (const k of paths[p]) {
-          if (!paths[q].has(k) && !(p === 'new' && q === 'classic' && newOnly(k.split('\0').join('.')))) add(`${parsed[p][g].file}:${parsed[p][g].lines.get(k) ?? 1}`, `${k.split('\0').join('.')} is in ${p}, not in ${q}`);
+          const [section, tag] = k.split('\0');
+          const allowed = p === 'new' && q === 'classic' && (newOnly(k.split('\0').join('.')) || (section === 'text' && NEW_ONLY_TEXT.has(tag)));
+          if (!paths[q].has(k) && !allowed) add(`${parsed[p][g].file}:${parsed[p][g].lines.get(k) ?? 1}`, `${k.split('\0').join('.')} is in ${p}, not in ${q}`);
         }
       }
     }
