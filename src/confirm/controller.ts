@@ -810,7 +810,7 @@ export class Confirmer {
     // The send result, in operator words. The core's note is the core's text: it is shown, unchanged, as the help
     // line's hover (ui-review PLAN.md, Task 1.3 step 1).
     const detail = k.note ? coreText(k.note) : undefined;
-    return { ok: true, lost: false, text: t(viaController ? 'confirm.handed-to-controller' : 'confirm.asked-of-gale-key', { what }), ...(detail ? { detail } : {}) };
+    return { ok: true, lost: false, text: t(viaController ? 'confirm.handed-to-controller' : 'confirm.asked-of-gale-key'), ...(detail ? { detail } : {}) };
   }
 
   /**

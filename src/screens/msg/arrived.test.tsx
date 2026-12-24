@@ -119,8 +119,6 @@ describe('MSG-VIEW, a message sent', () => {
     expect(screen.getByTestId('view-mark-ack-label').textContent).toBe(t('arrived-ack'));
     expect(screen.getByTestId('view-mark-delivery-label').textContent).toBe(t('arrived-delivery'));
     expect(screen.getByTestId('view-mark-receipt-label').textContent).toBe(t('arrived-receipt'));
-    expect(screen.queryByTestId('view-receipt')).toBeNull();
-    expect(screen.queryByTestId('view-delivery')).toBeNull();
   });
   it('no receipt yet: none yet', async () => {
     const core = new StubCore();

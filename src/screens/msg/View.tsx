@@ -359,8 +359,8 @@ export function View() {
       {m && unverified && <p className={`${css.panelTitle} ${css.tHeld}`} data-testid="view-unverified" {...tt('view-unverified', { note: unverifiedNote(), bytes: decodedBytes(m.body) })} />}
       {m && (
         <>
-          // The head as the message's heading, in the order of the standard's: precedence and DTG,
-          // then from, then to (E16; AM 6 Net Plan Annex J, J.1.3, Table J-1, format lines 5 to 7).
+          {/* The head as the message's heading, in the order of the standard's: precedence and DTG,
+              then from, then to (E16; AM 6 Net Plan Annex J, J.1.3, Table J-1, format lines 5 to 7). */}
           <div className={css.heading} data-testid="view-heading">
             <span className={css.headingLabel} data-testid="view-head-prec-label" {...tt('view-head-prec-label')} /><span className={css.headingValue} data-testid="view-head-prec">{precText(m.prec)}</span>
             <span className={css.headingLabel} data-testid="view-head-dtg-label" {...tt('view-head-dtg-label')} /><span className={css.headingValue} data-testid="view-head-dtg">{row ? dtgText(row) : dash()}</span>

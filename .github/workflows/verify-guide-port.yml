@@ -77,8 +77,18 @@ jobs:
       - name: agent walk and kiosk walk tests
         if: always()
         run: |
-          set -o pipefail; cd "$RUNNER_TEMP/stage"; bad=0
-          for t in tests/test_agent_walk_mask.py tests/test_agent_walk_tiers.py tests/test_agent_walk_run.py tests/test_kiosk_walk.py; do echo "== $t"; timeout 1200 python3 -I $t 2>&1 | tail -40 || bad=1; done
+          set -o pipefail
+          git clone -q --depth 1 https://github.com/Alex-Pennington/mARScom-modem "$RUNNER_TEMP/modem"
+          git clone -q --depth 1 https://github.com/Alex-Pennington/mARScom-station "$RUNNER_TEMP/station"
+          git worktree add -q "$RUNNER_TEMP/walkbase" $BASE
+          (cd "$RUNNER_TEMP/walkbase" && bash "$GITHUB_WORKSPACE/verify/stage.sh" "$RUNNER_TEMP/stagebase")
+          bad=0
+          for s in stagebase stage; do
+            echo "#### $s"
+            cp -rn "$RUNNER_TEMP/station/tools/." "$RUNNER_TEMP/modem/tools/." "$RUNNER_TEMP/$s/tools/" || true
+            cd "$RUNNER_TEMP/$s"
+            for t in tests/test_agent_walk_mask.py tests/test_agent_walk_tiers.py tests/test_agent_walk_run.py tests/test_kiosk_walk.py; do echo "== $s $t"; timeout 1200 python3 -I $t 2>&1 | tail -40 || bad=1; done
+          done
           exit $bad
       - name: screens, base against head (words)
         if: always()
