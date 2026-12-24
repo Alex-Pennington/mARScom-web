@@ -30,7 +30,7 @@ import { t, textIdOf, tt } from '../../sheet';
 import { dash, errText, unknown } from './text';
 import { openReply } from './reply';
 import {
-  ackMark, decodedBytes, decodeLines, deliveryMark, deliveryStateText, precText, receiptByText, dtgText, groupLines, inStateText, isUnverified, messageLines, noHeader, outStateHelp, outStateText, PAGE_ROWS, propValue, propKeys, receptionLines, unverifiedNote, whenText, whenTimeText, type MsgRow,
+  ackMark, decodedBytes, decodeLines, deliveryMark, precText, receiptByText, dtgText, groupLines, inStateText, isUnverified, messageLines, noHeader, outStateHelp, outStateText, PAGE_ROWS, propValue, propKeys, receptionLines, unverifiedNote, whenText, whenTimeText, type MsgRow,
 } from './rows';
 
 /** A tab's words, the sheet's (tab-<TAB>). */

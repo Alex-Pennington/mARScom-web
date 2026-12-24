@@ -8,7 +8,6 @@ import { setProfile } from '../sheet';
 import type { FrameState } from '../state/frame';
 import { forgetRemembered } from './msg/MsgList';
 import { heardOf, heardSlots, popupLines, sizeText } from './decode';
-import { t } from '../sheet';
 
 afterEach(() => {
   cleanup();

@@ -3,7 +3,7 @@
   "dynamic_keys": [
    {
     "key_expr": "s.key!",
-    "loc": "apps/gale-web/src/screens/Main.tsx:133"
+    "loc": "apps/gale-web/src/screens/Main.tsx:128"
    },
    {
     "key_expr": "String(i + 1)",
@@ -24,3150 +24,7 @@
   ],
   "key_table_entries_never_spread": []
  },
- "by_profile": {
-  "new": {
-   "blind_spots": {
-    "dynamic_keys": [
-     {
-      "key_expr": "s.key!",
-      "loc": "apps/gale-web/src/screens/Main.tsx:133"
-     },
-     {
-      "key_expr": "String(i + 1)",
-      "loc": "apps/gale-web/src/screens/forms/FormEdit.tsx:145"
-     },
-     {
-      "key_expr": "String(c.n)",
-      "loc": "apps/gale-web/src/screens/guide/Guide.tsx:364"
-     },
-     {
-      "key_expr": "String(i + 1)",
-      "loc": "apps/gale-web/src/screens/guide/Guide.tsx:366"
-     },
-     {
-      "key_expr": "k.key",
-      "loc": "apps/gale-web/src/screens/msg/Reports.tsx:160"
-     }
-    ],
-    "key_table_entries_never_spread": []
-   },
-   "case_pairs": [
-    {
-     "changes": true,
-     "loc": "apps/gale-web/src/screens/msg/Inbox.tsx:105",
-     "lower": "k",
-     "lower_help": "Mark it received by this station (QSL), at once. Nothing is sent.",
-     "lower_label": "Got it (QSL)",
-     "related": true,
-     "screen": "MSG-INBOX",
-     "upper_help": "QSL, and queue the receipt to the sender: traffic, asks first (press y).",
-     "upper_label": "Got it + receipt"
-    },
-    {
-     "changes": true,
-     "loc": "apps/gale-web/src/screens/msg/Pending.tsx:99",
-     "lower": "d",
-     "lower_help": "Discard the selected format error, at once (u puts it back).",
-     "lower_label": "Discard",
-     "related": true,
-     "screen": "MSG-PENDING",
-     "upper_help": "Discard every format error listed here: one question naming exactly which, keyboard y only.",
-     "upper_label": "Discard all"
-    },
-    {
-     "changes": true,
-     "loc": "apps/gale-web/src/screens/msg/Pending.tsx:96",
-     "lower": "x",
-     "lower_help": "Mark the selected message processed, at once (u puts it back).",
-     "lower_label": "Done",
-     "related": true,
-     "screen": "MSG-PENDING",
-     "upper_help": "Mark every message listed here processed: one question naming exactly which, keyboard y only.",
-     "upper_label": "All done"
-    },
-    {
-     "changes": true,
-     "loc": "apps/gale-web/src/screens/msg/View.tsx:292",
-     "lower": "k",
-     "lower_help": "Mark it received by this station (QSL), at once. Nothing is sent.",
-     "lower_label": "Got it (QSL)",
-     "related": true,
-     "screen": "MSG-VIEW",
-     "upper_help": "QSL, and queue the receipt to the sender: traffic, asks first (press y).",
-     "upper_label": "Got it + receipt"
-    },
-    {
-     "changes": true,
-     "loc": "apps/gale-web/src/screens/net/Net.tsx:214",
-     "lower": "c",
-     "lower_help": "Prepare a call-up to ALL for the stations still missing.",
-     "lower_label": "Call missing",
-     "related": true,
-     "screen": "NET",
-     "upper_help": "Prepare a call-up to ALL for the full roster.",
-     "upper_label": "Call full roster"
-    },
-    {
-     "changes": true,
-     "loc": "apps/gale-web/src/screens/radio/Radio.tsx:164",
-     "lower": "h",
-     "lower_help": "<dynamic: `Stay on the window shown for ${HOLD_DEFAULT_S} s >",
-     "lower_label": "Hold",
-     "related": true,
-     "screen": "RADIO",
-     "upper_help": "Type the window, and the seconds if not 600 (at most 900): held at once.",
-     "upper_label": "Hold a window"
-    },
-    {
-     "changes": false,
-     "loc": "apps/gale-web/src/screens/guide/Guide.tsx:363",
-     "lower": "n",
-     "lower_help": "<dynamic: `The next first-start step: ${nextTitle}.`>",
-     "lower_label": "Next step",
-     "related": false,
-     "screen": "guide",
-     "upper_help": "Start a new conversation: forget the answers so far and ask a fresh question.",
-     "upper_label": "New conversation"
-    }
-   ],
-   "core_ref": "84aa5dd3e3d3a89eb6201117f5a8654857bf80e2",
-   "core_spec_keys": {
-    "loc": "gale-web-screens.md:53-54",
-    "main": [
-     "m",
-     "p",
-     "o",
-     "c",
-     "s",
-     "a",
-     "r",
-     "b",
-     "g",
-     "u",
-     "e"
-    ],
-    "screens": [
-     "k",
-     "x",
-     "X",
-     "d",
-     "D",
-     "e",
-     "E",
-     "t",
-     "T",
-     "y",
-     "R",
-     "A",
-     "s"
-    ]
-   },
-   "duplicates": [
-    {
-     "command": "MSG-COMPOSE",
-     "different_keys": true,
-     "layer": "operate",
-     "screen": "MAIN",
-     "where": [
-      "rail c",
-      "F-key bar F2",
-      "action bar c"
-     ]
-    },
-    {
-     "command": "MSG-INBOX",
-     "different_keys": true,
-     "layer": "operate",
-     "screen": "MAIN",
-     "where": [
-      "rail m",
-      "F-key bar F3",
-      "action bar m"
-     ]
-    },
-    {
-     "command": "MSG-OUTBOX",
-     "different_keys": true,
-     "layer": "operate",
-     "screen": "MAIN",
-     "where": [
-      "rail o",
-      "F-key bar F5",
-      "action bar o"
-     ]
-    },
-    {
-     "command": "BBS-ROUTES",
-     "different_keys": true,
-     "layer": "station",
-     "screen": "MAIN",
-     "where": [
-      "rail u",
-      "F-key bar F9",
-      "action bar u"
-     ]
-    },
-    {
-     "command": "MSG-ACTIVITY",
-     "different_keys": true,
-     "layer": "station",
-     "screen": "MAIN",
-     "where": [
-      "rail a",
-      "F-key bar F7",
-      "action bar a"
-     ]
-    },
-    {
-     "command": "MSG-COMPOSE",
-     "different_keys": true,
-     "layer": "station",
-     "screen": "MAIN",
-     "where": [
-      "rail c",
-      "F-key bar F2",
-      "action bar c"
-     ]
-    },
-    {
-     "command": "MSG-INBOX",
-     "different_keys": true,
-     "layer": "station",
-     "screen": "MAIN",
-     "where": [
-      "rail m",
-      "F-key bar F3",
-      "action bar m"
-     ]
-    },
-    {
-     "command": "MSG-OUTBOX",
-     "different_keys": true,
-     "layer": "station",
-     "screen": "MAIN",
-     "where": [
-      "rail o",
-      "F-key bar F5",
-      "action bar o"
-     ]
-    },
-    {
-     "command": "MSG-PENDING",
-     "different_keys": true,
-     "layer": "station",
-     "screen": "MAIN",
-     "where": [
-      "rail p",
-      "F-key bar F4",
-      "action bar p"
-     ]
-    },
-    {
-     "command": "MSG-SEARCH",
-     "different_keys": true,
-     "layer": "station",
-     "screen": "MAIN",
-     "where": [
-      "rail s",
-      "F-key bar F6",
-      "action bar s"
-     ]
-    },
-    {
-     "command": "MSG-COMPOSE",
-     "different_keys": true,
-     "layer": "operate",
-     "screen": "MSG-INBOX",
-     "where": [
-      "rail c",
-      "F-key bar F2",
-      "action bar n"
-     ]
-    },
-    {
-     "command": "MSG-COMPOSE",
-     "different_keys": true,
-     "layer": "station",
-     "screen": "MSG-INBOX",
-     "where": [
-      "rail c",
-      "F-key bar F2",
-      "action bar n"
-     ]
-    },
-    {
-     "command": "MSG-COMPOSE",
-     "different_keys": true,
-     "layer": "operate",
-     "screen": "MSG-OUTBOX",
-     "where": [
-      "rail c",
-      "F-key bar F2",
-      "action bar n"
-     ]
-    },
-    {
-     "command": "MSG-COMPOSE",
-     "different_keys": true,
-     "layer": "station",
-     "screen": "MSG-OUTBOX",
-     "where": [
-      "rail c",
-      "F-key bar F2",
-      "action bar n"
-     ]
-    },
-    {
-     "command": "HEARD",
-     "different_keys": true,
-     "layer": "station",
-     "screen": "CALLS",
-     "where": [
-      "rail w",
-      "action bar s"
-     ]
-    },
-    {
-     "command": "CALLS",
-     "different_keys": false,
-     "layer": "station",
-     "screen": "DETAILS",
-     "where": [
-      "rail k",
-      "action bar k"
-     ]
-    },
-    {
-     "command": "HEALTH",
-     "different_keys": false,
-     "layer": "station",
-     "screen": "DETAILS",
-     "where": [
-      "rail h",
-      "action bar h"
-     ]
-    },
-    {
-     "command": "HEARD",
-     "different_keys": false,
-     "layer": "station",
-     "screen": "DETAILS",
-     "where": [
-      "rail w",
-      "action bar w"
-     ]
-    },
-    {
-     "command": "KEYS",
-     "different_keys": false,
-     "layer": "station",
-     "screen": "FORMS",
-     "where": [
-      "rail j",
-      "action bar j"
-     ]
-    },
-    {
-     "command": "CHAT",
-     "different_keys": false,
-     "layer": "operate",
-     "screen": "MAIN",
-     "where": [
-      "rail 2",
-      "action bar 2"
-     ]
-    },
-    {
-     "command": "DETAILS",
-     "different_keys": false,
-     "layer": "operate",
-     "screen": "MAIN",
-     "where": [
-      "rail n",
-      "action bar n"
-     ]
-    },
-    {
-     "command": "DUTY",
-     "different_keys": false,
-     "layer": "operate",
-     "screen": "MAIN",
-     "where": [
-      "rail 0",
-      "action bar 0"
-     ]
-    },
-    {
-     "command": "MONTHLY",
-     "different_keys": false,
-     "layer": "operate",
-     "screen": "MAIN",
-     "where": [
-      "rail 1",
-      "action bar 1"
-     ]
-    },
-    {
-     "command": "NET",
-     "different_keys": false,
-     "layer": "operate",
-     "screen": "MAIN",
-     "where": [
-      "rail z",
-      "action bar z"
-     ]
-    },
-    {
-     "command": "STATION",
-     "different_keys": false,
-     "layer": "operate",
-     "screen": "MAIN",
-     "where": [
-      "rail i",
-      "action bar i"
-     ]
-    },
-    {
-     "command": "BBS-GUARD",
-     "different_keys": false,
-     "layer": "station",
-     "screen": "MAIN",
-     "where": [
-      "rail g",
-      "action bar g"
-     ]
-    },
-    {
-     "command": "BBS-SETUP",
-     "different_keys": false,
-     "layer": "station",
-     "screen": "MAIN",
-     "where": [
-      "rail b",
-      "action bar b"
-     ]
-    },
-    {
-     "command": "CALLS",
-     "different_keys": false,
-     "layer": "station",
-     "screen": "MAIN",
-     "where": [
-      "rail k",
-      "action bar k"
-     ]
-    },
-    {
-     "command": "CAPTURES",
-     "different_keys": false,
-     "layer": "station",
-     "screen": "MAIN",
-     "where": [
-      "rail v",
-      "action bar v"
-     ]
-    },
-    {
-     "command": "CHAT",
-     "different_keys": false,
-     "layer": "station",
-     "screen": "MAIN",
-     "where": [
-      "rail 2",
-      "action bar 2"
-     ]
-    },
-    {
-     "command": "DETAILS",
-     "different_keys": false,
-     "layer": "station",
-     "screen": "MAIN",
-     "where": [
-      "rail n",
-      "action bar n"
-     ]
-    },
-    {
-     "command": "DUTY",
-     "different_keys": false,
-     "layer": "station",
-     "screen": "MAIN",
-     "where": [
-      "rail 0",
-      "action bar 0"
-     ]
-    },
-    {
-     "command": "FORMS",
-     "different_keys": false,
-     "layer": "station",
-     "screen": "MAIN",
-     "where": [
-      "rail f",
-      "action bar f"
-     ]
-    },
-    {
-     "command": "HEALTH",
-     "different_keys": false,
-     "layer": "station",
-     "screen": "MAIN",
-     "where": [
-      "rail h",
-      "action bar h"
-     ]
-    },
-    {
-     "command": "HEARD",
-     "different_keys": false,
-     "layer": "station",
-     "screen": "MAIN",
-     "where": [
-      "rail w",
-      "action bar w"
-     ]
-    },
-    {
-     "command": "KEYS",
-     "different_keys": false,
-     "layer": "station",
-     "screen": "MAIN",
-     "where": [
-      "rail j",
-      "action bar j"
-     ]
-    },
-    {
-     "command": "MONTHLY",
-     "different_keys": false,
-     "layer": "station",
-     "screen": "MAIN",
-     "where": [
-      "rail 1",
-      "action bar 1"
-     ]
-    },
-    {
-     "command": "MSG-REPORTS",
-     "different_keys": false,
-     "layer": "station",
-     "screen": "MAIN",
-     "where": [
-      "rail r",
-      "action bar r"
-     ]
-    },
-    {
-     "command": "NET",
-     "different_keys": false,
-     "layer": "station",
-     "screen": "MAIN",
-     "where": [
-      "rail z",
-      "action bar z"
-     ]
-    },
-    {
-     "command": "RADIO",
-     "different_keys": false,
-     "layer": "station",
-     "screen": "MAIN",
-     "where": [
-      "rail d",
-      "action bar d"
-     ]
-    },
-    {
-     "command": "RESENDS",
-     "different_keys": false,
-     "layer": "station",
-     "screen": "MAIN",
-     "where": [
-      "rail e",
-      "action bar e"
-     ]
-    },
-    {
-     "command": "RX-LOG",
-     "different_keys": false,
-     "layer": "station",
-     "screen": "MAIN",
-     "where": [
-      "rail y",
-      "action bar y"
-     ]
-    },
-    {
-     "command": "SETTINGS",
-     "different_keys": false,
-     "layer": "station",
-     "screen": "MAIN",
-     "where": [
-      "rail x",
-      "action bar x"
-     ]
-    },
-    {
-     "command": "STATION",
-     "different_keys": false,
-     "layer": "station",
-     "screen": "MAIN",
-     "where": [
-      "rail i",
-      "action bar i"
-     ]
-    },
-    {
-     "command": "TRAINING",
-     "different_keys": false,
-     "layer": "station",
-     "screen": "MAIN",
-     "where": [
-      "rail t",
-      "action bar t"
-     ]
-    },
-    {
-     "command": "TUNER",
-     "different_keys": false,
-     "layer": "station",
-     "screen": "MAIN",
-     "where": [
-      "rail l",
-      "action bar l"
-     ]
-    }
-   ],
-   "field_handlers": [
-    {
-     "code": "if (e.key === 'Enter' && !e.ctrlKey && !e.altKey) {",
-     "key": "Enter",
-     "loc": "apps/gale-web/src/screens/Setup.tsx:191",
-     "screens": [
-      "first-run"
-     ]
-    },
-    {
-     "code": "if (e.key === 'Enter' && !e.ctrlKey) {",
-     "key": "Enter",
-     "loc": "apps/gale-web/src/screens/bbs/BbsGuard.tsx:136",
-     "screens": [
-      "BBS-GUARD"
-     ]
-    },
-    {
-     "code": "if (e.key === 'Enter' && !e.ctrlKey) {",
-     "key": "Enter",
-     "loc": "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:200",
-     "screens": [
-      "BBS-ROUTES"
-     ]
-    },
-    {
-     "code": "if (e.key === 'Enter' && !e.ctrlKey) {",
-     "key": "Enter",
-     "loc": "apps/gale-web/src/screens/bbs/BbsSetup.tsx:135",
-     "screens": [
-      "BBS-SETUP"
-     ]
-    },
-    {
-     "code": "if (e.key === 'Enter' && !e.ctrlKey) {",
-     "key": "Enter",
-     "loc": "apps/gale-web/src/screens/channels/Channels.tsx:197",
-     "screens": [
-      "CHANNELS"
-     ]
-    },
-    {
-     "code": "if (e.key === 'Enter') return e.preventDefault(), void send(question);",
-     "key": "Enter",
-     "loc": "apps/gale-web/src/screens/guide/Guide.tsx:466",
-     "screens": [
-      "guide"
-     ]
-    },
-    {
-     "code": "onKeyDown={(e) => { if (e.key === 'Enter' && !e.ctrlKey) { e.preventDefault(); tapeGo(); } }} />",
-     "key": "Enter",
-     "loc": "apps/gale-web/src/screens/keys/Keys.tsx:196",
-     "screens": [
-      "KEYS"
-     ]
-    },
-    {
-     "code": "onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), search(",
-     "key": "Enter",
-     "loc": "apps/gale-web/src/screens/msg/Activity.tsx:210",
-     "screens": [
-      "MSG-ACTIVITY"
-     ]
-    },
-    {
-     "code": "onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />",
-     "key": "Enter",
-     "loc": "apps/gale-web/src/screens/msg/Inbox.tsx:138",
-     "screens": [
-      "MSG-INBOX"
-     ]
-    },
-    {
-     "code": "if (event.key === 'Enter') {",
-     "key": "Enter",
-     "loc": "apps/gale-web/src/screens/msg/MonthlyReport.tsx:56",
-     "screens": [
-      "MONTHLY"
-     ]
-    },
-    {
-     "code": "onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />",
-     "key": "Enter",
-     "loc": "apps/gale-web/src/screens/msg/Outbox.tsx:151",
-     "screens": [
-      "MSG-OUTBOX"
-     ]
-    },
-    {
-     "code": "} else if (e.key === 'Enter') {",
-     "key": "Enter",
-     "loc": "apps/gale-web/src/screens/msg/Reports.tsx:188",
-     "screens": [
-      "MSG-REPORTS"
-     ]
-    },
-    {
-     "code": "onChange={(e) => setPer(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), e.current",
-     "key": "Enter",
-     "loc": "apps/gale-web/src/screens/msg/Reports.tsx:214",
-     "screens": [
-      "MSG-REPORTS"
-     ]
-    },
-    {
-     "code": "if (e.key === 'Enter' && !e.ctrlKey && !e.altKey && !e.metaKey) {",
-     "key": "Enter",
-     "loc": "apps/gale-web/src/screens/msg/Search.tsx:134",
-     "screens": [
-      "MSG-SEARCH"
-     ]
-    },
-    {
-     "code": "if (e.key === 'Enter' && !e.ctrlKey) {",
-     "key": "Enter",
-     "loc": "apps/gale-web/src/screens/msg/View.tsx:409",
-     "screens": [
-      "MSG-VIEW"
-     ]
-    },
-    {
-     "code": "onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />",
-     "key": "Enter",
-     "loc": "apps/gale-web/src/screens/parity/Settings.tsx:328",
-     "screens": [
-      "SETTINGS"
-     ]
-    },
-    {
-     "code": "onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), setFiltering(false), (e.currentTarget as HTMLInput",
-     "key": "Enter",
-     "loc": "apps/gale-web/src/screens/radio/Calls.tsx:125",
-     "screens": [
-      "CALLS"
-     ]
-    },
-    {
-     "code": "if (e.key === 'Enter' && !e.ctrlKey) {",
-     "key": "Enter",
-     "loc": "apps/gale-web/src/screens/radio/Radio.tsx:176",
-     "screens": [
-      "RADIO"
-     ]
-    },
-    {
-     "code": "onChange={(e) => setWhen({ when: 'NET', net: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && (e.prev",
-     "key": "Enter",
-     "loc": "apps/gale-web/src/screens/resends/Resends.tsx:185",
-     "screens": [
-      "RESENDS"
-     ]
-    },
-    {
-     "code": "if (e.key === 'Enter') {",
-     "key": "Enter",
-     "loc": "apps/gale-web/src/screens/settings/Book.tsx:380",
-     "screens": [
-      "BOOK"
-     ]
-    },
-    {
-     "code": "onKeyDown={(e) => { if (e.key === 'Enter' && !e.ctrlKey) { e.preventDefault(); go(); } }} />",
-     "key": "Enter",
-     "loc": "apps/gale-web/src/screens/settings/Identity.tsx:121",
-     "screens": [
-      "(shared: screens/settings/Identity.tsx)"
-     ]
-    },
-    {
-     "code": "if (e.key === 'Enter' && !e.ctrlKey) {",
-     "key": "Enter",
-     "loc": "apps/gale-web/src/screens/settings/parts.tsx:64",
-     "screens": [
-      "(shared: screens/settings/parts.tsx)"
-     ]
-    },
-    {
-     "code": "if (e.key === 'Enter' && !e.ctrlKey) {",
-     "key": "Enter",
-     "loc": "apps/gale-web/src/screens/settings/parts.tsx:105",
-     "screens": [
-      "(shared: screens/settings/parts.tsx)"
-     ]
-    }
-   ],
-   "findings": [
-    {
-     "detail": "The rail draws each start-screen letter beside its screen on every screen, but a letter opens a screen only on MAIN (keys.ts frameKey, MAIN only). On 34 screens, 119 rail letter and layer pairings are also a different action there; 62 of them change state at once (examples: BBS-GUARD: rail 'What happened (ACTIVITY)' = a, here 'Add'; BBS-ROUTES: rail 'What happened (ACTIVITY)' = a, here 'Add'; BBS-ROUTES: rail 'Waiting to send (OUTBOX)' = o, here 'Routing OFF | Routing ON'; BBS-SETUP: rail 'Find a message (SEARCH)' = s, here 'Save').",
-     "id": "K1",
-     "loc": [
-      "apps/gale-web/src/screens/Station.tsx:139",
-      "apps/gale-web/src/screens/bbs/BbsGuard.tsx:113",
-      "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:181",
-      "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:190",
-      "apps/gale-web/src/screens/bbs/BbsSetup.tsx:125",
-      "apps/gale-web/src/screens/channels/Channels.tsx:187"
-     ],
-     "rank": 1,
-     "screens": "all screens with a rail",
-     "severity": "high",
-     "standard_basis": "none found",
-     "there_for": "The rail is the click-and-learn map of the start screen (gale-web-screens.md:40 section 2 item 2: the key map is always visible); its letters are the gale-term start-screen keys (gale-term-mm-bbs-screens.md section 2).",
-     "title": "A letter drawn on the key rail does something else on the screen you are on"
-    },
-    {
-     "detail": "Across 50 screen and layer pairs the rail draws 985 letters that are bound to nothing on that screen (on average 20 per screen of the 9-28 letters drawn); pressed there the key does nothing and says nothing (frameKey returns none). Press q first, then the letter.",
-     "id": "K2",
-     "loc": [
-      "apps/gale-web/src/keys.ts:113"
-     ],
-     "rank": 2,
-     "screens": "all screens with a rail",
-     "severity": "high",
-     "standard_basis": "none found",
-     "there_for": "Same as K1.",
-     "title": "Rail letters that do nothing off the start screen"
-    },
-    {
-     "detail": "46 screen and layer pairs show a command on the action bar and again on the rail or F-key bar; 15 of them under different keys. Examples: MSG-INBOX (operate): MSG-COMPOSE = rail c, F-key bar F2, action bar n; MSG-INBOX (station): MSG-COMPOSE = rail c, F-key bar F2, action bar n; MAIN (operate): MSG-COMPOSE = rail c, F-key bar F2, action bar c. On MAIN every letter is drawn twice, on the rail and on the action bar, and five are drawn a third time in the sentence under the title.",
-     "id": "K8",
-     "loc": [
-      "see json: duplicates"
-     ],
-     "rank": 3,
-     "screens": "CALLS, DETAILS, FORMS, MAIN, MSG-INBOX, MSG-OUTBOX",
-     "severity": "medium",
-     "standard_basis": "none found",
-     "there_for": "The rail and F-key bar are the frame (gale-web-screens.md:36-46 section 2 items 2 and 6); the action bar is the screen's own.",
-     "title": "One command shown in more than one place, under different keys"
-    },
-    {
-     "detail": "14 of MAIN's 28 letters pass no mnemonic test: m (Received), z (Run a net), 0 (Duty and station log), 1 (Monthly station report), 2 (Plain chat), b (Answer by itself), l (Antenna tuner), k (Calls heard), w (Stations heard), v (Recordings), y (Modem receive log), n (Details), x (Settings), j (Keymasters and cards). Weak: i (This station), u (Pass traffic on), e (Parts asked for again), d (The scanner).",
-     "id": "K6",
-     "loc": [
-      "apps/gale-web/src/screens/Main.tsx:132"
-     ],
-     "rank": 4,
-     "screens": "MAIN (and the rail)",
-     "severity": "medium",
-     "standard_basis": "none found; the start-screen letters m p o c s a r b g u e come from the core spec (gale-term-mm-bbs-screens.md section 2), not a standard",
-     "there_for": "screens.ts comments say several are free letters picked for gale-term parity (v recordings, x settings, f forms, n details); the core spec lists only m p o c s a r b g u e for the start screen (gale-web-screens.md:53-54).",
-     "title": "Start-screen letters with no mnemonic"
-    },
-    {
-     "detail": "guide: n 'Next step' / N 'New conversation'. With Caps Lock on, one does the other's job. screens.ts says no two start-screen keys differ only in case; MAIN has t (TRAINING) and T (trim the scan).",
-     "id": "K5",
-     "loc": [
-      "apps/gale-web/src/screens/guide/Guide.tsx:363"
-     ],
-     "rank": 5,
-     "screens": "guide",
-     "severity": "high",
-     "standard_basis": "none found",
-     "there_for": "guide n: <dynamic: `The next first-start step: ${nextTitle}.`> | guide N: Start a new conversation: forget the answers so far and ask a fresh question.",
-     "title": "Two actions differ only in letter case, and the pair is unrelated"
-    },
-    {
-     "detail": "F-keys F4, F6, F7, F9 are drawn only in the Station layer. Pressed in Operate each says 'is under Station setup: press F8 first' (frame/guards.ts fkeyCommand; screens.ts fkeyBar). HELP lists 'On every screen' F-keys by the layer in view. F8 changes its own label by layer, F1 is the guide and Shift+F1 is HELP.",
-     "id": "K3",
-     "loc": [
-      "apps/gale-web/src/screens.ts:154",
-      "apps/gale-web/src/screens.ts:156",
-      "apps/gale-web/src/screens.ts:157",
-      "apps/gale-web/src/screens.ts:160"
-     ],
-     "rank": 6,
-     "screens": "all screens",
-     "severity": "medium",
-     "standard_basis": "none found",
-     "there_for": "The layers keep Operate to inbox, read, compose, send, outbox and status (screens.ts header; gale-web-screens.md section 8).",
-     "title": "4 F-keys require Station setup"
-    },
-    {
-     "detail": "BBS-SETUP   'Flip'; MSG-INBOX M 'Mine only'; MSG-INBOX D 'Hide confirmed delivery'; MSG-INBOX P 'Show done'",
-     "id": "K10",
-     "loc": [
-      "apps/gale-web/src/screens/bbs/BbsSetup.tsx:124",
-      "apps/gale-web/src/screens/msg/Inbox.tsx:112",
-      "apps/gale-web/src/screens/msg/Inbox.tsx:113",
-      "apps/gale-web/src/screens/msg/Inbox.tsx:114"
-     ],
-     "rank": 7,
-     "screens": "BBS-SETUP, MSG-INBOX",
-     "severity": "medium",
-     "standard_basis": "none found",
-     "there_for": "Filters and toggles kept off the bar to keep it short (screens/msg/keys.ts: bar false); the help line shows them on hover only.",
-     "title": "Keys that work but are not drawn on the action bar"
-    },
-    {
-     "detail": "MSG-COMPOSE y 'Leave, drop it'; MSG-COMPOSE n 'Stay'; MSG-COMPOSE Ctrl+V 'Paste copied'; DEV-CONFIRM X 'Mark all done'; BBS-ROUTES - 'Up'; DUTY o 'On duty'; FORMS R 'Put back'; FORMS j 'Keymasters'; guide R 'Put back as built'; KEYS x 'Refuse'; MSG-INBOX k 'Got it (QSL)'; MSG-INBOX x 'Done (PROCESSED)'; MSG-INBOX P 'Show done'; MONTHLY g 'Read report'; MSG-OUTBOX x 'Cancel'; MSG-PENDING x 'Done'; MSG-VIEW k 'Got it (QSL)'; MSG-VIEW x 'Done'; NET i 'Check in'; NET x 'Close net'; DETAILS k 'Calls'; DETAILS w 'Stations'; SETTINGS n 'Schedule'; CALLS x 'All stations'; RADIO a 'Pick a level'; RADIO ] 'Level up'; RADIO [ 'Level down'; BOOK t 'Address'; BOOK r 'End link'; BOOK t 'Add heard'",
-     "id": "K7",
-     "loc": [
-      "apps/gale-web/src/screens/Compose.tsx:681",
-      "apps/gale-web/src/screens/Compose.tsx:682",
-      "apps/gale-web/src/screens/Compose.tsx:686",
-      "apps/gale-web/src/screens/DevConfirm.tsx:15",
-      "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:184",
-      "apps/gale-web/src/screens/duty/Duty.tsx:102",
-      "apps/gale-web/src/screens/forms/Forms.tsx:97",
-      "apps/gale-web/src/screens/forms/Forms.tsx:98",
-      "apps/gale-web/src/screens/guide/Guide.tsx:370",
-      "apps/gale-web/src/screens/keys/Keys.tsx:146",
-      "apps/gale-web/src/screens/msg/Inbox.tsx:102",
-      "apps/gale-web/src/screens/msg/Inbox.tsx:106"
-     ],
-     "rank": 8,
-     "screens": "see list",
-     "severity": "low",
-     "standard_basis": "none found for the keys; terms: QSL (ACP 131(F) PDF p.35), Cancel (ACP 127(G) para 424 PDF p.74)",
-     "there_for": "Each is an action of its screen; the label says what.",
-     "title": "Action keys on other screens with no mnemonic"
-    },
-    {
-     "detail": "'back' on 30 screens; 'close' on 11 screens; 'close | back' on 9 screens",
-     "id": "K9",
-     "loc": [],
-     "rank": 9,
-     "screens": "many",
-     "severity": "low",
-     "standard_basis": "none found",
-     "there_for": "A box closes first, then the screen goes back (gale-web-screens.md:57; keys.ts escClosesBox).",
-     "title": "Esc means Back, Close, Stay or Close, not saved depending on the screen"
-    },
-    {
-     "detail": "keys.ts takes q (start screen) and ? (guide) on every screen when the screen's own action list does not bind them. Also y is the only yes in a question (confirm/protected.ts), and it is RX LOG's key on MAIN and 'Copy groups' on MSG-VIEW and 'Leave, drop it' on COMPOSE; keys.ts QUESTION_SETTLE_MS exists because of that clash.",
-     "id": "K4",
-     "loc": [
-      "apps/gale-web/src/keys.ts:111",
-      "apps/gale-web/src/keys.ts:110"
-     ],
-     "rank": 10,
-     "screens": "all screens",
-     "severity": "low",
-     "standard_basis": "none found",
-     "there_for": "q and ? are the escape routes a new operator needs; y is the keyboard-only yes of the safety rule (gale-web-screens.md section 4).",
-     "title": "Two letter keys are global, which the rule gives to the screen: q and ?"
-    },
-    {
-     "detail": "import: Ctrl+Enter on BOOK, I on BOOK; schedule: n on SETTINGS, s on NET; send: Ctrl+Enter on MSG-COMPOSE, s on RESENDS",
-     "id": "K11",
-     "loc": [],
-     "rank": 11,
-     "screens": "many",
-     "severity": "low",
-     "standard_basis": "none found",
-     "there_for": "Each screen's keys were chosen with its own gale-term view (gale-term-mm-bbs-screens.md).",
-     "title": "The same action has different keys on different screens"
-    }
-   ],
-   "fkey_bar": {
-    "operate": [
-     {
-      "fkey": "F1",
-      "help": "The guide page for this screen.",
-      "label": "Guide",
-      "loc": "apps/gale-web/src/screens.ts:151"
-     },
-     {
-      "fkey": "F2",
-      "help": "New message (COMPOSE).",
-      "label": "New message",
-      "loc": "apps/gale-web/src/screens.ts:152"
-     },
-     {
-      "fkey": "F3",
-      "help": "Received (INBOX).",
-      "label": "Received",
-      "loc": "apps/gale-web/src/screens.ts:153"
-     },
-     {
-      "fkey": "F5",
-      "help": "Waiting to send (OUTBOX).",
-      "label": "Waiting to send",
-      "loc": "apps/gale-web/src/screens.ts:155"
-     },
-     {
-      "fkey": "F8",
-      "help": "Station setup: machine mode, guard list, routing, reports, search, resends, the scanner, health, recordings. | Back to the operate keys: received, new message, waiting to send.",
-      "label": "Station setup",
-      "loc": "apps/gale-web/src/screens.ts:159"
-     },
-     {
-      "fkey": "F10",
-      "help": "The start screen (MAIN).",
-      "label": "Start",
-      "loc": "apps/gale-web/src/screens.ts:161"
-     },
-     {
-      "fkey": "F11",
-      "help": "Turn on radio silence (EMCON) now. Press again and confirm with y to turn it off.",
-      "label": "EMCON",
-      "loc": "apps/gale-web/src/screens.ts:162"
-     },
-     {
-      "fkey": "F12",
-      "help": "Next colour theme: amber, green, day.",
-      "label": "Theme",
-      "loc": "apps/gale-web/src/screens.ts:163"
-     }
-    ],
-    "station": [
-     {
-      "fkey": "F1",
-      "help": "The guide page for this screen.",
-      "label": "Guide",
-      "loc": "apps/gale-web/src/screens.ts:151"
-     },
-     {
-      "fkey": "F2",
-      "help": "New message (COMPOSE).",
-      "label": "New message",
-      "loc": "apps/gale-web/src/screens.ts:152"
-     },
-     {
-      "fkey": "F3",
-      "help": "Received (INBOX).",
-      "label": "Received",
-      "loc": "apps/gale-web/src/screens.ts:153"
-     },
-     {
-      "fkey": "F4",
-      "help": "Needs action (PENDING).",
-      "label": "Needs action",
-      "loc": "apps/gale-web/src/screens.ts:154"
-     },
-     {
-      "fkey": "F5",
-      "help": "Waiting to send (OUTBOX).",
-      "label": "Waiting to send",
-      "loc": "apps/gale-web/src/screens.ts:155"
-     },
-     {
-      "fkey": "F6",
-      "help": "Find a message (SEARCH).",
-      "label": "Find a message",
-      "loc": "apps/gale-web/src/screens.ts:156"
-     },
-     {
-      "fkey": "F7",
-      "help": "What happened (ACTIVITY).",
-      "label": "What happened",
-      "loc": "apps/gale-web/src/screens.ts:157"
-     },
-     {
-      "fkey": "F8",
-      "help": "Station setup: machine mode, guard list, routing, reports, search, resends, the scanner, health, recordings. | Back to the operate keys: received, new message, waiting to send.",
-      "label": "Back to operate",
-      "loc": "apps/gale-web/src/screens.ts:159"
-     },
-     {
-      "fkey": "F9",
-      "help": "Pass traffic on (ROUTING).",
-      "label": "Pass traffic on",
-      "loc": "apps/gale-web/src/screens.ts:160"
-     },
-     {
-      "fkey": "F10",
-      "help": "The start screen (MAIN).",
-      "label": "Start",
-      "loc": "apps/gale-web/src/screens.ts:161"
-     },
-     {
-      "fkey": "F11",
-      "help": "Turn on radio silence (EMCON) now. Press again and confirm with y to turn it off.",
-      "label": "EMCON",
-      "loc": "apps/gale-web/src/screens.ts:162"
-     },
-     {
-      "fkey": "F12",
-      "help": "Next colour theme: amber, green, day.",
-      "label": "Theme",
-      "loc": "apps/gale-web/src/screens.ts:163"
-     }
-    ]
-   },
-   "frame_keys": [
-    {
-     "does": "text bigger",
-     "key": "Ctrl+= / Ctrl++",
-     "loc": "apps/gale-web/src/keys.ts:86"
-    },
-    {
-     "does": "text smaller",
-     "key": "Ctrl+-",
-     "loc": "apps/gale-web/src/keys.ts:87"
-    },
-    {
-     "does": "text size as it was",
-     "key": "Ctrl+0",
-     "loc": "apps/gale-web/src/keys.ts:88"
-    },
-    {
-     "does": "Keys and states (HELP)",
-     "key": "Shift+F1",
-     "loc": "apps/gale-web/src/keys.ts:91"
-    },
-    {
-     "does": "frame F-key (the screen's own F-key, see the F-key bar)",
-     "key": "F1..F12",
-     "loc": "apps/gale-web/src/keys.ts:92"
-    },
-    {
-     "does": "swallowed (browser keys), unless the screen binds it",
-     "key": "Ctrl+R/W/L/P/S/F",
-     "loc": "apps/gale-web/src/keys.ts:95"
-    },
-    {
-     "does": "back one screen (in a field: leave the field; with a box open: close it)",
-     "key": "Esc",
-     "loc": "apps/gale-web/src/keys.ts:109"
-    },
-    {
-     "does": "the guide page for this screen",
-     "key": "?",
-     "loc": "apps/gale-web/src/keys.ts:110"
-    },
-    {
-     "does": "the start screen (MAIN)",
-     "key": "q",
-     "loc": "apps/gale-web/src/keys.ts:111"
-    },
-    {
-     "does": "open the screen the letter names",
-     "key": "screen letters (MAIN only)",
-     "loc": "apps/gale-web/src/keys.ts:113"
-    }
-   ],
-   "generated_by": "tools/ui_audit/keymap.py",
-   "letters_changing_meaning": {
-    " ": {
-     "flip": [
-      "BBS-SETUP"
-     ],
-     "off / on": [
-      "SETTINGS"
-     ]
-    },
-    "/": {
-     "days": [
-      "MSG-REPORTS"
-     ],
-     "events of": [
-      "MSG-ACTIVITY"
-     ],
-     "fields": [
-      "MSG-SEARCH"
-     ],
-     "find": [
-      "MSG-INBOX",
-      "MSG-OUTBOX",
-      "SETTINGS"
-     ],
-     "station": [
-      "CALLS"
-     ]
-    },
-    "1": {
-     "MAIN opens monthly station report": [
-      "MAIN"
-     ],
-     "antenna 1": [
-      "TUNER"
-     ]
-    },
-    "2": {
-     "MAIN opens plain chat": [
-      "MAIN"
-     ],
-     "antenna 2": [
-      "TUNER"
-     ]
-    },
-    "A": {
-     "play": [
-      "CAPTURES",
-      "RX-LOG"
-     ],
-     "send all": [
-      "RESENDS"
-     ]
-    },
-    "D": {
-     "discard all": [
-      "MSG-PENDING"
-     ],
-     "hide confirmed delivery": [
-      "MSG-INBOX"
-     ]
-    },
-    "E": {
-     "edit page": [
-      "guide"
-     ],
-     "edit template": [
-      "FORMS"
-     ]
-    },
-    "I": {
-     "import": [
-      "BOOK"
-     ],
-     "install cipher": [
-      "KEYS"
-     ]
-    },
-    "P": {
-     "purge": [
-      "BBS-SETUP"
-     ],
-     "show done": [
-      "MSG-INBOX"
-     ]
-    },
-    "R": {
-     "put back": [
-      "FORMS"
-     ],
-     "put back as built": [
-      "guide"
-     ],
-     "re-run": [
-      "BBS-ROUTES"
-     ],
-     "remove cipher": [
-      "KEYS"
-     ],
-     "start the practice over": [
-      "TRAINING"
-     ]
-    },
-    "X": {
-     "all done": [
-      "MSG-PENDING"
-     ],
-     "mark all done": [
-      "DEV-CONFIRM"
-     ]
-    },
-    "a": {
-     "MAIN opens what happened": [
-      "MAIN"
-     ],
-     "accept": [
-      "KEYS"
-     ],
-     "add": [
-      "BBS-GUARD",
-      "BBS-ROUTES",
-      "BOOK",
-      "CHANNELS",
-      "SCHEDULE"
-     ],
-     "add log entry": [
-      "DUTY"
-     ],
-     "ale answers off | ale answers on": [
-      "SETTINGS"
-     ],
-     "auxfog 1.1": [
-      "guide"
-     ],
-     "open by hand": [
-      "NET"
-     ],
-     "pick a level": [
-      "RADIO"
-     ],
-     "send again": [
-      "MSG-OUTBOX",
-      "MSG-VIEW"
-     ],
-     "service call": [
-      "STATION"
-     ]
-    },
-    "b": {
-     "MAIN opens answer by itself": [
-      "MAIN"
-     ],
-     "book": [
-      "SETTINGS"
-     ],
-     "bypass": [
-      "TUNER"
-     ]
-    },
-    "c": {
-     "MAIN opens new message": [
-      "MAIN"
-     ],
-     "call missing": [
-      "NET"
-     ],
-     "channels": [
-      "SETTINGS"
-     ],
-     "check a card": [
-      "KEYS"
-     ],
-     "clear dummy load": [
-      "STEPS"
-     ],
-     "clear filters": [
-      "RX-LOG"
-     ],
-     "clear view": [
-      "MSG-ACTIVITY"
-     ],
-     "correct": [
-      "MSG-VIEW"
-     ],
-     "record": [
-      "RADIO"
-     ]
-    },
-    "d": {
-     "MAIN opens the scanner": [
-      "MAIN"
-     ],
-     "discard": [
-      "MSG-PENDING",
-      "MSG-VIEW"
-     ],
-     "drop": [
-      "RESENDS"
-     ]
-    },
-    "e": {
-     "MAIN opens parts asked for again": [
-      "MAIN"
-     ],
-     "export": [
-      "BOOK",
-      "MSG-INBOX",
-      "MSG-OUTBOX",
-      "MSG-REPORTS",
-      "MSG-VIEW"
-     ],
-     "radio silence off | radio silence on": [
-      "SETTINGS"
-     ]
-    },
-    "f": {
-     "MAIN opens forms": [
-      "MAIN"
-     ],
-     "ale follow-on replies off | ale follow-on replies on": [
-      "SETTINGS"
-     ],
-     "all stations | favourites only": [
-      "HEARD"
-     ],
-     "full tune": [
-      "TUNER"
-     ],
-     "nifog 2.02": [
-      "guide"
-     ],
-     "off duty": [
-      "DUTY"
-     ]
-    },
-    "g": {
-     "MAIN opens calls we deliver for": [
-      "MAIN"
-     ],
-     "ask again | read again": [
-      "TUNER"
-     ],
-     "read again": [
-      "BBS-GUARD",
-      "BBS-ROUTES",
-      "BBS-SETUP",
-      "BOOK",
-      "CALLS",
-      "CAPTURES",
-      "CHANNELS",
-      "CHAT",
-      "DETAILS",
-      "DUTY",
-      "FORMS",
-      "HEALTH",
-      "HEARD",
-      "KEYS",
-      "MSG-PENDING",
-      "NET",
-      "RADIO",
-      "RESENDS",
-      "RX-LOG",
-      "SCHEDULE",
-      "SETTINGS",
-      "STATION",
-      "STEPS",
-      "TRAINING"
-     ],
-     "read report": [
-      "MONTHLY"
-     ]
-    },
-    "h": {
-     "MAIN opens station health": [
-      "MAIN"
-     ],
-     "health": [
-      "DETAILS"
-     ],
-     "hold": [
-      "MSG-OUTBOX",
-      "RADIO"
-     ]
-    },
-    "i": {
-     "MAIN opens this station": [
-      "MAIN"
-     ],
-     "check in": [
-      "NET"
-     ]
-    },
-    "j": {
-     "MAIN opens keymasters and cards": [
-      "MAIN"
-     ],
-     "keymasters": [
-      "FORMS"
-     ]
-    },
-    "k": {
-     "MAIN opens calls heard": [
-      "MAIN"
-     ],
-     "calls": [
-      "DETAILS"
-     ],
-     "got it": [
-      "MSG-INBOX",
-      "MSG-VIEW"
-     ]
-    },
-    "l": {
-     "MAIN opens antenna tuner": [
-      "MAIN"
-     ],
-     "ale call": [
-      "BOOK"
-     ]
-    },
-    "m": {
-     "MAIN opens received": [
-      "MAIN"
-     ],
-     "memory tune": [
-      "TUNER"
-     ]
-    },
-    "n": {
-     "MAIN opens details": [
-      "MAIN"
-     ],
-     "new": [
-      "MSG-INBOX",
-      "MSG-OUTBOX"
-     ],
-     "new search": [
-      "MSG-SEARCH"
-     ],
-     "next step": [
-      "guide"
-     ],
-     "schedule": [
-      "SETTINGS"
-     ],
-     "stay": [
-      "MSG-COMPOSE"
-     ]
-    },
-    "o": {
-     "MAIN opens waiting to send": [
-      "MAIN"
-     ],
-     "check out": [
-      "NET"
-     ],
-     "on duty": [
-      "DUTY"
-     ],
-     "routing off | routing on": [
-      "BBS-ROUTES"
-     ]
-    },
-    "p": {
-     "MAIN opens needs action": [
-      "MAIN"
-     ],
-     "steps": [
-      "SETTINGS"
-     ]
-    },
-    "r": {
-     "MAIN opens reports": [
-      "MAIN"
-     ],
-     "end link": [
-      "BOOK"
-     ],
-     "recall": [
-      "TUNER"
-     ],
-     "release": [
-      "MSG-OUTBOX",
-      "RADIO"
-     ],
-     "reload": [
-      "CHANNELS"
-     ],
-     "reply": [
-      "MSG-INBOX",
-      "MSG-VIEW"
-     ],
-     "reset": [
-      "SETTINGS"
-     ],
-     "result": [
-      "RX-LOG"
-     ],
-     "run test": [
-      "STEPS"
-     ]
-    },
-    "s": {
-     "MAIN opens find a message": [
-      "MAIN"
-     ],
-     "save": [
-      "BBS-SETUP"
-     ],
-     "schedule": [
-      "NET"
-     ],
-     "send": [
-      "RESENDS"
-     ],
-     "services": [
-      "SETTINGS"
-     ],
-     "stations heard": [
-      "CALLS"
-     ],
-     "store": [
-      "TUNER"
-     ],
-     "stream": [
-      "RX-LOG"
-     ]
-    },
-    "t": {
-     "MAIN opens practice traffic": [
-      "MAIN"
-     ],
-     "add heard": [
-      "BOOK"
-     ],
-     "address": [
-      "BOOK"
-     ],
-     "leave practice traffic | enter practice traffic": [
-      "TRAINING"
-     ],
-     "stop": [
-      "CAPTURES",
-      "RX-LOG"
-     ],
-     "tag": [
-      "MSG-VIEW"
-     ],
-     "tune": [
-      "TUNER"
-     ]
-    },
-    "u": {
-     "MAIN opens pass traffic on": [
-      "MAIN"
-     ],
-     "undo": [
-      "BBS-ROUTES",
-      "MSG-INBOX",
-      "MSG-PENDING",
-      "MSG-VIEW"
-     ]
-    },
-    "v": {
-     "MAIN opens recordings": [
-      "MAIN"
-     ],
-     "service": [
-      "STEPS"
-     ]
-    },
-    "w": {
-     "MAIN opens stations heard": [
-      "MAIN"
-     ],
-     "stations": [
-      "DETAILS"
-     ],
-     "when: now | when: net slot": [
-      "RESENDS"
-     ]
-    },
-    "x": {
-     "MAIN opens settings": [
-      "MAIN"
-     ],
-     "all stations": [
-      "CALLS"
-     ],
-     "cancel": [
-      "MSG-OUTBOX"
-     ],
-     "close net": [
-      "NET"
-     ],
-     "done": [
-      "MSG-INBOX",
-      "MSG-PENDING",
-      "MSG-VIEW"
-     ],
-     "refuse": [
-      "KEYS"
-     ]
-    },
-    "y": {
-     "MAIN opens modem receive log": [
-      "MAIN"
-     ],
-     "copy groups": [
-      "MSG-VIEW"
-     ],
-     "leave, drop it": [
-      "MSG-COMPOSE"
-     ]
-    }
-   },
-   "mnemonic_rule": "pass: a conventional key name (Enter, Esc, Delete, Tab, arrows, Page keys, Home, End, /, ?, F-keys); strong: the key is the first letter of the label's first word; ok: the first letter of a later word, or a digit that is in the label, or a Shift variant of a lowercase key whose action shares a word; weak: the letter is inside a word but is no word's first letter; none: otherwise. Words come from the label as drawn plus its code in brackets; stop words (a, the, of, to, by, for, and, ...) are ignored.",
-   "rail": {
-    "operate": [
-     {
-      "key": "F10",
-      "label": "Start (MAIN)",
-      "screen": "MAIN"
-     },
-     {
-      "key": "m",
-      "label": "Received (INBOX)",
-      "screen": "MSG-INBOX"
-     },
-     {
-      "key": "c",
-      "label": "New message (COMPOSE)",
-      "screen": "MSG-COMPOSE"
-     },
-     {
-      "key": "z",
-      "label": "Run a net (NET)",
-      "screen": "NET"
-     },
-     {
-      "key": "0",
-      "label": "Duty and station log (DUTY)",
-      "screen": "DUTY"
-     },
-     {
-      "key": "1",
-      "label": "Monthly station report (MONTHLY)",
-      "screen": "MONTHLY"
-     },
-     {
-      "key": "2",
-      "label": "Plain chat (CHAT)",
-      "screen": "CHAT"
-     },
-     {
-      "key": "o",
-      "label": "Waiting to send (OUTBOX)",
-      "screen": "MSG-OUTBOX"
-     },
-     {
-      "key": "i",
-      "label": "This station (STATION)",
-      "screen": "STATION"
-     },
-     {
-      "key": "n",
-      "label": "Details (DETAILS)",
-      "screen": "DETAILS"
-     }
-    ],
-    "station": [
-     {
-      "key": "F10",
-      "label": "Start (MAIN)",
-      "screen": "MAIN"
-     },
-     {
-      "key": "m",
-      "label": "Received (INBOX)",
-      "screen": "MSG-INBOX"
-     },
-     {
-      "key": "c",
-      "label": "New message (COMPOSE)",
-      "screen": "MSG-COMPOSE"
-     },
-     {
-      "key": "z",
-      "label": "Run a net (NET)",
-      "screen": "NET"
-     },
-     {
-      "key": "0",
-      "label": "Duty and station log (DUTY)",
-      "screen": "DUTY"
-     },
-     {
-      "key": "1",
-      "label": "Monthly station report (MONTHLY)",
-      "screen": "MONTHLY"
-     },
-     {
-      "key": "2",
-      "label": "Plain chat (CHAT)",
-      "screen": "CHAT"
-     },
-     {
-      "key": "o",
-      "label": "Waiting to send (OUTBOX)",
-      "screen": "MSG-OUTBOX"
-     },
-     {
-      "key": "i",
-      "label": "This station (STATION)",
-      "screen": "STATION"
-     },
-     {
-      "key": "p",
-      "label": "Needs action (PENDING)",
-      "screen": "MSG-PENDING"
-     },
-     {
-      "key": "s",
-      "label": "Find a message (SEARCH)",
-      "screen": "MSG-SEARCH"
-     },
-     {
-      "key": "a",
-      "label": "What happened (ACTIVITY)",
-      "screen": "MSG-ACTIVITY"
-     },
-     {
-      "key": "r",
-      "label": "Reports (REPORTS)",
-      "screen": "MSG-REPORTS"
-     },
-     {
-      "key": "b",
-      "label": "Answer by itself (MACHINE MODE)",
-      "screen": "BBS-SETUP"
-     },
-     {
-      "key": "g",
-      "label": "Calls we deliver for (GUARD LIST)",
-      "screen": "BBS-GUARD"
-     },
-     {
-      "key": "u",
-      "label": "Pass traffic on (ROUTING)",
-      "screen": "BBS-ROUTES"
-     },
-     {
-      "key": "l",
-      "label": "Antenna tuner (TUNER)",
-      "screen": "TUNER"
-     },
-     {
-      "key": "e",
-      "label": "Parts asked for again (RESENDS)",
-      "screen": "RESENDS"
-     },
-     {
-      "key": "t",
-      "label": "Practice traffic (TRAINING)",
-      "screen": "TRAINING"
-     },
-     {
-      "key": "k",
-      "label": "Calls heard (CALLS)",
-      "screen": "CALLS"
-     },
-     {
-      "key": "w",
-      "label": "Stations heard (HEARD)",
-      "screen": "HEARD"
-     },
-     {
-      "key": "d",
-      "label": "The scanner (RADIO)",
-      "screen": "RADIO"
-     },
-     {
-      "key": "h",
-      "label": "Station health (HEALTH)",
-      "screen": "HEALTH"
-     },
-     {
-      "key": "v",
-      "label": "Recordings (CAPTURES)",
-      "screen": "CAPTURES"
-     },
-     {
-      "key": "y",
-      "label": "Modem receive log (RX LOG)",
-      "screen": "RX-LOG"
-     },
-     {
-      "key": "n",
-      "label": "Details (DETAILS)",
-      "screen": "DETAILS"
-     },
-     {
-      "key": "x",
-      "label": "Settings (SETTINGS)",
-      "screen": "SETTINGS"
-     },
-     {
-      "key": null,
-      "label": "Net schedule (SCHEDULE)",
-      "screen": "SCHEDULE"
-     },
-     {
-      "key": null,
-      "label": "Channels (CHANNELS)",
-      "screen": "CHANNELS"
-     },
-     {
-      "key": null,
-      "label": "Station book (BOOK)",
-      "screen": "BOOK"
-     },
-     {
-      "key": null,
-      "label": "Station steps (STEPS)",
-      "screen": "STEPS"
-     },
-     {
-      "key": "f",
-      "label": "Forms (FORMS)",
-      "screen": "FORMS"
-     },
-     {
-      "key": "j",
-      "label": "Keymasters and cards (KEYS)",
-      "screen": "KEYS"
-     }
-    ]
-   },
-   "rail_collisions": [
-    {
-     "action": "Add",
-     "bar": true,
-     "changes": true,
-     "key": "a",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/bbs/BbsGuard.tsx:113",
-     "rail_label": "What happened (ACTIVITY)",
-     "screen": "BBS-GUARD"
-    },
-    {
-     "action": "Add",
-     "bar": true,
-     "changes": true,
-     "key": "a",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:181",
-     "rail_label": "What happened (ACTIVITY)",
-     "screen": "BBS-ROUTES"
-    },
-    {
-     "action": "Read again",
-     "bar": true,
-     "changes": false,
-     "key": "g",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:193",
-     "rail_label": "Calls we deliver for (GUARD LIST)",
-     "screen": "BBS-ROUTES"
-    },
-    {
-     "action": "Routing OFF | Routing ON",
-     "bar": true,
-     "changes": true,
-     "key": "o",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:190",
-     "rail_label": "Waiting to send (OUTBOX)",
-     "screen": "BBS-ROUTES"
-    },
-    {
-     "action": "Read again",
-     "bar": true,
-     "changes": false,
-     "key": "g",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/bbs/BbsSetup.tsx:127",
-     "rail_label": "Calls we deliver for (GUARD LIST)",
-     "screen": "BBS-SETUP"
-    },
-    {
-     "action": "Save",
-     "bar": true,
-     "changes": true,
-     "key": "s",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/bbs/BbsSetup.tsx:125",
-     "rail_label": "Find a message (SEARCH)",
-     "screen": "BBS-SETUP"
-    },
-    {
-     "action": "Add",
-     "bar": true,
-     "changes": true,
-     "key": "a",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/settings/Book.tsx:337",
-     "rail_label": "What happened (ACTIVITY)",
-     "screen": "BOOK"
-    },
-    {
-     "action": "Export",
-     "bar": true,
-     "changes": false,
-     "key": "e",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/settings/Book.tsx:340",
-     "rail_label": "Parts asked for again (RESENDS)",
-     "screen": "BOOK"
-    },
-    {
-     "action": "Read again",
-     "bar": true,
-     "changes": false,
-     "key": "g",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/settings/Book.tsx:345",
-     "rail_label": "Calls we deliver for (GUARD LIST)",
-     "screen": "BOOK"
-    },
-    {
-     "action": "ALE call",
-     "bar": true,
-     "changes": true,
-     "key": "l",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/settings/Book.tsx:342",
-     "rail_label": "Antenna tuner (TUNER)",
-     "screen": "BOOK"
-    },
-    {
-     "action": "End link",
-     "bar": true,
-     "changes": true,
-     "key": "r",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/settings/Book.tsx:343",
-     "rail_label": "Reports (REPORTS)",
-     "screen": "BOOK"
-    },
-    {
-     "action": "Add heard",
-     "bar": true,
-     "changes": true,
-     "key": "t",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/settings/Book.tsx:344",
-     "rail_label": "Practice traffic (TRAINING)",
-     "screen": "BOOK"
-    },
-    {
-     "action": "Address",
-     "bar": true,
-     "changes": false,
-     "key": "t",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/settings/Book.tsx:326",
-     "rail_label": "Practice traffic (TRAINING)",
-     "screen": "BOOK"
-    },
-    {
-     "action": "Read again",
-     "bar": true,
-     "changes": false,
-     "key": "g",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/radio/Calls.tsx:86",
-     "rail_label": "Calls we deliver for (GUARD LIST)",
-     "screen": "CALLS"
-    },
-    {
-     "action": "Stations heard",
-     "bar": true,
-     "changes": false,
-     "key": "s",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/radio/Calls.tsx:83",
-     "rail_label": "Find a message (SEARCH)",
-     "screen": "CALLS"
-    },
-    {
-     "action": "All stations",
-     "bar": true,
-     "changes": false,
-     "key": "x",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/radio/Calls.tsx:85",
-     "rail_label": "Settings (SETTINGS)",
-     "screen": "CALLS"
-    },
-    {
-     "action": "Read again",
-     "bar": true,
-     "changes": false,
-     "key": "g",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/radio/Captures.tsx:222",
-     "rail_label": "Calls we deliver for (GUARD LIST)",
-     "screen": "CAPTURES"
-    },
-    {
-     "action": "Stop",
-     "bar": true,
-     "changes": false,
-     "key": "t",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/radio/Captures.tsx:221",
-     "rail_label": "Practice traffic (TRAINING)",
-     "screen": "CAPTURES"
-    },
-    {
-     "action": "Add",
-     "bar": true,
-     "changes": true,
-     "key": "a",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/channels/Channels.tsx:187",
-     "rail_label": "What happened (ACTIVITY)",
-     "screen": "CHANNELS"
-    },
-    {
-     "action": "Read again",
-     "bar": true,
-     "changes": false,
-     "key": "g",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/channels/Channels.tsx:191",
-     "rail_label": "Calls we deliver for (GUARD LIST)",
-     "screen": "CHANNELS"
-    },
-    {
-     "action": "Reload",
-     "bar": true,
-     "changes": true,
-     "key": "r",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/channels/Channels.tsx:190",
-     "rail_label": "Reports (REPORTS)",
-     "screen": "CHANNELS"
-    },
-    {
-     "action": "Read again",
-     "bar": true,
-     "changes": false,
-     "key": "g",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/chat/Chat.tsx:67",
-     "rail_label": "Calls we deliver for (GUARD LIST)",
-     "screen": "CHAT"
-    },
-    {
-     "action": "Read again",
-     "bar": true,
-     "changes": false,
-     "key": "g",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/parity/Details.tsx:44",
-     "rail_label": "Calls we deliver for (GUARD LIST)",
-     "screen": "DETAILS"
-    },
-    {
-     "action": "Add log entry",
-     "bar": true,
-     "changes": true,
-     "key": "a",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/duty/Duty.tsx:106",
-     "rail_label": "What happened (ACTIVITY)",
-     "screen": "DUTY"
-    },
-    {
-     "action": "Off duty",
-     "bar": true,
-     "changes": true,
-     "key": "f",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/duty/Duty.tsx:105",
-     "rail_label": "Forms (FORMS)",
-     "screen": "DUTY"
-    },
-    {
-     "action": "Read again",
-     "bar": true,
-     "changes": false,
-     "key": "g",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/duty/Duty.tsx:107",
-     "rail_label": "Calls we deliver for (GUARD LIST)",
-     "screen": "DUTY"
-    },
-    {
-     "action": "On duty",
-     "bar": true,
-     "changes": true,
-     "key": "o",
-     "layer": "station+operate",
-     "loc": "apps/gale-web/src/screens/duty/Duty.tsx:102",
-     "rail_label": "Waiting to send (OUTBOX)",
-     "screen": "DUTY"
-    },
-    {
-     "action": "Read again",
-     "bar": true,
-     "changes": false,
-     "key": "g",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/forms/Forms.tsx:99",
-     "rail_label": "Calls we deliver for (GUARD LIST)",
-     "screen": "FORMS"
-    },
-    {
-     "action": "Read again",
-     "bar": true,
-     "changes": false,
-     "key": "g",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/radio/Health.tsx:74",
-     "rail_label": "Calls we deliver for (GUARD LIST)",
-     "screen": "HEALTH"
-    },
-    {
-     "action": "All stations | Favourites only",
-     "bar": true,
-     "changes": false,
-     "key": "f",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/radio/Heard.tsx:72",
-     "rail_label": "Forms (FORMS)",
-     "screen": "HEARD"
-    },
-    {
-     "action": "Read again",
-     "bar": true,
-     "changes": false,
-     "key": "g",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/radio/Heard.tsx:73",
-     "rail_label": "Calls we deliver for (GUARD LIST)",
-     "screen": "HEARD"
-    },
-    {
-     "action": "Accept",
-     "bar": true,
-     "changes": true,
-     "key": "a",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/keys/Keys.tsx:145",
-     "rail_label": "What happened (ACTIVITY)",
-     "screen": "KEYS"
-    },
-    {
-     "action": "Check a card",
-     "bar": true,
-     "changes": true,
-     "key": "c",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/keys/Keys.tsx:147",
-     "rail_label": "New message (COMPOSE)",
-     "screen": "KEYS"
-    },
-    {
-     "action": "Read again",
-     "bar": true,
-     "changes": false,
-     "key": "g",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/keys/Keys.tsx:154",
-     "rail_label": "Calls we deliver for (GUARD LIST)",
-     "screen": "KEYS"
-    },
-    {
-     "action": "Refuse",
-     "bar": true,
-     "changes": true,
-     "key": "x",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/keys/Keys.tsx:146",
-     "rail_label": "Settings (SETTINGS)",
-     "screen": "KEYS"
-    },
-    {
-     "action": "Read report",
-     "bar": true,
-     "changes": false,
-     "key": "g",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/msg/MonthlyReport.tsx:44",
-     "rail_label": "Calls we deliver for (GUARD LIST)",
-     "screen": "MONTHLY"
-    },
-    {
-     "action": "Clear view",
-     "bar": true,
-     "changes": false,
-     "key": "c",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/msg/Activity.tsx:176",
-     "rail_label": "New message (COMPOSE)",
-     "screen": "MSG-ACTIVITY"
-    },
-    {
-     "action": "Stay",
-     "bar": true,
-     "changes": false,
-     "key": "n",
-     "layer": "station+operate",
-     "loc": "apps/gale-web/src/screens/Compose.tsx:682",
-     "rail_label": "Details (DETAILS)",
-     "screen": "MSG-COMPOSE"
-    },
-    {
-     "action": "Leave, drop it",
-     "bar": true,
-     "changes": false,
-     "key": "y",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/Compose.tsx:681",
-     "rail_label": "Modem receive log (RX LOG)",
-     "screen": "MSG-COMPOSE"
-    },
-    {
-     "action": "Export",
-     "bar": true,
-     "changes": true,
-     "key": "e",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/msg/Inbox.tsx:107",
-     "rail_label": "Parts asked for again (RESENDS)",
-     "screen": "MSG-INBOX"
-    },
-    {
-     "action": "Got it (QSL)",
-     "bar": true,
-     "changes": true,
-     "key": "k",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/msg/Inbox.tsx:102",
-     "rail_label": "Calls heard (CALLS)",
-     "screen": "MSG-INBOX"
-    },
-    {
-     "action": "New",
-     "bar": true,
-     "changes": false,
-     "key": "n",
-     "layer": "station+operate",
-     "loc": "apps/gale-web/src/screens/msg/Inbox.tsx:110",
-     "rail_label": "Details (DETAILS)",
-     "screen": "MSG-INBOX"
-    },
-    {
-     "action": "Reply",
-     "bar": true,
-     "changes": false,
-     "key": "r",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/msg/Inbox.tsx:109",
-     "rail_label": "Reports (REPORTS)",
-     "screen": "MSG-INBOX"
-    },
-    {
-     "action": "Undo",
-     "bar": true,
-     "changes": true,
-     "key": "u",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/msg/Inbox.tsx:108",
-     "rail_label": "Pass traffic on (ROUTING)",
-     "screen": "MSG-INBOX"
-    },
-    {
-     "action": "Done (PROCESSED)",
-     "bar": true,
-     "changes": true,
-     "key": "x",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/msg/Inbox.tsx:106",
-     "rail_label": "Settings (SETTINGS)",
-     "screen": "MSG-INBOX"
-    },
-    {
-     "action": "Send again",
-     "bar": true,
-     "changes": true,
-     "key": "a",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/msg/Outbox.tsx:132",
-     "rail_label": "What happened (ACTIVITY)",
-     "screen": "MSG-OUTBOX"
-    },
-    {
-     "action": "Export",
-     "bar": true,
-     "changes": true,
-     "key": "e",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/msg/Outbox.tsx:133",
-     "rail_label": "Parts asked for again (RESENDS)",
-     "screen": "MSG-OUTBOX"
-    },
-    {
-     "action": "Hold",
-     "bar": true,
-     "changes": true,
-     "key": "h",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/msg/Outbox.tsx:129",
-     "rail_label": "Station health (HEALTH)",
-     "screen": "MSG-OUTBOX"
-    },
-    {
-     "action": "New",
-     "bar": true,
-     "changes": false,
-     "key": "n",
-     "layer": "station+operate",
-     "loc": "apps/gale-web/src/screens/msg/Outbox.tsx:134",
-     "rail_label": "Details (DETAILS)",
-     "screen": "MSG-OUTBOX"
-    },
-    {
-     "action": "Release",
-     "bar": true,
-     "changes": true,
-     "key": "r",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/msg/Outbox.tsx:130",
-     "rail_label": "Reports (REPORTS)",
-     "screen": "MSG-OUTBOX"
-    },
-    {
-     "action": "Cancel",
-     "bar": true,
-     "changes": true,
-     "key": "x",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/msg/Outbox.tsx:131",
-     "rail_label": "Settings (SETTINGS)",
-     "screen": "MSG-OUTBOX"
-    },
-    {
-     "action": "Discard",
-     "bar": true,
-     "changes": true,
-     "key": "d",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/msg/Pending.tsx:98",
-     "rail_label": "The scanner (RADIO)",
-     "screen": "MSG-PENDING"
-    },
-    {
-     "action": "Read again",
-     "bar": true,
-     "changes": false,
-     "key": "g",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/msg/Pending.tsx:103",
-     "rail_label": "Calls we deliver for (GUARD LIST)",
-     "screen": "MSG-PENDING"
-    },
-    {
-     "action": "Undo",
-     "bar": true,
-     "changes": true,
-     "key": "u",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/msg/Pending.tsx:102",
-     "rail_label": "Pass traffic on (ROUTING)",
-     "screen": "MSG-PENDING"
-    },
-    {
-     "action": "Done",
-     "bar": true,
-     "changes": true,
-     "key": "x",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/msg/Pending.tsx:95",
-     "rail_label": "Settings (SETTINGS)",
-     "screen": "MSG-PENDING"
-    },
-    {
-     "action": "Export",
-     "bar": true,
-     "changes": true,
-     "key": "e",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/msg/Reports.tsx:162",
-     "rail_label": "Parts asked for again (RESENDS)",
-     "screen": "MSG-REPORTS"
-    },
-    {
-     "action": "New search",
-     "bar": true,
-     "changes": false,
-     "key": "n",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/msg/Search.tsx:126",
-     "rail_label": "Details (DETAILS)",
-     "screen": "MSG-SEARCH"
-    },
-    {
-     "action": "Send again",
-     "bar": true,
-     "changes": true,
-     "key": "a",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/msg/View.tsx:299",
-     "rail_label": "What happened (ACTIVITY)",
-     "screen": "MSG-VIEW"
-    },
-    {
-     "action": "Correct",
-     "bar": true,
-     "changes": false,
-     "key": "c",
-     "layer": "station+operate",
-     "loc": "apps/gale-web/src/screens/msg/View.tsx:304",
-     "rail_label": "New message (COMPOSE)",
-     "screen": "MSG-VIEW"
-    },
-    {
-     "action": "Discard",
-     "bar": true,
-     "changes": true,
-     "key": "d",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/msg/View.tsx:294",
-     "rail_label": "The scanner (RADIO)",
-     "screen": "MSG-VIEW"
-    },
-    {
-     "action": "Export",
-     "bar": true,
-     "changes": true,
-     "key": "e",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/msg/View.tsx:296",
-     "rail_label": "Parts asked for again (RESENDS)",
-     "screen": "MSG-VIEW"
-    },
-    {
-     "action": "Got it (QSL)",
-     "bar": true,
-     "changes": true,
-     "key": "k",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/msg/View.tsx:290",
-     "rail_label": "Calls heard (CALLS)",
-     "screen": "MSG-VIEW"
-    },
-    {
-     "action": "Reply",
-     "bar": true,
-     "changes": false,
-     "key": "r",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/msg/View.tsx:306",
-     "rail_label": "Reports (REPORTS)",
-     "screen": "MSG-VIEW"
-    },
-    {
-     "action": "Tag",
-     "bar": true,
-     "changes": false,
-     "key": "t",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/msg/View.tsx:303",
-     "rail_label": "Practice traffic (TRAINING)",
-     "screen": "MSG-VIEW"
-    },
-    {
-     "action": "Undo",
-     "bar": true,
-     "changes": true,
-     "key": "u",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/msg/View.tsx:297",
-     "rail_label": "Pass traffic on (ROUTING)",
-     "screen": "MSG-VIEW"
-    },
-    {
-     "action": "Done",
-     "bar": true,
-     "changes": true,
-     "key": "x",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/msg/View.tsx:293",
-     "rail_label": "Settings (SETTINGS)",
-     "screen": "MSG-VIEW"
-    },
-    {
-     "action": "Copy groups",
-     "bar": true,
-     "changes": false,
-     "key": "y",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/msg/View.tsx:298",
-     "rail_label": "Modem receive log (RX LOG)",
-     "screen": "MSG-VIEW"
-    },
-    {
-     "action": "Open by hand",
-     "bar": true,
-     "changes": true,
-     "key": "a",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/net/Net.tsx:207",
-     "rail_label": "What happened (ACTIVITY)",
-     "screen": "NET"
-    },
-    {
-     "action": "Call missing",
-     "bar": true,
-     "changes": true,
-     "key": "c",
-     "layer": "station+operate",
-     "loc": "apps/gale-web/src/screens/net/Net.tsx:213",
-     "rail_label": "New message (COMPOSE)",
-     "screen": "NET"
-    },
-    {
-     "action": "Read again",
-     "bar": true,
-     "changes": false,
-     "key": "g",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/net/Net.tsx:203",
-     "rail_label": "Calls we deliver for (GUARD LIST)",
-     "screen": "NET"
-    },
-    {
-     "action": "Check in",
-     "bar": true,
-     "changes": true,
-     "key": "i",
-     "layer": "station+operate",
-     "loc": "apps/gale-web/src/screens/net/Net.tsx:209",
-     "rail_label": "This station (STATION)",
-     "screen": "NET"
-    },
-    {
-     "action": "Check out",
-     "bar": true,
-     "changes": true,
-     "key": "o",
-     "layer": "station+operate",
-     "loc": "apps/gale-web/src/screens/net/Net.tsx:210",
-     "rail_label": "Waiting to send (OUTBOX)",
-     "screen": "NET"
-    },
-    {
-     "action": "Schedule",
-     "bar": true,
-     "changes": false,
-     "key": "s",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/net/Net.tsx:208",
-     "rail_label": "Find a message (SEARCH)",
-     "screen": "NET"
-    },
-    {
-     "action": "Close net",
-     "bar": true,
-     "changes": true,
-     "key": "x",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/net/Net.tsx:215",
-     "rail_label": "Settings (SETTINGS)",
-     "screen": "NET"
-    },
-    {
-     "action": "Pick a level",
-     "bar": true,
-     "changes": false,
-     "key": "a",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/radio/Radio.tsx:111",
-     "rail_label": "What happened (ACTIVITY)",
-     "screen": "RADIO"
-    },
-    {
-     "action": "Record",
-     "bar": true,
-     "changes": true,
-     "key": "c",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/radio/Radio.tsx:166",
-     "rail_label": "New message (COMPOSE)",
-     "screen": "RADIO"
-    },
-    {
-     "action": "Read again",
-     "bar": true,
-     "changes": false,
-     "key": "g",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/radio/Radio.tsx:169",
-     "rail_label": "Calls we deliver for (GUARD LIST)",
-     "screen": "RADIO"
-    },
-    {
-     "action": "Hold",
-     "bar": true,
-     "changes": true,
-     "key": "h",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/radio/Radio.tsx:163",
-     "rail_label": "Station health (HEALTH)",
-     "screen": "RADIO"
-    },
-    {
-     "action": "Release",
-     "bar": true,
-     "changes": true,
-     "key": "r",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/radio/Radio.tsx:165",
-     "rail_label": "Reports (REPORTS)",
-     "screen": "RADIO"
-    },
-    {
-     "action": "Drop",
-     "bar": true,
-     "changes": true,
-     "key": "d",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/resends/Resends.tsx:150",
-     "rail_label": "The scanner (RADIO)",
-     "screen": "RESENDS"
-    },
-    {
-     "action": "Read again",
-     "bar": true,
-     "changes": false,
-     "key": "g",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/resends/Resends.tsx:166",
-     "rail_label": "Calls we deliver for (GUARD LIST)",
-     "screen": "RESENDS"
-    },
-    {
-     "action": "Send",
-     "bar": true,
-     "changes": true,
-     "key": "s",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/resends/Resends.tsx:137",
-     "rail_label": "Find a message (SEARCH)",
-     "screen": "RESENDS"
-    },
-    {
-     "action": "When: now | When: net slot",
-     "bar": true,
-     "changes": false,
-     "key": "w",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/resends/Resends.tsx:158",
-     "rail_label": "Stations heard (HEARD)",
-     "screen": "RESENDS"
-    },
-    {
-     "action": "Clear filters",
-     "bar": true,
-     "changes": false,
-     "key": "c",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/rxlog/RxLog.tsx:221",
-     "rail_label": "New message (COMPOSE)",
-     "screen": "RX-LOG"
-    },
-    {
-     "action": "Read again",
-     "bar": true,
-     "changes": false,
-     "key": "g",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/rxlog/RxLog.tsx:222",
-     "rail_label": "Calls we deliver for (GUARD LIST)",
-     "screen": "RX-LOG"
-    },
-    {
-     "action": "Result",
-     "bar": true,
-     "changes": false,
-     "key": "r",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/rxlog/RxLog.tsx:220",
-     "rail_label": "Reports (REPORTS)",
-     "screen": "RX-LOG"
-    },
-    {
-     "action": "Stream",
-     "bar": true,
-     "changes": false,
-     "key": "s",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/rxlog/RxLog.tsx:219",
-     "rail_label": "Find a message (SEARCH)",
-     "screen": "RX-LOG"
-    },
-    {
-     "action": "Stop",
-     "bar": true,
-     "changes": false,
-     "key": "t",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/rxlog/RxLog.tsx:214",
-     "rail_label": "Practice traffic (TRAINING)",
-     "screen": "RX-LOG"
-    },
-    {
-     "action": "Add",
-     "bar": true,
-     "changes": true,
-     "key": "a",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/settings/Schedule.tsx:144",
-     "rail_label": "What happened (ACTIVITY)",
-     "screen": "SCHEDULE"
-    },
-    {
-     "action": "Read again",
-     "bar": true,
-     "changes": false,
-     "key": "g",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/settings/Schedule.tsx:147",
-     "rail_label": "Calls we deliver for (GUARD LIST)",
-     "screen": "SCHEDULE"
-    },
-    {
-     "action": "ALE answers OFF | ALE answers ON",
-     "bar": true,
-     "changes": true,
-     "key": "a",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/parity/Settings.tsx:293",
-     "rail_label": "What happened (ACTIVITY)",
-     "screen": "SETTINGS"
-    },
-    {
-     "action": "Book",
-     "bar": true,
-     "changes": false,
-     "key": "b",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/parity/Settings.tsx:301",
-     "rail_label": "Answer by itself (MACHINE MODE)",
-     "screen": "SETTINGS"
-    },
-    {
-     "action": "Channels",
-     "bar": true,
-     "changes": false,
-     "key": "c",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/parity/Settings.tsx:300",
-     "rail_label": "New message (COMPOSE)",
-     "screen": "SETTINGS"
-    },
-    {
-     "action": "Radio silence OFF | Radio silence ON",
-     "bar": true,
-     "changes": true,
-     "key": "e",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/parity/Settings.tsx:296",
-     "rail_label": "Parts asked for again (RESENDS)",
-     "screen": "SETTINGS"
-    },
-    {
-     "action": "ALE follow-on replies OFF | ALE follow-on replies ON",
-     "bar": true,
-     "changes": true,
-     "key": "f",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/parity/Settings.tsx:294",
-     "rail_label": "Forms (FORMS)",
-     "screen": "SETTINGS"
-    },
-    {
-     "action": "Read again",
-     "bar": true,
-     "changes": false,
-     "key": "g",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/parity/Settings.tsx:303",
-     "rail_label": "Calls we deliver for (GUARD LIST)",
-     "screen": "SETTINGS"
-    },
-    {
-     "action": "Schedule",
-     "bar": true,
-     "changes": false,
-     "key": "n",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/parity/Settings.tsx:299",
-     "rail_label": "Details (DETAILS)",
-     "screen": "SETTINGS"
-    },
-    {
-     "action": "Steps",
-     "bar": true,
-     "changes": false,
-     "key": "p",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/parity/Settings.tsx:302",
-     "rail_label": "Needs action (PENDING)",
-     "screen": "SETTINGS"
-    },
-    {
-     "action": "Reset",
-     "bar": true,
-     "changes": true,
-     "key": "r",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/parity/Settings.tsx:290",
-     "rail_label": "Reports (REPORTS)",
-     "screen": "SETTINGS"
-    },
-    {
-     "action": "Services",
-     "bar": true,
-     "changes": true,
-     "key": "s",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/parity/Settings.tsx:292",
-     "rail_label": "Find a message (SEARCH)",
-     "screen": "SETTINGS"
-    },
-    {
-     "action": "Service call",
-     "bar": true,
-     "changes": true,
-     "key": "a",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/Station.tsx:139",
-     "rail_label": "What happened (ACTIVITY)",
-     "screen": "STATION"
-    },
-    {
-     "action": "Read again",
-     "bar": true,
-     "changes": false,
-     "key": "g",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/Station.tsx:140",
-     "rail_label": "Calls we deliver for (GUARD LIST)",
-     "screen": "STATION"
-    },
-    {
-     "action": "Clear dummy load",
-     "bar": true,
-     "changes": true,
-     "key": "c",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/steps/Steps.tsx:195",
-     "rail_label": "New message (COMPOSE)",
-     "screen": "STEPS"
-    },
-    {
-     "action": "Read again",
-     "bar": true,
-     "changes": false,
-     "key": "g",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/steps/Steps.tsx:198",
-     "rail_label": "Calls we deliver for (GUARD LIST)",
-     "screen": "STEPS"
-    },
-    {
-     "action": "Run test",
-     "bar": true,
-     "changes": true,
-     "key": "r",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/steps/Steps.tsx:197",
-     "rail_label": "Reports (REPORTS)",
-     "screen": "STEPS"
-    },
-    {
-     "action": "Service",
-     "bar": true,
-     "changes": false,
-     "key": "v",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/steps/Steps.tsx:196",
-     "rail_label": "Recordings (CAPTURES)",
-     "screen": "STEPS"
-    },
-    {
-     "action": "Read again",
-     "bar": true,
-     "changes": false,
-     "key": "g",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/training/Training.tsx:54",
-     "rail_label": "Calls we deliver for (GUARD LIST)",
-     "screen": "TRAINING"
-    },
-    {
-     "action": "Antenna 1",
-     "bar": true,
-     "changes": true,
-     "key": "1",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/tuner/Tuner.tsx:184",
-     "rail_label": "Monthly station report (MONTHLY)",
-     "screen": "TUNER"
-    },
-    {
-     "action": "Antenna 2",
-     "bar": true,
-     "changes": true,
-     "key": "2",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/tuner/Tuner.tsx:185",
-     "rail_label": "Plain chat (CHAT)",
-     "screen": "TUNER"
-    },
-    {
-     "action": "Bypass",
-     "bar": true,
-     "changes": true,
-     "key": "b",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/tuner/Tuner.tsx:183",
-     "rail_label": "Answer by itself (MACHINE MODE)",
-     "screen": "TUNER"
-    },
-    {
-     "action": "Full tune",
-     "bar": true,
-     "changes": true,
-     "key": "f",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/tuner/Tuner.tsx:177",
-     "rail_label": "Forms (FORMS)",
-     "screen": "TUNER"
-    },
-    {
-     "action": "Ask again | Read again",
-     "bar": true,
-     "changes": false,
-     "key": "g",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/tuner/Tuner.tsx:170",
-     "rail_label": "Calls we deliver for (GUARD LIST)",
-     "screen": "TUNER"
-    },
-    {
-     "action": "Memory tune",
-     "bar": true,
-     "changes": true,
-     "key": "m",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/tuner/Tuner.tsx:176",
-     "rail_label": "Received (INBOX)",
-     "screen": "TUNER"
-    },
-    {
-     "action": "Recall",
-     "bar": true,
-     "changes": true,
-     "key": "r",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/tuner/Tuner.tsx:182",
-     "rail_label": "Reports (REPORTS)",
-     "screen": "TUNER"
-    },
-    {
-     "action": "Store",
-     "bar": true,
-     "changes": true,
-     "key": "s",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/tuner/Tuner.tsx:186",
-     "rail_label": "Find a message (SEARCH)",
-     "screen": "TUNER"
-    },
-    {
-     "action": "Tune (a transmit)",
-     "bar": true,
-     "changes": true,
-     "key": "t",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/tuner/Tuner.tsx:187",
-     "rail_label": "Practice traffic (TRAINING)",
-     "screen": "TUNER"
-    },
-    {
-     "action": "AUXFOG 1.1",
-     "bar": true,
-     "changes": false,
-     "key": "a",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/guide/Guide.tsx:358",
-     "rail_label": "What happened (ACTIVITY)",
-     "screen": "guide"
-    },
-    {
-     "action": "NIFOG 2.02",
-     "bar": true,
-     "changes": false,
-     "key": "f",
-     "layer": "station",
-     "loc": "apps/gale-web/src/screens/guide/Guide.tsx:357",
-     "rail_label": "Forms (FORMS)",
-     "screen": "guide"
-    },
-    {
-     "action": "Next step",
-     "bar": true,
-     "changes": false,
-     "key": "n",
-     "layer": "station+operate",
-     "loc": "apps/gale-web/src/screens/guide/Guide.tsx:367",
-     "rail_label": "Details (DETAILS)",
-     "screen": "guide"
-    }
-   ],
-   "rule": {
-    "ctrl_k_in_source": false,
-    "searched": "ROADMAP.md, docs/*.md, apps/gale-web/README.md, apps/gale-web/guide, apps/gale-web/src, the core spec gale-web-screens.md and gale-term-mm-bbs-screens.md for: function keys are global, letter keys, F-keys",
-    "sentence_found": false,
-    "stated_in_pieces": [
-     {
-      "loc": "apps/gale-web/src/screens.ts:14",
-      "what": "F-keys open a screen 'from any screen'"
-     },
-     {
-      "loc": "gale-web-screens.md:53-54",
-      "what": "Core spec section 3: 'F-keys as in section 2'; letters 'from the main screen'; 'Letters go to the focused text field when one has focus'"
-     },
-     {
-      "loc": "apps/gale-web/src/keys.ts:113",
-      "what": "Letters open screens on MAIN only (c.screen === 'MAIN' && e.key.length === 1)"
-     },
-     {
-      "loc": "apps/gale-web/src/screens/parity/Help.tsx:20",
-      "what": "HELP lists the frame's keys 'On every screen' (FRAME_KEYS)"
-     }
-    ]
-   },
-   "same_action_different_key": {
-    "import": {
-     "Ctrl+Enter": [
-      "BOOK"
-     ],
-     "I": [
-      "BOOK"
-     ]
-    },
-    "schedule": {
-     "n": [
-      "SETTINGS"
-     ],
-     "s": [
-      "NET"
-     ]
-    },
-    "send": {
-     "Ctrl+Enter": [
-      "MSG-COMPOSE"
-     ],
-     "s": [
-      "RESENDS"
-     ]
-    }
-   },
-   "screens": {
-    "bindings": 354,
-    "count": 41
-   },
-   "standards": {
-    "note": "No standard in the library defines a key, a function key or a key mnemonic for an operator terminal. Searched (text of the PDFs): MIL-STD-188-141B, MIL-STD-187-721D, MIL-STD-188-110B, FED-STD-1045A/1047, ACP 121, 124, 125, 126, 127 (G) and its expanded training guide, ACP 131 (F), 167, 193, 201, STANAG 5066 v1.2 Main and Annexes A, B, C, F, G, H, I and STANAG 5066 v2, the NTIA ALE handbook, the NISP Baseline 16 catalogue, and the Army MARS AM 6 set (Net Plan SEP 2019 and the 4 Jan 2021 final; Annexes A, B Joint MARS Enterprise, B Sup 3, C, E, G, I Message Forms, I Text Message Formats and Reports, J Message Procedures; the TTP 60 m operations; the Region 4 appendix), for: function key, keystroke, hotkey, key binding, soft key, keyboard shortcut, mnemonic, keyboard, user interface. AM 6 Annex I Text Message Formats and Reports says members enter data into the supplied software and names no key or screen (introduction). AM 6 Annex J Message Procedures (FOUO, PDF p.1-3) was read for the same terms. Hits: MIL-STD-188-141B PDF p.246 and p.510 (operator interface for entering time of day and for a traffic request: no keys named); Appendix D Figure D-19 (a conceptual pop-up menu user interface for remote control, mouse-oriented: no keys); ACP 167 'Function Key' (teletypewriter CR, LF, FIGS: not a screen key); NISP: no terminal key standard. NOT SEARCHED, no text layer: ACP 127 US SUP-1 (K) Correction 1, STANAG 5066 v1.2 Annexes D and E, STANAG 4285 (scanned). Not searched, not about operator terms: AM 6 Annex D (frequencies). The FOUO AM 6 annexes are cited by locator only (title and page); no text of them is copied here.",
-    "predecessor_manual": "Predecessor context only (Message Machine Operator Instruction Manual, GRSS 2020, UserManual.pdf; not a standard): it is a mouse and button program; it names no key, function key or shortcut. MARSCOMAP kept its terms Machine Mode (PDF p.4, 13), Guard (p.9), Alias (p.9), Routing (p.4, 9), Pending (p.6, 12), Search (p.4, 10), QSL (p.9, 13), Processed (p.6, 10), Discard (p.11, 12), Retransmit (p.17) and Export (p.22), but none of the keys."
-   },
-   "warnings": []
-  }
- },
  "case_pairs": [
-  {
-   "changes": true,
-   "loc": "apps/gale-web/src/screens/Main.tsx:146",
-   "lower": "t",
-   "lower_help": "Practice traffic (TRAINING): Practice traffic: a practice store of made-up traffic where nothing goes on the air. Turn it on or off, or start the practice over.",
-   "lower_label": "Practice traffic",
-   "related": false,
-   "screen": "MAIN",
-   "upper_help": "<dynamic: trim.help>",
-   "upper_label": "Trim off | Trim the scan"
-  },
   {
    "changes": true,
    "loc": "apps/gale-web/src/screens/msg/Inbox.tsx:105",
@@ -3203,17 +60,6 @@
   },
   {
    "changes": true,
-   "loc": "apps/gale-web/src/screens/msg/View.tsx:304",
-   "lower": "e",
-   "lower_help": "The core writes it to the station's export folder, at once.",
-   "lower_label": "Export",
-   "related": false,
-   "screen": "MSG-VIEW",
-   "upper_help": "Type a corrected copy. The message as received is kept.",
-   "upper_label": "Correct"
-  },
-  {
-   "changes": true,
    "loc": "apps/gale-web/src/screens/msg/View.tsx:292",
    "lower": "k",
    "lower_help": "Mark it received by this station (QSL), at once. Nothing is sent.",
@@ -3222,17 +68,6 @@
    "screen": "MSG-VIEW",
    "upper_help": "QSL, and queue the receipt to the sender: traffic, asks first (press y).",
    "upper_label": "Got it + receipt"
-  },
-  {
-   "changes": true,
-   "loc": "apps/gale-web/src/screens/msg/View.tsx:299",
-   "lower": "t",
-   "lower_help": "Set or clear the operator tag (one line).",
-   "lower_label": "Tag",
-   "related": false,
-   "screen": "MSG-VIEW",
-   "upper_help": "Send it again (RETRANSMIT): pick the values, then one question (press y). Traffic.",
-   "upper_label": "Send again"
   },
   {
    "changes": true,
@@ -3255,17 +90,6 @@
    "screen": "RADIO",
    "upper_help": "Type the window, and the seconds if not 600 (at most 900): held at once.",
    "upper_label": "Hold a window"
-  },
-  {
-   "changes": false,
-   "loc": "apps/gale-web/src/screens/rxlog/RxLog.tsx:214",
-   "lower": "s",
-   "lower_help": "Show one radio or one of its streams; again for the next, round to all.",
-   "lower_label": "Stream",
-   "related": false,
-   "screen": "RX-LOG",
-   "upper_help": "Stop playing.",
-   "upper_label": "Stop"
   },
   {
    "changes": false,
@@ -3871,7 +695,7 @@
   {
    "code": "onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/msg/Outbox.tsx:151",
+   "loc": "apps/gale-web/src/screens/msg/Outbox.tsx:143",
    "screens": [
     "MSG-OUTBOX"
    ]
@@ -3903,7 +727,7 @@
   {
    "code": "if (e.key === 'Enter' && !e.ctrlKey) {",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/msg/View.tsx:409",
+   "loc": "apps/gale-web/src/screens/msg/View.tsx:400",
    "screens": [
     "MSG-VIEW"
    ]
@@ -3911,7 +735,7 @@
   {
    "code": "onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:328",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:322",
    "screens": [
     "SETTINGS"
    ]
@@ -3975,7 +799,7 @@
  ],
  "findings": [
   {
-   "detail": "The rail draws each start-screen letter beside its screen on every screen, but a letter opens a screen only on MAIN (keys.ts frameKey, MAIN only). On 34 screens, 113 rail letter and layer pairings are also a different action there; 60 of them change state at once (examples: BBS-GUARD: rail 'What happened (ACTIVITY)' = a, here 'Add'; BBS-ROUTES: rail 'What happened (ACTIVITY)' = a, here 'Add'; BBS-ROUTES: rail 'Waiting to send (OUTBOX)' = o, here 'Routing OFF | Routing ON'; BBS-SETUP: rail 'Find a message (SEARCH)' = s, here 'Save').",
+   "detail": "The rail draws each start-screen letter beside its screen on every screen, but a letter opens a screen only on MAIN (keys.ts frameKey, MAIN only). On 34 screens, 119 rail letter and layer pairings are also a different action there; 62 of them change state at once (examples: BBS-GUARD: rail 'What happened (ACTIVITY)' = a, here 'Add'; BBS-ROUTES: rail 'What happened (ACTIVITY)' = a, here 'Add'; BBS-ROUTES: rail 'Waiting to send (OUTBOX)' = o, here 'Routing OFF | Routing ON'; BBS-SETUP: rail 'Find a message (SEARCH)' = s, here 'Save').",
    "id": "K1",
    "loc": [
     "apps/gale-web/src/screens/Station.tsx:139",
@@ -3993,7 +817,7 @@
    "title": "A letter drawn on the key rail does something else on the screen you are on"
   },
   {
-   "detail": "Across 50 screen and layer pairs the rail draws 992 letters that are bound to nothing on that screen (on average 20 per screen of the 9-28 letters drawn); pressed there the key does nothing and says nothing (frameKey returns none). Press q first, then the letter.",
+   "detail": "Across 50 screen and layer pairs the rail draws 985 letters that are bound to nothing on that screen (on average 20 per screen of the 9-28 letters drawn); pressed there the key does nothing and says nothing (frameKey returns none). Press q first, then the letter.",
    "id": "K2",
    "loc": [
     "apps/gale-web/src/keys.ts:113"
@@ -4022,7 +846,7 @@
    "detail": "14 of MAIN's 28 letters pass no mnemonic test: m (Received), z (Run a net), 0 (Duty and station log), 1 (Monthly station report), 2 (Plain chat), b (Answer by itself), l (Antenna tuner), k (Calls heard), w (Stations heard), v (Recordings), y (Modem receive log), n (Details), x (Settings), j (Keymasters and cards). Weak: i (This station), u (Pass traffic on), e (Parts asked for again), d (The scanner).",
    "id": "K6",
    "loc": [
-    "apps/gale-web/src/screens/Main.tsx:132"
+    "apps/gale-web/src/screens/Main.tsx:127"
    ],
    "rank": 4,
    "screens": "MAIN (and the rail)",
@@ -4032,20 +856,16 @@
    "title": "Start-screen letters with no mnemonic"
   },
   {
-   "detail": "MAIN: t 'Practice traffic' / T 'Trim off | Trim the scan'; MSG-VIEW: e 'Export' / E 'Correct'; MSG-VIEW: t 'Tag' / T 'Send again'; RX-LOG: s 'Stream' / S 'Stop'; guide: n 'Next step' / N 'New conversation'. With Caps Lock on, one does the other's job. screens.ts says no two start-screen keys differ only in case; MAIN has t (TRAINING) and T (trim the scan).",
+   "detail": "guide: n 'Next step' / N 'New conversation'. With Caps Lock on, one does the other's job. screens.ts says no two start-screen keys differ only in case; MAIN has t (TRAINING) and T (trim the scan).",
    "id": "K5",
    "loc": [
-    "apps/gale-web/src/screens/Main.tsx:146",
-    "apps/gale-web/src/screens/msg/View.tsx:304",
-    "apps/gale-web/src/screens/msg/View.tsx:299",
-    "apps/gale-web/src/screens/rxlog/RxLog.tsx:214",
     "apps/gale-web/src/screens/guide/Guide.tsx:363"
    ],
    "rank": 5,
-   "screens": "MAIN, MSG-VIEW, RX-LOG, guide",
+   "screens": "guide",
    "severity": "high",
    "standard_basis": "none found",
-   "there_for": "MAIN t: Practice traffic (TRAINING): Practice traffic: a practice store of made-up traffic where nothing goes on the air. Turn it on or off, or start the practice over. | MAIN T: <dynamic: trim.help>; MSG-VIEW e: The core writes it to the station's export folder, at once. | MSG-VIEW E: Type a corrected copy. The message as received is kept.; MSG-VIEW t: Set or clear the operator tag (one line). | MSG-VIEW T: Send it again (RETRANSMIT): pick the values, then one question (press y). Traffic.; RX-LOG s: Show one radio or one of its streams; again for the next, round to all. | RX-LOG S: Stop playing.; guide n: <dynamic: `The next first-start step: ${nextTitle}.`> | guide N: Start a new conversation: forget the answers so far and ask a fresh question.",
+   "there_for": "guide n: <dynamic: `The next first-start step: ${nextTitle}.`> | guide N: Start a new conversation: forget the answers so far and ask a fresh question.",
    "title": "Two actions differ only in letter case, and the pair is unrelated"
   },
   {
@@ -4081,13 +901,12 @@
    "title": "Keys that work but are not drawn on the action bar"
   },
   {
-   "detail": "MSG-COMPOSE y 'Leave, drop it'; MSG-COMPOSE n 'Stay'; MSG-COMPOSE Ctrl+V 'Paste copied'; MSG-COMPOSE Alt+p 'Urgency'; DEV-CONFIRM X 'Mark all done'; BBS-ROUTES - 'Up'; DUTY o 'On duty'; FORMS R 'Put back'; FORMS j 'Keymasters'; guide R 'Put back as built'; KEYS x 'Refuse'; MSG-INBOX k 'Got it (QSL)'; MSG-INBOX x 'Done (PROCESSED)'; MSG-INBOX P 'Show done'; MONTHLY g 'Read report'; MSG-OUTBOX x 'Cancel'; MSG-OUTBOX R 'Send again'; MSG-PENDING x 'Done'; MSG-VIEW k 'Got it (QSL)'; MSG-VIEW x 'Done'; MSG-VIEW T 'Send again'; NET i 'Check in'; NET x 'Close net'; DETAILS k 'Calls'; DETAILS w 'Stations'; SETTINGS n 'Schedule'; CALLS x 'All stations'; RADIO a 'Pick a level'; RADIO ] 'Level up'; RADIO [ 'Level down'; BOOK t 'Address'; BOOK r 'End link'; BOOK t 'Add heard'",
+   "detail": "MSG-COMPOSE y 'Leave, drop it'; MSG-COMPOSE n 'Stay'; MSG-COMPOSE Ctrl+V 'Paste copied'; DEV-CONFIRM X 'Mark all done'; BBS-ROUTES - 'Up'; DUTY o 'On duty'; FORMS R 'Put back'; FORMS j 'Keymasters'; guide R 'Put back as built'; KEYS x 'Refuse'; MSG-INBOX k 'Got it (QSL)'; MSG-INBOX x 'Done (PROCESSED)'; MSG-INBOX P 'Show done'; MONTHLY g 'Read report'; MSG-OUTBOX x 'Cancel'; MSG-PENDING x 'Done'; MSG-VIEW k 'Got it (QSL)'; MSG-VIEW x 'Done'; NET i 'Check in'; NET x 'Close net'; DETAILS k 'Calls'; DETAILS w 'Stations'; SETTINGS n 'Schedule'; CALLS x 'All stations'; RADIO a 'Pick a level'; RADIO ] 'Level up'; RADIO [ 'Level down'; BOOK t 'Address'; BOOK r 'End link'; BOOK t 'Add heard'",
    "id": "K7",
    "loc": [
+    "apps/gale-web/src/screens/Compose.tsx:680",
     "apps/gale-web/src/screens/Compose.tsx:681",
-    "apps/gale-web/src/screens/Compose.tsx:682",
-    "apps/gale-web/src/screens/Compose.tsx:686",
-    "apps/gale-web/src/screens/Compose.tsx:689",
+    "apps/gale-web/src/screens/Compose.tsx:685",
     "apps/gale-web/src/screens/DevConfirm.tsx:15",
     "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:184",
     "apps/gale-web/src/screens/duty/Duty.tsx:102",
@@ -4095,7 +914,8 @@
     "apps/gale-web/src/screens/forms/Forms.tsx:98",
     "apps/gale-web/src/screens/guide/Guide.tsx:370",
     "apps/gale-web/src/screens/keys/Keys.tsx:146",
-    "apps/gale-web/src/screens/msg/Inbox.tsx:102"
+    "apps/gale-web/src/screens/msg/Inbox.tsx:102",
+    "apps/gale-web/src/screens/msg/Inbox.tsx:106"
    ],
    "rank": 8,
    "screens": "see list",
@@ -4105,7 +925,7 @@
    "title": "Action keys on other screens with no mnemonic"
   },
   {
-   "detail": "'back' on 27 screens; 'close | back' on 9 screens; 'close' on 8 screens; 'back a page' on 1 screens; 'back a page | back' on 1 screens; 'back to nets | back' on 1 screens; 'check, leave the field; again: back' on 1 screens; 'close, not saved' on 1 screens; 'done' on 1 screens; 'stay' on 1 screens",
+   "detail": "'back' on 30 screens; 'close' on 11 screens; 'close | back' on 9 screens",
    "id": "K9",
    "loc": [],
    "rank": 9,
@@ -4130,7 +950,7 @@
    "title": "Two letter keys are global, which the rule gives to the screen: q and ?"
   },
   {
-   "detail": "done: Escape on CALLS, x on MSG-INBOX/MSG-PENDING/MSG-VIEW; export: X on BOOK, e on MSG-INBOX/MSG-OUTBOX/MSG-REPORTS/MSG-VIEW; import: Ctrl+Enter on BOOK, I on BOOK; release: l on MSG-OUTBOX, r on RADIO; schedule: n on SETTINGS, s on NET; send: Ctrl+Enter on MSG-COMPOSE, s on RESENDS; send again: R on MSG-OUTBOX, T on MSG-VIEW",
+   "detail": "import: Ctrl+Enter on BOOK, I on BOOK; schedule: n on SETTINGS, s on NET; send: Ctrl+Enter on MSG-COMPOSE, s on RESENDS",
    "id": "K11",
    "loc": [],
    "rank": 11,
@@ -4226,7 +1046,7 @@
    {
     "fkey": "F6",
     "help": "Find a message (SEARCH).",
-    "label": "Find",
+    "label": "Find a message",
     "loc": "apps/gale-web/src/screens.ts:156"
    },
    {
@@ -4244,7 +1064,7 @@
    {
     "fkey": "F9",
     "help": "Pass traffic on (ROUTING).",
-    "label": "Routing",
+    "label": "Pass traffic on",
     "loc": "apps/gale-web/src/screens.ts:160"
    },
    {
@@ -4382,9 +1202,6 @@
    ]
   },
   "E": {
-   "correct": [
-    "MSG-VIEW"
-   ],
    "edit page": [
     "guide"
    ],
@@ -4421,30 +1238,13 @@
    "remove cipher": [
     "KEYS"
    ],
-   "send again": [
-    "MSG-OUTBOX"
-   ],
    "start the practice over": [
     "TRAINING"
-   ]
-  },
-  "T": {
-   "send again": [
-    "MSG-VIEW"
-   ],
-   "transmit": [
-    "DEV-CONFIRM"
-   ],
-   "trim off | trim": [
-    "RADIO"
    ]
   },
   "X": {
    "all done": [
     "MSG-PENDING"
-   ],
-   "export": [
-    "BOOK"
    ],
    "mark all done": [
     "DEV-CONFIRM"
@@ -4478,6 +1278,10 @@
    ],
    "pick a level": [
     "RADIO"
+   ],
+   "send again": [
+    "MSG-OUTBOX",
+    "MSG-VIEW"
    ],
    "service call": [
     "STATION"
@@ -4516,6 +1320,9 @@
    "clear view": [
     "MSG-ACTIVITY"
    ],
+   "correct": [
+    "MSG-VIEW"
+   ],
    "record": [
     "RADIO"
    ]
@@ -4537,6 +1344,7 @@
     "MAIN"
    ],
    "export": [
+    "BOOK",
     "MSG-INBOX",
     "MSG-OUTBOX",
     "MSG-REPORTS",
@@ -4649,9 +1457,6 @@
    ],
    "ale call": [
     "BOOK"
-   ],
-   "release": [
-    "MSG-OUTBOX"
    ]
   },
   "m": {
@@ -4716,6 +1521,7 @@
     "TUNER"
    ],
    "release": [
+    "MSG-OUTBOX",
     "RADIO"
    ],
    "reload": [
@@ -4773,6 +1579,10 @@
    ],
    "leave practice traffic | enter practice traffic": [
     "TRAINING"
+   ],
+   "stop": [
+    "CAPTURES",
+    "RX-LOG"
    ],
    "tag": [
     "MSG-VIEW"
@@ -4847,7 +1657,6 @@
  },
  "mnemonic_rule": "pass: a conventional key name (Enter, Esc, Delete, Tab, arrows, Page keys, Home, End, /, ?, F-keys); strong: the key is the first letter of the label's first word; ok: the first letter of a later word, or a digit that is in the label, or a Shift variant of a lowercase key whose action shares a word; weak: the letter is inside a word but is no word's first letter; none: otherwise. Words come from the label as drawn plus its code in brackets; stop words (a, the, of, to, by, for, and, ...) are ignored.",
  "profiles": [
-  "classic",
   "new"
  ],
  "rail": {
@@ -5143,6 +1952,16 @@
    "screen": "BOOK"
   },
   {
+   "action": "Export",
+   "bar": true,
+   "changes": false,
+   "key": "e",
+   "layer": "station",
+   "loc": "apps/gale-web/src/screens/settings/Book.tsx:340",
+   "rail_label": "Parts asked for again (RESENDS)",
+   "screen": "BOOK"
+  },
+  {
    "action": "Read again",
    "bar": true,
    "changes": false,
@@ -5230,6 +2049,16 @@
    "layer": "station",
    "loc": "apps/gale-web/src/screens/radio/Captures.tsx:222",
    "rail_label": "Calls we deliver for (GUARD LIST)",
+   "screen": "CAPTURES"
+  },
+  {
+   "action": "Stop",
+   "bar": true,
+   "changes": false,
+   "key": "t",
+   "layer": "station",
+   "loc": "apps/gale-web/src/screens/radio/Captures.tsx:221",
+   "rail_label": "Practice traffic (TRAINING)",
    "screen": "CAPTURES"
   },
   {
@@ -5428,7 +2257,7 @@
    "changes": false,
    "key": "n",
    "layer": "station+operate",
-   "loc": "apps/gale-web/src/screens/Compose.tsx:682",
+   "loc": "apps/gale-web/src/screens/Compose.tsx:681",
    "rail_label": "Details (DETAILS)",
    "screen": "MSG-COMPOSE"
   },
@@ -5438,7 +2267,7 @@
    "changes": false,
    "key": "y",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/Compose.tsx:681",
+   "loc": "apps/gale-web/src/screens/Compose.tsx:680",
    "rail_label": "Modem receive log (RX LOG)",
    "screen": "MSG-COMPOSE"
   },
@@ -5503,12 +2332,22 @@
    "screen": "MSG-INBOX"
   },
   {
+   "action": "Send again",
+   "bar": true,
+   "changes": true,
+   "key": "a",
+   "layer": "station",
+   "loc": "apps/gale-web/src/screens/msg/Outbox.tsx:124",
+   "rail_label": "What happened (ACTIVITY)",
+   "screen": "MSG-OUTBOX"
+  },
+  {
    "action": "Export",
    "bar": true,
    "changes": true,
    "key": "e",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/msg/Outbox.tsx:133",
+   "loc": "apps/gale-web/src/screens/msg/Outbox.tsx:125",
    "rail_label": "Parts asked for again (RESENDS)",
    "screen": "MSG-OUTBOX"
   },
@@ -5518,18 +2357,8 @@
    "changes": true,
    "key": "h",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/msg/Outbox.tsx:129",
+   "loc": "apps/gale-web/src/screens/msg/Outbox.tsx:121",
    "rail_label": "Station health (HEALTH)",
-   "screen": "MSG-OUTBOX"
-  },
-  {
-   "action": "Release",
-   "bar": true,
-   "changes": true,
-   "key": "l",
-   "layer": "station",
-   "loc": "apps/gale-web/src/screens/msg/Outbox.tsx:130",
-   "rail_label": "Antenna tuner (TUNER)",
    "screen": "MSG-OUTBOX"
   },
   {
@@ -5538,8 +2367,18 @@
    "changes": false,
    "key": "n",
    "layer": "station+operate",
-   "loc": "apps/gale-web/src/screens/msg/Outbox.tsx:134",
+   "loc": "apps/gale-web/src/screens/msg/Outbox.tsx:126",
    "rail_label": "Details (DETAILS)",
+   "screen": "MSG-OUTBOX"
+  },
+  {
+   "action": "Release",
+   "bar": true,
+   "changes": true,
+   "key": "r",
+   "layer": "station",
+   "loc": "apps/gale-web/src/screens/msg/Outbox.tsx:122",
+   "rail_label": "Reports (REPORTS)",
    "screen": "MSG-OUTBOX"
   },
   {
@@ -5548,7 +2387,7 @@
    "changes": true,
    "key": "x",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/msg/Outbox.tsx:131",
+   "loc": "apps/gale-web/src/screens/msg/Outbox.tsx:123",
    "rail_label": "Settings (SETTINGS)",
    "screen": "MSG-OUTBOX"
   },
@@ -5611,6 +2450,26 @@
    "loc": "apps/gale-web/src/screens/msg/Search.tsx:126",
    "rail_label": "Details (DETAILS)",
    "screen": "MSG-SEARCH"
+  },
+  {
+   "action": "Send again",
+   "bar": true,
+   "changes": true,
+   "key": "a",
+   "layer": "station",
+   "loc": "apps/gale-web/src/screens/msg/View.tsx:299",
+   "rail_label": "What happened (ACTIVITY)",
+   "screen": "MSG-VIEW"
+  },
+  {
+   "action": "Correct",
+   "bar": true,
+   "changes": false,
+   "key": "c",
+   "layer": "station+operate",
+   "loc": "apps/gale-web/src/screens/msg/View.tsx:304",
+   "rail_label": "New message (COMPOSE)",
+   "screen": "MSG-VIEW"
   },
   {
    "action": "Discard",
@@ -5893,6 +2752,16 @@
    "screen": "RX-LOG"
   },
   {
+   "action": "Stop",
+   "bar": true,
+   "changes": false,
+   "key": "t",
+   "layer": "station",
+   "loc": "apps/gale-web/src/screens/rxlog/RxLog.tsx:214",
+   "rail_label": "Practice traffic (TRAINING)",
+   "screen": "RX-LOG"
+  },
+  {
    "action": "Add",
    "bar": true,
    "changes": true,
@@ -5918,7 +2787,7 @@
    "changes": true,
    "key": "a",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:293",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:287",
    "rail_label": "What happened (ACTIVITY)",
    "screen": "SETTINGS"
   },
@@ -5928,7 +2797,7 @@
    "changes": false,
    "key": "b",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:301",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:295",
    "rail_label": "Answer by itself (MACHINE MODE)",
    "screen": "SETTINGS"
   },
@@ -5938,7 +2807,7 @@
    "changes": false,
    "key": "c",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:300",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:294",
    "rail_label": "New message (COMPOSE)",
    "screen": "SETTINGS"
   },
@@ -5948,7 +2817,7 @@
    "changes": true,
    "key": "e",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:296",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:290",
    "rail_label": "Parts asked for again (RESENDS)",
    "screen": "SETTINGS"
   },
@@ -5958,7 +2827,7 @@
    "changes": true,
    "key": "f",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:294",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:288",
    "rail_label": "Forms (FORMS)",
    "screen": "SETTINGS"
   },
@@ -5968,7 +2837,7 @@
    "changes": false,
    "key": "g",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:303",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:297",
    "rail_label": "Calls we deliver for (GUARD LIST)",
    "screen": "SETTINGS"
   },
@@ -5978,7 +2847,7 @@
    "changes": false,
    "key": "n",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:299",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:293",
    "rail_label": "Details (DETAILS)",
    "screen": "SETTINGS"
   },
@@ -5988,7 +2857,7 @@
    "changes": false,
    "key": "p",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:302",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:296",
    "rail_label": "Needs action (PENDING)",
    "screen": "SETTINGS"
   },
@@ -5998,7 +2867,7 @@
    "changes": true,
    "key": "r",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:290",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:284",
    "rail_label": "Reports (REPORTS)",
    "screen": "SETTINGS"
   },
@@ -6008,7 +2877,7 @@
    "changes": true,
    "key": "s",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:292",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:286",
    "rail_label": "Find a message (SEARCH)",
    "screen": "SETTINGS"
   },
@@ -6227,41 +3096,12 @@
   ]
  },
  "same_action_different_key": {
-  "done": {
-   "Escape": [
-    "CALLS"
-   ],
-   "x": [
-    "MSG-INBOX",
-    "MSG-PENDING",
-    "MSG-VIEW"
-   ]
-  },
-  "export": {
-   "X": [
-    "BOOK"
-   ],
-   "e": [
-    "MSG-INBOX",
-    "MSG-OUTBOX",
-    "MSG-REPORTS",
-    "MSG-VIEW"
-   ]
-  },
   "import": {
    "Ctrl+Enter": [
     "BOOK"
    ],
    "I": [
     "BOOK"
-   ]
-  },
-  "release": {
-   "l": [
-    "MSG-OUTBOX"
-   ],
-   "r": [
-    "RADIO"
    ]
   },
   "schedule": {
@@ -6279,18 +3119,10 @@
    "s": [
     "RESENDS"
    ]
-  },
-  "send again": {
-   "R": [
-    "MSG-OUTBOX"
-   ],
-   "T": [
-    "MSG-VIEW"
-   ]
   }
  },
  "screens": {
-  "bindings": 353,
+  "bindings": 354,
   "count": 41
  },
  "standards": {
