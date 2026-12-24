@@ -482,6 +482,15 @@ const NEW_ONLY = [
 ];
 const newOnly = (path) => NEW_ONLY.some((x) => path === x || path.startsWith(`${x}.`));
 
+// The words only the new profile has (the sheet test's NEW_ONLY_TEXT, src/sheet.test.ts): what radio silence in
+// Practice traffic is. The code reads them only in the new profile (screens/settings/practice.ts).
+const NEW_ONLY_TEXT = new Set([
+  'band.training-silent', 'strip.emcon-on-practice', 'strip.emcon.help-practice', 'outbox-emcon-practice',
+  'resends-emcon-practice', 'resends-acts.emcon-now-practice', 'resends.state.HELD-EMCON-practice',
+  ...['done-off', 'done-unknown', 'done-silent', 'off-done', 'off-done-silent', 'ask-on', 'ask-off', 'question-on',
+    'question-off', 'settings-after', 'settings-real'].map((x) => `practice-emcon.${x}`),
+]);
+
 /** Check 7: each sheet file is canonical JSON in its own tree, and every profile holds the same files and keys. */
 export function checkCanonical(sheets) {
   const faults = [];
@@ -687,7 +696,7 @@ export function checkSlots(srcs, joined, resolver = keyResolver(srcs)) {
             faults.push({ check: 'missing-tag', at, msg: `${fn}(${named.pattern}) names no ${section} entry in ${p}` });
             continue;
           }
-          const missing = named.tags.filter((tag) => !(tag in entries));
+          const missing = named.tags.filter((tag) => !(tag in entries) && !(p === 'classic' && NEW_ONLY_TEXT.has(tag)));
           for (const tag of missing) faults.push({ check: 'missing-tag', at, msg: `${fn}('${tag}') names no ${section} entry in ${p}` });
           if (!given || missing.length) continue;
           const name = named.literal ? named.tags.map((x) => `'${x}'`).join(' or ') : named.pattern;
