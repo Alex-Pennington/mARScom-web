@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { API, PEER, PEER_API, line, open } from './core';
+import { API, PEER, PEER_API, act, fkey, line, open } from './core';
 
 test.skip(process.env.GALE_REAL_MODE !== 'pair', 'disposable controller-free pair only');
 
@@ -16,14 +16,14 @@ test('no controller blocks a protected send before confirmation or queue mutatio
     commands.push(JSON.parse(payload.toString()).cmd);
   }));
   await open(page);
-  await page.keyboard.press('F2');
+  await page.keyboard.press(fkey('compose'));
   await expect(page.getByTestId('shown')).toHaveAttribute('data-compose-ready', 'ready');
   await page.getByTestId('f-to_station').fill(PEER);
   await page.keyboard.press('Tab');
   await page.keyboard.type('LOCAL CHECK');
   await page.keyboard.press('Tab');
   await page.keyboard.type('NO CONTROLLER');
-  await page.keyboard.press('Control+Enter');
+  await page.keyboard.press(act('compose', 'send'));
   await expect(page.getByTestId('help-line')).toContainText('no station controller is set up');
   await expect(page.getByTestId('confirm')).toHaveCount(0);
   expect(commands).not.toContain('compose_send');
