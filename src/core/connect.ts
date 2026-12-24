@@ -45,7 +45,7 @@ export async function connectCore(search: string = window.location.search): Prom
     if (tuner === '0') core.tunerServed = false;
     const fwd = (window as unknown as { __tunerForward?: (req: unknown) => Promise<Record<string, unknown>> }).__tunerForward;
     if (tuner === 'sim' && fwd) core.tunerForward = async (req) => (await fwd(req)) as Awaited<ReturnType<NonNullable<typeof core.tunerForward>>>;
-    // ?profile=classic|new and ?lang=<code>: the stub core's screen-profile row, as an operator would set the core's
+    // ?profile=new and ?lang=<code>: the stub core's screen-profile row, as an operator would set the core's
     // (the screens read the row, never the URL). A stub-only dev and test override: it may name a language that is not
     // one of the row's choices (the test language), which the real core refuses.
     // VITE_GALE_PROFILE and VITE_GALE_LANG start a dev server whose stubs have that row (a whole Playwright suite on
@@ -53,7 +53,7 @@ export async function connectCore(search: string = window.location.search): Prom
     const row = stubScreenRow(search) ?? stubScreenRow(`?stub=1&profile=${import.meta.env.VITE_GALE_PROFILE ?? ''}&lang=${import.meta.env.VITE_GALE_LANG ?? ''}`);
     if (row) core.settings.op.op['screen-profile'] = row;
     // ?profile=head: the second station, one radio that transmits and receives, no scanner, tuner or gale-key.
-    // The parameter is a comma list: classic or new in it selects the screens' profile (src/sheet.ts).
+    // The parameter is a comma list: new in it selects the screens' profile (src/sheet.ts).
     if ((new URLSearchParams(search).get('profile') ?? '').split(',').includes('head')) core.headProfile();
     const t = new StubTransport(core);
     (window as unknown as { __galeStub?: unknown }).__galeStub = t;

@@ -126,9 +126,8 @@ for (const lang of ['en', 'ste']) test('new:' + lang + ' every page has exactly 
   }
 });
 
-test('classic and generated pages keep the core layout', () => {
+test('generated pages keep the core layout', () => {
   const page = { id: 'MAIN', lines: ['Original'] };
-  assert.deepEqual(guideLines(page, null, slots), page.lines);
   for (const id of ['TYPE-SAMPLE', 'FORM-SETUP']) {
     assert.deepEqual(guideLines({ ...page, id }, expectedSheet('en'), slots), page.lines);
   }

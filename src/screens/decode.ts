@@ -3,7 +3,7 @@
 // Only what the core reports is shown: a field it leaves empty reads "?", never a guess, and a
 // channel is a table label, never a frequency (hideFreqs).
 import { hideFreqs } from '../core/paths';
-import { sheet, t } from '../sheet';
+import { t } from '../sheet';
 import { NO_CHECK_WHY, checkDetail } from './check';
 
 export interface Heard {
@@ -31,12 +31,6 @@ const or = (v: string): string => v || unknown();
 export function sizeText(n: number): string {
   return t(n === 1 ? 'decode-size.one' : 'decode-size.other', { n });
 }
-
-/**
- * Whether this profile words a decode's line (the new profile). Both profiles carry the line's entries (the
- * sheets hold the same tags); classic's switch, decode-line.on, is empty and classic keeps its own line.
- */
-export const namesDecode = (): boolean => !!sheet().text['decode-line.on'];
 
 /** The slots of a decode's line (waveform, channel label, size), for a tag ending "no content check". */
 export function heardSlots(h: Heard, extra: Record<string, string | number> = {}): Record<string, string | number> {

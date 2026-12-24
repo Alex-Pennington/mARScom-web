@@ -222,10 +222,6 @@
     "bar-end": [
       "main"
     ],
-    "main-call": [
-      "route",
-      "last-call"
-    ],
     "rail": [
       "MAIN",
       "MSG-INBOX",
@@ -263,9 +259,6 @@
     ],
     "rail-screens": [
       "MAIN"
-    ],
-    "strip-link-source": [
-      "ale_calls"
     ],
     "title-bar": [
       "screen-id",

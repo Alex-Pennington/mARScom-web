@@ -89,8 +89,8 @@ describe('the frame', () => {
 });
 
 describe('the protected confirm', () => {
-  async function openMarkAll(row?: string) {
-    const s = setup('DEV-CONFIRM', row);
+  async function openMarkAll() {
+    const s = setup('DEV-CONFIRM');
     await screen.findByTestId('screen-DEV-CONFIRM');
     fireEvent.keyDown(window, { key: 'X' });
     await screen.findByTestId('confirm');
@@ -179,8 +179,8 @@ describe('the compose shell (spec section 8)', () => {
     // The real form has no DTG field: the core stamps it when it is sent.
     expect(screen.getByTestId('shown-dtg').textContent).toContain(expectedSheetText('shown-dtg-value'));
     for (const k of ['serial', 'from']) expect(screen.getByTestId(`shown-${k}`)).toBeTruthy();
-    // The new profile folds the rows the standards do not set (E15); classic draws them all.
-    if (screen.queryByTestId('shown-more')) for (const k of ['route', 'service', 'key', 'info']) expect(screen.queryByTestId(`shown-${k}`)).toBeNull();
+    // The rows the standards do not set are folded (E15).
+    for (const k of ['route', 'service', 'key', 'info']) expect(screen.queryByTestId(`shown-${k}`)).toBeNull();
     await openMore();
     for (const k of ['route', 'service', 'key']) expect(screen.getByTestId(`shown-${k}`)).toBeTruthy();
     expect(document.activeElement?.getAttribute('data-testid')).toBe('f-to_station');
@@ -197,27 +197,37 @@ describe('the compose shell (spec section 8)', () => {
 });
 
 describe('under an open question (N6, N7, M14)', () => {
-  async function openMarkAll(row?: string) {
-    const s = setup('DEV-CONFIRM', row);
+  async function openMarkAll() {
+    const s = setup('DEV-CONFIRM');
     await screen.findByTestId('screen-DEV-CONFIRM');
     fireEvent.keyDown(window, { key: 'X' });
     await screen.findByTestId('confirm');
     return s;
   }
 
-  it('the rail, counters, F-keys and right click change nothing', async () => {
-    // classic draws the rail on every screen; the new profile only on MAIN, where no question is open to ask this of.
-    setProfile('classic');
-    await openMarkAll('classic:en');
-    fireEvent.click(screen.getByTestId('rail-MSG-INBOX'));
+  it('the counters, F-keys and right click change nothing', async () => {
+    await openMarkAll();
     fireEvent.click(screen.getByTestId('st-failed'));
     fireEvent.click(screen.getByTestId('fkey-F3'));
     expect(screen.getByTestId('screen-id').textContent).toBe('DEV-CONFIRM');
-    expect(screen.getByTestId('rail').getAttribute('data-inert')).toBe('true');
     expect(screen.getByTestId('confirm')).toBeTruthy();
     fireEvent.contextMenu(document.body);
     expect(screen.queryByTestId('confirm')).toBeNull();
     expect(screen.getByTestId('screen-id').textContent).toBe('DEV-CONFIRM');
+  });
+
+  it('the rail, on MAIN, changes nothing while a question is open', async () => {
+    // The rail is on MAIN only: F11 turns radio silence on at once, and F11 again asks before turning it off.
+    const { core } = setup();
+    fireEvent.keyDown(window, { key: 'F11' });
+    await waitFor(() => expect(core.status().emcon).toBe(true));
+    await waitFor(() => expect(screen.getByTestId('st-emcon').textContent).not.toBe(sheetT('strip.emcon-off')), { timeout: 5000 });
+    fireEvent.keyDown(window, { key: 'F11' });
+    await screen.findByTestId('confirm');
+    fireEvent.click(screen.getByTestId('rail-MSG-INBOX'));
+    expect(screen.getByTestId('screen-id').textContent).toBe('MAIN');
+    expect(screen.getByTestId('rail').getAttribute('data-inert')).toBe('true');
+    expect(screen.getByTestId('confirm')).toBeTruthy();
   });
 
   it('keys that reach the window with focus off the panel do nothing but Esc, and focus goes back', async () => {

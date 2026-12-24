@@ -124,19 +124,3 @@ describe('the in box id tag', () => {
     expect(within(row).getByTestId('decode-tag').textContent).toBe('110A · PRAC-A · 50 bytes, no content check');
   });
 });
-
-describe('classic keeps its own line', () => {
-  it('the Received line and the id tag are today\'s, with the details still reachable', async () => {
-    setProfile('classic');
-    const core = new StubCore();
-    core.settings.op.op['screen-profile'] = 'classic:en';
-    core.practiceDecodes();
-    setup(core);
-    const chip = await screen.findByTestId('main-received-chip');
-    expect(screen.getByTestId('main-received').textContent).toMatch(/MODEM/);
-    expect(screen.queryByTestId('main-received-heard')).toBeNull();
-    expect(chip.textContent).toBe(t('main-received-nocheck', { id: 'DEC-0a1b2c3d4e5f' }));
-    fireEvent.click(chip);
-    await screen.findByTestId('screen-MSG-VIEW');
-  });
-});

@@ -1,7 +1,6 @@
 // The frame walk (spec sections 2, 3 and 8): every screen by key and by mouse, against the stub.
 import { expect, test } from '@playwright/test';
 import { expectFrame, openByRail, openStub } from './helpers';
-import { layoutOf } from '../src/sheet';
 import { expectEntry, expectHolds, key, literal, words } from './sheet';
 
 const OPERATE = { m: 'MSG-INBOX', c: 'MSG-COMPOSE', o: 'MSG-OUTBOX' };
@@ -98,9 +97,8 @@ test('mouse: rail, F-key bar, status counters, hover help and right click', asyn
   await openStub(page);
   await page.getByTestId('rail-MSG-INBOX').click();
   await expect(page.getByTestId('screen-id')).toHaveText('MSG-INBOX');
-  // classic marks the current screen on the rail; the new profile draws the rail on MAIN only (sheet layout rail-screens).
-  if (layoutOf('rail-screens').includes('*')) await expect(page.getByTestId('rail-MSG-INBOX')).toHaveAttribute('aria-current', 'page');
-  else await expect(page.getByTestId('rail')).toHaveCount(0);
+  // The rail is on MAIN only (sheet layout rail-screens).
+  await expect(page.getByTestId('rail')).toHaveCount(0);
   await page.getByTestId('fkey-F5').click();
   await expect(page.getByTestId('screen-id')).toHaveText('MSG-OUTBOX');
   await page.mouse.click(700, 300, { button: 'right' });

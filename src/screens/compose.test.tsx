@@ -637,15 +637,4 @@ describe('MSG-COMPOSE: the rows the standards set stay in view, the rest fold (E
     expect(c.calls.find((x) => x.cmd === 'compose_send')).toMatchObject({ routing: 'AAM492', to: 'AAM492', wrap: 'N', exer: '' });
   });
 
-  it('classic is unchanged: every row shown, no fold line, Alt+M does nothing', async () => {
-    setProfile('classic');
-    const c = new StubCore();
-    c.settings.op.op['screen-profile'] = 'classic:en';
-    setup({ screen: 'MSG-COMPOSE' }, c);
-    await screen.findByTestId('shown-routing');
-    for (const k of [...STANDARD, ...FOLDED]) expect(seen(k), k).toBe(true);
-    expect(seen('more')).toBe(false);
-    alt('m');
-    for (const k of [...STANDARD, ...FOLDED]) expect(seen(k), k).toBe(true);
-  });
 });

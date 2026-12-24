@@ -203,7 +203,7 @@ describe('the start screen and the frame, in the App', () => {
       const call = screen.getByTestId('main-call');
       expect(contacts.nextElementSibling).toBe(call);
       expect(screen.getByTestId('call-inactive').textContent).toBe(expectedSheetText('call-inactive'));
-      // The new profile says "Last call: none" where classic says "no call in progress" (the link is on the strip).
+      // MAIN says "Last call: none" (the link is on the strip).
       await waitFor(() => expect(screen.getByTestId('main-last-call').textContent).toBe(expectedSheetText('main-last-call.none')));
       expect(changes(core)).toEqual([]);
       cleanup();

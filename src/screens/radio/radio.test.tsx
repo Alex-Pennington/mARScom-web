@@ -3,7 +3,7 @@
 // with expect_store; c and p ask one question (jsdom events are untrusted, so the yes is proven
 // by running the asked act here and in the Playwright walk). Nothing else changes anything.
 import { screenDef } from '../../screens';
-import { fmt, keyWords, sheet, t as expectedSheetText } from '../../sheet';
+import { fmt, keyWords, t as expectedSheetText } from '../../sheet';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { App } from '../../App';
@@ -300,12 +300,9 @@ describe('HEARD', () => {
   it('lists stations most recent first, favourites starred with their name; one not heard last', async () => {
     setup({ layer: 'station', screen: 'HEARD' });
     await screen.findByTestId('heard-list-row-0');
-    // Last heard in the profile's form (Task 1.12): the age in classic; in new the time, with the age as the hover.
-    const asTime = sheet().formats['radio-heard-form'] === 'time';
-    expect(screen.getByTestId('heard-list-row-0').textContent).toMatch(asTime ? /^\*AAM492Net Control\d{2}:\d{2}ZPRAC-A/ : /^\*AAM492Net Control\d+ s agoPRAC-A/);
-    const lastHeard = screen.getByTestId('heard-list-row-0').querySelectorAll('td')[3];
-    if (asTime) expect(lastHeard.getAttribute('title')).toMatch(/^\d+ s ago$/);
-    else expect(lastHeard.hasAttribute('title')).toBe(false);
+    // Last heard as a time, with the age as the hover (Task 1.12).
+    expect(screen.getByTestId('heard-list-row-0').textContent).toMatch(/^\*AAM492Net Control\d{2}:\d{2}ZPRAC-A/);
+    expect(screen.getByTestId('heard-list-row-0').querySelectorAll('td')[3].getAttribute('title')).toMatch(/^\d+ s ago$/);
     expect(screen.getByTestId('heard-list-row-4').textContent).toContain('*AAM499Alternate NCS' + expectedSheetText('heard-list.never'));
     expect(screen.getByTestId('heard-source').textContent).toContain(expectedSheetText('heard-source.word-log'));
   });
