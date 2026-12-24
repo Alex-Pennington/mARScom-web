@@ -1,6 +1,6 @@
 {
  "audit": "4, simple case",
- "source_digest": "16a5236ea5d9719f",
+ "source_digest": "0500b03f6f32b788",
  "definitions": {
   "keys": "buttons that take a key: key-rail entries, action-bar keys, F-key bar keys, question buttons",
   "fields": "labelled values and boxes: inputs, pickers, label-value pairs, table columns, status-strip counters, title-bar items",
@@ -1306,8 +1306,8 @@
    "finding": "F11 turns on radio silence directly. Press F11 again and confirm with y to turn it off. SETTINGS e also works both ways. SETTINGS shows a services table, a settings table with 4 columns, notes, and a read-only table of what the box runs with: about 60 rows before the EMCON line's neighbours are read.",
    "there_for": "SETTINGS is the station's one settings screen, built from settings_list so a new setting needs no gale-web release; the read-only table is gale-term's settings view.",
    "source": [
-    "apps/gale-web/src/screens/parity/Settings.tsx:328",
-    "apps/gale-web/src/screens/parity/Settings.tsx:391"
+    "apps/gale-web/src/screens/parity/Settings.tsx:326",
+    "apps/gale-web/src/screens/parity/Settings.tsx:389"
    ],
    "suggestion": "Candidate for a mockup: the EMCON line first on SETTINGS (it is already first after Services). The read-only table belongs with DETAILS or HEALTH; the vocabulary/read-only audits decide.",
    "standard_basis": "ACP 167(I), Emission Control (EMCON), p. 2-65"
@@ -1361,7 +1361,7 @@
  "by_profile": {
   "new": {
    "audit": "4, simple case",
-   "source_digest": "565193d29f22c34c",
+   "source_digest": "e81609f969a58164",
    "definitions": {
     "keys": "buttons that take a key: key-rail entries, action-bar keys, F-key bar keys, question buttons",
     "fields": "labelled values and boxes: inputs, pickers, label-value pairs, table columns, status-strip counters, title-bar items",
@@ -2667,8 +2667,8 @@
      "finding": "F11 turns on radio silence directly. Press F11 again and confirm with y to turn it off. SETTINGS e also works both ways. SETTINGS shows a services table, a settings table with 4 columns, notes, and a read-only table of what the box runs with: about 60 rows before the EMCON line's neighbours are read.",
      "there_for": "SETTINGS is the station's one settings screen, built from settings_list so a new setting needs no gale-web release; the read-only table is gale-term's settings view.",
      "source": [
-      "apps/gale-web/src/screens/parity/Settings.tsx:328",
-      "apps/gale-web/src/screens/parity/Settings.tsx:391"
+      "apps/gale-web/src/screens/parity/Settings.tsx:326",
+      "apps/gale-web/src/screens/parity/Settings.tsx:389"
      ],
      "suggestion": "Candidate for a mockup: the EMCON line first on SETTINGS (it is already first after Services). The read-only table belongs with DETAILS or HEALTH; the vocabulary/read-only audits decide.",
      "standard_basis": "ACP 167(I), Emission Control (EMCON), p. 2-65"

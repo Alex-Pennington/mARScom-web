@@ -1012,7 +1012,7 @@ Layer: station. File: apps/gale-web/src/screens/parity/Settings.tsx.
 | a | ALE answers OFF \| ALE answers ON | yes | action bar: a ALE answers OFF \| ALE answers ON | strong (first letter of 'ALE') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:296 |
 | f | ALE follow-on replies OFF \| ALE follow-on replies ON (conditional) | yes | action bar: f ALE follow-on replies OFF \| ALE follow-on replies ON | ok (first letter of 'follow') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:297 |
 | e | Radio silence OFF \| Radio silence ON | yes | action bar: e Radio silence OFF \| Radio silence ON | weak ('e' is inside 'silence') | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:299 |
-| / | Find (conditional) |  | action bar: / Find; body text apps/gale-web/src/screens/parity/Settings.tsx:338 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:301 |
+| / | Find (conditional) |  | action bar: / Find; body text apps/gale-web/src/screens/parity/Settings.tsx:336 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:301 |
 | n | Schedule |  | action bar: n Schedule | none (no word of the label starts with or holds 'n') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:302 |
 | c | Channels |  | action bar: c Channels | strong (first letter of 'Channels') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:303 |
 | b | Book |  | action bar: b Book | strong (first letter of 'Book') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:304 |
@@ -1128,7 +1128,7 @@ Layer: both. File: apps/gale-web/src/screens/guide/Guide.tsx.
 | MSG-REPORTS | Enter | `onChange={(e) => setPer(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), e.current` | apps/gale-web/src/screens/msg/Reports.tsx:214 |
 | MSG-SEARCH | Enter | `if (e.key === 'Enter' && !e.ctrlKey && !e.altKey && !e.metaKey) {` | apps/gale-web/src/screens/msg/Search.tsx:134 |
 | MSG-VIEW | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/msg/View.tsx:409 |
-| SETTINGS | Enter | `onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />` | apps/gale-web/src/screens/parity/Settings.tsx:340 |
+| SETTINGS | Enter | `onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />` | apps/gale-web/src/screens/parity/Settings.tsx:338 |
 | CALLS | Enter | `onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), setFiltering(false), (e.currentTarget as HTMLInput` | apps/gale-web/src/screens/radio/Calls.tsx:125 |
 | RADIO | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/radio/Radio.tsx:176 |
 | RESENDS | Enter | `onChange={(e) => setWhen({ when: 'NET', net: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && (e.prev` | apps/gale-web/src/screens/resends/Resends.tsx:188 |
@@ -2158,7 +2158,7 @@ Layer: station. File: apps/gale-web/src/screens/parity/Settings.tsx.
 | a | ALE answers OFF \| ALE answers ON | yes | action bar: a ALE answers OFF \| ALE answers ON | strong (first letter of 'ALE') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:296 |
 | f | ALE follow-on replies OFF \| ALE follow-on replies ON (conditional) | yes | action bar: f ALE follow-on replies OFF \| ALE follow-on replies ON | ok (first letter of 'follow') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:297 |
 | e | Radio silence OFF \| Radio silence ON | yes | action bar: e Radio silence OFF \| Radio silence ON | weak ('e' is inside 'silence') | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:299 |
-| / | Find (conditional) |  | action bar: / Find; body text apps/gale-web/src/screens/parity/Settings.tsx:338 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:301 |
+| / | Find (conditional) |  | action bar: / Find; body text apps/gale-web/src/screens/parity/Settings.tsx:336 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:301 |
 | n | Schedule |  | action bar: n Schedule | none (no word of the label starts with or holds 'n') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:302 |
 | c | Channels |  | action bar: c Channels | strong (first letter of 'Channels') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:303 |
 | b | Book |  | action bar: b Book | strong (first letter of 'Book') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:304 |
@@ -2274,7 +2274,7 @@ Layer: both. File: apps/gale-web/src/screens/guide/Guide.tsx.
 | MSG-REPORTS | Enter | `onChange={(e) => setPer(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), e.current` | apps/gale-web/src/screens/msg/Reports.tsx:214 |
 | MSG-SEARCH | Enter | `if (e.key === 'Enter' && !e.ctrlKey && !e.altKey && !e.metaKey) {` | apps/gale-web/src/screens/msg/Search.tsx:134 |
 | MSG-VIEW | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/msg/View.tsx:409 |
-| SETTINGS | Enter | `onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />` | apps/gale-web/src/screens/parity/Settings.tsx:340 |
+| SETTINGS | Enter | `onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />` | apps/gale-web/src/screens/parity/Settings.tsx:338 |
 | CALLS | Enter | `onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), setFiltering(false), (e.currentTarget as HTMLInput` | apps/gale-web/src/screens/radio/Calls.tsx:125 |
 | RADIO | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/radio/Radio.tsx:176 |
 | RESENDS | Enter | `onChange={(e) => setWhen({ when: 'NET', net: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && (e.prev` | apps/gale-web/src/screens/resends/Resends.tsx:188 |

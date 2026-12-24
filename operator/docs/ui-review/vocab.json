@@ -381,7 +381,7 @@
     "SETTINGS": {
      "internal": 18,
      "operator": 105,
-     "standard": 21
+     "standard": 19
     },
     "SHARED": {
      "internal": 100,
@@ -887,7 +887,7 @@
      "layer": "both"
     }
    },
-   "source_digest": "f5916e767f0f5e854dd0b5a4256fd82f7c2112a15eed420153b16f204f3bd7e3",
+   "source_digest": "86acab7caea154846e20a4a20a50654fb159760f738069aca309deedb77335ac",
    "standard_terms": [
     {
      "first_uses": [
@@ -946,7 +946,7 @@
      "predecessor_context": "",
      "standard_basis": "ACP 167(I) Glossary of CE Terms, 'Emission Control (EMCON)', PDF p.102; not found in AM 6 Annexes B (and Sup 3), C, G, I, the Net Plan (SEP 2019 and 4 Jan 2021), the TTP 60 m or the Region 4 appendix (Annexes D and E not read)",
      "term": "EMCON",
-     "uses": 34
+     "uses": 32
     },
     {
      "first_uses": [
@@ -961,7 +961,7 @@
      "predecessor_context": "",
      "standard_basis": "ACP 167(I) Glossary of CE Terms, 'Radio Silence', PDF p.170; not found in the AM 6 documents listed under EMCON",
      "term": "radio silence",
-     "uses": 33
+     "uses": 31
     },
     {
      "first_uses": [
@@ -1347,7 +1347,7 @@
      "word": "Idle"
     }
    ],
-   "strings": 3969
+   "strings": 3967
   }
  },
  "core_fields": {
@@ -1730,7 +1730,7 @@
   },
   "SETTINGS": {
    "internal": 18,
-   "operator": 106,
+   "operator": 105,
    "standard": 17
   },
   "SHARED": {
@@ -2241,7 +2241,7 @@
    "layer": "both"
   }
  },
- "source_digest": "f5916e767f0f5e854dd0b5a4256fd82f7c2112a15eed420153b16f204f3bd7e3",
+ "source_digest": "86acab7caea154846e20a4a20a50654fb159760f738069aca309deedb77335ac",
  "standard_terms": [
   {
    "first_uses": [
@@ -2701,5 +2701,5 @@
    "word": "Idle"
   }
  ],
- "strings": 3928
+ "strings": 3927
 }

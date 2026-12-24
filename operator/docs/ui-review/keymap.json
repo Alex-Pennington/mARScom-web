@@ -762,7 +762,7 @@
     {
      "code": "onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />",
      "key": "Enter",
-     "loc": "apps/gale-web/src/screens/parity/Settings.tsx:340",
+     "loc": "apps/gale-web/src/screens/parity/Settings.tsx:338",
      "screens": [
       "SETTINGS"
      ]
@@ -3911,7 +3911,7 @@
   {
    "code": "onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:340",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:338",
    "screens": [
     "SETTINGS"
    ]
