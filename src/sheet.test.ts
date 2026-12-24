@@ -25,6 +25,17 @@ const NEW_ONLY: readonly string[] = [
   '/keys/compose/more/help', '/keys/compose/more/key', '/keys/compose/more/label', '/keys/compose/more/show', '/layout/compose-standard',
 ];
 
+/**
+ * Words only the new profile has: what radio silence in Practice traffic is (screens/settings/practice.ts). The
+ * code reads them only in the new profile. Classic is being removed and gains none.
+ */
+const NEW_ONLY_TEXT: readonly string[] = [
+  'band.training-silent', 'strip.emcon-on-practice', 'strip.emcon.help-practice', 'outbox-emcon-practice',
+  'resends-emcon-practice', 'resends-acts.emcon-now-practice', 'resends.state.HELD-EMCON-practice',
+  ...['done-off', 'done-unknown', 'done-silent', 'off-done', 'off-done-silent', 'ask-on', 'ask-off', 'question-on',
+    'question-off', 'settings-before', 'settings-after', 'settings-real'].map((x) => `practice-emcon.${x}`),
+].map((id) => `/text/${id}`);
+
 describe('the sheets', () => {
   it.each([['sheets', DIR], ['lang/en', join(LANG_DIR, 'en')]])('each profile has the same group files in %s, with the same key paths (the words may differ)', (_n, DIR) => {
     const files = (p: string) => readdirSync(join(DIR, p)).sort();
@@ -33,7 +44,7 @@ describe('the sheets', () => {
     expect(files('new')).toEqual(files('classic'));
     for (const f of files('classic')) {
       const read = (p: string) => paths(JSON.parse(readFileSync(join(DIR, p, f), 'utf8'))).sort();
-      const extra = DIR === join(LANG_DIR, 'en') ? [] : NEW_ONLY.filter((x) => read('new').includes(x));
+      const extra = (DIR === join(LANG_DIR, 'en') ? NEW_ONLY_TEXT : NEW_ONLY).filter((x) => read('new').includes(x));
       expect(`${f}\n${read('new').join('\n')}`).toBe(`${f}\n${[...read('classic'), ...extra].sort().join('\n')}`);
     }
   });

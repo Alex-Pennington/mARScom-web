@@ -10,6 +10,7 @@ import { Question } from './confirm/ConfirmPanel';
 import { withBarEnd } from './frame/bar-end';
 import { ActionBar, FKeyBar, HelpLine, KeyRail, StatusStrip, TitleBar } from './frame/parts';
 import { askEmcon } from './screens/settings/acts';
+import { practiceWords, realEmconOf } from './screens/settings/practice';
 import { Screen } from './screens/index';
 import { HelpMarks, clearMarks, marksWaiting } from './frame/help-marks';
 import { rememberScreen } from './frame/screen-snapshot';
@@ -29,6 +30,8 @@ export { STATUS_POLL_MS };
 
 /** How often the screen-profile row is read again, so a change of profile or language shows without a restart. */
 export const SCREEN_ROW_POLL_MS = 10_000;
+/** How often the real station's radio silence is read while Practice traffic is on. */
+export const REAL_EMCON_POLL_MS = 5_000;
 
 /** Frame actions that change the screen or layer: none of them acts under an open question. */
 const NAVIGATION = new Set<FrameAction['type']>(['open', 'back', 'main', 'guide', 'layer', 'keys']);
@@ -193,6 +196,27 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
     };
   }, [api, transport, state.link, state.setup]);
 
+  // Practice traffic: `status` answers from the practice copy, so the real station's radio silence is read
+  // from training_status, which the real station always answers. The band and Station setup say it.
+  const practice = practiceWords(state.training);
+  useEffect(() => {
+    if (!practice || state.link !== 'up') {
+      rawDispatch({ type: 'realEmcon', on: null });
+      return;
+    }
+    let live = true;
+    const read = async () => {
+      const r = await api.training_status();
+      if (live) rawDispatch({ type: 'realEmcon', on: realEmconOf(r) });
+    };
+    void read();
+    const id = setInterval(() => void read(), REAL_EMCON_POLL_MS);
+    return () => {
+      live = false;
+      clearInterval(id);
+    };
+  }, [api, practice, state.link]);
+
   // No data (gale-term's draw_data_error, gale_term.py:8054-8068): when the store drive goes
   // unmounted, the full-screen NO-DATA form opens, from the start screen only, so nothing the
   // operator is typing elsewhere is lost; every other screen shows the band below the title.
@@ -268,7 +292,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
         const ask = (spec: ConfirmSpec) => void confirmer.ask(spec, on ? undefined : { training });
         return askEmcon(ask, api, on, () => {
           void api.status().then((st) => { if (st.ok) rawDispatch({ type: 'status', status: st }); });
-        });
+        }, training);
       }
       case 'theme': return dispatch({ type: 'theme' });
       case 'guide': return dispatch({ type: 'guide' });
@@ -409,7 +433,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
         )}
         <TitleBar />
         <PowerLine power={power} health={state.screen === 'HEALTH'} />
-        {state.training && <div className={css.trainingBand} data-testid="training-band" {...tt('band.training')} />}
+        {state.training && <div className={css.trainingBand} data-testid="training-band" {...tt(practice && state.realEmcon ? 'band.training-silent' : 'band.training')} />}
         {noData && !state.setup && (
           <button type="button" className={css.noDataBand} data-testid="nodata-band" disabled={confirm !== null}
             onClick={() => dispatch({ type: 'open', screen: 'NO-DATA' })} {...tt('band.no-data', { why: noData })} />

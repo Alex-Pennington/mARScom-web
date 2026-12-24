@@ -95,6 +95,11 @@ export interface FrameState {
    * training calls' own `on`), so the banner and the store in use change together.
    */
   training: boolean;
+  /**
+   * The real station's radio silence while training is on, from training_status `real` (`status` answers from
+   * the practice copy then); null when not read.
+   */
+  realEmcon: boolean | null;
   /** The radio side's last reads (App.tsx), for the header, the status strip and the no-data band. */
   radio: RadioRead;
   /** The form FORM-EDIT shows (its id), set when FORMS opens it. */
@@ -120,6 +125,7 @@ export const initialFrame: FrameState = {
   draft: null,
   firstStart: null,
   training: false,
+  realEmcon: null,
   radio: { scanner: null, health: null, services: null, receivers: null, tuner: null },
   form: null,
   keysFor: null,
@@ -144,6 +150,7 @@ export type FrameAction =
   | { type: 'setup'; on: boolean }
   | { type: 'firstStart'; done: FrameState['firstStart'] }
   | { type: 'training'; on: boolean }
+  | { type: 'realEmcon'; on: boolean | null }
   | { type: 'radio'; scanner?: CoreReply | null; health?: CoreReply | null; services?: CoreReply | null; receivers?: CoreReply | null; tuner?: CoreReply | null }
   | { type: 'keys'; keysFor: KeysFor }
   /** `procedure` '': the template's usual one. */
@@ -170,6 +177,7 @@ function flipTraining(s: FrameState, on: boolean): FrameState {
   return {
     ...s,
     training: on,
+    realEmcon: null,
     screen: s.screen === 'MSG-VIEW' ? 'MSG-INBOX' : s.screen,
     stack: s.stack.filter((id) => id !== 'MSG-VIEW'),
     msg: null,
@@ -261,6 +269,8 @@ function step(s: FrameState, a: FrameAction): FrameState {
       return a.status?.ok && a.status.setup_needed !== true ? flipTraining({ ...s, status: a.status }, a.status.training === true) : { ...s, status: a.status };
     case 'training':
       return flipTraining(s, a.on);
+    case 'realEmcon':
+      return a.on === s.realEmcon ? s : { ...s, realEmcon: a.on };
     case 'note':
       return { ...s, note: { text: a.text, error: a.error ?? false, ...(a.detail ? { detail: a.detail } : {}) } };
     case 'clearNote':

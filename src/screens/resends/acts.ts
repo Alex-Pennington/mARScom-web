@@ -27,6 +27,7 @@ import { sendNote, unknownSend } from '../../confirm/controller';
 import { keyingLine } from '../../confirm/gate';
 import type { CoreReply } from '../../core/types';
 import { t } from '../../sheet';
+import { practiceWords } from '../settings/practice';
 
 export type Ask = (spec: ConfirmSpec) => void;
 
@@ -72,7 +73,7 @@ export const DROPPABLE = ['WAIT', 'HELD-EMCON', 'FLAGGED'] as const;
 /** The most rows one read of the queue holds (the core's limit; A names them all). */
 export const QUEUE_READ = 1000;
 
-export const emconNow = (): string => t('resends-acts.emcon-now');
+export const emconNow = (training = false): string => t(practiceWords(training) ? 'resends-acts.emcon-now-practice' : 'resends-acts.emcon-now');
 
 const err = (r: CoreReply) => String(r.error ?? t('bbs.no-reply'));
 
@@ -153,7 +154,7 @@ export function askResend(ask: Ask, api: Api, row: ResendRow, w: When, after: ()
       const now = rowsOf(r).find((x) => x.request === row.request);
       if (!now) return { ok: false, text: t('resends-acts.gone', { request: row.request }) };
       if (!(SENDABLE as readonly string[]).includes(String(now.state))) return { ok: false, text: t('resends-acts.nothing-left', { request: row.request, state: String(now.state ?? '?') }) };
-      if (w.when === 'NOW' && r.emcon === true) return { ok: false, text: t('resends-acts.not-sent', { why: emconNow() }) };
+      if (w.when === 'NOW' && r.emcon === true) return { ok: false, text: t('resends-acts.not-sent', { why: emconNow(r.training === true) }) };
       // The service, before any question: a send carries its own, and none is ever assumed.
       const sv = serviceOf(String(now.station ?? ''));
       if ('why' in sv) return { ok: false, text: t('resends-acts.not-sent', { why: sv.why }) };
@@ -277,7 +278,7 @@ export function askResendAll(ask: Ask, api: Api, w: When, after: () => void, ser
     check: async () => {
       const r = await api.parts_queue(QUEUE_READ);
       if (!r.ok) return { ok: false, text: t('resends-acts.not-sent', { why: err(r) }) };
-      if (w.when === 'NOW' && r.emcon === true) return { ok: false, text: t('resends-acts.not-sent', { why: emconNow() }) };
+      if (w.when === 'NOW' && r.emcon === true) return { ok: false, text: t('resends-acts.not-sent', { why: emconNow(r.training === true) }) };
       const all = Array.isArray(r.rows) ? (r.rows as ResendRow[]).filter((x) => x && typeof x.request === 'string' && x.request) : [];
       const flagged = new Set(Array.isArray(r.flagged) ? (r.flagged as { request?: string | number }[]).map((f) => String(f?.request ?? '')) : []);
       const open = all.filter((x) => (ELIGIBLE as readonly string[]).includes(String(x.state)));

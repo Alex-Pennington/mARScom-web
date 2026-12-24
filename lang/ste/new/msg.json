@@ -587,6 +587,7 @@
     "outbox-counts.unacked": "   No frame ACK {n} ({key:msg-outbox.sendAgain} sends them again)",
     "outbox-counts.written": " ({n} wait for the key)",
     "outbox-emcon": "Radio silence is on (EMCON): nothing goes until it is off.",
+    "outbox-emcon-practice": "Radio silence (EMCON) is on in the practice copy only. The practice copy holds its messages. It does not silence the real station.",
     "outbox-empty": "the core sent nothing and has nothing in the queue",
     "outbox-error": "the core cannot read Messages to send: {error}",
     "outbox-filter.aria-label": "Find in Messages to send",

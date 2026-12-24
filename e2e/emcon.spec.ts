@@ -87,3 +87,18 @@ test('SETTINGS e: radio silence ON revokes every standing grant, shown on screen
   await openByRail(page, 'BBS-SETUP');
   await expect(page.getByTestId('bbs-standing')).toHaveText(words('bbs-standing') + words('keying.none'));
 });
+
+for (const row of ['en', 'ste']) {
+  test(`Practice traffic (new:${row}): F11 warns that the real station is not silent, and the warning is whole`, async ({ page }) => {
+    await openStub(page, `&profile=new&lang=${row}`);
+    await expect(page.locator('html')).toHaveAttribute('lang', row);
+    await page.evaluate(() => (window as unknown as { __galeStub: { core: { handle(r: object): unknown } } }).__galeStub.core.handle({ cmd: 'training', on: 'Y' }));
+    await expect(page.getByTestId('training-band')).toBeVisible();
+    await expect(page.getByTestId('st-emcon')).toHaveAttribute('data-text-id', 'strip.emcon-off');
+    await page.keyboard.press('F11');
+    await expect(help(page)).toHaveAttribute('data-text-id', 'practice-emcon.done-off');
+    await expect(help(page)).toContainText('F11');
+    expect(await help(page).evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+    await expect(page.getByTestId('st-emcon')).toHaveAttribute('data-text-id', 'strip.emcon-on-practice');
+  });
+}
