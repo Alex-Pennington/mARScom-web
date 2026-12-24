@@ -23,7 +23,7 @@ import { withYes } from '../core/yes';
 import { askRoutingOn } from './bbs/acts';
 import { outStateText } from './msg/rows';
 import { askBookImport } from './settings/acts';
-import { setProfile, t } from '../sheet';
+import { t } from '../sheet';
 
 // Words in the profile in force, as a pattern part; the send result's words before the core's note.
 const esc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

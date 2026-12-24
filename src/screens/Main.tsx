@@ -101,7 +101,7 @@ function useNewestLog(read: (after: number) => Promise<{ ok: boolean; events?: u
 }
 
 const LINK_TONE: Record<LinkTone, string | undefined> = {
-  up: css.screenId, calling: undefined, ended: undefined, failed: css.errorText, none: css.dim,
+  up: css.screenId, calling: undefined, ended: undefined, none: css.dim,
 };
 
 /**

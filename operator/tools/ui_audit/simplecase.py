@@ -246,7 +246,7 @@ def frame_elements(src: Source, screens: list[dict], screen_id: str, layer: str,
     # Title bar (parts.tsx TitleBar): id, label, layer badge, state word, Shift+F1 Keys, station, clock.
     title_bits = [
         ("screen id", screen_id, "screen-id"),
-        ("screen label", label, "screenLabel"),
+        ("screen label", re.sub(r"\s*\(.*\)$", "", label), 'data-testid="screen-label"'),
         ("layer badge", "Operate" if layer == "operate" else "Station setup", "data-testid=\"layer\""),
         ("state word", "* SCANNING", "data-testid=\"state-word\""),
         ("keys button", "Shift+F1 Keys", "Shift+F1 Keys"),
@@ -516,10 +516,9 @@ def view_screen(src: Source) -> list[dict]:
     els = [el(src, R, 'data-testid="view-title"', "heading", "row", 1, "From AAM493: AAM493-3", False,
               "names the sender and the message id; the head says both again", STD["none"])]
     for label, need, why, std in pairs:
-        els.append(el(src, R, f"<span>{label}</span>", f"head {label}", "field", 1, label, need, why,
+        tid = {"DTG": "view-head-dtg", "From": "view-from", "To": "view-to"}.get(label)
+        els.append(el(src, R, f'data-testid="{tid}"' if tid else f"<span>{label}</span>", f"head {label}", "field", 1, label, need, why,
                       STD[std] if (need or std != "none") else STD["none"]))
-    els.append(el(src, "screens/msg/rows.ts", "const PROP_NAMES = ['precedence'", "precedence (PROPS tab only)", "field", 0,
-                  "", False, "precedence is not in the head: only the PROPS tab and INBOX's column show it", STD["acp127_lines"]))
     els.append(el(src, R, 'role="tablist"', "tabs", "key", 4,
                   "As received (TEXT) Deciphered (DECODED) What happened (EVENTS) Details (PROPS)", 1,
                   "four tabs; the routine case reads the first, open by default", STD["none"]))
@@ -1013,12 +1012,6 @@ def findings(src: Source) -> list[dict]:
          "source": [S("screens/parity/Settings.tsx", 'data-testid="settings-emcon">Radio silence (EMCON):'), S("screens/parity/Settings.tsx", "<h2 className={css.panelTitle}>What this box runs with</h2>")],
          "suggestion": "Candidate for a mockup: the EMCON line first on SETTINGS (it is already first after Services). The read-only table belongs with DETAILS or HEALTH; the vocabulary/read-only audits decide.",
          "standard_basis": STD["acp167_emcon"]},
-        {"rank": 8, "task": "a", "screen": "MSG-VIEW",
-         "finding": "The message head shows 9 label-value pairs but not its precedence; precedence is only in the PROPS tab and INBOX's column. Received and Stored times sit beside the DTG.",
-         "there_for": "The head is gale-term's view head; precedence lives in the core's props block.",
-         "source": [S("screens/msg/View.tsx", "<span>Record (#)</span>"), S("screens/msg/rows.ts", "const PROP_NAMES = ['precedence'")],
-         "suggestion": "Add precedence to the head from the in-box row the screen already has (row.prec); no core change. Candidates to fold: Record (#), Stored.",
-         "standard_basis": STD["am6_j_lines"] + "; " + STD["acp127_lines"] + "; " + STD["acp127_prec"]},
         {"rank": 9, "task": "h, g", "screen": "help line",
          "finding": "The result of a change ('in force now', 'RESTART NEEDED', 'loaded: n key(s) added') is a note on the help line and goes at the next key. For settings the screen keeps it (Value column, detail line for the picked row); for a key tape KEYS keeps 'Keys now' and 'Keys held' but not which tape was just loaded.",
          "there_for": "The help line carries act results as notes, cleared on the next key (App.tsx); the reason for clearing is not stated in the source (inference: so an old result is not read as new).",
