@@ -735,7 +735,7 @@
   {
    "code": "onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:322",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:331",
    "screens": [
     "SETTINGS"
    ]
@@ -759,7 +759,7 @@
   {
    "code": "onChange={(e) => setWhen({ when: 'NET', net: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && (e.prev",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/resends/Resends.tsx:185",
+   "loc": "apps/gale-web/src/screens/resends/Resends.tsx:187",
    "screens": [
     "RESENDS"
    ]
@@ -2677,7 +2677,7 @@
    "changes": true,
    "key": "d",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/resends/Resends.tsx:150",
+   "loc": "apps/gale-web/src/screens/resends/Resends.tsx:152",
    "rail_label": "The scanner (RADIO)",
    "screen": "RESENDS"
   },
@@ -2687,7 +2687,7 @@
    "changes": false,
    "key": "g",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/resends/Resends.tsx:166",
+   "loc": "apps/gale-web/src/screens/resends/Resends.tsx:168",
    "rail_label": "Calls we deliver for (GUARD LIST)",
    "screen": "RESENDS"
   },
@@ -2697,7 +2697,7 @@
    "changes": true,
    "key": "s",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/resends/Resends.tsx:137",
+   "loc": "apps/gale-web/src/screens/resends/Resends.tsx:139",
    "rail_label": "Find a message (SEARCH)",
    "screen": "RESENDS"
   },
@@ -2707,7 +2707,7 @@
    "changes": false,
    "key": "w",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/resends/Resends.tsx:158",
+   "loc": "apps/gale-web/src/screens/resends/Resends.tsx:160",
    "rail_label": "Stations heard (HEARD)",
    "screen": "RESENDS"
   },
@@ -2787,7 +2787,7 @@
    "changes": true,
    "key": "a",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:287",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:289",
    "rail_label": "What happened (ACTIVITY)",
    "screen": "SETTINGS"
   },
@@ -2797,7 +2797,7 @@
    "changes": false,
    "key": "b",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:295",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:297",
    "rail_label": "Answer by itself (MACHINE MODE)",
    "screen": "SETTINGS"
   },
@@ -2807,7 +2807,7 @@
    "changes": false,
    "key": "c",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:294",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:296",
    "rail_label": "New message (COMPOSE)",
    "screen": "SETTINGS"
   },
@@ -2817,7 +2817,7 @@
    "changes": true,
    "key": "e",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:290",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:292",
    "rail_label": "Parts asked for again (RESENDS)",
    "screen": "SETTINGS"
   },
@@ -2827,7 +2827,7 @@
    "changes": true,
    "key": "f",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:288",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:290",
    "rail_label": "Forms (FORMS)",
    "screen": "SETTINGS"
   },
@@ -2837,7 +2837,7 @@
    "changes": false,
    "key": "g",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:297",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:299",
    "rail_label": "Calls we deliver for (GUARD LIST)",
    "screen": "SETTINGS"
   },
@@ -2847,7 +2847,7 @@
    "changes": false,
    "key": "n",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:293",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:295",
    "rail_label": "Details (DETAILS)",
    "screen": "SETTINGS"
   },
@@ -2857,7 +2857,7 @@
    "changes": false,
    "key": "p",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:296",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:298",
    "rail_label": "Needs action (PENDING)",
    "screen": "SETTINGS"
   },
@@ -2867,7 +2867,7 @@
    "changes": true,
    "key": "r",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:284",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:286",
    "rail_label": "Reports (REPORTS)",
    "screen": "SETTINGS"
   },
@@ -2877,7 +2877,7 @@
    "changes": true,
    "key": "s",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:286",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:288",
    "rail_label": "Find a message (SEARCH)",
    "screen": "SETTINGS"
   },

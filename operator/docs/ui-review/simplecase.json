@@ -1,6 +1,6 @@
 {
  "audit": "4, simple case",
- "source_digest": "54261338ffef30ea",
+ "source_digest": "d4df0414906f7e9f",
  "definitions": {
   "keys": "buttons that take a key: key-rail entries, action-bar keys, F-key bar keys, question buttons",
   "fields": "labelled values and boxes: inputs, pickers, label-value pairs, table columns, status-strip counters, title-bar items",
@@ -202,7 +202,7 @@
     },
     {
      "call": "status.emcon (strip and SETTINGS line)",
-     "basis": "apps/gale-web/src/frame/parts.tsx:340"
+     "basis": "apps/gale-web/src/frame/parts.tsx:342"
     }
    ],
    "not_available_part": null,
@@ -856,7 +856,7 @@
        "kind": "field",
        "n": 1,
        "text": "waiting 0",
-       "basis": "apps/gale-web/src/frame/parts.tsx:334",
+       "basis": "apps/gale-web/src/frame/parts.tsx:336",
        "needed": false,
        "why": "waiting count; opens OUTBOX",
        "std": "none found"
@@ -867,7 +867,7 @@
        "kind": "field",
        "n": 1,
        "text": "on air -",
-       "basis": "apps/gale-web/src/frame/parts.tsx:335",
+       "basis": "apps/gale-web/src/frame/parts.tsx:337",
        "needed": false,
        "why": "what is on the air now",
        "std": "none found"
@@ -878,7 +878,7 @@
        "kind": "field",
        "n": 1,
        "text": "FAILED 0",
-       "basis": "apps/gale-web/src/frame/parts.tsx:337",
+       "basis": "apps/gale-web/src/frame/parts.tsx:339",
        "needed": false,
        "why": "failed sends",
        "std": "none found"
@@ -889,7 +889,7 @@
        "kind": "field",
        "n": 1,
        "text": "no link",
-       "basis": "apps/gale-web/src/frame/parts.tsx:339",
+       "basis": "apps/gale-web/src/frame/parts.tsx:341",
        "needed": false,
        "why": "stations linked now, from ale_calls (the station controller's view)",
        "std": "none found"
@@ -900,7 +900,7 @@
        "kind": "field",
        "n": 1,
        "text": "EMCON off",
-       "basis": "apps/gale-web/src/frame/parts.tsx:340",
+       "basis": "apps/gale-web/src/frame/parts.tsx:342",
        "needed": false,
        "why": "radio silence state, from status.emcon",
        "std": "none found"
@@ -911,7 +911,7 @@
        "kind": "field",
        "n": 1,
        "text": "in 3  acked 0  no frame ACK 0",
-       "basis": "apps/gale-web/src/frame/parts.tsx:347",
+       "basis": "apps/gale-web/src/frame/parts.tsx:349",
        "needed": false,
        "why": "traffic counts",
        "std": "none found"
@@ -922,7 +922,7 @@
        "kind": "field",
        "n": 1,
        "text": "core up",
-       "basis": "apps/gale-web/src/frame/parts.tsx:360",
+       "basis": "apps/gale-web/src/frame/parts.tsx:362",
        "needed": false,
        "why": "the connection to the core",
        "std": "none found"
@@ -1210,7 +1210,7 @@
     },
     {
      "call": "settings_set reply: changed, applies, restart_needed",
-     "basis": "apps/gale-web/src/screens/settings/acts.ts:62"
+     "basis": "apps/gale-web/src/screens/settings/acts.ts:63"
     }
    ],
    "not_available_part": null,
@@ -1252,8 +1252,8 @@
    "finding": "Three of the eight tasks (stations heard beyond MAIN's ten, keys, settings) are only on the Station setup layer. Their letters on Operate MAIN answer 'is under Station setup: press F8 first'. F11 turns on radio silence in either layer.",
    "there_for": "Core spec section 8 keeps Operate to inbox, read, compose, send, outbox and status, and puts everything else behind F8 so a member is not shown it.",
    "source": [
-    "apps/gale-web/src/App.tsx:279",
-    "apps/gale-web/src/frame/parts.tsx:340",
+    "apps/gale-web/src/App.tsx:302",
+    "apps/gale-web/src/frame/parts.tsx:342",
     "apps/gale-web/src/screens.ts:86"
    ],
    "suggestion": "No layout change proposed here (the layer split is the spec's). Keep F11 available in both layers.",
@@ -1293,8 +1293,8 @@
    "finding": "F11 turns on radio silence directly. Press F11 again and confirm with y to turn it off. SETTINGS e also works both ways. SETTINGS shows a services table, a settings table with 4 columns, notes, and a read-only table of what the box runs with: about 60 rows before the EMCON line's neighbours are read.",
    "there_for": "SETTINGS is the station's one settings screen, built from settings_list so a new setting needs no gale-web release; the read-only table is gale-term's settings view.",
    "source": [
-    "apps/gale-web/src/screens/parity/Settings.tsx:315",
-    "apps/gale-web/src/screens/parity/Settings.tsx:372"
+    "apps/gale-web/src/screens/parity/Settings.tsx:319",
+    "apps/gale-web/src/screens/parity/Settings.tsx:381"
    ],
    "suggestion": "Candidate for a mockup: the EMCON line first on SETTINGS (it is already first after Services). The read-only table belongs with DETAILS or HEALTH; the vocabulary/read-only audits decide.",
    "standard_basis": "ACP 167(I), Emission Control (EMCON), p. 2-65"
@@ -1306,8 +1306,8 @@
    "finding": "The result of a change ('in force now', 'RESTART NEEDED', 'loaded: n key(s) added') is a note on the help line and goes at the next key. For settings the screen keeps it (Value column, detail line for the picked row); for a key tape KEYS keeps 'Keys now' and 'Keys held' but not which tape was just loaded.",
    "there_for": "The help line carries act results as notes, cleared on the next key (App.tsx); the reason for clearing is not stated in the source (inference: so an old result is not read as new).",
    "source": [
-    "apps/gale-web/src/App.tsx:338",
-    "apps/gale-web/src/screens/settings/acts.ts:350"
+    "apps/gale-web/src/App.tsx:361",
+    "apps/gale-web/src/screens/settings/acts.ts:351"
    ],
    "suggestion": "No change to the note. KEYS could mark the keys of the tape just loaded in 'Keys held' (keys_list has tape and from); no core change.",
    "standard_basis": "none found"

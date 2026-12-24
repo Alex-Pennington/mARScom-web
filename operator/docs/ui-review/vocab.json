@@ -35,7 +35,7 @@
    "apps/gale-web/src/screens/radio/acts.ts:45",
    "apps/gale-web/src/screens/radio/audio.ts:58",
    "apps/gale-web/src/screens/radio/radios.ts:122",
-   "apps/gale-web/src/screens/resends/Resends.tsx:74",
+   "apps/gale-web/src/screens/resends/Resends.tsx:75",
    "apps/gale-web/src/screens/rxlog/rx.ts:151",
    "apps/gale-web/src/screens/settings/Book.tsx:312",
    "apps/gale-web/src/screens/settings/rows.ts:234",
@@ -147,26 +147,26 @@
    "apps/gale-web/src/screens/rxlog/rx.ts:313",
    "apps/gale-web/src/screens/settings/Book.tsx:119",
    "apps/gale-web/src/screens/settings/Book.tsx:312",
-   "apps/gale-web/src/screens/settings/acts.ts:304",
-   "apps/gale-web/src/screens/settings/acts.ts:334",
-   "apps/gale-web/src/screens/settings/acts.ts:368",
-   "apps/gale-web/src/screens/settings/acts.ts:521",
-   "apps/gale-web/src/screens/settings/acts.ts:57",
-   "apps/gale-web/src/screens/settings/acts.ts:60",
-   "apps/gale-web/src/screens/settings/acts.ts:67",
+   "apps/gale-web/src/screens/settings/acts.ts:305",
+   "apps/gale-web/src/screens/settings/acts.ts:335",
+   "apps/gale-web/src/screens/settings/acts.ts:369",
+   "apps/gale-web/src/screens/settings/acts.ts:522",
+   "apps/gale-web/src/screens/settings/acts.ts:58",
+   "apps/gale-web/src/screens/settings/acts.ts:61",
+   "apps/gale-web/src/screens/settings/acts.ts:68",
    "apps/gale-web/src/screens/settings/rows.ts:234",
    "apps/gale-web/src/screens/settings/rows.ts:75",
    "apps/gale-web/src/screens/settings/rows.ts:76"
   ],
   "warning": [
-   "apps/gale-web/src/screens/settings/acts.ts:57"
+   "apps/gale-web/src/screens/settings/acts.ts:58"
   ],
   "why": [
    "apps/gale-web/src/confirm/controller.ts:718",
    "apps/gale-web/src/core/steps.ts:289",
    "apps/gale-web/src/core/steps.ts:291",
    "apps/gale-web/src/core/steps.ts:292",
-   "apps/gale-web/src/frame/parts.tsx:344",
+   "apps/gale-web/src/frame/parts.tsx:346",
    "apps/gale-web/src/frame/radio-state.ts:159",
    "apps/gale-web/src/frame/radio-state.ts:84",
    "apps/gale-web/src/screens/Station.tsx:100",
@@ -189,7 +189,7 @@
   "BANDS": {
    "internal": 1,
    "operator": 16,
-   "standard": 0
+   "standard": 1
   },
   "BBS-GUARD": {
    "internal": 0,
@@ -324,7 +324,7 @@
   "MSG-OUTBOX": {
    "internal": 2,
    "operator": 16,
-   "standard": 5
+   "standard": 6
   },
   "MSG-PENDING": {
    "internal": 0,
@@ -364,7 +364,7 @@
   "RESENDS": {
    "internal": 4,
    "operator": 91,
-   "standard": 14
+   "standard": 18
   },
   "RX-LOG": {
    "internal": 7,
@@ -378,13 +378,13 @@
   },
   "SETTINGS": {
    "internal": 18,
-   "operator": 104,
-   "standard": 17
+   "operator": 105,
+   "standard": 19
   },
   "SHARED": {
    "internal": 100,
-   "operator": 782,
-   "standard": 59
+   "operator": 783,
+   "standard": 63
   },
   "STATION": {
    "internal": 4,
@@ -394,7 +394,7 @@
   "STATUS-STRIP": {
    "internal": 17,
    "operator": 33,
-   "standard": 23
+   "standard": 25
   },
   "STEPS": {
    "internal": 3,
@@ -888,7 +888,7 @@
    "layer": "both"
   }
  },
- "source_digest": "d7a3d89fa86ce1069d73bd7f9c86ca48c7d34a5a359f3fe4ce453625d3c64fa7",
+ "source_digest": "f6cfed3b32def7376caeaba74519c9986faf75255fc1312f0872aecca3358065",
  "standard_terms": [
   {
    "first_uses": [
@@ -936,10 +936,10 @@
   },
   {
    "first_uses": [
+    "apps/gale-web/src/App.tsx:435",
     "apps/gale-web/src/confirm/gate.ts:55",
     "apps/gale-web/src/confirm/gate.ts:67",
     "apps/gale-web/src/core/services.ts:279",
-    "apps/gale-web/src/screens.ts:162",
     "apps/gale-web/src/screens.ts:162"
    ],
    "id": "emcon",
@@ -947,22 +947,22 @@
    "predecessor_context": "",
    "standard_basis": "ACP 167(I) Glossary of CE Terms, 'Emission Control (EMCON)', PDF p.102; not found in AM 6 Annexes B (and Sup 3), C, G, I, the Net Plan (SEP 2019 and 4 Jan 2021), the TTP 60 m or the Region 4 appendix (Annexes D and E not read)",
    "term": "EMCON",
-   "uses": 23
+   "uses": 32
   },
   {
    "first_uses": [
+    "apps/gale-web/src/App.tsx:435",
     "apps/gale-web/src/confirm/gate.ts:55",
     "apps/gale-web/src/confirm/gate.ts:67",
     "apps/gale-web/src/core/services.ts:279",
-    "apps/gale-web/src/screens.ts:162",
-    "apps/gale-web/src/frame/guards.ts:52"
+    "apps/gale-web/src/screens.ts:162"
    ],
    "id": "radio-silence",
    "note": "",
    "predecessor_context": "",
    "standard_basis": "ACP 167(I) Glossary of CE Terms, 'Radio Silence', PDF p.170; not found in the AM 6 documents listed under EMCON",
    "term": "radio silence",
-   "uses": 19
+   "uses": 31
   },
   {
    "first_uses": [
@@ -1113,7 +1113,7 @@
    "predecessor_context": "",
    "standard_basis": "AM 6 Net Plan (final, 4 Jan 2021), access control section, PDF p.5 (Free Net, Net Control Station, Directed Net, listen-before-transmit); ACP 131(F) Operating Signals, contents 'Circuit discipline and net control', PDF p.5",
    "term": "net / net control (NCS, Directed Net, Free Net)",
-   "uses": 63
+   "uses": 64
   },
   {
    "first_uses": [
@@ -1141,7 +1141,7 @@
   },
   {
    "first_uses": [
-    "apps/gale-web/src/screens/settings/acts.ts:131"
+    "apps/gale-web/src/screens/settings/acts.ts:132"
    ],
    "id": "exercise",
    "note": "The interface says TRAINING and 'practice'; the standards say exercise.",
@@ -1170,7 +1170,7 @@
     "apps/gale-web/src/screens.ts:159",
     "apps/gale-web/src/frame/guards.ts:52",
     "apps/gale-web/src/screens.ts:61",
-    "apps/gale-web/src/screens/settings/acts.ts:533"
+    "apps/gale-web/src/screens/settings/acts.ts:534"
    ],
    "id": "machine-mode",
    "note": "",
@@ -1196,7 +1196,7 @@
   },
   {
    "first_uses": [
-    "apps/gale-web/lang/en/new/frame.json:219",
+    "apps/gale-web/lang/en/new/frame.json:220",
     "apps/gale-web/sheets/new/frame.json:26",
     "apps/gale-web/src/screens/msg/Reports.tsx:26",
     "apps/gale-web/src/screens/msg/Reports.tsx:27",
@@ -1348,5 +1348,5 @@
    "word": "Idle"
   }
  ],
- "strings": 3934
+ "strings": 3950
 }
