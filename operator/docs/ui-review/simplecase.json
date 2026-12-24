@@ -1,6 +1,6 @@
 {
  "audit": "4, simple case",
- "source_digest": "f7b8d86fcc34d66c",
+ "source_digest": "54261338ffef30ea",
  "definitions": {
   "keys": "buttons that take a key: key-rail entries, action-bar keys, F-key bar keys, question buttons",
   "fields": "labelled values and boxes: inputs, pickers, label-value pairs, table columns, status-strip counters, title-bar items",
