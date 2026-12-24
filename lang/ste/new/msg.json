@@ -140,6 +140,10 @@
       "read": {
         "help": "Read the entered month. A blank month uses the current UTC month.",
         "label": "Read report"
+      },
+      "read-field": {
+        "help": "Read the report for the month in the field.",
+        "label": "Read report"
       }
     },
     "msg-outbox": {

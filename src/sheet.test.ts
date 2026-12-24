@@ -16,6 +16,11 @@ afterEach(() => { setProfile(null); setLang(null); clearFallback(); });
  * its snapshot (below), so it never gains one. Words are no part of this list: both profiles word every entry.
  */
 const NEW_ONLY: readonly string[] = [
+  // GUIDE references field and numbered keys without adding actions to the bar.
+  ...['guide/related', 'guide/ask-send', 'guide/ask-leave', 'guide/ask-choice', 'guide/step', 'guide/training',
+    'compose/next-field', 'msg-monthly/read-field'].flatMap((path) =>
+    ['bar', 'help', 'key', 'label'].map((field) => `/keys/${path}/${field}`)),
+  '/keys/guide/ask-leave/show',
   // MSG-COMPOSE (E15): the rows the standards do not set fold under one line, opened by one key.
   '/keys/compose/more/help', '/keys/compose/more/key', '/keys/compose/more/label', '/keys/compose/more/show', '/layout/compose-standard',
 ];

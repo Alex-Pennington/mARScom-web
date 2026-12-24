@@ -1,9 +1,9 @@
 // GUIDE (W4) in the App against the stub core: ? and F1 on every screen draw the core's page for
-// that screen id (its `lines`, no guide text in gale-web), the message type's page on Compose,
+// that screen id with the current sheet’s keys, the message type's page on Compose,
 // the seven-step walkthrough, every page by id, see-also links, the next step, and a page edit
 // in the Station layer only. jsdom events are untrusted: an edit's question opens and is never
 // answered here (acts.test.ts answers it).
-import { t as expectedSheetText } from '../../sheet';
+import { t as expectedSheetText, keyWords } from '../../sheet';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { App } from '../../App';
@@ -44,15 +44,17 @@ describe('? on every screen: the core\'s page for that screen id', () => {
     await waitFor(() => expect(shown()).toBe(sid));
     expect(core.calls.filter((c) => c.cmd === 'guide_help').at(-1)).toEqual({ cmd: 'guide_help', screen: sid });
   });
-  it('every word of the page is the core\'s: change the page on the core and the screen follows', async () => {
+  it('a core edit changes the prose but the sheet supplies the keys', async () => {
     const core = new StubCore();
     const title = ((await core.handle({ cmd: 'guide_help', screen: 'MSG-INBOX' })).page as { title: string }).title;
-    await core.handle({ cmd: 'guide_page_put', text: 'PAGE MSG-INBOX\nTITLE Practice heading QX7\nSCREENS MSG-INBOX\nBEGIN_TEXT\nPractice body ZK4.\nEND\n' });
+    await core.handle({ cmd: 'guide_page_put', text: 'PAGE MSG-INBOX\nTITLE Practice heading QX7\nSCREENS MSG-INBOX\nBEGIN_TEXT\nPractice body ZK4.\nEND\nKEY Z stale key\n' });
     setup({ screen: 'MSG-INBOX' }, core);
     key('F1');
     await waitFor(() => expect(text()).toContain('Practice heading QX7'));
     expect(text()).toContain('Practice body ZK4.');
     expect(text()).not.toContain(title);
+    expect(text()).not.toContain('stale key');
+    expect(text()).toContain(keyWords('msg-inbox', 'read').help);
   });
   it('a screen with no page of its own: the core\'s MAIN page, and the screen says so', async () => {
     setup({ screen: 'guide', guideFor: 'UNKNOWN-SCREEN' });

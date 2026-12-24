@@ -1,0 +1,128 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { guideLines } from '../src/guide-page.mjs';
+import groups from '../src/guide-features.json' with { type: 'json' };
+
+// Also runnable in a checkout without frontend dependencies.
+const { test } = process.env.VITEST ? await import('vitest') : await import('node:test');
+const root = process.env.VITEST ? process.cwd() : fileURLToPath(new URL('../', import.meta.url));
+function files(dir) {
+  const path = join(root, dir);
+  return readdirSync(path, { withFileTypes: true }).filter(f => f.isFile()).map(f => f.name).sort()
+    .map(name => readFileSync(join(path, name), 'utf8'));
+}
+function load(dir, section) {
+  return Object.assign({}, ...files(dir).map(source => JSON.parse(source)[section]));
+}
+
+const additions = {
+  guide: { related: '1-9', 'ask-send': 'Enter', 'ask-leave': 'Escape', 'ask-choice': '1-9', step: 'Enter', training: 't' },
+  compose: { 'next-field': 'Tab' },
+  'msg-monthly': { 'read-field': 'Enter' },
+};
+
+test('only the eight off-bar references differ from the working sheets at 84f54fba', () => {
+  for (const [dir, digest] of Object.entries({
+    'sheets/new': 'f7042e75103ca9f3643f7e00eda5f8d611fd812f48aa6cf1880bddea5d9df156',
+    'lang/en/new': '057cbbfb34ed67581cc800a881045415c6f280fc2ccf8dfda21b4c1bdd820349',
+    'lang/ste/new': '5cc1912b89acf60e2ae2877c1b18d6e8a71de98aaa8005ed4db321c50d03e14d',
+  })) {
+    const hash = createHash('sha256');
+    for (const source of files(dir)) {
+      const data = JSON.parse(source);
+      for (const [table, actions] of Object.entries(additions)) {
+        if (!data.keys?.[table]) continue;
+        for (const [name, key] of Object.entries(actions)) {
+          const entry = data.keys[table][name];
+          assert.ok(entry.label && entry.help);
+          if (dir === 'sheets/new') {
+            assert.equal(entry.bar, false);
+            assert.equal(entry.key, key);
+          }
+          delete data.keys[table][name];
+        }
+      }
+      hash.update(JSON.stringify(data, null, 2) + '\n');
+    }
+    assert.equal(hash.digest('hex'), digest, dir);
+  }
+});
+
+// Read the language files independently of the app's row selector.
+function expectedSheet(lang) {
+  const keys = load('sheets/new', 'keys');
+  const text = load('lang/' + lang + '/new', 'text');
+  const words = load('lang/' + lang + '/new', 'keys');
+  for (const [table, entries] of Object.entries(words)) {
+    for (const [name, entry] of Object.entries(entries)) Object.assign(keys[table][name], entry);
+  }
+  return { keys, text };
+}
+
+// Check screen pages independently of guide-features.json. Most screens
+// bind a whole table named after the screen. Lists share only some actions.
+function screenBinds(screen, table, name) {
+  if (table === 'msg-list') return name === 'undo'
+    ? ['MSG-INBOX', 'MSG-PENDING', 'MSG-VIEW'].includes(screen)
+    : ['MSG-INBOX', 'MSG-OUTBOX', 'MSG-PENDING', 'MSG-SEARCH'].includes(screen);
+  if (screen === 'GUIDE') return table === 'guide' && !['step', 'training'].includes(name);
+  if (screen === 'MAIN' && table === 'bar-end') return true;
+  if (screen === 'HELP' && table === 'radio-HELP-frame') return true;
+  const special = { 'FIRST-RUN': 'setup', MONTHLY: 'msg-monthly', 'MSG-COMPOSE': 'compose' };
+  return table === (special[screen] ?? screen.toLowerCase()) || table === 'radio-' + screen;
+}
+
+const slots = { title: 'Sample step', n: 5, s: 600 };
+for (const lang of ['en', 'ste']) test('new:' + lang + ' every page has exactly its bound keys and words', async () => {
+  const { keys, text } = expectedSheet(lang);
+  let render = page => guideLines(page, { keys, text }, slots);
+  if (process.env.VITEST) {
+    const { applyScreenRow } = await import('../src/sheet');
+    const { pageOf } = await import('../src/screens/guide/Guide');
+    applyScreenRow('new:' + lang);
+    render = page => pageOf(page, slots.title).lines;
+  }
+  for (const source of files('src/core/core-guide' + (lang === 'ste' ? '/ste' : ''))) {
+    const id = source.match(/^PAGE (\S+)/m)[1];
+    const screen = /^KIND screen$/m.test(source) ? id.replace(/^GW-/, '') : null;
+    const screens = source.match(/^SCREENS (.+)/m)?.[1].split(/\s+/) ?? [];
+    const page = { id, screens, title: 'Heading', text: 'Body', example: 'Sample', see: ['MAIN'],
+      lines: ['TRAINING: warning', 'Keys:', 'stale'], keys: [{ key: 'stale' }] };
+    const lines = render(page);
+    assert.deepEqual(lines.slice(0, 7), ['TRAINING: warning', 'Heading', '=======', '', 'Body', '', 'Keys:'], id);
+    assert.deepEqual(lines.slice(-5), ['', 'Example:', 'Sample', '', 'See also: MAIN'], id);
+    const expected = [];
+    for (const [table, entries] of Object.entries(keys)) {
+      for (const [name, entry] of Object.entries(entries)) {
+        if (!entry.key) continue;
+        if (table === 'screens') {
+          if (id !== 'MAIN') continue;
+          expected.push([entry.key, text['screen-' + name], text['screen-' + name + '.help']]);
+        } else {
+          const bound = screen ? screenBinds(screen, table, name) : table === 'fkeys' ? id === 'FKEYS'
+            : groups.some(g => g.table === table && g.actions.includes(name) && g.pages.includes(id));
+          if (!bound) continue;
+          const help = entry.help?.replace('{n}', '5').replace('{s}', '600').replace('{title}', slots.title)
+            .replace('{help}', text[name === 'trim-off' ? 'radio.trim.help.off' : 'radio.trim.help.on']
+              .replace('{names}', text['settings-services-title']));
+          expected.push([entry.show || entry.key, entry.label, help]);
+        }
+      }
+    }
+    assert.ok(expected.length, id);
+    const width = Math.max(...expected.map(([key]) => key.length));
+    const rows = expected.map(([key, label, help]) => '  ' + key.padEnd(width + 2) + [label, help].filter(Boolean).join(' — '));
+    assert.deepEqual(lines.slice(7, -5).sort(), rows.sort(), id);
+  }
+});
+
+test('classic and generated pages keep the core layout', () => {
+  const page = { id: 'MAIN', lines: ['Original'] };
+  assert.deepEqual(guideLines(page, null, slots), page.lines);
+  for (const id of ['TYPE-SAMPLE', 'FORM-SETUP']) {
+    assert.deepEqual(guideLines({ ...page, id }, expectedSheet('en'), slots), page.lines);
+  }
+});
