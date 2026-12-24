@@ -3,6 +3,8 @@
 // page of its own: a screen the core has no page for gets found: false and the MAIN page, as the
 // core's guide_help does.
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { StubCore } from '../../core/stub';
 import { describe, expect, it } from 'vitest';
 import { CORE_PAGES, parsePage, StubGuide } from '../../core/stub-guide';
 
@@ -31,6 +33,36 @@ describe('the core\'s own guide pages (src/core/core-guide, a copy of the core\'
     const listed = (g.handle({ cmd: 'guide_list' }, ctx).pages as { id: string }[]).map((p) => p.id).filter((id) => !/^(FORM|TYPE)-/.test(id));
     expect(listed).toEqual(core);
   });
+  it('new:ste serves the STE screen text and lists every translated page', () => {
+    const station = new StubCore();
+    station.settings.op.op['screen-profile'] = 'new:ste';
+    const source = readFileSync('src/core/core-guide/ste/MAIN.page', 'utf8');
+    const body = source.split('BEGIN_TEXT\n')[1].split('\nEND')[0];
+    expect(station.handle({ cmd: 'guide_help', screen: 'MAIN' })).toMatchObject({
+      language: 'ste', fallback: false, stale: false, page: { text: body },
+    });
+    const list = station.handle({ cmd: 'guide_list' }).pages as { id: string; language: string }[];
+    expect(list.filter(p => p.language === 'ste').map(p => p.id)).toEqual(core);
+    expect(station.handle({ cmd: 'guide_start' })).toMatchObject({ language: 'ste' });
+    expect(station.handle({ cmd: 'guide_get', id: 'MAIN', language: 'en' })).toMatchObject({ language: 'en', fallback: false, stale: false });
+    expect(station.handle({ cmd: 'guide_get', id: 'MAIN', language: 'fr' })).toMatchObject({ ok: false });
+  });
+
+  it('marks missing translations and stale translations on edited English pages', () => {
+    const row = { ...ctx, screenProfile: 'new:ste' };
+    const request = { cmd: 'guide_help', screen: 'MAIN' };
+    const english = new StubGuide().handle(request, ctx).page;
+    expect(new StubGuide({}).handle(request, row)).toMatchObject({
+      language: 'en', fallback: true, stale: false, page: english,
+    });
+    const guide = new StubGuide();
+    const text = CORE_PAGES['./core-guide/MAIN.page'].replace(/^TITLE .+$/m, 'TITLE Changed');
+    expect(guide.handle({ cmd: 'guide_page_put', text }, row).result).toBe('replaced');
+    expect(guide.handle(request, row)).toMatchObject({
+      language: 'en', fallback: true, stale: true, page: { title: 'Changed' },
+    });
+  });
+
   it('resolves the stage 8 pages and their related links', () => {
     const g = new StubGuide();
     for (const screen of ['CHAT', 'CISA-FOG', 'CONFIRM', 'DUTY', 'FIRST-RUN', 'FKEYS', 'FORM-EDIT', 'FORMS',

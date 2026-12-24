@@ -31,6 +31,10 @@
         "help": "Show the rows that the core fills in and the standards do not set. Press it again to hide them.",
         "label": "More, filled in"
       },
+      "next-field": {
+        "help": "Go to the next field.",
+        "label": "Next field"
+      },
       "pasteCopied": {
         "help": "Paste the groups copied with y on a message (the app's own buffer) into the field.",
         "label": "Paste copied"

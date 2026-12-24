@@ -172,6 +172,12 @@
         "help": "Read the entered month. A blank month uses the current UTC month.",
         "key": "g",
         "label": "Read report"
+      },
+      "read-field": {
+        "bar": false,
+        "help": "Read the report from the month field.",
+        "key": "Enter",
+        "label": "Read report"
       }
     },
     "msg-outbox": {
@@ -197,7 +203,7 @@
         "label": "Find"
       },
       "hold": {
-        "help": "Keep a queued message from going until it is released (HOLD), at once. l releases it.",
+        "help": "Keep a queued message from going until it is released (HOLD), at once. {key:msg-outbox.release} releases it.",
         "key": "h",
         "label": "Hold"
       },

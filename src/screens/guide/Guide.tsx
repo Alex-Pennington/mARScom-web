@@ -1,6 +1,5 @@
-// GUIDE (W4): `?` or F1 on any screen. Every word of a page comes from the core (docs/api.md
-// Guide, docs/guide.md): gale-web draws the page's `lines`, laid out by the core, and holds no
-// guide text of its own (gale-term's rule as built). Topics, Left/Right:
+// GUIDE (W4): ? or F1 on any screen. The core supplies the page, and
+// the new layout draws its Keys block from the current row. Left/Right:
 //  - This screen: guide_help {screen} for the screen the guide was opened from, by its core id
 //    (screens.ts coreScreenId: first start is FORM-SETUP). A screen with no page of its own gets
 //    the core's MAIN page, found false, and the screen says so.
@@ -36,7 +35,10 @@ import { rememberedScreen } from '../../frame/screen-snapshot';
 import css from '../../frame/frame.module.css';
 import { askPagePut, askPageReset, madePage } from './acts';
 import { keyDef } from '../bbs/keydef';
-import { coreText, layoutOf, t, tt } from '../../sheet';
+import { guideLines } from '../../guide-page.mjs';
+import { AUDIO_STEP } from '../radio/audio';
+import { HOLD_DEFAULT_S } from '../radio/direct';
+import { coreText, layoutOf, profile, sheet, t, tt } from '../../sheet';
 
 export const guideNotServed = (): string => t('guide.not-served');
 
@@ -56,10 +58,12 @@ export interface Page {
   lines: string[];
 }
 
-export function pageOf(p: unknown): Page | null {
+export function pageOf(p: unknown, nextTitle = ''): Page | null {
   if (!p || typeof p !== 'object') return null;
   const o = p as Record<string, unknown>;
-  const lines = Array.isArray(o.lines) ? o.lines.map((l) => String(l).replace(/\r$/, '')) : String(o.text ?? '').split('\n');
+  const lines = guideLines(o, profile() === 'new' ? sheet() : null, {
+    title: nextTitle || t('guide-next.done'), n: AUDIO_STEP, s: HOLD_DEFAULT_S,
+  });
   return {
     id: String(o.id ?? ''), title: String(o.title ?? ''), kind: String(o.kind ?? ''), origin: String(o.origin ?? ''),
     see: Array.isArray(o.see) ? o.see.map(String) : [], lines,
@@ -248,19 +252,20 @@ export function Guide() {
   const top = opened.at(-1) ?? null;
   // What is shown: a page opened here, or the topic's own.
   let reply: CoreReply | null = null;
+  const nextTitle = start?.ok ? String(start.next_title ?? '') : '';
   let page: Page | null = null;
   if (top) {
     reply = top.reply;
-    page = reply?.ok && reply.found !== false ? pageOf(reply.page) : null;
+    page = reply?.ok && reply.found !== false ? pageOf(reply.page, nextTitle) : null;
   } else if (topic === 'screen') {
     reply = help;
-    page = help?.ok ? pageOf(help.page) : null;
+    page = help?.ok ? pageOf(help.page, nextTitle) : null;
   } else if (topic === 'type') {
     reply = help;
-    page = help?.ok ? pageOf(help.type) : null;
+    page = help?.ok ? pageOf(help.type, nextTitle) : null;
   } else if (topic === 'start') {
     reply = start;
-    page = start?.ok ? pageOf(start.page) : null;
+    page = start?.ok ? pageOf(start.page, nextTitle) : null;
   } else if (topic === 'contents') {
     reply = list;
   }
@@ -285,7 +290,6 @@ export function Guide() {
 
   // The next step (section 8: the guide tells the member what to do next).
   const nextScreen = start?.ok ? String(start.next_screen ?? '') : '';
-  const nextTitle = start?.ok ? String(start.next_title ?? '') : '';
   const goScreen = screenForCore(nextScreen);
   const goNext = () => {
     if (!start?.ok || !String(start.next ?? '')) return say(t('guide.all-done'));

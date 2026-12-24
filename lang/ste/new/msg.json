@@ -140,6 +140,10 @@
       "read": {
         "help": "Read the entered month. A blank month uses the current UTC month.",
         "label": "Read report"
+      },
+      "read-field": {
+        "help": "Read the report for the month in the field.",
+        "label": "Read report"
       }
     },
     "msg-outbox": {
@@ -160,7 +164,7 @@
         "label": "Find"
       },
       "hold": {
-        "help": "Hold a queued message at once (HOLD). It does not go until you release it. Press l to release it.",
+        "help": "Hold a queued message at once (HOLD). It does not go until you release it. Press {key:msg-outbox.release} to release it.",
         "label": "Hold"
       },
       "new": {
@@ -388,7 +392,7 @@
     "arrived-yes": "yes",
     "arrived.on": "on",
     "ask-cancel.done": "{id}: {state}",
-    "ask-cancel.line": "The core does not send {id} to {to}. Press R (requeue) to put it back in Messages to send (OUTBOX).",
+    "ask-cancel.line": "The core does not send {id} to {to}. Press {key:msg-outbox.sendAgain} (requeue) to put it back in Messages to send (OUTBOX).",
     "ask-cancel.not-cancelled": "not cancelled: {error}",
     "ask-cancel.question": "Cancel it?",
     "ask-cancel.refused": "not cancelled",
@@ -473,7 +477,7 @@
     "do-export.done": "{id} exported: {files}",
     "do-export.done-in": "{id} exported: {files} in {folder}",
     "do-export.failed": "not exported: {error}",
-    "do-hold.done": "{id}: {state}: l releases it (asks first)",
+    "do-hold.done": "{id}: {state}: {key:msg-outbox.release} releases it (asks first)",
     "do-hold.failed": "not held: {error}",
     "do-hold.refused": "not held: the core would refuse the release now ({why}), so you could not let the hold go",
     "do-hold.state": "held",
@@ -563,11 +567,11 @@
     "out-state-failed": "Failed",
     "out-state-held": "Held",
     "out-state-help-acked": "the link's frame ACK came back (the far operator's QSL receipt is the Station receipt (QSL) mark under Arrived?)",
-    "out-state-help-cancelled": "will not go: A sends it again",
+    "out-state-help-cancelled": "will not go: {key:msg-outbox.sendAgain} sends it again",
     "out-state-help-delivered": "5066 ARQ confirmed delivery",
     "out-state-help-expired": "waited past its time and did not go",
-    "out-state-help-failed": "did not go: A sends it again",
-    "out-state-help-held": "kept back: r releases it, A sends it again",
+    "out-state-help-failed": "did not go: {key:msg-outbox.sendAgain} sends it again",
+    "out-state-help-held": "kept back: {key:msg-outbox.release} releases it, {key:msg-outbox.sendAgain} sends it again",
     "out-state-help-queued": "it waits for its turn to go",
     "out-state-help-sending": "on the air now",
     "out-state-help-sent": "sent from this station. The core does not confirm delivery",
@@ -580,7 +584,7 @@
     "out-state-written": "Wait for the key",
     "outbox-counts": "Queued {waiting}{written}   Held {held}   Failed {failed}{unacked}{receipted}",
     "outbox-counts.receipted": "   Receipted {n}",
-    "outbox-counts.unacked": "   No frame ACK {n} (A sends them again)",
+    "outbox-counts.unacked": "   No frame ACK {n} ({key:msg-outbox.sendAgain} sends them again)",
     "outbox-counts.written": " ({n} wait for the key)",
     "outbox-emcon": "Radio silence is on (EMCON): nothing goes until it is off.",
     "outbox-empty": "the core sent nothing and has nothing in the queue",

@@ -233,7 +233,7 @@
         "show": "Esc"
       },
       "hold": {
-        "help": "Stay on the window shown for {s} s (at once; r releases it). Nothing is transmitted.",
+        "help": "Stay on the window shown for {s} s (at once; {key:radio-RADIO.release} releases it). Nothing is transmitted.",
         "key": "h",
         "label": "Hold"
       },

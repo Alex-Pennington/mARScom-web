@@ -98,6 +98,11 @@ describe('the core contract', () => {
     ask({ cmd: 'net_callup', net, who: 'missing', channel: 'ABC', service: 'mars' });
     ask({ cmd: 'net_checkout', net, station: 'STA-C' });
     ask({ cmd: 'net_close', net });
+    // The guide replies, with their language members (v1/guide.md).
+    ask({ cmd: 'guide_get', id: 'MAIN' });
+    ask({ cmd: 'guide_help', screen: 'MAIN', language: 'ste' });
+    ask({ cmd: 'guide_start' });
+    ask({ cmd: 'guide_list', language: 'ste' });
     expect(breaks).toEqual([]);
     expect(DECLARED_REPLIES.filter((c) => !seen.has(c))).toEqual([]);
   });

@@ -26,6 +26,9 @@ interface Page {
  */
 export const CORE_PAGES: Record<string, string> = import.meta.glob('./core-guide/*.page', { query: '?raw', import: 'default', eager: true });
 
+const STE_PAGES: Record<string, string> = import.meta.glob('./core-guide/ste/*.page', { query: '?raw', import: 'default', eager: true });
+const EN_HASHES: Record<string, string> = import.meta.glob('./core-guide/*.page', { query: '?guideHash', import: 'default', eager: true });
+
 /** Forms and message types the stub makes pages from (FORM-<id>, TYPE-<id>). */
 const FORMS: [string, string][] = [['SETUP', 'Practice station form'], ['CARD_SAVE', 'Practice card form'], ['KEYMASTER', 'Practice keymaster form'],
   ['BUNDLE_LOAD', 'Practice bundle form'], ['SCHEDULE', 'Practice schedule form'], ['KEY_OPEN', 'Practice key tape form'],
@@ -95,6 +98,7 @@ function write(p: Page, origin: string, training: boolean): Record<string, unkno
 }
 
 export interface GuideCtx {
+  screenProfile?: string;
   training: boolean;
   /** The station has its call and keys. */
   callSet: boolean;
@@ -109,6 +113,23 @@ export class StubGuide {
   private asked = 0;
   /** The conversations the practice runner has started (help_ask `thread`). */
   private threads = new Set<string>();
+
+  constructor(private readonly translations = STE_PAGES) {}
+
+  // Match Library::select_ste. Edits are English and invalidate the bundled translation.
+  private localize(p: Page, ste: boolean) {
+    if (!ste) return { p, flags: { language: 'en', fallback: false, stale: false } };
+    const fallback = (stale: boolean) => ({ p, flags: { language: 'en', fallback: true, stale } });
+    const source = this.translations[`./core-guide/ste/${p.id}.page`];
+    if (!source || !p.written) return fallback(false);
+    const path = `./core-guide/${p.id}.page`;
+    if (p.written !== CORE_PAGES[path] || !source.startsWith(`; EN_SHA256 ${EN_HASHES[path]}\n`)) return fallback(true);
+    const translated = parsePage(source);
+    if ('error' in translated || translated.id !== p.id || translated.kind !== p.kind ||
+        translated.screens.join(' ') !== p.screens.join(' ') || translated.see.join(' ') !== p.see.join(' ') ||
+        Boolean(translated.example) !== Boolean(p.example)) return fallback(false);
+    return { p: translated, flags: { language: 'ste', fallback: false, stale: false } };
+  }
 
   private builtIn(): Map<string, Page> {
     const m = new Map<string, Page>();
@@ -159,16 +180,32 @@ export class StubGuide {
   handle(req: CoreRequest, c: GuideCtx): CoreReply {
     const s = (k: string) => (req[k] === undefined ? '' : String(req[k]));
     const t = c.training;
+    // v1/guide.md: the request's language, else the row's; guide_page_* stay English.
+    const wanted = req.language;
+    if (wanted !== undefined && wanted !== 'en' && wanted !== 'ste' && /^guide_(list|get|help|start)$/.test(String(req.cmd))) {
+      return { ok: false, error: 'language must be en or ste' };
+    }
+    const ste = wanted === undefined ? c.screenProfile === 'new:ste' : wanted === 'ste';
+    // The three members are the reply's own and describe `page`.
+    const served = (page: Page, origin: string) => {
+      const { p, flags } = this.localize(page, ste);
+      return { ...flags, page: write(p, origin, t) };
+    };
     switch (req.cmd) {
-      case 'guide_list':
+      case 'guide_list': {
+        const entry = (page: Page, origin: string) => {
+          const { p, flags } = this.localize(page, ste);
+          return { ...flags, id: p.id, title: p.title, kind: p.kind, origin, screens: p.screens };
+        };
         return {
           ok: true, training: t,
           pages: [
-            ...this.entries().map((e) => ({ id: e.p.id, title: e.p.title, kind: e.p.kind, origin: e.origin, screens: e.p.screens })),
-            ...FORMS.map(([id, title]) => ({ id: `FORM-${id}`, title, kind: 'form', origin: 'built in', screens: [`FORM-${id}`] })),
-            ...TYPES.map(([id, title]) => ({ id: `TYPE-${id}`, title, kind: 'type', origin: 'built in', screens: [] })),
+            ...this.entries().map((e) => entry(e.p, e.origin)),
+            ...FORMS.map(([id, title]) => entry(made('form', id, title), 'built in')),
+            ...TYPES.map(([id, title]) => entry(made('type', id, title), 'built in')),
           ],
         };
+      }
       case 'guide_get':
       case 'guide_help': {
         const asked = (req.cmd === 'guide_get' ? s('id') : s('screen')).toUpperCase();
@@ -180,12 +217,12 @@ export class StubGuide {
         }
         if (!e) {
           const main = this.find('MAIN')!;
-          return { ok: true, found: false, asked, training: t, page: write(main.p, 'built in', t) };
+          return { ok: true, found: false, asked, training: t, ...served(main.p, 'built in') };
         }
-        const out: CoreReply = { ok: true, found: true, asked, training: t, page: write(e.p, e.origin, t) };
+        const out: CoreReply = { ok: true, found: true, asked, training: t, ...served(e.p, e.origin) };
         if (req.cmd === 'guide_help' && s('type')) {
           const ty = this.find(`TYPE-${s('type')}`);
-          if (ty) out.type = write(ty.p, 'built in', t);
+          if (ty) out.type = write(this.localize(ty.p, ste).p, 'built in', t);
         }
         return out;
       }
@@ -196,7 +233,7 @@ export class StubGuide {
         return {
           ok: true, training: t, done: steps.filter((x) => x.done).length, of: steps.length, steps,
           ...(next ? { next: next.id, next_title: next.title, next_screen: next.screen } : { next: '', next_title: 'Every step is done' }),
-          page: write(start.p, start.origin, t),
+          ...served(start.p, start.origin),
         };
       }
       case 'guide_page_get': {

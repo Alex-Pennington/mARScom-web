@@ -32,7 +32,7 @@ CODE = "zz"
 PROFILES = ("new",)  # the profiles zz words; any other is English throughout
 GAP = 23
 ACCENT = str.maketrans("aeiouyAEIOUY", "áéíóúýÁÉÍÓÚÝ")
-SLOT = re.compile(r"\{\w+\}")
+SLOT = re.compile(r"\{[\w:.-]+\}")
 # Entries on BBS screens, which the task walk does not read, kept in the walks' own words by being left alone elsewhere.
 REORDER = ("bbs-acts.alias-stands", "bbs-acts.lost")
 # Formats that switch how the screen draws a value (the profile's choice), not words: a language leaves them to the profile.
@@ -41,7 +41,7 @@ SWITCHES = ("radio-heard-form",)
 
 def zz(words, reorder=False):
     """English words in the test language: the vowels accented outside the {slots}, two slots in the other order."""
-    parts = re.split(r"(\{\w+\})", words)
+    parts = re.split(r"(\{[\w:.-]+\})", words)
     slots = [p for p in parts if SLOT.fullmatch(p)]
     if reorder and len(set(slots)) == 2 and len(slots) == 2:
         slots.reverse()

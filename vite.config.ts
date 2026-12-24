@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 // React's production build names its error decoder by an outside URL. Nothing fetches
@@ -90,8 +91,22 @@ function stubAir(): Plugin {
   };
 }
 
+// Hash the original bytes for the synchronous dev stub, including on insecure HTTP origins.
+function guideHashes(): Plugin {
+  return {
+    name: 'gale-guide-hashes',
+    enforce: 'pre',
+    load(id) {
+      const [file, query] = id.split('?');
+      if (!file.endsWith('.page') || !new URLSearchParams(query).has('guideHash')) return;
+      const digest = createHash('sha256').update(readFileSync(file)).digest('hex');
+      return `export default "${digest}"`;
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), noOutsideUrls(), kioskBuild(), stubAir()],
+  plugins: [guideHashes(), react(), noOutsideUrls(), kioskBuild(), stubAir()],
   base: './',
   build: { outDir: 'dist', sourcemap: false, assetsInlineLimit: 0 },
   server: { host: '127.0.0.1', port: 5173, strictPort: true },

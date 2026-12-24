@@ -36,6 +36,12 @@
         "label": "More, filled in",
         "show": "Alt+M"
       },
+      "next-field": {
+        "bar": false,
+        "help": "Move to the next field.",
+        "key": "Tab",
+        "label": "Next field"
+      },
       "pasteCopied": {
         "help": "Paste the groups copied with y on a message (the app's own buffer) into the field.",
         "key": "Ctrl+V",

@@ -1,7 +1,7 @@
+/// <reference types="vite/client" />
 // The task record of the screen walk (walk.spec.ts). The MARSCOMAP review brief asks the existing screen
 // walk to walk each operator task and record the steps taken: the keys pressed, the screens visited and what
-// was read on screen to confirm. A TaskWalk drives one page by trusted keyboard keys (page.keyboard.press,
-// as walk.spec.ts does) and writes down each key, the screen and layer the frame shows once the key has
+// was read on screen to confirm. A TaskWalk drives a StationUI by trusted keyboard keys and writes down each key, the screen and layer the frame shows once the key has
 // acted, and each text read to confirm it. Text the member types (a call, a subject, a value) is recorded
 // as typed and is not a keystroke, as in the section 8 count.
 //
@@ -11,7 +11,10 @@
 //
 // Determinism: the stub's clock is the wall clock, so every time, date and age read off a screen is
 // normalised (normalise) before it goes in the record. Two runs on the same tree write the same files.
-import { expect, type Page } from '@playwright/test';
+import { expect } from '@playwright/test';
+import type { StationUI } from '../e2e-roundtrip/station';
+import { ARM_MS } from '../src/confirm/protected';
+import { key as lookupKey, words } from './sheet';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,6 +40,11 @@ export function ordered(cs: Cite[]): Cite[] {
 export interface Read { where: string; expected: string; shown: string }
 
 export interface Step {
+  id: string;
+  table?: string;
+  action?: string;
+  label?: string;
+  show?: string;
   n: number;
   /** A counted keystroke, as the frame names it ('F8', 'y', 'Control+Enter'). */
   key?: string;
@@ -117,6 +125,16 @@ export const STD = {
   acp167Emcon: { doc: 'ACP 167(I)', section: 'Emission Control (EMCON)', page: '2-65 (PDF 102)', why: 'the selective and controlled use of electromagnetic emissions' },
 } satisfies Record<string, Cite>;
 
+export const LESSONS: Record<string, string> = {
+  ...TASKS,
+  start: 'first start and the first message',
+  practice: 'turn practice traffic on and off',
+  ask: 'ask for help and follow the answer',
+};
+
+type Options = Pick<Step, 'id' | 'note' | 'standards'>;
+const selector = (id: string) => `[data-testid="${id}"]`;
+
 const records = new Map<string, TaskRecord>();
 /** The walk of the test now running (null between tests) and the tasks whose test failed. */
 let current: TaskWalk | null = null;
@@ -135,14 +153,33 @@ export class TaskWalk {
   readonly rec: TaskRecord;
   private open: Step | null = null;
 
-  constructor(private page: Page, id: string, start: string) {
-    this.rec = { id, task: TASKS[id], start, status: 'completed', keys: 0, keyList: [], typed: 0, screens: [], steps: [], notes: [], notDeterminable: [] };
+  constructor(private ui: StationUI, id: string, start = '', private onStep?: (step: Step) => void) {
+    this.rec = { id, task: LESSONS[id], start, status: 'completed', keys: 0, keyList: [], typed: 0, screens: [], steps: [], notes: [], notDeterminable: [] };
     records.set(id, this.rec);
     current = this;
   }
 
+  async waitFor(expression: string, timeout = 10000): Promise<void> {
+    await expect.poll(() => this.ui.evaluate<boolean>(`Boolean(${expression})`), { message: expression, timeout }).toBe(true);
+  }
+
+  text(id: string): Promise<string> {
+    return this.ui.evaluate(`document.querySelector('${selector(id)}').innerText`);
+  }
+
+  async entry(id: string, tag: string): Promise<void> {
+    await this.waitFor(`document.querySelector('${selector(id)}[data-text-id="${tag}"]')`);
+  }
+
+  async focus(id: string): Promise<void> {
+    await this.waitFor(`document.activeElement?.matches('${selector(id)}')`);
+  }
+
   private async frame(): Promise<{ screen: string; layer: string }> {
-    return { screen: (await this.page.getByTestId('screen-id').innerText()).trim(), layer: (await this.page.getByTestId('layer').innerText()).trim() };
+    return this.ui.evaluate(`({
+      screen: document.querySelector('[data-testid="screen-id"]').innerText.trim(),
+      layer: document.querySelector('[data-testid="layer"]').innerText.trim()
+    })`);
   }
 
   /** Close the open step: the screen and layer it left the member on. */
@@ -152,10 +189,12 @@ export class TaskWalk {
     this.open.screen = f.screen;
     this.open.layer = f.layer;
     if (this.rec.screens.at(-1) !== f.screen) this.rec.screens.push(f.screen);
+    this.onStep?.(this.open);
     this.open = null;
   }
 
-  private async step(s: Partial<Step>): Promise<Step> {
+  private async step(s: Options & Partial<Step>): Promise<Step> {
+    if (this.rec.steps.some(step => step.id === s.id)) throw new Error(`Duplicate step ${s.id}`);
     await this.close();
     const st: Step = { n: this.rec.steps.length + 1, screen: '', layer: '', read: [], ...s };
     this.rec.steps.push(st);
@@ -165,63 +204,69 @@ export class TaskWalk {
 
   /** Where the walk starts: the screen as opened, before any key. */
   async begin(note = 'power-on: the start screen'): Promise<void> {
-    await this.step({ note });
+    await this.step({ id: 'start', note });
   }
 
-  /** One counted keystroke. */
-  async press(key: string, o: { note?: string; standards?: Cite[] } = {}): Promise<void> {
+  async act(table: string, action: string, o: Options): Promise<void> {
+    const binding = lookupKey(table, action);
+    const { key, show } = binding;
+    const label = table === 'screens' ? words(`screen-${action}`) : binding.label;
+    await this.send(key, { ...o, table, action, label, show: show ?? key });
+  }
+
+  async press(key: string, o: Options): Promise<void> {
+    await this.send(key, o);
+  }
+
+  private async send(key: string, o: Options & Partial<Step>): Promise<void> {
     await this.step({ key, ...o });
     this.rec.keys += 1;
     this.rec.keyList.push(key);
-    await this.page.keyboard.press(key);
+    await this.ui.key(key);
   }
 
-  /** Text typed into the focused field: recorded, not counted. */
-  async type(text: string, o: { note?: string; standards?: Cite[] } = {}): Promise<void> {
-    await this.step({ typed: text, ...o });
+  async type(text: string, { masked, ...o }: Options & { masked?: boolean }): Promise<void> {
+    await this.step({ typed: masked ? '[masked]' : text, ...o });
     this.rec.typed += 1;
-    await this.page.keyboard.type(text);
+    await this.ui.type(text);
   }
 
-  /**
-   * Read a text on screen to confirm the step: asserted (the walk fails if it is not there), then
-   * recorded as the normalised line of the element that holds it.
-   */
-  async read(testid: string, expected: string | RegExp, o: { standards?: Cite[]; note?: string } = {}): Promise<string> {
-    const loc = this.page.getByTestId(testid);
-    await expect(loc).toContainText(expected, { timeout: 10_000 });
-    const all = await loc.innerText();
-    const re = typeof expected === 'string' ? null : expected;
-    const line = all.split('\n').find((l) => (re ? re.test(l) : l.includes(expected as string))) ?? all.split('\n')[0];
-    const shown = normalise(line);
-    const st = this.open ?? (await this.step({}));
-    st.read.push({ where: testid, expected: String(expected), shown });
+  async confirm(id: string): Promise<void> {
+    await this.focus('confirm');
+    await new Promise(resolve => setTimeout(resolve, ARM_MS + 100)); // allow the confirmation to arm
+    await this.act('confirm', 'yes', { id });
+  }
+
+  /** Match textContent (including joined cells), record the visible line or whole row. */
+  async read(testid: string, expected: string | RegExp, { row, ...o }: Omit<Options, 'id'> & { row?: boolean | 'selected' } = {}): Promise<void> {
+    const selected = row === 'selected' ? '[aria-selected="true"]' : '';
+    const query = row ? `[data-testid^="${testid}-row-"]${selected}` : selector(testid);
+    const matches = (s: string) => typeof expected === 'string'
+      ? s.replace(/\s+/g, ' ').includes(expected.replace(/\s+/g, ' ').trim()) : expected.test(s);
+    let visible = '';
+    await expect.poll(async () => {
+      const items = await this.ui.evaluate<string[][]>(`Array.from(document.querySelectorAll(${JSON.stringify(query)}),
+        el => [el.textContent, el.innerText])`);
+      const item = items.find(([text]) => matches(text));
+      if (item) visible = item[1];
+      return !!item;
+    }, { message: `${testid}: ${expected}`, timeout: 10000 }).toBe(true);
+    const lines = visible.split('\n');
+    const shown = normalise(row ? lines.join(' ') : lines.find(matches) ?? lines[0]);
+    const st = this.open;
+    if (!st) throw new Error('Read outside a step');
+    st.read.push({ where: row ? `${testid}-row` : testid, expected: String(expected), shown });
     if (o.standards) st.standards = ordered([...(st.standards ?? []), ...o.standards]);
     if (o.note) st.note = st.note ? `${st.note}; ${o.note}` : o.note;
-    return all;
   }
 
-  /** Read the text of a list row found by its text (a row testid prefix), as read() does. */
-  async readRow(prefix: string, has: string, expected: string | RegExp, o: { standards?: Cite[]; note?: string } = {}): Promise<void> {
-    const row = this.page.locator(`[data-testid^="${prefix}-row-"]`, { hasText: has }).first();
-    await expect(row).toContainText(expected, { timeout: 10_000 });
-    const st = this.open ?? (await this.step({}));
-    st.read.push({ where: `${prefix}-row (${has})`, expected: String(expected), shown: normalise((await row.innerText()).replace(/\n/g, ' ')) });
-    if (o.standards) st.standards = ordered([...(st.standards ?? []), ...o.standards]);
-    if (o.note) st.note = st.note ? `${st.note}; ${o.note}` : o.note;
-  }
-
-  /**
-   * Move the list's selection down, one counted ArrowDown at a time, until the selected row of the list
-   * (rows `<prefix>-row-N`) holds `has`. Refuses after `max` keys, so a list that never gets there fails.
-   */
   async seekRow(prefix: string, has: string, max = 40): Promise<void> {
-    const sel = this.page.locator(`[data-testid^="${prefix}-row-"][aria-selected="true"]`);
-    for (let i = 0; i < max; i++) {
-      if ((await sel.count()) && (await sel.first().innerText()).includes(has)) return;
-      await this.press('ArrowDown');
+    const query = `[data-testid^="${prefix}-row-"][aria-selected="true"]`;
+    for (let i = 0; i <= max; i++) {
+      if (await this.ui.evaluate(`document.querySelector('${query}')?.innerText.includes(${JSON.stringify(has)})`)) return;
+      if (i < max) await this.act('msg-list', 'down', { id: i ? `select-setting-${i + 1}` : 'select-setting' });
     }
-    await expect(sel.first()).toContainText(has);
+    throw new Error(`Could not select ${has}`);
   }
 
   note(text: string): void {
@@ -305,28 +350,32 @@ function md(list: TaskRecord[]): string {
 export function writeRecord(profile: string, lang: string | null = null): string {
   const list = Object.keys(TASKS).map((id) => records.get(id)).filter((r): r is TaskRecord => !!r);
   const json = `${JSON.stringify({ generatedBy: 'apps/gale-web/e2e/walk.spec.ts', tasks: list }, null, 2)}\n`;
-  // A record in a test language is never the checked-in one: it goes under test-results.
-  const partial = list.length !== Object.keys(TASKS).length || failed.size > 0 || lang !== null;
+  // The new rows in English and STE also walk the three lesson-only tasks (start, practice, ask).
+  const lessons = profile === 'new' && (lang === null || lang === 'ste');
+  const complete = Object.keys(lessons ? LESSONS : TASKS).every(id => records.has(id)) && !failed.size;
+  const walks = [...records.values()];
   records.clear();
   failed.clear();
-  if (partial) {
+  if (!complete || (!lessons && lang !== null)) {
     const p = join('test-results', `walk-tasks.${profile}${lang ? `.${lang}` : ''}.partial.json`);
     mkdirSync(dirname(p), { recursive: true });
-    writeFileSync(p, json);
+    writeFileSync(p, JSON.stringify({ tasks: walks }, null, 2));
+    if (CHECK && !complete) throw new Error(`Incomplete walk: ${p}`);
     return p;
   }
-  const dir = CHECK ? CHECK_DIR : OUT_DIR;
-  const files = [
-    [`walk-tasks.${profile}.json`, json],
-    [`walk-tasks.${profile}.md`, `${md(list)}\n`],
-  ] as const;
-  mkdirSync(dir, { recursive: true });
-  for (const [name, text] of files) writeFileSync(join(dir, name), text);
-  if (CHECK) {
-    const differ = files.filter(([name, text]) => !existsSync(join(RECORD_DIR, name)) || readFileSync(join(RECORD_DIR, name), 'utf8') !== text).map(([name]) => name);
-    if (differ.length) {
-      throw new Error(`the walk record differs from docs/ui-review: ${differ.join(', ')} (this run's: ${CHECK_DIR}); read the diff, then run the walk without GALE_TASK_WALK_CHECK and commit it`);
-    }
+
+  const differ: string[] = [];
+  function emit(base: string, name: string, text: string) {
+    const path = join(base, name);
+    const out = CHECK ? CHECK_DIR : process.env.GALE_TASK_WALK_OUT || base;
+    mkdirSync(out, { recursive: true });
+    writeFileSync(join(out, name), text);
+    if (CHECK && (!existsSync(path) || readFileSync(path, 'utf8') !== text)) differ.push(name);
   }
-  return dir;
+  if (!lang) {
+    emit(RECORD_DIR, `walk-tasks.${profile}.json`, json);
+    emit(RECORD_DIR, `walk-tasks.${profile}.md`, `${md(list)}\n`);
+  }
+  if (differ.length) throw new Error(`Walk records differ: ${differ.join(', ')} (this run: ${CHECK_DIR}). Regenerate without GALE_TASK_WALK_CHECK and review.`);
+  return CHECK ? CHECK_DIR : OUT_DIR;
 }
