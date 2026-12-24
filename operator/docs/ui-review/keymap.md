@@ -89,11 +89,11 @@ Predecessor context only (Message Machine Operator Instruction Manual, GRSS 2020
 | MSG-INBOX | station | r | Reports (REPORTS) | Reply | no | apps/gale-web/src/screens/msg/Inbox.tsx:109 |
 | MSG-INBOX | station | u | Pass traffic on (ROUTING) | Undo | yes | apps/gale-web/src/screens/msg/Inbox.tsx:108 |
 | MSG-INBOX | station | x | Settings (SETTINGS) | Done (PROCESSED) | yes | apps/gale-web/src/screens/msg/Inbox.tsx:106 |
-| MSG-OUTBOX | station | e | Parts asked for again (RESENDS) | Export | yes | apps/gale-web/src/screens/msg/Outbox.tsx:133 |
-| MSG-OUTBOX | station | h | Station health (HEALTH) | Hold | yes | apps/gale-web/src/screens/msg/Outbox.tsx:129 |
-| MSG-OUTBOX | station | l | Antenna tuner (TUNER) | Release | yes | apps/gale-web/src/screens/msg/Outbox.tsx:130 |
-| MSG-OUTBOX | station+operate | n | Details (DETAILS) | New | no | apps/gale-web/src/screens/msg/Outbox.tsx:134 |
-| MSG-OUTBOX | station | x | Settings (SETTINGS) | Cancel | yes | apps/gale-web/src/screens/msg/Outbox.tsx:131 |
+| MSG-OUTBOX | station | e | Parts asked for again (RESENDS) | Export | yes | apps/gale-web/src/screens/msg/Outbox.tsx:134 |
+| MSG-OUTBOX | station | h | Station health (HEALTH) | Hold | yes | apps/gale-web/src/screens/msg/Outbox.tsx:130 |
+| MSG-OUTBOX | station | l | Antenna tuner (TUNER) | Release | yes | apps/gale-web/src/screens/msg/Outbox.tsx:131 |
+| MSG-OUTBOX | station+operate | n | Details (DETAILS) | New | no | apps/gale-web/src/screens/msg/Outbox.tsx:135 |
+| MSG-OUTBOX | station | x | Settings (SETTINGS) | Cancel | yes | apps/gale-web/src/screens/msg/Outbox.tsx:132 |
 | MSG-PENDING | station | d | The scanner (RADIO) | Discard | yes | apps/gale-web/src/screens/msg/Pending.tsx:98 |
 | MSG-PENDING | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/msg/Pending.tsx:103 |
 | MSG-PENDING | station | u | Pass traffic on (ROUTING) | Undo | yes | apps/gale-web/src/screens/msg/Pending.tsx:102 |
@@ -120,26 +120,26 @@ Predecessor context only (Message Machine Operator Instruction Manual, GRSS 2020
 | RADIO | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/radio/Radio.tsx:169 |
 | RADIO | station | h | Station health (HEALTH) | Hold | yes | apps/gale-web/src/screens/radio/Radio.tsx:163 |
 | RADIO | station | r | Reports (REPORTS) | Release | yes | apps/gale-web/src/screens/radio/Radio.tsx:165 |
-| RESENDS | station | d | The scanner (RADIO) | Drop | yes | apps/gale-web/src/screens/resends/Resends.tsx:150 |
-| RESENDS | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/resends/Resends.tsx:166 |
-| RESENDS | station | s | Find a message (SEARCH) | Send | yes | apps/gale-web/src/screens/resends/Resends.tsx:137 |
-| RESENDS | station | w | Stations heard (HEARD) | When: now \| When: net slot | no | apps/gale-web/src/screens/resends/Resends.tsx:158 |
+| RESENDS | station | d | The scanner (RADIO) | Drop | yes | apps/gale-web/src/screens/resends/Resends.tsx:153 |
+| RESENDS | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/resends/Resends.tsx:169 |
+| RESENDS | station | s | Find a message (SEARCH) | Send | yes | apps/gale-web/src/screens/resends/Resends.tsx:140 |
+| RESENDS | station | w | Stations heard (HEARD) | When: now \| When: net slot | no | apps/gale-web/src/screens/resends/Resends.tsx:161 |
 | RX-LOG | station | c | New message (COMPOSE) | Clear filters | no | apps/gale-web/src/screens/rxlog/RxLog.tsx:221 |
 | RX-LOG | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/rxlog/RxLog.tsx:222 |
 | RX-LOG | station | r | Reports (REPORTS) | Result | no | apps/gale-web/src/screens/rxlog/RxLog.tsx:220 |
 | RX-LOG | station | s | Find a message (SEARCH) | Stream | no | apps/gale-web/src/screens/rxlog/RxLog.tsx:219 |
 | SCHEDULE | station | a | What happened (ACTIVITY) | Add | yes | apps/gale-web/src/screens/settings/Schedule.tsx:144 |
 | SCHEDULE | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/settings/Schedule.tsx:147 |
-| SETTINGS | station | a | What happened (ACTIVITY) | ALE answers OFF \| ALE answers ON | yes | apps/gale-web/src/screens/parity/Settings.tsx:293 |
-| SETTINGS | station | b | Answer by itself (MACHINE MODE) | Book | no | apps/gale-web/src/screens/parity/Settings.tsx:301 |
-| SETTINGS | station | c | New message (COMPOSE) | Channels | no | apps/gale-web/src/screens/parity/Settings.tsx:300 |
-| SETTINGS | station | e | Parts asked for again (RESENDS) | Radio silence OFF \| Radio silence ON | yes | apps/gale-web/src/screens/parity/Settings.tsx:296 |
-| SETTINGS | station | f | Forms (FORMS) | ALE follow-on replies OFF \| ALE follow-on replies ON | yes | apps/gale-web/src/screens/parity/Settings.tsx:294 |
-| SETTINGS | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/parity/Settings.tsx:303 |
-| SETTINGS | station | n | Details (DETAILS) | Schedule | no | apps/gale-web/src/screens/parity/Settings.tsx:299 |
-| SETTINGS | station | p | Needs action (PENDING) | Steps | no | apps/gale-web/src/screens/parity/Settings.tsx:302 |
-| SETTINGS | station | r | Reports (REPORTS) | Reset | yes | apps/gale-web/src/screens/parity/Settings.tsx:290 |
-| SETTINGS | station | s | Find a message (SEARCH) | Services | yes | apps/gale-web/src/screens/parity/Settings.tsx:292 |
+| SETTINGS | station | a | What happened (ACTIVITY) | ALE answers OFF \| ALE answers ON | yes | apps/gale-web/src/screens/parity/Settings.tsx:296 |
+| SETTINGS | station | b | Answer by itself (MACHINE MODE) | Book | no | apps/gale-web/src/screens/parity/Settings.tsx:304 |
+| SETTINGS | station | c | New message (COMPOSE) | Channels | no | apps/gale-web/src/screens/parity/Settings.tsx:303 |
+| SETTINGS | station | e | Parts asked for again (RESENDS) | Radio silence OFF \| Radio silence ON | yes | apps/gale-web/src/screens/parity/Settings.tsx:299 |
+| SETTINGS | station | f | Forms (FORMS) | ALE follow-on replies OFF \| ALE follow-on replies ON | yes | apps/gale-web/src/screens/parity/Settings.tsx:297 |
+| SETTINGS | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/parity/Settings.tsx:306 |
+| SETTINGS | station | n | Details (DETAILS) | Schedule | no | apps/gale-web/src/screens/parity/Settings.tsx:302 |
+| SETTINGS | station | p | Needs action (PENDING) | Steps | no | apps/gale-web/src/screens/parity/Settings.tsx:305 |
+| SETTINGS | station | r | Reports (REPORTS) | Reset | yes | apps/gale-web/src/screens/parity/Settings.tsx:293 |
+| SETTINGS | station | s | Find a message (SEARCH) | Services | yes | apps/gale-web/src/screens/parity/Settings.tsx:295 |
 | STATION | station | a | What happened (ACTIVITY) | Service call | yes | apps/gale-web/src/screens/Station.tsx:139 |
 | STATION | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/Station.tsx:140 |
 | STEPS | station | c | New message (COMPOSE) | Clear dummy load | yes | apps/gale-web/src/screens/steps/Steps.tsx:195 |
@@ -303,8 +303,8 @@ Rule: pass: a conventional key name (Enter, Esc, Delete, Tab, arrows, Page keys,
 | MSG-INBOX | x | Done (PROCESSED) | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/msg/Inbox.tsx:106 |
 | MSG-INBOX | P | Show done | none | no word of the label starts with or holds 'P' | apps/gale-web/src/screens/msg/Inbox.tsx:114 |
 | MONTHLY | g | Read report | none | no word of the label starts with or holds 'g' | apps/gale-web/src/screens/msg/MonthlyReport.tsx:44 |
-| MSG-OUTBOX | x | Cancel | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/msg/Outbox.tsx:131 |
-| MSG-OUTBOX | R | Send again | none | no word of the label starts with or holds 'R' | apps/gale-web/src/screens/msg/Outbox.tsx:132 |
+| MSG-OUTBOX | x | Cancel | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/msg/Outbox.tsx:132 |
+| MSG-OUTBOX | R | Send again | none | no word of the label starts with or holds 'R' | apps/gale-web/src/screens/msg/Outbox.tsx:133 |
 | MSG-PENDING | x | Done | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/msg/Pending.tsx:95 |
 | MSG-VIEW | k | Got it (QSL) | none | no word of the label starts with or holds 'k' | apps/gale-web/src/screens/msg/View.tsx:290 |
 | MSG-VIEW | x | Done | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/msg/View.tsx:293 |
@@ -313,7 +313,7 @@ Rule: pass: a conventional key name (Enter, Esc, Delete, Tab, arrows, Page keys,
 | NET | x | Close net | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/net/Net.tsx:215 |
 | DETAILS | k | Calls | none | no word of the label starts with or holds 'k' | apps/gale-web/src/screens/parity/Details.tsx:41 |
 | DETAILS | w | Stations | none | no word of the label starts with or holds 'w' | apps/gale-web/src/screens/parity/Details.tsx:42 |
-| SETTINGS | n | Schedule | none | no word of the label starts with or holds 'n' | apps/gale-web/src/screens/parity/Settings.tsx:299 |
+| SETTINGS | n | Schedule | none | no word of the label starts with or holds 'n' | apps/gale-web/src/screens/parity/Settings.tsx:302 |
 | CALLS | x | All stations | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/radio/Calls.tsx:85 |
 | RADIO | a | Pick a level | none | no word of the label starts with or holds 'a' | apps/gale-web/src/screens/radio/Radio.tsx:111 |
 | RADIO | ] | Level up | none | no word of the label starts with or holds ']' | apps/gale-web/src/screens/radio/Radio.tsx:112 |
@@ -341,7 +341,7 @@ Rule: pass: a conventional key name (Enter, Esc, Delete, Tab, arrows, Page keys,
 | guide | f | NIFOG 2.02 | weak | 'f' is inside 'NIFOG' | apps/gale-web/src/screens/guide/Guide.tsx:357 |
 | guide | q | Start | weak | q is the usual quit key; the label says Start | apps/gale-web/src/screens/guide/Guide.tsx:376 |
 | KEYS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/keys/Keys.tsx:154 |
-| MSG-OUTBOX | l | Release | weak | 'l' is inside 'Release' | apps/gale-web/src/screens/msg/Outbox.tsx:130 |
+| MSG-OUTBOX | l | Release | weak | 'l' is inside 'Release' | apps/gale-web/src/screens/msg/Outbox.tsx:131 |
 | MSG-PENDING | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/msg/Pending.tsx:103 |
 | MSG-VIEW | y | Copy groups | weak | 'y' is inside 'Copy' | apps/gale-web/src/screens/msg/View.tsx:298 |
 | MSG-VIEW | E | Correct | weak | 'E' is inside 'Correct' | apps/gale-web/src/screens/msg/View.tsx:304 |
@@ -349,9 +349,9 @@ Rule: pass: a conventional key name (Enter, Esc, Delete, Tab, arrows, Page keys,
 | NET | a | Open by hand | weak | 'a' is inside 'hand' | apps/gale-web/src/screens/net/Net.tsx:207 |
 | NET | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/net/Net.tsx:216 |
 | DETAILS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/parity/Details.tsx:44 |
-| SETTINGS | e | Radio silence OFF \| Radio silence ON | weak | 'e' is inside 'silence' | apps/gale-web/src/screens/parity/Settings.tsx:296 |
-| SETTINGS | p | Steps | weak | 'p' is inside 'Steps' | apps/gale-web/src/screens/parity/Settings.tsx:302 |
-| SETTINGS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/parity/Settings.tsx:303 |
+| SETTINGS | e | Radio silence OFF \| Radio silence ON | weak | 'e' is inside 'silence' | apps/gale-web/src/screens/parity/Settings.tsx:299 |
+| SETTINGS | p | Steps | weak | 'p' is inside 'Steps' | apps/gale-web/src/screens/parity/Settings.tsx:305 |
+| SETTINGS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/parity/Settings.tsx:306 |
 | CALLS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/radio/Calls.tsx:86 |
 | CAPTURES | A | Play | weak | 'A' is inside 'Play' | apps/gale-web/src/screens/radio/Captures.tsx:220 |
 | CAPTURES | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/radio/Captures.tsx:222 |
@@ -360,7 +360,7 @@ Rule: pass: a conventional key name (Enter, Esc, Delete, Tab, arrows, Page keys,
 | RADIO | c | Record | weak | 'c' is inside 'Record' | apps/gale-web/src/screens/radio/Radio.tsx:166 |
 | RADIO | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/radio/Radio.tsx:169 |
 | RADIO | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/radio/Radio.tsx:172 |
-| RESENDS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/resends/Resends.tsx:166 |
+| RESENDS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/resends/Resends.tsx:169 |
 | RX-LOG | A | Play | weak | 'A' is inside 'Play' | apps/gale-web/src/screens/rxlog/RxLog.tsx:213 |
 | RX-LOG | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/rxlog/RxLog.tsx:222 |
 | BOOK | X | Export | weak | 'X' is inside 'Export' | apps/gale-web/src/screens/settings/Book.tsx:340 |
@@ -825,15 +825,15 @@ Layer: operate. File: apps/gale-web/src/screens/msg/Outbox.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Enter | Read |  | action bar: Enter Read | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:128 |
-| h | Hold (conditional) | yes | action bar: h Hold | strong (first letter of 'Hold') | no | none found | apps/gale-web/src/screens/msg/Outbox.tsx:129 |
-| l | Release (conditional) | yes | action bar: l Release; named in help strings apps/gale-web/src/screens/msg/keys.ts:53 | weak ('l' is inside 'Release') | no | none found | apps/gale-web/src/screens/msg/Outbox.tsx:130 |
-| x | Cancel (conditional) | yes | action bar: x Cancel | none (no word of the label starts with or holds 'x') | yes | ACP 127(G) para 424, PDF p.74 (term only) | apps/gale-web/src/screens/msg/Outbox.tsx:131 |
-| R | Send again (conditional) | yes | action bar: R Send again | none (no word of the label starts with or holds 'R') | yes | ACP 127(G) para 424, PDF p.74 (term only) | apps/gale-web/src/screens/msg/Outbox.tsx:132 |
-| e | Export | yes | action bar: e Export | strong (first letter of 'Export') | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:133 |
-| n | New |  | action bar: n New | strong (first letter of 'New') | no | none found | apps/gale-web/src/screens/msg/Outbox.tsx:134 |
-| / | Find |  | action bar: / Find; body text apps/gale-web/src/screens/msg/Outbox.tsx:149 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:135 |
-| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:136 |
+| Enter | Read |  | action bar: Enter Read | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:129 |
+| h | Hold (conditional) | yes | action bar: h Hold | strong (first letter of 'Hold') | no | none found | apps/gale-web/src/screens/msg/Outbox.tsx:130 |
+| l | Release (conditional) | yes | action bar: l Release; named in help strings apps/gale-web/src/screens/msg/keys.ts:53 | weak ('l' is inside 'Release') | no | none found | apps/gale-web/src/screens/msg/Outbox.tsx:131 |
+| x | Cancel (conditional) | yes | action bar: x Cancel | none (no word of the label starts with or holds 'x') | yes | ACP 127(G) para 424, PDF p.74 (term only) | apps/gale-web/src/screens/msg/Outbox.tsx:132 |
+| R | Send again (conditional) | yes | action bar: R Send again | none (no word of the label starts with or holds 'R') | yes | ACP 127(G) para 424, PDF p.74 (term only) | apps/gale-web/src/screens/msg/Outbox.tsx:133 |
+| e | Export | yes | action bar: e Export | strong (first letter of 'Export') | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:134 |
+| n | New |  | action bar: n New | strong (first letter of 'New') | no | none found | apps/gale-web/src/screens/msg/Outbox.tsx:135 |
+| / | Find |  | action bar: / Find; body text apps/gale-web/src/screens/msg/Outbox.tsx:150 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:136 |
+| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:137 |
 
 ### MSG-PENDING (Needs action (PENDING))
 
@@ -959,13 +959,13 @@ Layer: station. File: apps/gale-web/src/screens/resends/Resends.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Enter | Read |  | action bar: Enter Read | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:136 |
-| s | Send | yes | action bar: s Send | strong (first letter of 'Send') | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:137 |
-| A | Send all | yes | action bar: A Send all | ok (first letter of 'all') | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:146 |
-| d | Drop | yes | action bar: d Drop | strong (first letter of 'Drop') | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:150 |
-| w | When: now \| When: net slot |  | action bar: w When: now \| When: net slot | strong (first letter of 'When') | no | none found | apps/gale-web/src/screens/resends/Resends.tsx:158 |
-| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/resends/Resends.tsx:166 |
-| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:167 |
+| Enter | Read |  | action bar: Enter Read | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:139 |
+| s | Send | yes | action bar: s Send | strong (first letter of 'Send') | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:140 |
+| A | Send all | yes | action bar: A Send all | ok (first letter of 'all') | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:149 |
+| d | Drop | yes | action bar: d Drop | strong (first letter of 'Drop') | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:153 |
+| w | When: now \| When: net slot |  | action bar: w When: now \| When: net slot | strong (first letter of 'When') | no | none found | apps/gale-web/src/screens/resends/Resends.tsx:161 |
+| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/resends/Resends.tsx:169 |
+| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:170 |
 
 ### RX-LOG (Modem receive log (RX LOG))
 
@@ -1002,22 +1002,22 @@ Layer: station. File: apps/gale-web/src/screens/parity/Settings.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Esc | Close \| Back |  | action bar: Esc Close \| Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:278 |
-| Space | Off / on |  | action bar: Space Off / on | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:281 |
-| Ctrl+Enter | Set | yes | action bar: Ctrl+Enter Set | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:282 |
-| Ctrl+Enter | Set | yes | action bar: Ctrl+Enter Set | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:286 |
-| Enter | Change | yes | action bar: Enter Change | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:289 |
-| r | Reset | yes | action bar: r Reset | strong (first letter of 'Reset') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:290 |
-| s | Services | yes | action bar: s Services | strong (first letter of 'Services') | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:292 |
-| a | ALE answers OFF \| ALE answers ON | yes | action bar: a ALE answers OFF \| ALE answers ON | strong (first letter of 'ALE') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:293 |
-| f | ALE follow-on replies OFF \| ALE follow-on replies ON (conditional) | yes | action bar: f ALE follow-on replies OFF \| ALE follow-on replies ON | ok (first letter of 'follow') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:294 |
-| e | Radio silence OFF \| Radio silence ON | yes | action bar: e Radio silence OFF \| Radio silence ON | weak ('e' is inside 'silence') | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:296 |
-| / | Find (conditional) |  | action bar: / Find; body text apps/gale-web/src/screens/parity/Settings.tsx:326 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:298 |
-| n | Schedule |  | action bar: n Schedule | none (no word of the label starts with or holds 'n') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:299 |
-| c | Channels |  | action bar: c Channels | strong (first letter of 'Channels') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:300 |
-| b | Book |  | action bar: b Book | strong (first letter of 'Book') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:301 |
-| p | Steps |  | action bar: p Steps | weak ('p' is inside 'Steps') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:302 |
-| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:303 |
+| Esc | Close \| Back |  | action bar: Esc Close \| Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:281 |
+| Space | Off / on |  | action bar: Space Off / on | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:284 |
+| Ctrl+Enter | Set | yes | action bar: Ctrl+Enter Set | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:285 |
+| Ctrl+Enter | Set | yes | action bar: Ctrl+Enter Set | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:289 |
+| Enter | Change | yes | action bar: Enter Change | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:292 |
+| r | Reset | yes | action bar: r Reset | strong (first letter of 'Reset') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:293 |
+| s | Services | yes | action bar: s Services | strong (first letter of 'Services') | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:295 |
+| a | ALE answers OFF \| ALE answers ON | yes | action bar: a ALE answers OFF \| ALE answers ON | strong (first letter of 'ALE') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:296 |
+| f | ALE follow-on replies OFF \| ALE follow-on replies ON (conditional) | yes | action bar: f ALE follow-on replies OFF \| ALE follow-on replies ON | ok (first letter of 'follow') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:297 |
+| e | Radio silence OFF \| Radio silence ON | yes | action bar: e Radio silence OFF \| Radio silence ON | weak ('e' is inside 'silence') | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:299 |
+| / | Find (conditional) |  | action bar: / Find; body text apps/gale-web/src/screens/parity/Settings.tsx:338 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:301 |
+| n | Schedule |  | action bar: n Schedule | none (no word of the label starts with or holds 'n') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:302 |
+| c | Channels |  | action bar: c Channels | strong (first letter of 'Channels') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:303 |
+| b | Book |  | action bar: b Book | strong (first letter of 'Book') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:304 |
+| p | Steps |  | action bar: p Steps | weak ('p' is inside 'Steps') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:305 |
+| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:306 |
 
 ### STATION (This station (STATION))
 
@@ -1123,15 +1123,15 @@ Layer: both. File: apps/gale-web/src/screens/guide/Guide.tsx.
 | MSG-ACTIVITY | Enter | `onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), search(` | apps/gale-web/src/screens/msg/Activity.tsx:210 |
 | MSG-INBOX | Enter | `onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />` | apps/gale-web/src/screens/msg/Inbox.tsx:138 |
 | MONTHLY | Enter | `if (event.key === 'Enter') {` | apps/gale-web/src/screens/msg/MonthlyReport.tsx:56 |
-| MSG-OUTBOX | Enter | `onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />` | apps/gale-web/src/screens/msg/Outbox.tsx:151 |
+| MSG-OUTBOX | Enter | `onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />` | apps/gale-web/src/screens/msg/Outbox.tsx:152 |
 | MSG-REPORTS | Enter | `} else if (e.key === 'Enter') {` | apps/gale-web/src/screens/msg/Reports.tsx:188 |
 | MSG-REPORTS | Enter | `onChange={(e) => setPer(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), e.current` | apps/gale-web/src/screens/msg/Reports.tsx:214 |
 | MSG-SEARCH | Enter | `if (e.key === 'Enter' && !e.ctrlKey && !e.altKey && !e.metaKey) {` | apps/gale-web/src/screens/msg/Search.tsx:134 |
 | MSG-VIEW | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/msg/View.tsx:409 |
-| SETTINGS | Enter | `onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />` | apps/gale-web/src/screens/parity/Settings.tsx:328 |
+| SETTINGS | Enter | `onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />` | apps/gale-web/src/screens/parity/Settings.tsx:340 |
 | CALLS | Enter | `onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), setFiltering(false), (e.currentTarget as HTMLInput` | apps/gale-web/src/screens/radio/Calls.tsx:125 |
 | RADIO | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/radio/Radio.tsx:176 |
-| RESENDS | Enter | `onChange={(e) => setWhen({ when: 'NET', net: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && (e.prev` | apps/gale-web/src/screens/resends/Resends.tsx:185 |
+| RESENDS | Enter | `onChange={(e) => setWhen({ when: 'NET', net: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && (e.prev` | apps/gale-web/src/screens/resends/Resends.tsx:188 |
 | BOOK | Enter | `if (e.key === 'Enter') {` | apps/gale-web/src/screens/settings/Book.tsx:380 |
 | (shared: screens/settings/Identity.tsx) | Enter | `onKeyDown={(e) => { if (e.key === 'Enter' && !e.ctrlKey) { e.preventDefault(); go(); } }} />` | apps/gale-web/src/screens/settings/Identity.tsx:121 |
 | (shared: screens/settings/parts.tsx) | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/settings/parts.tsx:64 |
@@ -1239,12 +1239,12 @@ Predecessor context only (Message Machine Operator Instruction Manual, GRSS 2020
 | MSG-INBOX | station | r | Reports (REPORTS) | Reply | no | apps/gale-web/src/screens/msg/Inbox.tsx:109 |
 | MSG-INBOX | station | u | Pass traffic on (ROUTING) | Undo | yes | apps/gale-web/src/screens/msg/Inbox.tsx:108 |
 | MSG-INBOX | station | x | Settings (SETTINGS) | Done (PROCESSED) | yes | apps/gale-web/src/screens/msg/Inbox.tsx:106 |
-| MSG-OUTBOX | station | a | What happened (ACTIVITY) | Send again | yes | apps/gale-web/src/screens/msg/Outbox.tsx:132 |
-| MSG-OUTBOX | station | e | Parts asked for again (RESENDS) | Export | yes | apps/gale-web/src/screens/msg/Outbox.tsx:133 |
-| MSG-OUTBOX | station | h | Station health (HEALTH) | Hold | yes | apps/gale-web/src/screens/msg/Outbox.tsx:129 |
-| MSG-OUTBOX | station+operate | n | Details (DETAILS) | New | no | apps/gale-web/src/screens/msg/Outbox.tsx:134 |
-| MSG-OUTBOX | station | r | Reports (REPORTS) | Release | yes | apps/gale-web/src/screens/msg/Outbox.tsx:130 |
-| MSG-OUTBOX | station | x | Settings (SETTINGS) | Cancel | yes | apps/gale-web/src/screens/msg/Outbox.tsx:131 |
+| MSG-OUTBOX | station | a | What happened (ACTIVITY) | Send again | yes | apps/gale-web/src/screens/msg/Outbox.tsx:133 |
+| MSG-OUTBOX | station | e | Parts asked for again (RESENDS) | Export | yes | apps/gale-web/src/screens/msg/Outbox.tsx:134 |
+| MSG-OUTBOX | station | h | Station health (HEALTH) | Hold | yes | apps/gale-web/src/screens/msg/Outbox.tsx:130 |
+| MSG-OUTBOX | station+operate | n | Details (DETAILS) | New | no | apps/gale-web/src/screens/msg/Outbox.tsx:135 |
+| MSG-OUTBOX | station | r | Reports (REPORTS) | Release | yes | apps/gale-web/src/screens/msg/Outbox.tsx:131 |
+| MSG-OUTBOX | station | x | Settings (SETTINGS) | Cancel | yes | apps/gale-web/src/screens/msg/Outbox.tsx:132 |
 | MSG-PENDING | station | d | The scanner (RADIO) | Discard | yes | apps/gale-web/src/screens/msg/Pending.tsx:98 |
 | MSG-PENDING | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/msg/Pending.tsx:103 |
 | MSG-PENDING | station | u | Pass traffic on (ROUTING) | Undo | yes | apps/gale-web/src/screens/msg/Pending.tsx:102 |
@@ -1273,10 +1273,10 @@ Predecessor context only (Message Machine Operator Instruction Manual, GRSS 2020
 | RADIO | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/radio/Radio.tsx:169 |
 | RADIO | station | h | Station health (HEALTH) | Hold | yes | apps/gale-web/src/screens/radio/Radio.tsx:163 |
 | RADIO | station | r | Reports (REPORTS) | Release | yes | apps/gale-web/src/screens/radio/Radio.tsx:165 |
-| RESENDS | station | d | The scanner (RADIO) | Drop | yes | apps/gale-web/src/screens/resends/Resends.tsx:150 |
-| RESENDS | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/resends/Resends.tsx:166 |
-| RESENDS | station | s | Find a message (SEARCH) | Send | yes | apps/gale-web/src/screens/resends/Resends.tsx:137 |
-| RESENDS | station | w | Stations heard (HEARD) | When: now \| When: net slot | no | apps/gale-web/src/screens/resends/Resends.tsx:158 |
+| RESENDS | station | d | The scanner (RADIO) | Drop | yes | apps/gale-web/src/screens/resends/Resends.tsx:153 |
+| RESENDS | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/resends/Resends.tsx:169 |
+| RESENDS | station | s | Find a message (SEARCH) | Send | yes | apps/gale-web/src/screens/resends/Resends.tsx:140 |
+| RESENDS | station | w | Stations heard (HEARD) | When: now \| When: net slot | no | apps/gale-web/src/screens/resends/Resends.tsx:161 |
 | RX-LOG | station | c | New message (COMPOSE) | Clear filters | no | apps/gale-web/src/screens/rxlog/RxLog.tsx:221 |
 | RX-LOG | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/rxlog/RxLog.tsx:222 |
 | RX-LOG | station | r | Reports (REPORTS) | Result | no | apps/gale-web/src/screens/rxlog/RxLog.tsx:220 |
@@ -1284,16 +1284,16 @@ Predecessor context only (Message Machine Operator Instruction Manual, GRSS 2020
 | RX-LOG | station | t | Practice traffic (TRAINING) | Stop | no | apps/gale-web/src/screens/rxlog/RxLog.tsx:214 |
 | SCHEDULE | station | a | What happened (ACTIVITY) | Add | yes | apps/gale-web/src/screens/settings/Schedule.tsx:144 |
 | SCHEDULE | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/settings/Schedule.tsx:147 |
-| SETTINGS | station | a | What happened (ACTIVITY) | ALE answers OFF \| ALE answers ON | yes | apps/gale-web/src/screens/parity/Settings.tsx:293 |
-| SETTINGS | station | b | Answer by itself (MACHINE MODE) | Book | no | apps/gale-web/src/screens/parity/Settings.tsx:301 |
-| SETTINGS | station | c | New message (COMPOSE) | Channels | no | apps/gale-web/src/screens/parity/Settings.tsx:300 |
-| SETTINGS | station | e | Parts asked for again (RESENDS) | Radio silence OFF \| Radio silence ON | yes | apps/gale-web/src/screens/parity/Settings.tsx:296 |
-| SETTINGS | station | f | Forms (FORMS) | ALE follow-on replies OFF \| ALE follow-on replies ON | yes | apps/gale-web/src/screens/parity/Settings.tsx:294 |
-| SETTINGS | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/parity/Settings.tsx:303 |
-| SETTINGS | station | n | Details (DETAILS) | Schedule | no | apps/gale-web/src/screens/parity/Settings.tsx:299 |
-| SETTINGS | station | p | Needs action (PENDING) | Steps | no | apps/gale-web/src/screens/parity/Settings.tsx:302 |
-| SETTINGS | station | r | Reports (REPORTS) | Reset | yes | apps/gale-web/src/screens/parity/Settings.tsx:290 |
-| SETTINGS | station | s | Find a message (SEARCH) | Services | yes | apps/gale-web/src/screens/parity/Settings.tsx:292 |
+| SETTINGS | station | a | What happened (ACTIVITY) | ALE answers OFF \| ALE answers ON | yes | apps/gale-web/src/screens/parity/Settings.tsx:296 |
+| SETTINGS | station | b | Answer by itself (MACHINE MODE) | Book | no | apps/gale-web/src/screens/parity/Settings.tsx:304 |
+| SETTINGS | station | c | New message (COMPOSE) | Channels | no | apps/gale-web/src/screens/parity/Settings.tsx:303 |
+| SETTINGS | station | e | Parts asked for again (RESENDS) | Radio silence OFF \| Radio silence ON | yes | apps/gale-web/src/screens/parity/Settings.tsx:299 |
+| SETTINGS | station | f | Forms (FORMS) | ALE follow-on replies OFF \| ALE follow-on replies ON | yes | apps/gale-web/src/screens/parity/Settings.tsx:297 |
+| SETTINGS | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/parity/Settings.tsx:306 |
+| SETTINGS | station | n | Details (DETAILS) | Schedule | no | apps/gale-web/src/screens/parity/Settings.tsx:302 |
+| SETTINGS | station | p | Needs action (PENDING) | Steps | no | apps/gale-web/src/screens/parity/Settings.tsx:305 |
+| SETTINGS | station | r | Reports (REPORTS) | Reset | yes | apps/gale-web/src/screens/parity/Settings.tsx:293 |
+| SETTINGS | station | s | Find a message (SEARCH) | Services | yes | apps/gale-web/src/screens/parity/Settings.tsx:295 |
 | STATION | station | a | What happened (ACTIVITY) | Service call | yes | apps/gale-web/src/screens/Station.tsx:139 |
 | STATION | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/Station.tsx:140 |
 | STEPS | station | c | New message (COMPOSE) | Clear dummy load | yes | apps/gale-web/src/screens/steps/Steps.tsx:195 |
@@ -1451,7 +1451,7 @@ Rule: pass: a conventional key name (Enter, Esc, Delete, Tab, arrows, Page keys,
 | MSG-INBOX | x | Done (PROCESSED) | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/msg/Inbox.tsx:106 |
 | MSG-INBOX | P | Show done | none | no word of the label starts with or holds 'P' | apps/gale-web/src/screens/msg/Inbox.tsx:114 |
 | MONTHLY | g | Read report | none | no word of the label starts with or holds 'g' | apps/gale-web/src/screens/msg/MonthlyReport.tsx:44 |
-| MSG-OUTBOX | x | Cancel | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/msg/Outbox.tsx:131 |
+| MSG-OUTBOX | x | Cancel | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/msg/Outbox.tsx:132 |
 | MSG-PENDING | x | Done | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/msg/Pending.tsx:95 |
 | MSG-VIEW | k | Got it (QSL) | none | no word of the label starts with or holds 'k' | apps/gale-web/src/screens/msg/View.tsx:290 |
 | MSG-VIEW | x | Done | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/msg/View.tsx:293 |
@@ -1459,7 +1459,7 @@ Rule: pass: a conventional key name (Enter, Esc, Delete, Tab, arrows, Page keys,
 | NET | x | Close net | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/net/Net.tsx:215 |
 | DETAILS | k | Calls | none | no word of the label starts with or holds 'k' | apps/gale-web/src/screens/parity/Details.tsx:41 |
 | DETAILS | w | Stations | none | no word of the label starts with or holds 'w' | apps/gale-web/src/screens/parity/Details.tsx:42 |
-| SETTINGS | n | Schedule | none | no word of the label starts with or holds 'n' | apps/gale-web/src/screens/parity/Settings.tsx:299 |
+| SETTINGS | n | Schedule | none | no word of the label starts with or holds 'n' | apps/gale-web/src/screens/parity/Settings.tsx:302 |
 | CALLS | x | All stations | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/radio/Calls.tsx:85 |
 | RADIO | a | Pick a level | none | no word of the label starts with or holds 'a' | apps/gale-web/src/screens/radio/Radio.tsx:111 |
 | RADIO | ] | Level up | none | no word of the label starts with or holds ']' | apps/gale-web/src/screens/radio/Radio.tsx:112 |
@@ -1493,9 +1493,9 @@ Rule: pass: a conventional key name (Enter, Esc, Delete, Tab, arrows, Page keys,
 | NET | a | Open by hand | weak | 'a' is inside 'hand' | apps/gale-web/src/screens/net/Net.tsx:207 |
 | NET | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/net/Net.tsx:216 |
 | DETAILS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/parity/Details.tsx:44 |
-| SETTINGS | e | Radio silence OFF \| Radio silence ON | weak | 'e' is inside 'silence' | apps/gale-web/src/screens/parity/Settings.tsx:296 |
-| SETTINGS | p | Steps | weak | 'p' is inside 'Steps' | apps/gale-web/src/screens/parity/Settings.tsx:302 |
-| SETTINGS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/parity/Settings.tsx:303 |
+| SETTINGS | e | Radio silence OFF \| Radio silence ON | weak | 'e' is inside 'silence' | apps/gale-web/src/screens/parity/Settings.tsx:299 |
+| SETTINGS | p | Steps | weak | 'p' is inside 'Steps' | apps/gale-web/src/screens/parity/Settings.tsx:305 |
+| SETTINGS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/parity/Settings.tsx:306 |
 | CALLS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/radio/Calls.tsx:86 |
 | CAPTURES | A | Play | weak | 'A' is inside 'Play' | apps/gale-web/src/screens/radio/Captures.tsx:220 |
 | CAPTURES | t | Stop | weak | 't' is inside 'Stop' | apps/gale-web/src/screens/radio/Captures.tsx:221 |
@@ -1505,7 +1505,7 @@ Rule: pass: a conventional key name (Enter, Esc, Delete, Tab, arrows, Page keys,
 | RADIO | c | Record | weak | 'c' is inside 'Record' | apps/gale-web/src/screens/radio/Radio.tsx:166 |
 | RADIO | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/radio/Radio.tsx:169 |
 | RADIO | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/radio/Radio.tsx:172 |
-| RESENDS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/resends/Resends.tsx:166 |
+| RESENDS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/resends/Resends.tsx:169 |
 | RX-LOG | A | Play | weak | 'A' is inside 'Play' | apps/gale-web/src/screens/rxlog/RxLog.tsx:213 |
 | RX-LOG | t | Stop | weak | 't' is inside 'Stop' | apps/gale-web/src/screens/rxlog/RxLog.tsx:214 |
 | RX-LOG | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/rxlog/RxLog.tsx:222 |
@@ -1971,15 +1971,15 @@ Layer: operate. File: apps/gale-web/src/screens/msg/Outbox.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Enter | Read |  | action bar: Enter Read | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:128 |
-| h | Hold (conditional) | yes | action bar: h Hold | strong (first letter of 'Hold') | no | none found | apps/gale-web/src/screens/msg/Outbox.tsx:129 |
-| r | Release (conditional) | yes | action bar: r Release | strong (first letter of 'Release') | no | none found | apps/gale-web/src/screens/msg/Outbox.tsx:130 |
-| x | Cancel (conditional) | yes | action bar: x Cancel | none (no word of the label starts with or holds 'x') | yes | ACP 127(G) para 424, PDF p.74 (term only) | apps/gale-web/src/screens/msg/Outbox.tsx:131 |
-| a | Send again (conditional) | yes | action bar: a Send again | ok (first letter of 'again') | no | ACP 127(G) para 424, PDF p.74 (term only) | apps/gale-web/src/screens/msg/Outbox.tsx:132 |
-| e | Export | yes | action bar: e Export | strong (first letter of 'Export') | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:133 |
-| n | New |  | action bar: n New | strong (first letter of 'New') | no | none found | apps/gale-web/src/screens/msg/Outbox.tsx:134 |
-| / | Find |  | action bar: / Find; body text apps/gale-web/src/screens/msg/Outbox.tsx:149 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:135 |
-| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:136 |
+| Enter | Read |  | action bar: Enter Read | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:129 |
+| h | Hold (conditional) | yes | action bar: h Hold | strong (first letter of 'Hold') | no | none found | apps/gale-web/src/screens/msg/Outbox.tsx:130 |
+| r | Release (conditional) | yes | action bar: r Release | strong (first letter of 'Release') | no | none found | apps/gale-web/src/screens/msg/Outbox.tsx:131 |
+| x | Cancel (conditional) | yes | action bar: x Cancel | none (no word of the label starts with or holds 'x') | yes | ACP 127(G) para 424, PDF p.74 (term only) | apps/gale-web/src/screens/msg/Outbox.tsx:132 |
+| a | Send again (conditional) | yes | action bar: a Send again | ok (first letter of 'again') | no | ACP 127(G) para 424, PDF p.74 (term only) | apps/gale-web/src/screens/msg/Outbox.tsx:133 |
+| e | Export | yes | action bar: e Export | strong (first letter of 'Export') | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:134 |
+| n | New |  | action bar: n New | strong (first letter of 'New') | no | none found | apps/gale-web/src/screens/msg/Outbox.tsx:135 |
+| / | Find |  | action bar: / Find; body text apps/gale-web/src/screens/msg/Outbox.tsx:150 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:136 |
+| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:137 |
 
 ### MSG-PENDING (Needs action (PENDING))
 
@@ -2105,13 +2105,13 @@ Layer: station. File: apps/gale-web/src/screens/resends/Resends.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Enter | Read |  | action bar: Enter Read | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:136 |
-| s | Send | yes | action bar: s Send | strong (first letter of 'Send') | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:137 |
-| A | Send all | yes | action bar: A Send all | ok (first letter of 'all') | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:146 |
-| d | Drop | yes | action bar: d Drop | strong (first letter of 'Drop') | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:150 |
-| w | When: now \| When: net slot |  | action bar: w When: now \| When: net slot | strong (first letter of 'When') | no | none found | apps/gale-web/src/screens/resends/Resends.tsx:158 |
-| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/resends/Resends.tsx:166 |
-| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:167 |
+| Enter | Read |  | action bar: Enter Read | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:139 |
+| s | Send | yes | action bar: s Send | strong (first letter of 'Send') | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:140 |
+| A | Send all | yes | action bar: A Send all | ok (first letter of 'all') | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:149 |
+| d | Drop | yes | action bar: d Drop | strong (first letter of 'Drop') | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:153 |
+| w | When: now \| When: net slot |  | action bar: w When: now \| When: net slot | strong (first letter of 'When') | no | none found | apps/gale-web/src/screens/resends/Resends.tsx:161 |
+| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/resends/Resends.tsx:169 |
+| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:170 |
 
 ### RX-LOG (Modem receive log (RX LOG))
 
@@ -2148,22 +2148,22 @@ Layer: station. File: apps/gale-web/src/screens/parity/Settings.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Esc | Close \| Back |  | action bar: Esc Close \| Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:278 |
-| Space | Off / on |  | action bar: Space Off / on | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:281 |
-| Ctrl+Enter | Set | yes | action bar: Ctrl+Enter Set | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:282 |
-| Ctrl+Enter | Set | yes | action bar: Ctrl+Enter Set | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:286 |
-| Enter | Change | yes | action bar: Enter Change | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:289 |
-| r | Reset | yes | action bar: r Reset | strong (first letter of 'Reset') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:290 |
-| s | Services | yes | action bar: s Services | strong (first letter of 'Services') | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:292 |
-| a | ALE answers OFF \| ALE answers ON | yes | action bar: a ALE answers OFF \| ALE answers ON | strong (first letter of 'ALE') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:293 |
-| f | ALE follow-on replies OFF \| ALE follow-on replies ON (conditional) | yes | action bar: f ALE follow-on replies OFF \| ALE follow-on replies ON | ok (first letter of 'follow') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:294 |
-| e | Radio silence OFF \| Radio silence ON | yes | action bar: e Radio silence OFF \| Radio silence ON | weak ('e' is inside 'silence') | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:296 |
-| / | Find (conditional) |  | action bar: / Find; body text apps/gale-web/src/screens/parity/Settings.tsx:326 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:298 |
-| n | Schedule |  | action bar: n Schedule | none (no word of the label starts with or holds 'n') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:299 |
-| c | Channels |  | action bar: c Channels | strong (first letter of 'Channels') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:300 |
-| b | Book |  | action bar: b Book | strong (first letter of 'Book') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:301 |
-| p | Steps |  | action bar: p Steps | weak ('p' is inside 'Steps') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:302 |
-| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:303 |
+| Esc | Close \| Back |  | action bar: Esc Close \| Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:281 |
+| Space | Off / on |  | action bar: Space Off / on | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:284 |
+| Ctrl+Enter | Set | yes | action bar: Ctrl+Enter Set | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:285 |
+| Ctrl+Enter | Set | yes | action bar: Ctrl+Enter Set | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:289 |
+| Enter | Change | yes | action bar: Enter Change | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:292 |
+| r | Reset | yes | action bar: r Reset | strong (first letter of 'Reset') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:293 |
+| s | Services | yes | action bar: s Services | strong (first letter of 'Services') | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:295 |
+| a | ALE answers OFF \| ALE answers ON | yes | action bar: a ALE answers OFF \| ALE answers ON | strong (first letter of 'ALE') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:296 |
+| f | ALE follow-on replies OFF \| ALE follow-on replies ON (conditional) | yes | action bar: f ALE follow-on replies OFF \| ALE follow-on replies ON | ok (first letter of 'follow') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:297 |
+| e | Radio silence OFF \| Radio silence ON | yes | action bar: e Radio silence OFF \| Radio silence ON | weak ('e' is inside 'silence') | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:299 |
+| / | Find (conditional) |  | action bar: / Find; body text apps/gale-web/src/screens/parity/Settings.tsx:338 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:301 |
+| n | Schedule |  | action bar: n Schedule | none (no word of the label starts with or holds 'n') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:302 |
+| c | Channels |  | action bar: c Channels | strong (first letter of 'Channels') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:303 |
+| b | Book |  | action bar: b Book | strong (first letter of 'Book') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:304 |
+| p | Steps |  | action bar: p Steps | weak ('p' is inside 'Steps') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:305 |
+| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:306 |
 
 ### STATION (This station (STATION))
 
@@ -2269,15 +2269,15 @@ Layer: both. File: apps/gale-web/src/screens/guide/Guide.tsx.
 | MSG-ACTIVITY | Enter | `onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), search(` | apps/gale-web/src/screens/msg/Activity.tsx:210 |
 | MSG-INBOX | Enter | `onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />` | apps/gale-web/src/screens/msg/Inbox.tsx:138 |
 | MONTHLY | Enter | `if (event.key === 'Enter') {` | apps/gale-web/src/screens/msg/MonthlyReport.tsx:56 |
-| MSG-OUTBOX | Enter | `onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />` | apps/gale-web/src/screens/msg/Outbox.tsx:151 |
+| MSG-OUTBOX | Enter | `onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />` | apps/gale-web/src/screens/msg/Outbox.tsx:152 |
 | MSG-REPORTS | Enter | `} else if (e.key === 'Enter') {` | apps/gale-web/src/screens/msg/Reports.tsx:188 |
 | MSG-REPORTS | Enter | `onChange={(e) => setPer(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), e.current` | apps/gale-web/src/screens/msg/Reports.tsx:214 |
 | MSG-SEARCH | Enter | `if (e.key === 'Enter' && !e.ctrlKey && !e.altKey && !e.metaKey) {` | apps/gale-web/src/screens/msg/Search.tsx:134 |
 | MSG-VIEW | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/msg/View.tsx:409 |
-| SETTINGS | Enter | `onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />` | apps/gale-web/src/screens/parity/Settings.tsx:328 |
+| SETTINGS | Enter | `onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />` | apps/gale-web/src/screens/parity/Settings.tsx:340 |
 | CALLS | Enter | `onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), setFiltering(false), (e.currentTarget as HTMLInput` | apps/gale-web/src/screens/radio/Calls.tsx:125 |
 | RADIO | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/radio/Radio.tsx:176 |
-| RESENDS | Enter | `onChange={(e) => setWhen({ when: 'NET', net: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && (e.prev` | apps/gale-web/src/screens/resends/Resends.tsx:185 |
+| RESENDS | Enter | `onChange={(e) => setWhen({ when: 'NET', net: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && (e.prev` | apps/gale-web/src/screens/resends/Resends.tsx:188 |
 | BOOK | Enter | `if (e.key === 'Enter') {` | apps/gale-web/src/screens/settings/Book.tsx:380 |
 | (shared: screens/settings/Identity.tsx) | Enter | `onKeyDown={(e) => { if (e.key === 'Enter' && !e.ctrlKey) { e.preventDefault(); go(); } }} />` | apps/gale-web/src/screens/settings/Identity.tsx:121 |
 | (shared: screens/settings/parts.tsx) | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/settings/parts.tsx:64 |

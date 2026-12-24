@@ -1,6 +1,6 @@
 {
  "audit": "4, simple case",
- "source_digest": "0bd5a2fbb75d89ff",
+ "source_digest": "16a5236ea5d9719f",
  "definitions": {
   "keys": "buttons that take a key: key-rail entries, action-bar keys, F-key bar keys, question buttons",
   "fields": "labelled values and boxes: inputs, pickers, label-value pairs, table columns, status-strip counters, title-bar items",
@@ -126,7 +126,7 @@
     },
     {
      "call": "status.receipted (the strip's 'receipted N')",
-     "basis": "apps/gale-web/src/frame/parts.tsx:208"
+     "basis": "apps/gale-web/src/frame/parts.tsx:209"
     }
    ],
    "not_available_part": null,
@@ -159,7 +159,7 @@
     },
     {
      "call": "status.link.stations[].state 'linked' (status strip)",
-     "basis": "apps/gale-web/src/frame/parts.tsx:327"
+     "basis": "apps/gale-web/src/frame/parts.tsx:328"
     }
    ],
    "not_available_part": {
@@ -202,7 +202,7 @@
     },
     {
      "call": "status.emcon (strip and SETTINGS line)",
-     "basis": "apps/gale-web/src/frame/parts.tsx:348"
+     "basis": "apps/gale-web/src/frame/parts.tsx:351"
     }
    ],
    "not_available_part": null,
@@ -262,7 +262,7 @@
        "kind": "field",
        "n": 1,
        "text": "HEARD",
-       "basis": "apps/gale-web/src/frame/parts.tsx:63",
+       "basis": "apps/gale-web/src/frame/parts.tsx:64",
        "needed": false,
        "why": "frame; not used by the routine case of this task",
        "std": "none found"
@@ -273,7 +273,7 @@
        "kind": "field",
        "n": 1,
        "text": "Stations heard (HEARD)",
-       "basis": "apps/gale-web/src/frame/parts.tsx:66",
+       "basis": "apps/gale-web/src/frame/parts.tsx:67",
        "needed": false,
        "why": "frame; not used by the routine case of this task",
        "std": "none found"
@@ -284,7 +284,7 @@
        "kind": "field",
        "n": 1,
        "text": "Station setup",
-       "basis": "apps/gale-web/src/frame/parts.tsx:67",
+       "basis": "apps/gale-web/src/frame/parts.tsx:68",
        "needed": false,
        "why": "frame; not used by the routine case of this task",
        "std": "none found"
@@ -295,7 +295,7 @@
        "kind": "field",
        "n": 1,
        "text": "* SCANNING",
-       "basis": "apps/gale-web/src/frame/parts.tsx:70",
+       "basis": "apps/gale-web/src/frame/parts.tsx:71",
        "needed": false,
        "why": "frame; not used by the routine case of this task",
        "std": "none found"
@@ -306,7 +306,7 @@
        "kind": "field",
        "n": 1,
        "text": "Shift+F1 Keys",
-       "basis": "apps/gale-web/src/frame/parts.tsx:75",
+       "basis": "apps/gale-web/src/frame/parts.tsx:76",
        "needed": false,
        "why": "frame; not used by the routine case of this task",
        "std": "none found"
@@ -317,7 +317,7 @@
        "kind": "field",
        "n": 1,
        "text": "AAM491",
-       "basis": "apps/gale-web/src/frame/parts.tsx:78",
+       "basis": "apps/gale-web/src/frame/parts.tsx:79",
        "needed": false,
        "why": "frame; not used by the routine case of this task",
        "std": "none found"
@@ -328,7 +328,7 @@
        "kind": "field",
        "n": 1,
        "text": "12:00:00Z",
-       "basis": "apps/gale-web/src/frame/parts.tsx:79",
+       "basis": "apps/gale-web/src/frame/parts.tsx:80",
        "needed": false,
        "why": "frame; not used by the routine case of this task",
        "std": "none found"
@@ -691,7 +691,7 @@
        "kind": "row",
        "n": 1,
        "text": "Keys",
-       "basis": "apps/gale-web/src/frame/parts.tsx:75",
+       "basis": "apps/gale-web/src/frame/parts.tsx:76",
        "needed": false,
        "why": "rail heading",
        "std": "none found"
@@ -702,7 +702,7 @@
        "kind": "row",
        "n": 1,
        "text": "Station setup",
-       "basis": "apps/gale-web/src/frame/parts.tsx:67",
+       "basis": "apps/gale-web/src/frame/parts.tsx:68",
        "needed": false,
        "why": "rail heading",
        "std": "none found"
@@ -856,7 +856,7 @@
        "kind": "field",
        "n": 1,
        "text": "waiting 0",
-       "basis": "apps/gale-web/src/frame/parts.tsx:342",
+       "basis": "apps/gale-web/src/frame/parts.tsx:345",
        "needed": false,
        "why": "waiting count; opens OUTBOX",
        "std": "none found"
@@ -867,7 +867,7 @@
        "kind": "field",
        "n": 1,
        "text": "on air -",
-       "basis": "apps/gale-web/src/frame/parts.tsx:343",
+       "basis": "apps/gale-web/src/frame/parts.tsx:346",
        "needed": false,
        "why": "what is on the air now",
        "std": "none found"
@@ -878,7 +878,7 @@
        "kind": "field",
        "n": 1,
        "text": "FAILED 0",
-       "basis": "apps/gale-web/src/frame/parts.tsx:345",
+       "basis": "apps/gale-web/src/frame/parts.tsx:348",
        "needed": false,
        "why": "failed sends",
        "std": "none found"
@@ -889,7 +889,7 @@
        "kind": "field",
        "n": 1,
        "text": "no link",
-       "basis": "apps/gale-web/src/frame/parts.tsx:347",
+       "basis": "apps/gale-web/src/frame/parts.tsx:350",
        "needed": false,
        "why": "stations linked now: the new profile reads ale_calls (the station controller's view), classic reads status.link (ale-scan's socket)",
        "std": "none found"
@@ -900,7 +900,7 @@
        "kind": "field",
        "n": 1,
        "text": "EMCON off",
-       "basis": "apps/gale-web/src/frame/parts.tsx:348",
+       "basis": "apps/gale-web/src/frame/parts.tsx:351",
        "needed": false,
        "why": "radio silence state, from status.emcon",
        "std": "none found"
@@ -911,7 +911,7 @@
        "kind": "field",
        "n": 1,
        "text": "in 3  acked 0  no frame ACK 0",
-       "basis": "apps/gale-web/src/frame/parts.tsx:355",
+       "basis": "apps/gale-web/src/frame/parts.tsx:358",
        "needed": false,
        "why": "traffic counts",
        "std": "none found"
@@ -922,7 +922,7 @@
        "kind": "field",
        "n": 1,
        "text": "core up",
-       "basis": "apps/gale-web/src/frame/parts.tsx:368",
+       "basis": "apps/gale-web/src/frame/parts.tsx:371",
        "needed": false,
        "why": "the connection to the core",
        "std": "none found"
@@ -1210,7 +1210,7 @@
     },
     {
      "call": "settings_set reply: changed, applies, restart_needed",
-     "basis": "apps/gale-web/src/screens/settings/acts.ts:62"
+     "basis": "apps/gale-web/src/screens/settings/acts.ts:63"
     }
    ],
    "not_available_part": null,
@@ -1252,8 +1252,8 @@
    "finding": "Three of the eight tasks (stations heard beyond MAIN's ten, keys, settings) are only on the Station setup layer. Their letters on Operate MAIN answer 'is under Station setup: press F8 first'. F11 turns on radio silence in either layer.",
    "there_for": "Core spec section 8 keeps Operate to inbox, read, compose, send, outbox and status, and puts everything else behind F8 so a member is not shown it.",
    "source": [
-    "apps/gale-web/src/App.tsx:279",
-    "apps/gale-web/src/frame/parts.tsx:348",
+    "apps/gale-web/src/App.tsx:303",
+    "apps/gale-web/src/frame/parts.tsx:351",
     "apps/gale-web/src/screens.ts:86"
    ],
    "suggestion": "No layout change proposed here (the layer split is the spec's). Keep F11 available in both layers.",
@@ -1266,7 +1266,7 @@
    "finding": "'Is the station linked' has two answers from two sources: the strip's 'linked X / no link' from status.link (ale-scan's socket) and MAIN's 'ALE link up / ALE link: none' from ale_calls (the station controller). Inference, not measured: they can disagree, and a new operator has no way to know which one rules.",
    "there_for": "MAIN's line is the stage 4 141B operator alert, read from ale_calls as BOOK reads it (link.ts header). Why the strip reads status.link instead is not stated in the source: NOT DETERMINABLE.",
    "source": [
-    "apps/gale-web/src/frame/parts.tsx:327",
+    "apps/gale-web/src/frame/parts.tsx:328",
     "apps/gale-web/src/screens/main/link.ts:63"
    ],
    "suggestion": "Measure first (the walk can read both). If they can disagree, the plan names one source for 'linked' and the other screen shows it from the same field. No new control.",
@@ -1280,7 +1280,7 @@
    "there_for": "Each is a different layer's fact the core reports (frame ACK, 5066 ARQ confirm, ACP receipt). ROADMAP RC-06/RC-07: 'Delivered' shows for queued forwarding and for a next-hop receipt; fix the wording and the state (core).",
    "source": [
     "apps/gale-web/src/screens/msg/rows.ts:141",
-    "apps/gale-web/src/screens/msg/Outbox.tsx:102",
+    "apps/gale-web/src/screens/msg/Outbox.tsx:103",
     "ROADMAP.md: \"*Core, RC-06 and RC-07:*\""
    ],
    "suggestion": "Not a removal: all three are core facts. Candidate: order the row so 'Station receipt (QSL)' reads first, and put the help line's state meaning on the row (outStateHelp exists).",
@@ -1306,8 +1306,8 @@
    "finding": "F11 turns on radio silence directly. Press F11 again and confirm with y to turn it off. SETTINGS e also works both ways. SETTINGS shows a services table, a settings table with 4 columns, notes, and a read-only table of what the box runs with: about 60 rows before the EMCON line's neighbours are read.",
    "there_for": "SETTINGS is the station's one settings screen, built from settings_list so a new setting needs no gale-web release; the read-only table is gale-term's settings view.",
    "source": [
-    "apps/gale-web/src/screens/parity/Settings.tsx:321",
-    "apps/gale-web/src/screens/parity/Settings.tsx:379"
+    "apps/gale-web/src/screens/parity/Settings.tsx:328",
+    "apps/gale-web/src/screens/parity/Settings.tsx:391"
    ],
    "suggestion": "Candidate for a mockup: the EMCON line first on SETTINGS (it is already first after Services). The read-only table belongs with DETAILS or HEALTH; the vocabulary/read-only audits decide.",
    "standard_basis": "ACP 167(I), Emission Control (EMCON), p. 2-65"
@@ -1332,8 +1332,8 @@
    "finding": "The result of a change ('in force now', 'RESTART NEEDED', 'loaded: n key(s) added') is a note on the help line and goes at the next key. For settings the screen keeps it (Value column, detail line for the picked row); for a key tape KEYS keeps 'Keys now' and 'Keys held' but not which tape was just loaded.",
    "there_for": "The help line carries act results as notes, cleared on the next key (App.tsx); the reason for clearing is not stated in the source (inference: so an old result is not read as new).",
    "source": [
-    "apps/gale-web/src/App.tsx:338",
-    "apps/gale-web/src/screens/settings/acts.ts:350"
+    "apps/gale-web/src/App.tsx:362",
+    "apps/gale-web/src/screens/settings/acts.ts:351"
    ],
    "suggestion": "No change to the note. KEYS could mark the keys of the tape just loaded in 'Keys held' (keys_list has tape and from); no core change.",
    "standard_basis": "none found"
@@ -1361,7 +1361,7 @@
  "by_profile": {
   "new": {
    "audit": "4, simple case",
-   "source_digest": "5a0d83566d2000eb",
+   "source_digest": "565193d29f22c34c",
    "definitions": {
     "keys": "buttons that take a key: key-rail entries, action-bar keys, F-key bar keys, question buttons",
     "fields": "labelled values and boxes: inputs, pickers, label-value pairs, table columns, status-strip counters, title-bar items",
@@ -1487,7 +1487,7 @@
       },
       {
        "call": "status.receipted (the strip's 'receipted N')",
-       "basis": "apps/gale-web/src/frame/parts.tsx:208"
+       "basis": "apps/gale-web/src/frame/parts.tsx:209"
       }
      ],
      "not_available_part": null,
@@ -1520,7 +1520,7 @@
       },
       {
        "call": "status.link.stations[].state 'linked' (status strip)",
-       "basis": "apps/gale-web/src/frame/parts.tsx:327"
+       "basis": "apps/gale-web/src/frame/parts.tsx:328"
       }
      ],
      "not_available_part": {
@@ -1563,7 +1563,7 @@
       },
       {
        "call": "status.emcon (strip and SETTINGS line)",
-       "basis": "apps/gale-web/src/frame/parts.tsx:348"
+       "basis": "apps/gale-web/src/frame/parts.tsx:351"
       }
      ],
      "not_available_part": null,
@@ -1623,7 +1623,7 @@
          "kind": "field",
          "n": 1,
          "text": "HEARD",
-         "basis": "apps/gale-web/src/frame/parts.tsx:63",
+         "basis": "apps/gale-web/src/frame/parts.tsx:64",
          "needed": false,
          "why": "frame; not used by the routine case of this task",
          "std": "none found"
@@ -1634,7 +1634,7 @@
          "kind": "field",
          "n": 1,
          "text": "Stations heard (HEARD)",
-         "basis": "apps/gale-web/src/frame/parts.tsx:66",
+         "basis": "apps/gale-web/src/frame/parts.tsx:67",
          "needed": false,
          "why": "frame; not used by the routine case of this task",
          "std": "none found"
@@ -1645,7 +1645,7 @@
          "kind": "field",
          "n": 1,
          "text": "Station setup",
-         "basis": "apps/gale-web/src/frame/parts.tsx:67",
+         "basis": "apps/gale-web/src/frame/parts.tsx:68",
          "needed": false,
          "why": "frame; not used by the routine case of this task",
          "std": "none found"
@@ -1656,7 +1656,7 @@
          "kind": "field",
          "n": 1,
          "text": "* SCANNING",
-         "basis": "apps/gale-web/src/frame/parts.tsx:70",
+         "basis": "apps/gale-web/src/frame/parts.tsx:71",
          "needed": false,
          "why": "frame; not used by the routine case of this task",
          "std": "none found"
@@ -1667,7 +1667,7 @@
          "kind": "field",
          "n": 1,
          "text": "Shift+F1 Keys",
-         "basis": "apps/gale-web/src/frame/parts.tsx:75",
+         "basis": "apps/gale-web/src/frame/parts.tsx:76",
          "needed": false,
          "why": "frame; not used by the routine case of this task",
          "std": "none found"
@@ -1678,7 +1678,7 @@
          "kind": "field",
          "n": 1,
          "text": "AAM491",
-         "basis": "apps/gale-web/src/frame/parts.tsx:78",
+         "basis": "apps/gale-web/src/frame/parts.tsx:79",
          "needed": false,
          "why": "frame; not used by the routine case of this task",
          "std": "none found"
@@ -1689,7 +1689,7 @@
          "kind": "field",
          "n": 1,
          "text": "12:00:00Z",
-         "basis": "apps/gale-web/src/frame/parts.tsx:79",
+         "basis": "apps/gale-web/src/frame/parts.tsx:80",
          "needed": false,
          "why": "frame; not used by the routine case of this task",
          "std": "none found"
@@ -2052,7 +2052,7 @@
          "kind": "row",
          "n": 1,
          "text": "Keys",
-         "basis": "apps/gale-web/src/frame/parts.tsx:75",
+         "basis": "apps/gale-web/src/frame/parts.tsx:76",
          "needed": false,
          "why": "rail heading",
          "std": "none found"
@@ -2063,7 +2063,7 @@
          "kind": "row",
          "n": 1,
          "text": "Station setup",
-         "basis": "apps/gale-web/src/frame/parts.tsx:67",
+         "basis": "apps/gale-web/src/frame/parts.tsx:68",
          "needed": false,
          "why": "rail heading",
          "std": "none found"
@@ -2217,7 +2217,7 @@
          "kind": "field",
          "n": 1,
          "text": "waiting 0",
-         "basis": "apps/gale-web/src/frame/parts.tsx:342",
+         "basis": "apps/gale-web/src/frame/parts.tsx:345",
          "needed": false,
          "why": "waiting count; opens OUTBOX",
          "std": "none found"
@@ -2228,7 +2228,7 @@
          "kind": "field",
          "n": 1,
          "text": "on air -",
-         "basis": "apps/gale-web/src/frame/parts.tsx:343",
+         "basis": "apps/gale-web/src/frame/parts.tsx:346",
          "needed": false,
          "why": "what is on the air now",
          "std": "none found"
@@ -2239,7 +2239,7 @@
          "kind": "field",
          "n": 1,
          "text": "FAILED 0",
-         "basis": "apps/gale-web/src/frame/parts.tsx:345",
+         "basis": "apps/gale-web/src/frame/parts.tsx:348",
          "needed": false,
          "why": "failed sends",
          "std": "none found"
@@ -2250,7 +2250,7 @@
          "kind": "field",
          "n": 1,
          "text": "no link",
-         "basis": "apps/gale-web/src/frame/parts.tsx:347",
+         "basis": "apps/gale-web/src/frame/parts.tsx:350",
          "needed": false,
          "why": "stations linked now: the new profile reads ale_calls (the station controller's view), classic reads status.link (ale-scan's socket)",
          "std": "none found"
@@ -2261,7 +2261,7 @@
          "kind": "field",
          "n": 1,
          "text": "EMCON off",
-         "basis": "apps/gale-web/src/frame/parts.tsx:348",
+         "basis": "apps/gale-web/src/frame/parts.tsx:351",
          "needed": false,
          "why": "radio silence state, from status.emcon",
          "std": "none found"
@@ -2272,7 +2272,7 @@
          "kind": "field",
          "n": 1,
          "text": "in 3  acked 0  no frame ACK 0",
-         "basis": "apps/gale-web/src/frame/parts.tsx:355",
+         "basis": "apps/gale-web/src/frame/parts.tsx:358",
          "needed": false,
          "why": "traffic counts",
          "std": "none found"
@@ -2283,7 +2283,7 @@
          "kind": "field",
          "n": 1,
          "text": "core up",
-         "basis": "apps/gale-web/src/frame/parts.tsx:368",
+         "basis": "apps/gale-web/src/frame/parts.tsx:371",
          "needed": false,
          "why": "the connection to the core",
          "std": "none found"
@@ -2571,7 +2571,7 @@
       },
       {
        "call": "settings_set reply: changed, applies, restart_needed",
-       "basis": "apps/gale-web/src/screens/settings/acts.ts:62"
+       "basis": "apps/gale-web/src/screens/settings/acts.ts:63"
       }
      ],
      "not_available_part": null,
@@ -2613,8 +2613,8 @@
      "finding": "Three of the eight tasks (stations heard beyond MAIN's ten, keys, settings) are only on the Station setup layer. Their letters on Operate MAIN answer 'is under Station setup: press F8 first'. F11 turns on radio silence in either layer.",
      "there_for": "Core spec section 8 keeps Operate to inbox, read, compose, send, outbox and status, and puts everything else behind F8 so a member is not shown it.",
      "source": [
-      "apps/gale-web/src/App.tsx:279",
-      "apps/gale-web/src/frame/parts.tsx:348",
+      "apps/gale-web/src/App.tsx:303",
+      "apps/gale-web/src/frame/parts.tsx:351",
       "apps/gale-web/src/screens.ts:86"
      ],
      "suggestion": "No layout change proposed here (the layer split is the spec's). Keep F11 available in both layers.",
@@ -2627,7 +2627,7 @@
      "finding": "'Is the station linked' has two answers from two sources: the strip's 'linked X / no link' from status.link (ale-scan's socket) and MAIN's 'ALE link up / ALE link: none' from ale_calls (the station controller). Inference, not measured: they can disagree, and a new operator has no way to know which one rules.",
      "there_for": "MAIN's line is the stage 4 141B operator alert, read from ale_calls as BOOK reads it (link.ts header). Why the strip reads status.link instead is not stated in the source: NOT DETERMINABLE.",
      "source": [
-      "apps/gale-web/src/frame/parts.tsx:327",
+      "apps/gale-web/src/frame/parts.tsx:328",
       "apps/gale-web/src/screens/main/link.ts:63"
      ],
      "suggestion": "Measure first (the walk can read both). If they can disagree, the plan names one source for 'linked' and the other screen shows it from the same field. No new control.",
@@ -2641,7 +2641,7 @@
      "there_for": "Each is a different layer's fact the core reports (frame ACK, 5066 ARQ confirm, ACP receipt). ROADMAP RC-06/RC-07: 'Delivered' shows for queued forwarding and for a next-hop receipt; fix the wording and the state (core).",
      "source": [
       "apps/gale-web/src/screens/msg/rows.ts:141",
-      "apps/gale-web/src/screens/msg/Outbox.tsx:102",
+      "apps/gale-web/src/screens/msg/Outbox.tsx:103",
       "ROADMAP.md: \"*Core, RC-06 and RC-07:*\""
      ],
      "suggestion": "Not a removal: all three are core facts. Candidate: order the row so 'Station receipt (QSL)' reads first, and put the help line's state meaning on the row (outStateHelp exists).",
@@ -2667,8 +2667,8 @@
      "finding": "F11 turns on radio silence directly. Press F11 again and confirm with y to turn it off. SETTINGS e also works both ways. SETTINGS shows a services table, a settings table with 4 columns, notes, and a read-only table of what the box runs with: about 60 rows before the EMCON line's neighbours are read.",
      "there_for": "SETTINGS is the station's one settings screen, built from settings_list so a new setting needs no gale-web release; the read-only table is gale-term's settings view.",
      "source": [
-      "apps/gale-web/src/screens/parity/Settings.tsx:321",
-      "apps/gale-web/src/screens/parity/Settings.tsx:379"
+      "apps/gale-web/src/screens/parity/Settings.tsx:328",
+      "apps/gale-web/src/screens/parity/Settings.tsx:391"
      ],
      "suggestion": "Candidate for a mockup: the EMCON line first on SETTINGS (it is already first after Services). The read-only table belongs with DETAILS or HEALTH; the vocabulary/read-only audits decide.",
      "standard_basis": "ACP 167(I), Emission Control (EMCON), p. 2-65"
@@ -2693,8 +2693,8 @@
      "finding": "The result of a change ('in force now', 'RESTART NEEDED', 'loaded: n key(s) added') is a note on the help line and goes at the next key. For settings the screen keeps it (Value column, detail line for the picked row); for a key tape KEYS keeps 'Keys now' and 'Keys held' but not which tape was just loaded.",
      "there_for": "The help line carries act results as notes, cleared on the next key (App.tsx); the reason for clearing is not stated in the source (inference: so an old result is not read as new).",
      "source": [
-      "apps/gale-web/src/App.tsx:338",
-      "apps/gale-web/src/screens/settings/acts.ts:350"
+      "apps/gale-web/src/App.tsx:362",
+      "apps/gale-web/src/screens/settings/acts.ts:351"
      ],
      "suggestion": "No change to the note. KEYS could mark the keys of the tape just loaded in 'Keys held' (keys_list has tape and from); no core change.",
      "standard_basis": "none found"
