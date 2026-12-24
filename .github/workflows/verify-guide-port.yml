@@ -1,0 +1,118 @@
+# TEMPORARY (classic layout removal): verification on a scratch branch. Never part of a pull request.
+name: verify-remove-classic
+on:
+  push:
+    branches: ['verify/remove-classic']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      BASE: 81c37a2
+      ROADMAP_FILE: ${{ github.workspace }}/../ROADMAP.md
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - name: install
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          for r in mARScom-contracts mARScom-apps mARScom-station mARScom-link; do
+            git clone -q https://github.com/Alex-Pennington/$r ../$r; echo "$r $(git -C ../$r rev-parse --short HEAD)"
+          done
+          git clone -q https://github.com/Alex-Pennington/phoenix_nest_mars "$HOME/phoenix_nest_mars"
+          # The pair this PR lands with: Apps PR 20 and Contracts PR 9 (the before run clones their mains).
+          if [ -f src/guide-page.mjs ]; then
+            git -C ../mARScom-apps fetch -q origin 679f763b558f3232e31ba3a04ae0434d0eaa9f7c && git -C ../mARScom-apps checkout -q FETCH_HEAD
+            git -C ../mARScom-contracts fetch -q origin 52de888e67333c67cbe79e438393a1534d6662e5 && git -C ../mARScom-contracts checkout -q FETCH_HEAD
+          fi
+          git clone -q https://github.com/Alex-Pennington/greybeard-ale-public ../greybeard-ale-public
+          git -C ../greybeard-ale-public show 9e790b613d5d88330b50681082e6b70f83ca57d8:ROADMAP.md > ../ROADMAP.md
+          mkdir -p "$RUNNER_TEMP/out"
+      - name: core-api check
+        if: always()
+        run: npm run core-api:check -- ../mARScom-contracts
+      - name: core-guide check
+        if: always()
+        run: npm run core-guide:check -- ../mARScom-apps
+      - name: testids check
+        if: always()
+        run: node scripts/gen-testids.mjs check
+      - name: typecheck
+        if: always()
+        run: npm run typecheck
+      - name: build
+        if: always()
+        run: npm run build
+      - name: unit tests
+        if: always()
+        run: npx vitest run --maxWorkers=2 --exclude 'src/zz-verify-*' --exclude '**/node_modules/**'
+      - name: stub end-to-end
+        if: always()
+        run: GALE_TASK_WALK_CHECK=1 npm run test:e2e
+      - name: stage the station tree
+        if: always()
+        run: bash verify/stage.sh "$RUNNER_TEMP/stage"
+      - name: guide coverage
+        if: always()
+        run: python3 -I "$RUNNER_TEMP/stage/tests/test_guide_coverage.py"
+      - name: ui audit checks
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/stage"; bad=0
+          for n in vocab naming editable keymap simplecase; do python3 -I tools/ui_audit/$n.py --check || bad=1; done
+          exit $bad
+      - name: ui audit and operator tests
+        if: always()
+        run: |
+          bad=0
+          python3 -I tests/make_test_lang.py --check || bad=1
+          cd "$RUNNER_TEMP/stage"
+          for t in tests/test_ui_audit_*.py tests/test_ui_keymap.py tests/test_ui_sheet.py tests/test_gale_sheet.py tools/ui_audit/test_simplecase.py; do echo "== $t"; python3 -I $t || bad=1; done
+          exit $bad
+      - name: agent walk and kiosk walk tests
+        if: always()
+        run: |
+          set -o pipefail; cd "$RUNNER_TEMP/stage"; bad=0
+          for t in tests/test_agent_walk_mask.py tests/test_agent_walk_tiers.py tests/test_agent_walk_run.py tests/test_kiosk_walk.py; do echo "== $t"; timeout 1200 python3 -I $t 2>&1 | tail -40 || bad=1; done
+          exit $bad
+      - name: screens, base against head (words)
+        if: always()
+        run: |
+          git worktree add -q "$RUNNER_TEMP/base" $BASE
+          cp src/zz-verify-dump.test.tsx "$RUNNER_TEMP/base/src/"
+          (cd "$RUNNER_TEMP/base" && npm ci >/dev/null && DUMP_OUT="$RUNNER_TEMP/out/screens.base.json" npx vitest run src/zz-verify-dump.test.tsx)
+          DUMP_OUT="$RUNNER_TEMP/out/screens.head.json" npx vitest run src/zz-verify-dump.test.tsx
+          python3 verify/compare.py "$RUNNER_TEMP/out/screens.base.json" "$RUNNER_TEMP/out/screens.head.json"
+      - name: MAIN, Out Box and GUIDE pictures
+        if: always()
+        run: npx playwright test -c verify/pictures.config.ts
+      - name: KEY line fails, sheet key moves the help list
+        if: always()
+        run: |
+          [ -f src/guide-page.mjs ] || { echo "not ported yet"; exit 0; }
+          bash verify/demo.sh "$RUNNER_TEMP/stage"
+      - name: generate
+        if: always()
+        run: |
+          rm -f src/zz-verify-dump.test.tsx
+          git checkout -q -- .
+          node scripts/core-api.mjs gen
+          node scripts/gen-testids.mjs || true
+          GALE_SHEET_RENDER=write npx vitest run src/sheet-render.test.tsx || true
+          npx playwright test e2e/walk.spec.ts || true
+          python3 -I tests/make_test_lang.py || true
+          bash verify/stage.sh "$RUNNER_TEMP/gen"
+          (cd "$RUNNER_TEMP/gen" && for n in vocab naming editable keymap simplecase; do python3 -I tools/ui_audit/$n.py >/dev/null || true; done)
+          for n in vocab naming editable keymap simplecase; do cp "$RUNNER_TEMP/gen/docs/ui-review/$n".{json,md} operator/docs/ui-review/; done
+          git add -A -- src tests docs operator
+          git reset -q -- src/zz-verify-dump.test.tsx 2>/dev/null || true
+          git diff --cached --stat
+          git diff --cached --binary -- . ':!src/zz-verify-dump.test.tsx' > "$RUNNER_TEMP/out/generated.patch"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: out, path: '${{ runner.temp }}/out' }
