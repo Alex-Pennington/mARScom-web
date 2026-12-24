@@ -1,0 +1,96 @@
+# TEMPORARY (mARScom-web#12): verification on a scratch branch. Never part of the pull request.
+name: verify-guide-keys
+on:
+  push:
+    branches: ['verify/guide-keys-12']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      BASE: 3ed9acc
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - name: install
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          git clone -q https://github.com/Alex-Pennington/mARScom-contracts ../mARScom-contracts
+          git clone -q https://github.com/Alex-Pennington/mARScom-apps ../mARScom-apps
+          git clone -q https://github.com/Alex-Pennington/phoenix_nest_mars "$HOME/phoenix_nest_mars"
+          mkdir -p "$RUNNER_TEMP/out"
+      - name: core-api check
+        if: always()
+        run: npm run core-api:check -- ../mARScom-contracts
+      - name: core-guide check
+        if: always()
+        run: npm run core-guide:check -- ../mARScom-apps
+      - name: testids check
+        if: always()
+        run: node scripts/gen-testids.mjs check
+      - name: typecheck
+        if: always()
+        run: npm run typecheck
+      - name: build
+        if: always()
+        run: npm run build
+      - name: unit tests
+        if: always()
+        run: npx vitest run --maxWorkers=2 --exclude 'src/zz-verify-*' --exclude '**/node_modules/**'
+      - name: stub end-to-end
+        if: always()
+        run: GALE_TASK_WALK_CHECK=1 npm run test:e2e
+      - name: stage the station tree
+        if: always()
+        run: bash verify/stage.sh "$RUNNER_TEMP/stage"
+      - name: guide coverage
+        if: always()
+        run: python3 -I "$RUNNER_TEMP/stage/tests/test_guide_coverage.py"
+      - name: ui audit checks
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/stage"; bad=0
+          for n in vocab naming editable keymap simplecase; do python3 -I tools/ui_audit/$n.py --check || bad=1; done
+          exit $bad
+      - name: ui audit and operator tests
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/stage"; bad=0
+          for t in tests/test_ui_audit_*.py tests/test_ui_keymap.py tests/test_ui_sheet.py tests/test_gale_sheet.py tools/ui_audit/test_simplecase.py; do echo "== $t"; python3 -I $t || bad=1; done
+          python3 -I tests/make_test_lang.py --check || bad=1
+          exit $bad
+      - name: working screens, base against head (words)
+        if: always()
+        run: |
+          git worktree add -q "$RUNNER_TEMP/base" $BASE
+          cp src/zz-verify-dump.test.tsx "$RUNNER_TEMP/base/src/"
+          (cd "$RUNNER_TEMP/base" && npm ci >/dev/null && DUMP_OUT="$RUNNER_TEMP/out/screens.base.json" npx vitest run src/zz-verify-dump.test.tsx)
+          DUMP_OUT="$RUNNER_TEMP/out/screens.head.json" npx vitest run src/zz-verify-dump.test.tsx
+          python3 verify/compare.py "$RUNNER_TEMP/out/screens.base.json" "$RUNNER_TEMP/out/screens.head.json"
+      - name: GUIDE pictures
+        if: always()
+        run: npx playwright test -c verify/pictures.config.ts
+      - name: generate
+        if: always()
+        run: |
+          rm -rf src/zz-verify-dump.test.tsx
+          git checkout -q -- .
+          node scripts/core-api.mjs gen
+          node scripts/gen-testids.mjs || true
+          GALE_SHEET_RENDER=write npx vitest run src/sheet-render.test.tsx || true
+          npx playwright test e2e/walk.spec.ts || true
+          bash verify/stage.sh "$RUNNER_TEMP/gen"
+          (cd "$RUNNER_TEMP/gen" && python3 -I tests/make_test_lang.py && for n in vocab naming editable keymap simplecase; do python3 -I tools/ui_audit/$n.py >/dev/null || true; done)
+          cp -r "$RUNNER_TEMP/gen/apps/gale-web/tests/test-lang/." tests/test-lang/
+          for n in vocab naming editable keymap simplecase; do cp "$RUNNER_TEMP/gen/docs/ui-review/$n".{json,md} operator/docs/ui-review/; done
+          git add -A -- src tests docs operator
+          git diff --cached --stat
+          git diff --cached --binary -- . ':!src/zz-verify-dump.test.tsx' > "$RUNNER_TEMP/out/generated.patch"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: out, path: '${{ runner.temp }}/out' }
