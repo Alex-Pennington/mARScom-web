@@ -2,7 +2,7 @@
 
 Sheet profiles read: new; each gives these findings.
 
-Written by `tools/ui_audit/simplecase.py` from the gale-web source. Do not edit by hand: change the script's data and run it again. Source digest `fdf10320f437bf60`.
+Written by `tools/ui_audit/simplecase.py` from the gale-web source. Do not edit by hand: change the script's data and run it again. Source digest `f7b8d86fcc34d66c`.
 
 For each routine task: the route a new operator takes, and on each screen of it what is visible before the operator can act, beside what the routine case needs. Every element in the JSON carries its file:line, why it is needed or not, and its standard basis.
 
@@ -16,27 +16,18 @@ For each routine task: the route a new operator takes, and on each screen of it 
 - **routine fixture**: the stub core's seed data (apps/gale-web/src/core/stub*.ts): 3 messages in, the one message sent out, scanner up, no call, EMCON off; status-strip values representative, not measured.
 - **not counted**: status-strip items drawn only when fitted (st-gale-key, st-services, st-net, st-scanner, st-<radio strip part>, st-tuner); the TUNER rail entry; COMPOSE's payload-mode and voice pickers (shown only when the service's table offers them).
 
-## STALE anchors
-
-These anchors are no longer in the source; their elements are counted as written in the script.
-
-- `apps/gale-web/src/screens/msg/View.tsx`: `<span>DTG</span>` (head DTG)
-- `apps/gale-web/src/screens/msg/View.tsx`: `<span>From</span>` (head From)
-- `apps/gale-web/src/screens/msg/View.tsx`: `<span>To</span>` (head To)
-- `apps/gale-web/src/frame/parts.tsx`: `screenLabel` (title:screen label)
-
 ## Per task
 
 | Task | Keys pressed (beyond typing) | Screens | Keys offered (needed) | Fields (needed) | Rows (needed) | Words (needed) | Available |
 |---|---|---|---|---|---|---|---|
-| a. read a received message | 3 | 3 | 90 (3) | 66 (7) | 41 (10) | 506 (35) | yes |
-| b. send a routine message to one station | 5 | 3 | 54 (3) | 56 (3) | 40 (5) | 497 (89) | yes |
-| c. confirm a sent message arrived | 1 | 2 | 55 (1) | 42 (4) | 34 (2) | 350 (27) | yes |
-| d. see whether the station is linked | 0 | 1 | 28 (0) | 18 (1) | 29 (1) | 198 (5) | yes; part not available |
-| e. turn radio silence (EMCON) on | 1 | 1 | 28 (1) | 18 (1) | 29 (0) | 198 (4) | yes |
-| f. find a station heard today | 0 | 1 | 28 (0) | 18 (0) | 29 (11) | 198 (3) | yes |
-| g. load or replace a key, and confirm on screen that it is the one in use | 6 | 5 | 213 (5) | 80 (4) | 73 + 2 list(s) of unknown length (6) | 1215 (90) | yes |
-| h. change a setting, and confirm on screen that it was saved and when it takes effect | 6 | 5 | 160 (4) | 57 (4) | 117 (9) | 972 (55) | yes |
+| a. read a received message | 3 | 3 | 90 (3) | 66 (7) | 41 (10) | 503 (35) | yes |
+| b. send a routine message to one station | 5 | 3 | 54 (3) | 56 (3) | 40 (5) | 495 (89) | yes |
+| c. confirm a sent message arrived | 1 | 2 | 55 (1) | 42 (4) | 34 (2) | 348 (27) | yes |
+| d. see whether the station is linked | 0 | 1 | 28 (0) | 18 (1) | 29 (1) | 197 (5) | yes; part not available |
+| e. turn radio silence (EMCON) on | 1 | 1 | 28 (1) | 18 (1) | 29 (0) | 197 (4) | yes |
+| f. find a station heard today | 0 | 1 | 28 (0) | 18 (0) | 29 (11) | 197 (3) | yes |
+| g. load or replace a key, and confirm on screen that it is the one in use | 6 | 5 | 213 (5) | 80 (4) | 73 + 2 list(s) of unknown length (6) | 1211 (90) | yes |
+| h. change a setting, and confirm on screen that it was saved and when it takes effect | 6 | 5 | 160 (4) | 57 (4) | 117 (9) | 969 (55) | yes |
 
 Counts add every step of the route, the frame included (title bar, key rail, action bar, help line, status strip, F-key bar), because the frame is on screen before the operator acts.
 
@@ -51,9 +42,9 @@ What the core backs:
 
 | Step | Layer | Press | Keys | Fields | Rows | Words |
 |---|---|---|---|---|---|---|
-| MAIN | operate | m | 28 (1) | 18 (0) | 29 (6) | 198 (23) |
-| MSG-INBOX | operate | Down, Enter | 28 (1) | 25 (4) | 7 (3) | 147 (7) |
-| MSG-VIEW | operate | (read) | 34 (1) | 23 (3) | 5 (1) | 161 (5) |
+| MAIN | operate | m | 28 (1) | 18 (0) | 29 (6) | 197 (23) |
+| MSG-INBOX | operate | Down, Enter | 28 (1) | 25 (4) | 7 (3) | 146 (7) |
+| MSG-VIEW | operate | (read) | 34 (1) | 23 (3) | 5 (1) | 160 (5) |
 
 Needed on this route, with standard basis:
 
@@ -66,9 +57,9 @@ Needed on this route, with standard basis:
 - MSG-INBOX / body / column State: New, Read, Got it: which ones still need reading. `apps/gale-web/src/screens/msg/Inbox.tsx:33`. Standard: none found
 - MSG-INBOX / body / message rows: one row per message received; the operator picks one. `apps/gale-web/src/core/stub.ts:642`. Standard: none found
 - MSG-INBOX / action bar / action:Enter: opens the picked message. `apps/gale-web/sheets/new/msg.json:110`. Standard: none found
-- MSG-VIEW / body / head DTG: the date-time group. `apps/gale-web/src/screens/msg/View.tsx:STALE`. Standard: ACP 127(G) para 113, Date-Time Group, p. 1-4
-- MSG-VIEW / body / head From: the originator. `apps/gale-web/src/screens/msg/View.tsx:STALE`. Standard: ACP 127(G) Annex B, schematic diagram of message format, pp. B-1 to B-4: format line 3 (DE, station serial number, filing time), 5 (precedence, date-time group), 6 (FM, originator), 7 (TO, action addressees), 12 (text, classification first)
-- MSG-VIEW / body / head To: the action addressee. `apps/gale-web/src/screens/msg/View.tsx:STALE`. Standard: ACP 127(G) Annex B, schematic diagram of message format, pp. B-1 to B-4: format line 3 (DE, station serial number, filing time), 5 (precedence, date-time group), 6 (FM, originator), 7 (TO, action addressees), 12 (text, classification first)
+- MSG-VIEW / body / head DTG: the date-time group. `apps/gale-web/src/screens/msg/View.tsx:366`. Standard: ACP 127(G) para 113, Date-Time Group, p. 1-4
+- MSG-VIEW / body / head From: the originator. `apps/gale-web/src/screens/msg/View.tsx:367`. Standard: ACP 127(G) Annex B, schematic diagram of message format, pp. B-1 to B-4: format line 3 (DE, station serial number, filing time), 5 (precedence, date-time group), 6 (FM, originator), 7 (TO, action addressees), 12 (text, classification first)
+- MSG-VIEW / body / head To: the action addressee. `apps/gale-web/src/screens/msg/View.tsx:368`. Standard: ACP 127(G) Annex B, schematic diagram of message format, pp. B-1 to B-4: format line 3 (DE, station serial number, filing time), 5 (precedence, date-time group), 6 (FM, originator), 7 (TO, action addressees), 12 (text, classification first)
 - MSG-VIEW / body / tabs: four tabs; the routine case reads the first, open by default. `apps/gale-web/src/screens/msg/View.tsx:440`. Standard: none found
 - MSG-VIEW / body / message text: the message as received (data rows: its lines); classification is its first element. `apps/gale-web/src/screens/msg/View.tsx:450`. Standard: ACP 127(G) Annex B, schematic diagram of message format, pp. B-1 to B-4: format line 3 (DE, station serial number, filing time), 5 (precedence, date-time group), 6 (FM, originator), 7 (TO, action addressees), 12 (text, classification first)
 
@@ -83,8 +74,8 @@ What the core backs:
 
 | Step | Layer | Press | Keys | Fields | Rows | Words |
 |---|---|---|---|---|---|---|
-| MAIN | operate | c | 28 (1) | 18 (0) | 29 (1) | 198 (20) |
-| MSG-COMPOSE | operate | type To, Tab, Subject, Tab, Text, Ctrl+Enter | 24 (1) | 38 (3) | 5 (0) | 219 (7) |
+| MAIN | operate | c | 28 (1) | 18 (0) | 29 (1) | 197 (20) |
+| MSG-COMPOSE | operate | type To, Tab, Subject, Tab, Text, Ctrl+Enter | 24 (1) | 38 (3) | 5 (0) | 218 (7) |
 | send question | operate | y | 2 (1) | 0 (0) | 6 (4) | 80 (62) |
 
 Needed on this route, with standard basis:
@@ -112,8 +103,8 @@ What the core backs:
 
 | Step | Layer | Press | Keys | Fields | Rows | Words |
 |---|---|---|---|---|---|---|
-| MAIN | operate | o | 28 (1) | 18 (0) | 29 (1) | 198 (21) |
-| MSG-OUTBOX | operate | (read the row) | 27 (0) | 24 (4) | 5 (1) | 152 (6) |
+| MAIN | operate | o | 28 (1) | 18 (0) | 29 (1) | 197 (21) |
+| MSG-OUTBOX | operate | (read the row) | 27 (0) | 24 (4) | 5 (1) | 151 (6) |
 
 Needed on this route, with standard basis:
 
@@ -137,7 +128,7 @@ What the core backs:
 
 | Step | Layer | Press | Keys | Fields | Rows | Words |
 |---|---|---|---|---|---|---|
-| MAIN | operate | (read) | 28 (0) | 18 (1) | 29 (1) | 198 (5) |
+| MAIN | operate | (read) | 28 (0) | 18 (1) | 29 (1) | 197 (5) |
 
 Needed on this route, with standard basis:
 
@@ -155,7 +146,7 @@ What the core backs:
 
 | Step | Layer | Press | Keys | Fields | Rows | Words |
 |---|---|---|---|---|---|---|
-| MAIN | operate | F11 | 28 (1) | 18 (1) | 29 (0) | 198 (4) |
+| MAIN | operate | F11 | 28 (1) | 18 (1) | 29 (0) | 197 (4) |
 
 Needed on this route, with standard basis:
 
@@ -172,8 +163,8 @@ What the core backs:
 
 | Step | Layer | Press | Keys | Fields | Rows | Words |
 |---|---|---|---|---|---|---|
-| MAIN | operate | (read Contacts) | 28 (0) | 18 (0) | 29 (11) | 198 (3) |
-| HEARD (alternative) | station | F8, w | 48 (0) | 24 (2) | 6 + 1? (1) | 260 (3) |
+| MAIN | operate | (read Contacts) | 28 (0) | 18 (0) | 29 (11) | 197 (3) |
+| HEARD (alternative) | station | F8, w | 48 (0) | 24 (2) | 6 + 1? (1) | 259 (3) |
 
 Needed on this route, with standard basis:
 
@@ -191,11 +182,11 @@ What the core backs:
 
 | Step | Layer | Press | Keys | Fields | Rows | Words |
 |---|---|---|---|---|---|---|
-| MAIN | operate | F8 | 28 (1) | 18 (0) | 29 (1) | 198 (6) |
-| MAIN | station | j | 73 (1) | 18 (0) | 29 (0) | 364 (4) |
-| KEYS | station | L | 54 (1) | 21 (0) | 5 + 1? (0) | 296 (3) |
+| MAIN | operate | F8 | 28 (1) | 18 (0) | 29 (1) | 197 (6) |
+| MAIN | station | j | 73 (1) | 18 (0) | 29 (0) | 363 (4) |
+| KEYS | station | L | 54 (1) | 21 (0) | 5 + 1? (0) | 295 (3) |
 | KEYS load box and question | station | paste, Ctrl+Enter, LOAD, Enter, y | 4 (2) | 2 (2) | 5 (5) | 61 (56) |
-| KEYS after | station | (read Keys now) | 54 (0) | 21 (2) | 5 + 1? (0) | 296 (21) |
+| KEYS after | station | (read Keys now) | 54 (0) | 21 (2) | 5 + 1? (0) | 295 (21) |
 
 Needed on this route, with standard basis:
 
@@ -225,9 +216,9 @@ What the core backs:
 
 | Step | Layer | Press | Keys | Fields | Rows | Words |
 |---|---|---|---|---|---|---|
-| MAIN | operate | F8 | 28 (1) | 18 (0) | 29 (1) | 198 (6) |
-| MAIN | station | x | 73 (1) | 18 (0) | 29 (0) | 364 (2) |
-| SETTINGS | station | Down x n, Enter | 55 (1) | 19 (2) | 51 (1) | 355 (5) |
+| MAIN | operate | F8 | 28 (1) | 18 (0) | 29 (1) | 197 (6) |
+| MAIN | station | x | 73 (1) | 18 (0) | 29 (0) | 363 (2) |
+| SETTINGS | station | Down x n, Enter | 55 (1) | 19 (2) | 51 (1) | 354 (5) |
 | SETTINGS editor and question | station | type, Enter, y | 4 (1) | 1 (1) | 6 (5) | 42 (29) |
 | SETTINGS after | station | (read) | 0 (0) | 1 (1) | 2 (2) | 13 (13) |
 
@@ -258,7 +249,6 @@ Needed on this route, with standard basis:
 | 5 | c | MSG-OUTBOX and MSG-VIEW (out) | Arrival is shown in three terms in one row: the link's state ('Frame ACK received (ACKED)', 'Delivered by 5066 ARQ'), a delivery state ('Delivered', 'Next hop receipted', 'Queued for forwarding') and the 'Station receipt (QSL)' mark. Only the last is the far station's receipt. A new operator has to know which one answers 'did it arrive'. | Each is a different layer's fact the core reports (frame ACK, 5066 ARQ confirm, ACP receipt). ROADMAP RC-06/RC-07: 'Delivered' shows for queued forwarding and for a next-hop receipt; fix the wording and the state (core). | Not a removal: all three are core facts. Candidate: order the row so 'Station receipt (QSL)' reads first, and put the help line's state meaning on the row (outStateHelp exists). | `apps/gale-web/src/screens/msg/rows.ts:141`<br>`apps/gale-web/src/screens/msg/Outbox.tsx:95`<br>`ROADMAP.md: "*Core, RC-06 and RC-07:*"` | ACP 126(C) para 201.bb(4), p. 2-19: 'A call followed by R and identification data means, I have received the message(s) indicated' (identification: originator and DTG, or NR); ACP 126(C) para 401.b, p. 4-1: a station receiving a message is responsible for it until a receipt is obtained or delivery is accomplished; ACP 131(F), Q-code QSL, p. 2-25: 'I am acknowledging receipt' |
 | 6 | b | MSG-COMPOSE | To send, the member fills 3 fields; the screen also shows 4 pickers and a 'Filled in for you' table of 17 rows. 9 of them are elements the standards make part of the message and are not reduction candidates (Addressees (heading line), To (TO lines), Precedence, Your call sign (after DE), From (FM line), Originator in the MSGID line, Classification, Date-time group, Serial); 8 are not (Info copies (INFO lines), Channel letters, Station to send to over the air, Break lines at 69 characters, Exercise name, Route, Service, Key). | Section 8: everything not asked is shown, so the member sees what the core will send. | Keep the 9 standard rows shown. The other 8 could fold under one line ('8 more, filled in') in a mockup, opened by a key; no core change. Annex I's own note that full plaindress is no longer needed supports showing less of the envelope. | `apps/gale-web/src/screens/Compose.tsx:993`<br>`apps/gale-web/src/core/stub.ts:2126` | AM 6 Net Plan Annex I, Text Message Formats and Reports (SEP 2019, Distribution A), Table 1 GENADMIN Schematic, p. I-3: Security Warning (Mandatory), MSGID (Mandatory; names the originator's PLA or RI), SUBJ (Mandatory for GENADMIN), GENTEXT (Mandatory); EXER or OPER, REF, POC and AKNLDG optional; ACP 127(G) Annex B, schematic diagram of message format: format line 5 'Precedence; Date-Time Group', line 6 'Prosign FM; originator's designation', line 7 'Prosign TO'; para 142b: 'All format lines do not necessarily appear in every message.'; locator only (FOUO): AM 6 Net Plan Annex J, Message Procedures (MAR 2016), Table J-1, Contrast of ACP-125, ACP-126 and ACP-127 Schematic Diagrams, p. J-5; J.1.3 The ACP Schematic, p. J-3; ACP 127(G) Annex B, schematic diagram of message format, pp. B-1 to B-4: format line 3 (DE, station serial number, filing time), 5 (precedence, date-time group), 6 (FM, originator), 7 (TO, action addressees), 12 (text, classification first); AM 6 Net Plan Annex I, Text Message Formats and Reports (SEP 2019), p. I-2: full 16-line plaindress 'no longer necessary or desirable in the modern environment'; core spec gale-web-screens.md section 8 (phoenix_nest_mars saga/feat/appliance-core): a member sends by filling only To, Subject and Text; the rest is filled in and shown, not asked |
 | 7 | e, h | SETTINGS | F11 turns on radio silence directly. Press F11 again and confirm with y to turn it off. SETTINGS e also works both ways. SETTINGS shows a services table, a settings table with 4 columns, notes, and a read-only table of what the box runs with: about 60 rows before the EMCON line's neighbours are read. | SETTINGS is the station's one settings screen, built from settings_list so a new setting needs no gale-web release; the read-only table is gale-term's settings view. | Candidate for a mockup: the EMCON line first on SETTINGS (it is already first after Services). The read-only table belongs with DETAILS or HEALTH; the vocabulary/read-only audits decide. | `apps/gale-web/src/screens/parity/Settings.tsx:315`<br>`apps/gale-web/src/screens/parity/Settings.tsx:372` | ACP 167(I), Emission Control (EMCON), p. 2-65 |
-| 8 | a | MSG-VIEW | The message head shows 9 label-value pairs but not its precedence; precedence is only in the PROPS tab and INBOX's column. Received and Stored times sit beside the DTG. | The head is gale-term's view head; precedence lives in the core's props block. | Add precedence to the head from the in-box row the screen already has (row.prec); no core change. Candidates to fold: Record (#), Stored. | `apps/gale-web/src/screens/msg/View.tsx:371`<br>`apps/gale-web/src/screens/msg/rows.ts:278` | ACP 127(G) Annex B, schematic diagram of message format: format line 5 'Precedence; Date-Time Group', line 6 'Prosign FM; originator's designation', line 7 'Prosign TO'; para 142b: 'All format lines do not necessarily appear in every message.'; locator only (FOUO): AM 6 Net Plan Annex J, Message Procedures (MAR 2016), Table J-1, Contrast of ACP-125, ACP-126 and ACP-127 Schematic Diagrams, p. J-5; J.1.3 The ACP Schematic, p. J-3; ACP 127(G) Annex B, schematic diagram of message format, pp. B-1 to B-4: format line 3 (DE, station serial number, filing time), 5 (precedence, date-time group), 6 (FM, originator), 7 (TO, action addressees), 12 (text, classification first); ACP 127(G) paras 150-151, Section VII Precedence, p. 1-17: precedence designations indicate the relative order in which messages are handled (FLASH, IMMEDIATE, PRIORITY, ROUTINE) |
 | 9 | h, g | help line | The result of a change ('in force now', 'RESTART NEEDED', 'loaded: n key(s) added') is a note on the help line and goes at the next key. For settings the screen keeps it (Value column, detail line for the picked row); for a key tape KEYS keeps 'Keys now' and 'Keys held' but not which tape was just loaded. | The help line carries act results as notes, cleared on the next key (App.tsx); the reason for clearing is not stated in the source (inference: so an old result is not read as new). | No change to the note. KEYS could mark the keys of the tape just loaded in 'Keys held' (keys_list has tape and from); no core change. | `apps/gale-web/src/App.tsx:338`<br>`apps/gale-web/src/screens/settings/acts.ts:350` | none found |
 | 10 | f | MAIN Contacts, HEARD | 'Heard today' is not shown as a date: last heard is 'N h ago' up to 36 h, then days. HEARD's 'Last day' column counts the last 24 h, not the UTC day. HEARD's source comment calls it 'An Operate screen' while screens.ts puts it on Station setup. | Ago text reads fast for recent stations (gale-term's Contacts). | Show last heard as HH:MMZ for today and DD HH:MMZ before (heard_stations gives Unix seconds). Fix the comment or the layer; the naming audit decides which. | `apps/gale-web/src/screens/radio/common.ts:19`<br>`apps/gale-web/src/screens/radio/Heard.tsx:2`<br>`apps/gale-web/src/screens.ts:73` | none found |
 
