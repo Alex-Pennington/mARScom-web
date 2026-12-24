@@ -62,7 +62,7 @@ export function opTable(): OpRow[] {
     { ...op('engineering-readouts', 'Display', 'Engineering readouts', 'bool', 'no', "Developer and engineer readouts on the operator's screens. Off unless turned on."), applies: 'now' },
     // The screens' profile and language in one row, "<profile>:<lang>" (the core's key, matched with - or _;
     // gale-web's sheet.ts screenRow). A language ships as one more choice; a test-only language is never one.
-    { ...pick('screen-profile', 'Display', 'Screens', ['new:en', 'classic:en', 'new:ste'], 'new:en', "The operator screens' profile and language. A language the screens lack shows English."), applies: 'now' },
+    { ...pick('screen-profile', 'Display', 'Screens', ['new:en', 'new:ste'], 'new:en', "The operator screens' profile and language. A language the screens lack shows English."), applies: 'now' },
     op('no-acks', 'Traffic', "Don't answer with ACKs", 'bool', 'no', 'Received messages are not answered with an ACK.'),
     num('max-attempts', 'Traffic', 'Tries before a message fails', 1, 20, '', '3', 'Modem failures before a message is marked failed.'),
     num('ack-timeout', 'Traffic', 'Wait for an ACK', 0, 3600, 's', '120', 'Seconds to wait for an ACK before sending again; 0 never sends again.'),

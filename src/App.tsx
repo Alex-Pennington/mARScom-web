@@ -10,7 +10,7 @@ import { Question } from './confirm/ConfirmPanel';
 import { withBarEnd } from './frame/bar-end';
 import { ActionBar, FKeyBar, HelpLine, KeyRail, StatusStrip, TitleBar } from './frame/parts';
 import { askEmcon } from './screens/settings/acts';
-import { practiceWords, realEmconOf } from './screens/settings/practice';
+import { realEmconOf } from './screens/settings/practice';
 import { Screen } from './screens/index';
 import { HelpMarks, clearMarks, marksWaiting } from './frame/help-marks';
 import { rememberScreen } from './frame/screen-snapshot';
@@ -198,9 +198,8 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
 
   // Practice traffic: `status` answers from the practice copy, so the real station's radio silence is read
   // from training_status, which the real station always answers. The band and Station setup say it.
-  const practice = practiceWords(state.training);
   useEffect(() => {
-    if (!practice || state.link !== 'up') {
+    if (!state.training || state.link !== 'up') {
       rawDispatch({ type: 'realEmcon', on: null });
       return;
     }
@@ -215,7 +214,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
       live = false;
       clearInterval(id);
     };
-  }, [api, practice, state.link]);
+  }, [api, state.training, state.link]);
 
   // No data (gale-term's draw_data_error, gale_term.py:8054-8068): when the store drive goes
   // unmounted, the full-screen NO-DATA form opens, from the start screen only, so nothing the
@@ -433,7 +432,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
         )}
         <TitleBar />
         <PowerLine power={power} health={state.screen === 'HEALTH'} />
-        {state.training && <div className={css.trainingBand} data-testid="training-band" {...tt(practice && state.realEmcon ? 'band.training-silent' : 'band.training')} />}
+        {state.training && <div className={css.trainingBand} data-testid="training-band" {...tt(state.realEmcon ? 'band.training-silent' : 'band.training')} />}
         {noData && !state.setup && (
           <button type="button" className={css.noDataBand} data-testid="nodata-band" disabled={confirm !== null}
             onClick={() => dispatch({ type: 'open', screen: 'NO-DATA' })} {...tt('band.no-data', { why: noData })} />

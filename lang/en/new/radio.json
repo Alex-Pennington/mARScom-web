@@ -10,7 +10,6 @@
     "radio-clock-z": "{hms}Z",
     "radio-daytime-z": "{day} {hm}Z",
     "radio-heard-day": "{dd} {hh}:{mm}Z",
-    "radio-heard-form": "time",
     "radio-heard-today": "{hh}:{mm}Z",
     "radio-signal-compact": "{reading}/{score}",
     "radio-signal-quality": "{sinad} · 141B {score}",

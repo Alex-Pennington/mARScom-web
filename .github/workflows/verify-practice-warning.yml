@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      BASE: 81c37a2a966f029b36312a5a1ebeecf5119814f9
+      BASE: cc13c30b684c52e442396182b4d4cdf334a1806c
       ROADMAP_FILE: ${{ github.workspace }}/../ROADMAP.md
     steps:
       - uses: actions/checkout@v4
@@ -25,8 +25,8 @@ jobs:
             git clone -q https://github.com/Alex-Pennington/$r ../$r
           done
           git clone -q https://github.com/Alex-Pennington/phoenix_nest_mars "$HOME/phoenix_nest_mars"
-          git -C ../mARScom-apps fetch -q origin 679f763b558f3232e31ba3a04ae0434d0eaa9f7c && git -C ../mARScom-apps checkout -q FETCH_HEAD
-          git -C ../mARScom-contracts fetch -q origin 52de888e67333c67cbe79e438393a1534d6662e5 && git -C ../mARScom-contracts checkout -q FETCH_HEAD
+          git -C ../mARScom-apps fetch -q origin 852bb87a8f38327632e8fc6c6f52145b8d735733 && git -C ../mARScom-apps checkout -q FETCH_HEAD
+          git -C ../mARScom-contracts fetch -q origin 7f868572dfe1fda43f0e156dbf563c4978c9262c && git -C ../mARScom-contracts checkout -q FETCH_HEAD
           git clone -q https://github.com/Alex-Pennington/greybeard-ale-public ../greybeard-ale-public
           git -C ../greybeard-ale-public show 9e790b613d5d88330b50681082e6b70f83ca57d8:ROADMAP.md > ../ROADMAP.md
           mkdir -p "$RUNNER_TEMP/out"
@@ -111,6 +111,7 @@ jobs:
         if: always()
         run: |
           git checkout -q -- .
+          rm -f src/zz-verify-dump.test.tsx
           node scripts/core-api.mjs gen
           node scripts/gen-testids.mjs || true
           GALE_SHEET_RENDER=write npx vitest run src/sheet-render.test.tsx || true
@@ -120,8 +121,9 @@ jobs:
           (cd "$RUNNER_TEMP/gen" && for n in vocab naming editable keymap simplecase; do python3 -I tools/ui_audit/$n.py >/dev/null || true; done)
           for n in vocab naming editable keymap simplecase; do cp "$RUNNER_TEMP/gen/docs/ui-review/$n".{json,md} operator/docs/ui-review/; done
           git add -A -- src tests docs operator
+          git reset -q -- src/zz-verify-dump.test.tsx 2>/dev/null || true
           git diff --cached --stat
-          git diff --cached --binary > "$RUNNER_TEMP/out/generated.patch"
+          git diff --cached --binary -- . ':!src/zz-verify-dump.test.tsx' > "$RUNNER_TEMP/out/generated.patch"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: out, path: '${{ runner.temp }}/out' }

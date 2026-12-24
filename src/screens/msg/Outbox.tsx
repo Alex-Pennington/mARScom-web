@@ -7,7 +7,6 @@ import { OUTBOX_KEYS, rowState } from './keys';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useActions, useFrame, type Action, type Keypress } from '../../state/context';
 import { t, tt } from '../../sheet';
-import { practiceWords } from '../settings/practice';
 import css from '../../frame/frame.module.css';
 import { askCancel, askKeyWritten, askRelease, askRequeue } from './acts';
 import { CANCEL_FROM, HOLD_FROM, RELEASE_FROM, REQUEUE_FROM } from '../../core/outbox-states';
@@ -15,7 +14,7 @@ import { doExport, doHold } from './direct';
 import { moveActions, refreshKey, selectionGone } from './common';
 import { MsgList, useRemembered, type Column } from './MsgList';
 import { dash, errText, unknown } from './text';
-import { ackMark, arrivedOn, deliveryMark, deliveryStateText, dtgText, filterRows, LIST_LIMIT, outStateHelp, outStateText, pageLimit, precText, receiptMark, receiptText, rowsOf, type MsgRow } from './rows';
+import { ackMark, deliveryMark, dtgText, filterRows, LIST_LIMIT, outStateHelp, outStateText, pageLimit, precText, receiptMark, rowsOf, type MsgRow } from './rows';
 
 /**
  * The header's counts. Waiting counts what the status strip's "waiting" counts: queued, and
@@ -88,20 +87,12 @@ export function Outbox() {
     { head: t('msg-col-to'), cell: (m) => m.to ?? unknown() },
     { head: t('msg-col-id'), cell: (m) => m.id },
     { head: t('msg-col-next'), cell: (m) => (place[m.id] ? t('outbox-next', { n: place[m.id] }) : dash()), right: true },
-    { head: t('msg-col-state'), cell: (m) => {
-      const label = outStateText(m);
-      // The new profile's Delivery mark says it: State is the link's state alone.
-      if (arrivedOn()) return label;
-      const delivery = deliveryStateText(m);
-      return delivery && (String(m.core_state ?? m.state).toLowerCase() !== 'delivered' || delivery !== t('delivery-unconfirmed'))
-        ? t('in-state.delivery', { workflow: label, delivery }) : label;
-    } },
-    // classic: one Station receipt column. The new profile: Arrived?, the three facts kept apart (E4).
-    ...(arrivedOn() ? [
-      { head: t('arrived-ack'), group: t('arrived-col'), mark: 'ack', cell: (m: MsgRow) => ackMark(m) },
-      { head: t('arrived-delivery'), group: t('arrived-col'), mark: 'delivery', cell: (m: MsgRow) => deliveryMark(m) },
-      { head: t('arrived-receipt'), group: t('arrived-col'), mark: 'receipt', cell: (m: MsgRow) => receiptMark(m) },
-    ] : [{ head: t('msg-col-receipt'), cell: (m: MsgRow) => receiptText(m) }]),
+    // State is the link's state alone: the Delivery mark says delivery.
+    { head: t('msg-col-state'), cell: (m) => outStateText(m) },
+    // Arrived?, the three facts kept apart (E4).
+    { head: t('arrived-ack'), group: t('arrived-col'), mark: 'ack', cell: (m: MsgRow) => ackMark(m) },
+    { head: t('arrived-delivery'), group: t('arrived-col'), mark: 'delivery', cell: (m: MsgRow) => deliveryMark(m) },
+    { head: t('arrived-receipt'), group: t('arrived-col'), mark: 'receipt', cell: (m: MsgRow) => receiptMark(m) },
   ];
 
   const shown = filterRows(rows ?? [], filter);
@@ -145,7 +136,7 @@ export function Outbox() {
       <h1 data-testid="outbox-title" className={css.h1} {...tt('outbox-title')} />
       <div className={css.bar}>
         <span data-testid="outbox-counts">{outboxCounts(st)}</span>
-        {st?.emcon && <span data-testid="outbox-emcon" className={css.errorText} {...tt(practiceWords(state.training) ? 'outbox-emcon-practice' : 'outbox-emcon')} />}
+        {st?.emcon && <span data-testid="outbox-emcon" className={css.errorText} {...tt(state.training ? 'outbox-emcon-practice' : 'outbox-emcon')} />}
         <label data-text-id="outbox-find-label" data-testid="outbox-find-label">
           <b>{OUTBOX_KEYS.find.key}</b> {t('outbox-find-label')}{' '}
           <input ref={filterRef} className={css.filter} data-testid="filter" aria-label={t('outbox-filter.aria-label')} name="find" value={filter} spellCheck={false} autoComplete="off"

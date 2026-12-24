@@ -5,8 +5,8 @@
 // and w open the full HEALTH, CALLS and HEARD screens. One key gets here: n on the start screen,
 // and a click on the title bar's state word or any radio part of the status strip.
 // (The key is n: I would be i, STATION, with Caps Lock on.)
-// The new profile's layout `details-panels` adds, last, "what this box runs with" (BoxTable in parity/Settings.tsx), which
-// classic keeps on SETTINGS: read only, from what the core serves, and it reads its own sources.
+// The layout `details-panels` puts, last, "what this box runs with" (BoxTable in parity/Settings.tsx): read only, from
+// what the core serves, and it reads its own sources.
 
 import { notFitted } from '../../frame/fit';
 import { Fragment, useCallback, useState } from 'react';

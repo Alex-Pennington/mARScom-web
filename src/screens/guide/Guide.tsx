@@ -38,7 +38,7 @@ import { keyDef } from '../bbs/keydef';
 import { guideLines } from '../../guide-page.mjs';
 import { AUDIO_STEP } from '../radio/audio';
 import { HOLD_DEFAULT_S } from '../radio/direct';
-import { coreText, layoutOf, profile, sheet, t, tt } from '../../sheet';
+import { coreText, layoutOf, sheet, t, tt } from '../../sheet';
 
 export const guideNotServed = (): string => t('guide.not-served');
 
@@ -61,7 +61,7 @@ export interface Page {
 export function pageOf(p: unknown, nextTitle = ''): Page | null {
   if (!p || typeof p !== 'object') return null;
   const o = p as Record<string, unknown>;
-  const lines = guideLines(o, profile() === 'new' ? sheet() : null, {
+  const lines = guideLines(o, sheet(), {
     title: nextTitle || t('guide-next.done'), n: AUDIO_STEP, s: HOLD_DEFAULT_S,
   });
   return {

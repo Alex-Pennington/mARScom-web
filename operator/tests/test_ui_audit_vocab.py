@@ -82,7 +82,7 @@ class VocabAudit(unittest.TestCase):
     def test_finds_known_strings(self):
         recs, _digest, _t, _l, _e, _s = vocab.collect(vocab.sheetmod.profiles(vocab.SRC)[0])
         texts = {r["text"] for r in recs}
-        self.assertIn("CORE DOWN: the message core is not answering. What is shown below is from before it stopped.", texts)
+        self.assertIn("NO CONNECTION: the station program is not answering. What is shown below is from before the connection was lost.", texts)
         self.assertTrue(any(r["text"].startswith("Waiting to send (OUTBOX)") and r["surface"] == "MSG-OUTBOX" for r in recs))
         internal = {r["text"] for r in recs if r["class"] == "internal"}
         self.assertIn("scanner NOT ANSWERING", internal)
@@ -103,9 +103,9 @@ class VocabAudit(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir=TMP) as a:
             self.assertEqual(run(a).returncode, 0)
             with open(os.path.join(a, "vocab.json"), encoding="utf-8") as f:
-                self.assertEqual(json.load(f)["profiles"], ["classic", "new"])
+                self.assertEqual(json.load(f)["profiles"], ["new"])
             with open(os.path.join(a, "vocab.md"), encoding="utf-8") as f:
-                self.assertIn("Sheet profiles read: classic, new", f.read())
+                self.assertIn("Sheet profiles read: new", f.read())
 
     def test_lexer_reads_jsx_templates_and_skips_comments(self):
         src = (

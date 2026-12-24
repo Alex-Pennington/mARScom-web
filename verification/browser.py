@@ -1,6 +1,5 @@
 """Run browser integration against temporary loopback-only application instances."""
 import argparse
-import json
 import os
 from pathlib import Path
 import socket
@@ -58,15 +57,6 @@ with tempfile.TemporaryDirectory(prefix='web-') as tmp:
             time.sleep(.1)
         else:
             raise SystemExit('Core failed to start')
-        if mode == 'pair':
-            # These archived expectations use the classic English sheet.
-            with socket.create_connection(('127.0.0.1', 4110), timeout=5) as sock:
-                request = dict(cmd='settings_set', key='screen-profile', value='classic:en')
-                sock.sendall(json.dumps(request).encode() + b'\n')
-                with sock.makefile('rb') as stream:
-                    reply = json.loads(stream.readline())
-                    if not reply.get('ok'):
-                        raise SystemExit(reply)
         if args.grep:
             play.extend(['--grep', args.grep])
         raise SystemExit(subprocess.run(play, cwd=web, env=env).returncode)

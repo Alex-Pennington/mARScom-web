@@ -11,7 +11,7 @@ const settle = () => act(async () => { for (let i = 0; i < 6; i++) await new Pro
 it('dumps', async () => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-05T12:00:00Z') });
   const out: Record<string, string[]> = {};
-  for (const row of ['new:en', 'new:ste', 'classic:en']) {
+  for (const row of ['new:en', 'new:ste']) {
     for (const layer of ['operate', 'station'] as const) {
       for (const s of SCREENS) {
         const core = new StubCore();

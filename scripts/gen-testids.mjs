@@ -465,31 +465,11 @@ function sectionFaults(file, v, lines, allowed, what, add) {
   }
 }
 
-/**
- * What the new profile's sheets hold that classic's do not (the sheet test's NEW_ONLY, src/sheet.test.ts): a screen built
- * in a chosen alternative (UI review Phase 7) adds its keys and layout lists, which classic, pinned to its snapshot, never
- * gains. A path or its descendants, dotted. Words are never listed: both profiles word every entry.
- */
 // guideLines reads these off-bar keys dynamically on the new profile.
 const guideReferences = [
   'keys.guide.related', 'keys.guide.ask-send', 'keys.guide.ask-leave', 'keys.guide.ask-choice',
   'keys.guide.step', 'keys.guide.training', 'keys.compose.next-field', 'keys.msg-monthly.read-field',
 ];
-const NEW_ONLY = [
-  ...guideReferences,
-  'keys.compose.more', // MSG-COMPOSE (E15): the key that opens the folded rows
-  'layout.compose-standard', // MSG-COMPOSE (E15): the fields the standards set, which stay in view
-];
-const newOnly = (path) => NEW_ONLY.some((x) => path === x || path.startsWith(`${x}.`));
-
-// The words only the new profile has (the sheet test's NEW_ONLY_TEXT, src/sheet.test.ts): what radio silence in
-// Practice traffic is. The code reads them only in the new profile (screens/settings/practice.ts).
-const NEW_ONLY_TEXT = new Set([
-  'band.training-silent', 'strip.emcon-on-practice', 'strip.emcon.help-practice', 'outbox-emcon-practice',
-  'resends-emcon-practice', 'resends-acts.emcon-now-practice', 'resends.state.HELD-EMCON-practice',
-  ...['done-off', 'done-unknown', 'done-silent', 'off-done', 'off-done-silent', 'ask-on', 'ask-off', 'question-on',
-    'question-off', 'settings-after', 'settings-real'].map((x) => `practice-emcon.${x}`),
-]);
 
 /** Check 7: each sheet file is canonical JSON in its own tree, and every profile holds the same files and keys. */
 export function checkCanonical(sheets) {
@@ -519,9 +499,7 @@ export function checkCanonical(sheets) {
       for (const q of have) {
         if (p === q) continue;
         for (const k of paths[p]) {
-          const [section, tag] = k.split('\0');
-          const allowed = p === 'new' && q === 'classic' && (newOnly(k.split('\0').join('.')) || (section === 'text' && NEW_ONLY_TEXT.has(tag)));
-          if (!paths[q].has(k) && !allowed) add(`${parsed[p][g].file}:${parsed[p][g].lines.get(k) ?? 1}`, `${k.split('\0').join('.')} is in ${p}, not in ${q}`);
+          if (!paths[q].has(k)) add(`${parsed[p][g].file}:${parsed[p][g].lines.get(k) ?? 1}`, `${k.split('\0').join('.')} is in ${p}, not in ${q}`);
         }
       }
     }
@@ -698,7 +676,7 @@ export function checkSlots(srcs, joined, resolver = keyResolver(srcs)) {
             faults.push({ check: 'missing-tag', at, msg: `${fn}(${named.pattern}) names no ${section} entry in ${p}` });
             continue;
           }
-          const missing = named.tags.filter((tag) => !(tag in entries) && !(p === 'classic' && NEW_ONLY_TEXT.has(tag)));
+          const missing = named.tags.filter((tag) => !(tag in entries));
           for (const tag of missing) faults.push({ check: 'missing-tag', at, msg: `${fn}('${tag}') names no ${section} entry in ${p}` });
           if (!given || missing.length) continue;
           const name = named.literal ? named.tags.map((x) => `'${x}'`).join(' or ') : named.pattern;
@@ -1148,7 +1126,6 @@ export const HELD = [
   // WCAG 2.x 1.4.3, white on #d24bd2 3.70:1, TRAINING badge, amber and green themes; fix scheduled
   // with the look work. (.training and .trainingBand inherit the root's 16px at scale 1, bold: normal
   // text, so 4.5:1 applies, not the large-text 3:1.)
-  { check: 'contrast', file: 'sheets/classic/frame.json', match: /^--magenta-fg on --magenta is 3\.70:1 in classic theme (amber|green) / },
   { check: 'contrast', file: 'sheets/new/frame.json', match: /^--magenta-fg on --magenta is 3\.70:1 in new theme (amber|green) / },
 ];
 

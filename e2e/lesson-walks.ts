@@ -1,4 +1,4 @@
-import { after, langUnderTest, firstSentence, formatPattern, formatTail, lead, literal, pattern, spaced, term, upTo, words, wordsInDefaultLang } from './sheet';
+import { after, langUnderTest, firstSentence, formatPattern, lead, literal, pattern, spaced, term, upTo, words, wordsInDefaultLang } from './sheet';
 import { STD, type TaskWalk } from './task-walk';
 
 export async function firstStart(w: TaskWalk) {
@@ -153,23 +153,20 @@ async function draft(w: TaskWalk) {
   await w.waitFor(`document.querySelector('[data-testid="shown"][data-lists="read"]')`);
 }
 
-export async function sendMessage(w: TaskWalk, prof: string) {
+export async function sendMessage(w: TaskWalk) {
   await w.begin();
   // MAIN's hint, as the sheet joins it: its first sentence says how to send.
   const hint = ['send', 'compose-key', 'or', 'compose-fkey', 'received'].map((k) => words(`main-hint-operate.${k}`)).join('');
   await w.read('screen-MAIN', firstSentence(hint));
 
   await draft(w);
-  // The service, shown, never asked: the only one the station works (the service name is the core's). The new profile
+  // The service, shown, never asked: the only one the station works (the service name is the core's). The screen
   // folds that row under "N more, filled in" (E15); the send's question names the service, so the walk does not open it.
-  const onlyService = upTo(words('compose-service-only', { name: 'MARS', why: '' }), ';');
-  const folded = prof === 'new';
-  if (folded) await w.waitFor(`!document.querySelector('[data-testid="shown-service"]')`);
+  await w.waitFor(`!document.querySelector('[data-testid="shown-service"]')`);
   await w.waitFor(`document.querySelector('[data-testid="f-prec"] option:checked')?.textContent.includes(${JSON.stringify(words('prec-R'))})`);
   await w.read('f-prec', words('prec-R'), { note: 'the urgency is filled in: routine unless changed', standards: [STD.am6JTable1, STD.acp127Prec] });
   await w.read('shown-dtg', new RegExp(term('shown-dtg-value')), { note: 'filled in by the core, never typed', standards: [STD.am6JTable1, STD.acp127Dtg] });
-  if (!folded) await w.read('shown-service', onlyService);
-  else await w.read('shown-more', pattern('shown-more-label', { n: /\d+/ }), { note: 'the rows the standards do not set are folded: the send question names the service' });
+  await w.read('shown-more', pattern('shown-more-label', { n: /\d+/ }), { note: 'the rows the standards do not set are folded: the send question names the service' });
   await w.act('compose', 'send', { id: 'send' });
   await w.entry('confirm-line', 'gate.wav-queued');
   await w.waitFor(`!document.querySelector('[data-testid="confirm"] [data-text-id="gate.will-key"]') &&
@@ -189,49 +186,29 @@ export async function receipt(w: TaskWalk) {
   await w.act('screens', 'MSG-OUTBOX', { id: 'outbox' });
   await w.read('screen-MSG-OUTBOX', pattern('outbox-counts.receipted', { n: /[1-9]\d*/ }));
   await w.read('outbox', pattern('delivery-next_hop_receipted'), { row: true });
-  // The new profile's Arrived? keeps the three facts apart (frame ACK, delivery, station receipt); classic has
-  // one Station receipt column and a line in MSG-VIEW's head (arrived.on, the sheet's switch).
-  if (words('arrived.on')) {
-    const by = pattern('receipt-by', { by: /\S+/, when: /\S+/ });
-    await w.read('outbox', by, { standards: [STD.am6JAcp131, STD.acp131Qsl], note: 'Arrived? names the three marks apart: Frame ACK, Delivery, Station receipt (QSL); the last names the addressee', row: true });
-    await w.act('msg-list', 'down', { id: 'select-message' });
-    await w.act('msg-outbox', 'read', { id: 'read-message' });
-    await w.read('view-arrived', by, { standards: [STD.am6JAcp131, STD.acp131Qsl] });
-  } else {
-    await w.read('outbox', pattern('receipt-from', { by: /\S+/ }), { standards: [STD.am6JAcp131, STD.acp131Qsl], note: 'the State column says "Next hop receipted"; the receipt column names the addressee', row: true });
-    await w.act('msg-list', 'down', { id: 'select-message' });
-    await w.act('msg-outbox', 'read', { id: 'read-message' });
-    await w.read('screen-MSG-VIEW', pattern('receipt-from', { by: /\S+/ }), { standards: [STD.am6JAcp131, STD.acp131Qsl] });
-  }
+  // Arrived? keeps the three facts apart (frame ACK, delivery, station receipt).
+  const by = pattern('receipt-by', { by: /\S+/, when: /\S+/ });
+  await w.read('outbox', by, { standards: [STD.am6JAcp131, STD.acp131Qsl], note: 'Arrived? names the three marks apart: Frame ACK, Delivery, Station receipt (QSL); the last names the addressee', row: true });
+  await w.act('msg-list', 'down', { id: 'select-message' });
+  await w.act('msg-outbox', 'read', { id: 'read-message' });
+  await w.read('view-arrived', by, { standards: [STD.am6JAcp131, STD.acp131Qsl] });
   await w.end();
   w.note('Started from a message sent before the walk (?receipts=1), as an operator checks one sent earlier. The OUTBOX row answers it with one key (o); the last two keys open the message for the receipt\'s own row id.');
 }
 
-export async function link(w: TaskWalk, prof: string) {
+export async function link(w: TaskWalk) {
   await w.begin();
-  if (prof === 'new') {
-    // MAIN B (PLAN.md Phase 7): the link is on the strip only, read from the station controller's ale_calls
-    // (Task 3.1: status.link and ale_calls disagree; the UI shows ale_calls). The Call panel shows the last call.
-    await w.entry('st-link', 'strip.no-link');
-    await w.read('st-link', words('strip.no-link'), { note: 'status strip, from the station controller\'s ale_calls (parts.tsx st-link): the one place that answers "linked"', standards: [STD.s141bAck, STD.s141bEnd] });
-    await w.read('main-last-call', words('main-last-call.none'), { note: 'MAIN\'s Call panel, from ale_calls (main/link.ts callRows)' });
-    await w.read('main-call', words('main-call-stage'));
-    await w.read('main-incoming', spaced(upTo(words('inc-call.answer'), ' (')));
-    await w.end();
-    w.note('Read with no key, on MAIN. One place answers: the status strip reads "no link" from ale_calls. The Call panel gives the last call ("Last call: none"), not the link. The stub\'s status.link names AAM492 linked, and the strip does not read it.');
-    w.note('Seeing the link needs no link control. MAIN says where one is made: the Call panel points to the Station book, where l places a call and r ends it (main-call-stage), and the Incoming panel says Answer and Decline are not available, as the core has no command for them (inc-call.answer, and HELP\'s help-no-keying). So no step here is recorded "not available".');
-    w.notDeterminable('Whether status.link and ale_calls disagree on a real core with a scanner running: T1 has no scanner (Task 3.1). The strip shows the station controller\'s view either way.');
-    return;
-  }
-  await w.entry('st-link', 'strip.linked');
-  await w.read('st-link', pattern('strip.linked', { stations: /.+/ }), { note: 'status strip, from the core\'s status.link (parts.tsx st-link)' });
-  await w.read('main-ale', words('main-ale-none.lead'), { note: 'MAIN\'s Call panel, from ale_calls (main/link.ts)', standards: [STD.s141bAck, STD.s141bEnd] });
+  // MAIN B (PLAN.md Phase 7): the link is on the strip only, read from the station controller's ale_calls
+  // (Task 3.1: status.link and ale_calls disagree; the UI shows ale_calls). The Call panel shows the last call.
+  await w.entry('st-link', 'strip.no-link');
+  await w.read('st-link', words('strip.no-link'), { note: 'status strip, from the station controller\'s ale_calls (parts.tsx st-link): the one place that answers "linked"', standards: [STD.s141bAck, STD.s141bEnd] });
+  await w.read('main-last-call', words('main-last-call.none'), { note: 'MAIN\'s Call panel, from ale_calls (main/link.ts callRows)' });
   await w.read('main-call', words('main-call-stage'));
   await w.read('main-incoming', spaced(upTo(words('inc-call.answer'), ' (')));
   await w.end();
-  w.note('Read with no key, on MAIN. Two places answer and on the stub they disagree: the status strip reads "linked AAM492" and the Call panel reads "ALE link: none".');
+  w.note('Read with no key, on MAIN. One place answers: the status strip reads "no link" from ale_calls. The Call panel gives the last call ("Last call: none"), not the link. The stub\'s status.link names AAM492 linked, and the strip does not read it.');
   w.note('Seeing the link needs no link control. MAIN says where one is made: the Call panel points to the Station book, where l places a call and r ends it (main-call-stage), and the Incoming panel says Answer and Decline are not available, as the core has no command for them (inc-call.answer, and HELP\'s help-no-keying). So no step here is recorded "not available".');
-  w.notDeterminable('Whether status.link and ale_calls disagree on a real core: on the stub they are separate fixtures. A real core\'s status and ale_calls during a link would answer it (the T1 ALE case reads both).');
+  w.notDeterminable('Whether status.link and ale_calls disagree on a real core with a scanner running: T1 has no scanner (Task 3.1). The strip shows the station controller\'s view either way.');
 }
 
 export async function silence(w: TaskWalk) {
@@ -257,27 +234,16 @@ export async function silence(w: TaskWalk) {
   await w.end();
 }
 
-export async function heard(w: TaskWalk, prof: string) {
+export async function heard(w: TaskWalk) {
   await w.begin();
-  if (prof === 'new') {
-    // Last heard as a time (Task 1.12): HH:MMZ today, DD HH:MMZ before; the age is the hover text.
-    const today = formatPattern('radio-heard-today', { hh: /\d{2}/, mm: /\d{2}/ });
-    await w.read('main-contacts', today, { note: 'MAIN\'s Contacts panel lists stations heard, with the time each was last heard, with no key' });
-    await w.act('fkeys', 'layer-station', { id: 'station-setup', note: 'HEARD is in the Station setup layer only' });
-    await w.act('screens', 'HEARD', { id: 'heard' });
-    await w.read('heard-list', today, { row: true });
-
-    await w.end();
-    w.note('HEARD gives "Last heard" as a time: HH:MMZ for today (UTC), DD HH:MMZ before that, and the age as the hover text. A station heard today shows a time with no day.');
-    return;
-  }
-  await w.read('main-contacts', formatPattern('radio-ago-min', { n: /\d+/ }), { note: 'MAIN\'s Contacts panel lists stations heard, with how long ago, with no key' });
+  // Last heard as a time (Task 1.12): HH:MMZ today, DD HH:MMZ before; the age is the hover text.
+  const today = formatPattern('radio-heard-today', { hh: /\d{2}/, mm: /\d{2}/ });
+  await w.read('main-contacts', today, { note: 'MAIN\'s Contacts panel lists stations heard, with the time each was last heard, with no key' });
   await w.act('fkeys', 'layer-station', { id: 'station-setup', note: 'HEARD is in the Station setup layer only' });
   await w.act('screens', 'HEARD', { id: 'heard' });
-  await w.read('heard-list', new RegExp(literal(formatTail('radio-ago-min'))), { row: true });
-
+  await w.read('heard-list', today, { row: true });
   await w.end();
-  w.note('No column says "today": HEARD gives "Last heard" as an age (N min ago, N h ago) and "Last day" as a count. The member works out "today" from the age.');
+  w.note('HEARD gives "Last heard" as a time: HH:MMZ for today (UTC), DD HH:MMZ before that, and the age as the hover text. A station heard today shows a time with no day.');
 }
 
 export async function loadKey(w: TaskWalk) {
@@ -310,16 +276,14 @@ export async function loadKey(w: TaskWalk) {
   w.notDeterminable('Whether a real core lists a just-loaded key in "Keys now". The stub\'s rally_status answers a fixed keys_now (src/core/stub-forms.ts:280). The core lists its keyring\'s keys for sending (phoenix_nest_mars src/appliance-core/src/api_server.cpp, rally_status), which depends on the tape\'s dates. A load on a real core with a tape current today would answer it.');
 }
 
-export async function setting(w: TaskWalk, prof: string) {
+export async function setting(w: TaskWalk) {
   await w.begin();
   await w.act('fkeys', 'layer-station', { id: 'station-setup', note: 'SETTINGS is in the Station setup layer only' });
   await w.act('screens', 'SETTINGS', { id: 'settings' });
-  // The new profile finds a row by its label with /; classic goes down the rows.
-  if (prof === 'new') {
-    await w.act('radio-SETTINGS', 'find', { id: 'find-setting', note: 'Find: a box that shows only the settings whose label holds what is typed (E12)' });
-    await w.type('Tries', { id: 'search' });
-    await w.press('Enter', { id: 'finish-find', note: 'leaves the box and keeps what was typed' });
-  }
+  // A row is found by its label with /.
+  await w.act('radio-SETTINGS', 'find', { id: 'find-setting', note: 'Find: a box that shows only the settings whose label holds what is typed (E12)' });
+  await w.type('Tries', { id: 'search' });
+  await w.press('Enter', { id: 'finish-find', note: 'leaves the box and keeps what was typed' });
   await w.read('settings-rows', pattern('setting-col.setting'));
   await w.seekRow('settings-rows', 'Tries before a message fails');
   await w.read('settings-rows', pattern('settings.range.between', { min: /\d+/, max: /\d+/ }), { row: 'selected' });
@@ -340,7 +304,7 @@ export async function setting(w: TaskWalk, prof: string) {
   // The screen's own line on when settings take effect: the clause after its first colon.
   await w.read('screen-SETTINGS', upTo(after(words('settings-hint'), ': '), '.'), { note: 'the screen\'s own line on when settings take effect' });
   await w.end();
-  // The new profile says it one way in both places (PLAN Task 1.10); classic keeps today's two wordings.
+  // Said one way in both places (PLAN Task 1.10); a language that words it twice is recorded.
   if (!upTo(words('act.set.restart'), ':').includes(words('setting-col.next-start').trim().replace(/^\(|\)$/g, ''))) {
     w.note(`When it takes effect is said twice, in two wordings: the help line "${upTo(words('act.set.restart'), ':')}" (until the next message replaces it) and the row "${words('setting-col.next-start').trim()}".`);
   }

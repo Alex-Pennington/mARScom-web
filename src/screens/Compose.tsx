@@ -317,14 +317,13 @@ export function Compose() {
   const secretAsked = (k: Asked) => blind || all.some((f) => keysFor(k).includes(f.key) && fieldSecret(f, all));
   const anySecret = blind || all.some((f) => fieldSecret(f, all));
   const shown = all.filter((f) => !filled.has(f.key));
-  // A profile whose layout names `fold` in compose-shown folds the rows after it under one line, opened by one key;
-  // compose-standard then lists the core's fields the standards set, which stay in view (UI review E15). Classic has no `fold`.
+  // The rows after `fold` in the layout's compose-shown are folded under one line, opened by one key;
+  // compose-standard lists the core's fields the standards set, which stay in view (UI review E15).
   const shownLayout = layoutOf('compose-shown');
   const foldAt = shownLayout.indexOf('fold');
-  const folds = foldAt >= 0;
-  const standard = folds ? layoutOf('compose-standard') : [];
-  const shownStandard = shown.filter((f) => !folds || standard.includes(f.key));
-  const shownMore = shown.filter((f) => folds && !standard.includes(f.key));
+  const standard = layoutOf('compose-standard');
+  const shownStandard = shown.filter((f) => standard.includes(f.key));
+  const shownMore = shown.filter((f) => !standard.includes(f.key));
   const derived = all.filter((f) => map.to.includes(f.key));
   const precField = all.find((f) => f.key === 'prec');
   const prec = draft?.prec ?? String(precField?.default ?? 'R');
@@ -687,7 +686,7 @@ export function Compose() {
     { ...COMPOSE_KEYS.template, run: () => pickRefs.template.current?.focus() },
     { ...COMPOSE_KEYS.procedure, run: () => pickRefs.procedure.current?.focus() },
     { ...COMPOSE_KEYS.urgency, run: () => pickRefs.prec.current?.focus() },
-    ...(folds ? [{ ...COMPOSE_KEYS.more, run: () => setMoreOpen((o) => !o) }] : []),
+    { ...COMPOSE_KEYS.more, run: () => setMoreOpen((o) => !o) },
     { ...COMPOSE_KEYS.back, run: leave },
   ]);
 
@@ -888,7 +887,7 @@ export function Compose() {
     ),
   };
   // The shown table's rows by id, in the order the sheet's layout gives (compose-shown); the ids after `fold` only while it is open.
-  const shownIds = shownLayout.filter((_, i) => !folds || i <= foldAt || moreOpen);
+  const shownIds = shownLayout.filter((_, i) => i <= foldAt || moreOpen);
   const shownParts: Record<string, ReactNode> = {
     'derived': (
       <>
@@ -896,16 +895,6 @@ export function Compose() {
             <tr key={f.key} data-testid={`shown-${f.key}`}>
               <th data-testid="shown-derived-label" data-text-id="core">{f.label}</th>
               <td data-testid="shown-derived-value">{fieldSecret(f, all) ? secretShown() : t('shown-derived-value', { to: vals.to_station.trim() || t('compose-unknown') })}</td>
-            </tr>
-          ))}
-      </>
-    ),
-    'shown': (
-      <>
-          {shown.map((f) => (
-            <tr key={f.key} data-testid={`shown-${f.key}`}>
-              <th data-testid="shown-field-label" data-text-id="core">{f.label}</th>
-              <td data-testid="shown-field-value">{fieldSecret(f, all) ? secretShown() : shownValue(f.key, f.key !== 'prec' ? String(f.default ?? '') : prec)}</td>
             </tr>
           ))}
       </>
@@ -932,12 +921,10 @@ export function Compose() {
     ),
     'fold': (
       <>
-          {folds && (
-            <tr data-testid="shown-more">
-              <th data-testid="shown-more-label" {...tt('shown-more-label', { n: shownMore.length + 2 + (keyField ? 0 : 1) })} />
-              <td data-testid="shown-more-value" {...tt(moreOpen ? 'shown-more-closes' : 'shown-more-opens', { key: COMPOSE_KEYS.more.show ?? COMPOSE_KEYS.more.key })} />
-            </tr>
-          )}
+          <tr data-testid="shown-more">
+            <th data-testid="shown-more-label" {...tt('shown-more-label', { n: shownMore.length + 2 + (keyField ? 0 : 1) })} />
+            <td data-testid="shown-more-value" {...tt(moreOpen ? 'shown-more-closes' : 'shown-more-opens', { key: COMPOSE_KEYS.more.show ?? COMPOSE_KEYS.more.key })} />
+          </tr>
       </>
     ),
     'class': (

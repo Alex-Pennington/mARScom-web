@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CoreReply } from '../../core/types';
 import { hidePaths } from '../../core/paths';
-import { fmt, sheet, t } from '../../sheet';
+import { fmt, t } from '../../sheet';
 
 /** How long ago, in plain words: "20 s ago", "15 min ago", "3 h ago", "2 days ago". */
 export function agoText(seconds: unknown): string {
@@ -21,14 +21,12 @@ export function agoText(seconds: unknown): string {
 }
 
 /**
- * When a station was last heard (Unix seconds, against `now`), in the profile's form
- * (formats.radio-heard-form). "ago": the age, as agoText, with no hover. "time": the time, HH:MMZ for
- * today (UTC) and DD HH:MMZ before that, with the age as the hover text (ui-review PLAN.md, Task 1.12).
+ * When a station was last heard (Unix seconds, against `now`): the time, HH:MMZ for today (UTC) and
+ * DD HH:MMZ before that, with the age as the hover text (ui-review PLAN.md, Task 1.12).
  */
 export function heardText(last: unknown, now: number): { text: string; hover?: string } {
   const n = Number(last);
   const ago = agoText(now - n);
-  if (sheet().formats['radio-heard-form'] !== 'time') return { text: ago };
   if (last === null || last === undefined || !Number.isFinite(n) || n <= 0) return { text: '-' };
   const iso = new Date(n * 1000).toISOString();
   const today = iso.slice(0, 10) === new Date(now * 1000).toISOString().slice(0, 10);
