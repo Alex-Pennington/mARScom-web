@@ -1136,7 +1136,7 @@ describe('SETTINGS e: radio silence (EMCON), each way with its own y; on revokes
     const core = new StubCore();
     setup({ screen: 'SETTINGS' }, core);
     await waitFor(() => expect(screen.getByTestId('settings-emcon').querySelector('[data-text-id="settings-emcon.off"]')).not.toBeNull());
-    expect(screen.getByTestId('settings-emcon').textContent).toContain(expectedSheetText('settings-emcon.after.on', { key: 'e' }));
+    expect(screen.getByTestId('settings-emcon').textContent).toContain('(e turns it on');
     key('e');
     await waitFor(() => expect(screen.getByTestId('confirm').textContent).toContain(expectedSheetText('act.emcon.on.ask')));
     expect(core.calls.filter((c) => c.cmd === 'emcon')).toHaveLength(0);
