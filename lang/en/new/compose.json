@@ -424,7 +424,7 @@
     "shown-serial-value": "the next one, taken when it is sent (SERIAL)",
     "shown-service-label": "Service",
     "shown-training-label": "Practice traffic",
-    "shown-training-value": "Practice traffic is on: nothing is sent for the air",
+    "shown-training-value": "Practice traffic is on: this does not go on the air",
     "shown-wrap-no": "no (N)",
     "shown-wrap-yes": "yes (Y)",
     "sig-ch": "CH -",

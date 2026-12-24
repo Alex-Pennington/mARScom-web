@@ -290,6 +290,7 @@ export function Settings() {
     ...((followOnOffered || followOnOn) ? [{ ...keyed('radio-SETTINGS', followOnOn ? 'follow-on-off' : 'follow-on-on'),
       changes: true, run: () => askAleFollowOnReplies(ask, api, followOnOn, () => void list.load()) }] : []),
     { ...keyed('radio-SETTINGS', emconOn ? 'emcon-off' : 'emcon-on'), changes: true,
+      ...(practice ? { help: t(emconOn ? 'practice-help.emcon-off' : 'practice-help.emcon-on') } : {}),
       run: () => askEmcon(ask, api, emconOn, () => { void list.load(); void stepsRead.load(); }, state.training) },
     { ...keyed('radio-SETTINGS', 'find'), run: () => filterRef.current?.focus() },
     { ...keyed('radio-SETTINGS', 'schedule'), run: go('SCHEDULE') },

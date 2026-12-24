@@ -36,7 +36,7 @@ describe.each(['en', 'ste'])('radio silence, new:%s', (lang) => {
   async function practise(core: StubCore) {
     act(() => void core.handle({ cmd: 'training', on: 'Y' }));
     await waitFor(() => expect(screen.queryByTestId('training-band')).not.toBeNull(), { timeout: 3000 });
-    await shows('st-emcon', t('strip.emcon-off'));
+    await shows('st-emcon', t('strip.emcon-off-practice'));
   }
 
   it('F11 in practice warns that the real station is not silent, and the warning stays', async () => {

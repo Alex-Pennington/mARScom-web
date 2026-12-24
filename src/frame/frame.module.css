@@ -253,8 +253,11 @@ button.counter:hover {
   min-height: 1.4em;
 }
 
-/* The practice-copy radio silence warning is longer than one line: it wraps and is never cut off. */
-.help[data-text-id^='practice-emcon.done'] {
+/* The words that say what Practice traffic does to the real station are longer than one line: they wrap. */
+.help[data-text-id^='practice-emcon.done'],
+.help[data-text-id^='practice-help.'],
+.help[data-text-id='screen-TRAINING.help'],
+[data-testid='frame']:has([data-testid='screen-TRAINING']) .help {
   white-space: normal;
 }
 

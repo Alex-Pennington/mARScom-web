@@ -11,11 +11,11 @@
    },
    {
     "key_expr": "String(c.n)",
-    "loc": "apps/gale-web/src/screens/guide/Guide.tsx:364"
+    "loc": "apps/gale-web/src/screens/guide/Guide.tsx:367"
    },
    {
     "key_expr": "String(i + 1)",
-    "loc": "apps/gale-web/src/screens/guide/Guide.tsx:366"
+    "loc": "apps/gale-web/src/screens/guide/Guide.tsx:369"
    },
    {
     "key_expr": "k.key",
@@ -93,7 +93,7 @@
   },
   {
    "changes": false,
-   "loc": "apps/gale-web/src/screens/guide/Guide.tsx:363",
+   "loc": "apps/gale-web/src/screens/guide/Guide.tsx:366",
    "lower": "n",
    "lower_help": "<dynamic: `The next first-start step: ${nextTitle}.`>",
    "lower_label": "Next step",
@@ -655,7 +655,7 @@
   {
    "code": "if (e.key === 'Enter') return e.preventDefault(), void send(question);",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/guide/Guide.tsx:466",
+   "loc": "apps/gale-web/src/screens/guide/Guide.tsx:470",
    "screens": [
     "guide"
    ]
@@ -735,7 +735,7 @@
   {
    "code": "onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:331",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:332",
    "screens": [
     "SETTINGS"
    ]
@@ -859,7 +859,7 @@
    "detail": "guide: n 'Next step' / N 'New conversation'. With Caps Lock on, one does the other's job. screens.ts says no two start-screen keys differ only in case; MAIN has t (TRAINING) and T (trim the scan).",
    "id": "K5",
    "loc": [
-    "apps/gale-web/src/screens/guide/Guide.tsx:363"
+    "apps/gale-web/src/screens/guide/Guide.tsx:366"
    ],
    "rank": 5,
    "screens": "guide",
@@ -912,7 +912,7 @@
     "apps/gale-web/src/screens/duty/Duty.tsx:102",
     "apps/gale-web/src/screens/forms/Forms.tsx:97",
     "apps/gale-web/src/screens/forms/Forms.tsx:98",
-    "apps/gale-web/src/screens/guide/Guide.tsx:370",
+    "apps/gale-web/src/screens/guide/Guide.tsx:373",
     "apps/gale-web/src/screens/keys/Keys.tsx:146",
     "apps/gale-web/src/screens/msg/Inbox.tsx:102",
     "apps/gale-web/src/screens/msg/Inbox.tsx:106"
@@ -2797,7 +2797,7 @@
    "changes": false,
    "key": "b",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:297",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:298",
    "rail_label": "Answer by itself (MACHINE MODE)",
    "screen": "SETTINGS"
   },
@@ -2807,7 +2807,7 @@
    "changes": false,
    "key": "c",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:296",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:297",
    "rail_label": "New message (COMPOSE)",
    "screen": "SETTINGS"
   },
@@ -2837,7 +2837,7 @@
    "changes": false,
    "key": "g",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:299",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:300",
    "rail_label": "Calls we deliver for (GUARD LIST)",
    "screen": "SETTINGS"
   },
@@ -2847,7 +2847,7 @@
    "changes": false,
    "key": "n",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:295",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:296",
    "rail_label": "Details (DETAILS)",
    "screen": "SETTINGS"
   },
@@ -2857,7 +2857,7 @@
    "changes": false,
    "key": "p",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:298",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:299",
    "rail_label": "Needs action (PENDING)",
    "screen": "SETTINGS"
   },
@@ -3047,7 +3047,7 @@
    "changes": false,
    "key": "a",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/guide/Guide.tsx:358",
+   "loc": "apps/gale-web/src/screens/guide/Guide.tsx:361",
    "rail_label": "What happened (ACTIVITY)",
    "screen": "guide"
   },
@@ -3057,7 +3057,7 @@
    "changes": false,
    "key": "f",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/guide/Guide.tsx:357",
+   "loc": "apps/gale-web/src/screens/guide/Guide.tsx:360",
    "rail_label": "Forms (FORMS)",
    "screen": "guide"
   },
@@ -3067,7 +3067,7 @@
    "changes": false,
    "key": "n",
    "layer": "station+operate",
-   "loc": "apps/gale-web/src/screens/guide/Guide.tsx:367",
+   "loc": "apps/gale-web/src/screens/guide/Guide.tsx:370",
    "rail_label": "Details (DETAILS)",
    "screen": "guide"
   }
