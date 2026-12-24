@@ -4,7 +4,7 @@
 
   from gale_sheet import words
   words("bbs-field.machine_mode")                  # the default profile's words, in the default language
-  words("bbs-acts.mm-refused", profile="classic")  # one profile's words
+  words("bbs-acts.mm-refused", profile="new")     # one profile's words
   words("some.tag", {"call": "QQ9AAA"})            # {slots} filled in
   words("some.tag", lang="zz")                     # one language's words; an entry it lacks is the default's
   match("ale.call-head", "ALE call to QQ9AAA")     # {'to': 'QQ9AAA'}: the slots, read in any profile's words

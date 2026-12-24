@@ -23,7 +23,7 @@ import { withYes } from '../core/yes';
 import { askRoutingOn } from './bbs/acts';
 import { outStateText } from './msg/rows';
 import { askBookImport } from './settings/acts';
-import { setProfile, t } from '../sheet';
+import { t } from '../sheet';
 
 // Words in the profile in force, as a pattern part; the send result's words before the core's note.
 const esc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -772,27 +772,18 @@ describe('appliance-core 18d33ed: written, nets, book CSV', () => {
 });
 
 // Task 1.3 step 1 (ui-review PLAN.md, E6): the send result in operator words; the core's note, unchanged, goes to
-// the help line's hover in a profile whose words do not draw it, and stays in the words where they do.
+// the help line's hover.
 describe('the send result and the core\'s note', () => {
-  afterEach(() => setProfile(null));
   const NOTE = "the message stays written until gale-key's BURST.key.json says keyed (sent) or refused (failed)";
-  for (const p of ['classic', 'new'] as const) {
-    it(`${p}: the note is ${p === 'new' ? 'the hover' : 'in the words, with no hover'}`, async () => {
-      setProfile(p);
+    it('the note is the hover', async () => {
       const r = rig();
       askQslReceipt(r.ask, r.api, IN, noop);
       await r.asked();
       const q = r.c.open!;
       const out = q.written[0];
       await r.c.yes(q);
-      expect(r.notes.at(-1)).toContain(t('confirm.asked-of-gale-key', { what: out, note: NOTE }));
-      if (p === 'new') {
-        expect(r.notes.at(-1)).not.toContain(NOTE);
-        expect(r.details.at(-1)).toBe(NOTE);
-      } else {
-        expect(r.notes.at(-1)).toContain(NOTE);
-        expect(r.details.at(-1)).toBeUndefined();
-      }
+      expect(r.notes.at(-1)).toContain(t('confirm.asked-of-gale-key', { what: out }));
+      expect(r.notes.at(-1)).not.toContain(NOTE);
+      expect(r.details.at(-1)).toBe(NOTE);
     });
-  }
 });

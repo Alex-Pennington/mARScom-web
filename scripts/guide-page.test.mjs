@@ -25,12 +25,13 @@ const additions = {
 };
 
 // The digests pin the words of the working screens. Since 84f54fba they also hold the dummy-load clear
-// action (#7) and the texts that now take their key from the sheet (#12).
+// action (#7) and the texts that now take their key from the sheet (#12). Removing the classic profile took out the
+// entries only its switches drew.
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
-    'sheets/new': 'c667b8982d866ce0f0a1d909da86c24fe802a5cc643f233dc0bcde318fbdb865',
-    'lang/en/new': 'e03a795f6334dd06a4bccb6c93000476fef33a49181e7ea6d40f56c02f431bf5',
-    'lang/ste/new': '9ddac50f4891fd4b26f83d9486411d75236bf00181209aaeabf5cd4ad5994f71',
+    'sheets/new': '0ac80f9828055a3fb396a5dee1b62adb314c815b7c435b509e1b83e5307f076f',
+    'lang/en/new': '9379e9f6dbe7679a46483882c509f7027ce35a57c455c62c07263439759050a8',
+    'lang/ste/new': '032f7699641878cc6c7759bcd6ce6be04d03e9479d03c3fcfc16c9bfe3428bdf',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {
@@ -126,9 +127,8 @@ for (const lang of ['en', 'ste']) test('new:' + lang + ' every page has exactly 
   }
 });
 
-test('classic and generated pages keep the core layout', () => {
+test('generated pages keep the core layout', () => {
   const page = { id: 'MAIN', lines: ['Original'] };
-  assert.deepEqual(guideLines(page, null, slots), page.lines);
   for (const id of ['TYPE-SAMPLE', 'FORM-SETUP']) {
     assert.deepEqual(guideLines({ ...page, id }, expectedSheet('en'), slots), page.lines);
   }

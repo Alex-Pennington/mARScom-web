@@ -1,265 +1,5 @@
 {
   "audit": "editable-vs-readonly",
-  "by_profile": {
-    "new": {
-      "audit": "editable-vs-readonly",
-      "core_facts": {
-        "core_hides_locked_unless_all_line": 336,
-        "core_read": true,
-        "core_ref": "84aa5dd3e3d3a89eb6201117f5a8654857bf80e2",
-        "css_file": "apps/gale-web/src/frame/frame.module.css",
-        "css_marks_readonly_or_disabled": true,
-        "locked_keys": [
-          "advisor (Programs)",
-          "advisor-arg (Programs)",
-          "api-port (Ports)",
-          "appa-port (Ports)",
-          "captures (Paths)",
-          "captures-fallback (Paths)",
-          "controller-socket (Link)",
-          "controller-timeout-ms (Link)",
-          "db-dir (Paths)",
-          "engine-status (Paths)",
-          "favourites (Paths)",
-          "gale-dir (Paths)",
-          "gale-key-socket (Link)",
-          "gale-key-timeout-ms (Link)",
-          "gps-status (Paths)",
-          "health-file (Paths)",
-          "idle-cpu-file (Paths)",
-          "keying-file (Paths)",
-          "link (Link)",
-          "link-poll-ms (Link)",
-          "link-socket (Link)",
-          "loopback-bps (Link)",
-          "loopback-pair (Link)",
-          "lqa-db (Paths)",
-          "modem-rx (Paths)",
-          "modem-rx-fallback (Paths)",
-          "outbox (Paths)",
-          "own-address (Paths)",
-          "radio-file (Paths)",
-          "radio-recordings (Paths)",
-          "radio-table (Paths)",
-          "roundtrip-dir (Paths)",
-          "roundtrip-trigger (Paths)",
-          "rx-schedule-dir (Paths)",
-          "rx-service (Link)",
-          "s5066-broadcast (Link)",
-          "s5066-confirm (Link)",
-          "s5066-peers (Link)",
-          "s5066-port (Ports)",
-          "s5066-sap (Link)",
-          "s5066-ttl (Link)",
-          "scan-log (Paths)",
-          "scan-plan (Paths)",
-          "scan-via (Link)",
-          "services-dir (Paths)",
-          "store-root (Paths)",
-          "terminal-dir (Paths)",
-          "tuner-socket (Link)",
-          "tx-arg (Programs)",
-          "tx-cmd (Programs)",
-          "web-port (Ports)",
-          "web-root (Paths)",
-          "words (Paths)",
-          "wwv-dir (Paths)"
-        ],
-        "ui_asks_all": [],
-        "ui_settings_list_calls": [
-          "apps/gale-web/src/App.tsx:214",
-          "apps/gale-web/src/confirm/other-names.ts:79",
-          "apps/gale-web/src/screens/radio/engineering.ts:33",
-          "apps/gale-web/src/screens/settings/acts.ts:28",
-          "apps/gale-web/src/screens/settings/parts.tsx:17"
-        ]
-      },
-      "core_ref": "84aa5dd3e3d3a89eb6201117f5a8654857bf80e2",
-      "lost_anchors": [],
-      "rows": {
-        "by_severity": {
-          "info": 58,
-          "low": 36,
-          "medium": 19
-        },
-        "total": 113
-      },
-      "rules": [
-        {
-          "matches": "a table row <th>Label</th><td>value</td>",
-          "name": "TH_TD",
-          "why": "label and value side by side is the shape of a setting; live readings share it, so the label is judged below"
-        },
-        {
-          "matches": "a helper call row('Label', ...) that builds a table row (HEALTH)",
-          "name": "ROW_CALL",
-          "why": "the same shape, built by a helper"
-        },
-        {
-          "matches": "JSX text 'Label: <b>value</b>' or 'Label: {value}' on one line",
-          "name": "COLON",
-          "why": "a label, a colon and a value"
-        },
-        {
-          "matches": "an entry of BBS-SETUP's field list with kind 'fixed'",
-          "name": "FIELD_FIXED",
-          "why": "a row in the same table as editable rows, shown but refused"
-        },
-        {
-          "matches": "an <input>/<select> with readOnly= or disabled= that is not just 'a question is open'",
-          "name": "INPUT_LOCKED",
-          "why": "a form control drawn and not changeable"
-        },
-        {
-          "matches": "a row of SETTINGS' 'What this box runs with' table (settingRows in parity/Settings.tsx)",
-          "name": "SETTINGS_BOX",
-          "why": "named like a setting, drawn like one, never editable on that screen"
-        },
-        {
-          "matches": "text drawn like a button with nothing behind it ([ Call ], [ Answer ] [ Decline ])",
-          "name": "INERT_CONTROL",
-          "why": "a control look-alike with no action"
-        }
-      ],
-      "source_digest": "0a2b2d56ae8648ad",
-      "standards": {
-        "141B-C526": {
-          "doc": "MIL-STD-188-141B",
-          "path": "MIL-STD-188-141B.pdf",
-          "pdf": 354,
-          "printed": "349",
-          "quote": "the network management protocol of Appendix D should be used to transfer the following network operating data to the entering station",
-          "section": "Appendix C, C.5.2.6.3 Acquisition of operating data (3G-ALE)"
-        },
-        "ACP121-CALL": {
-          "doc": "ACP 121(I) General Communications Instructions",
-          "path": "acp/ACP 121 (I) General Communications Instructions.pdf",
-          "pdf": 77,
-          "printed": "5-9",
-          "quote": "Call signs and address groups are assigned by national, service or command authorities",
-          "section": "Chapter 5 Section IV, para 551 (assignments and requests)"
-        },
-        "ACP127-DTG": {
-          "doc": "ACP 127(G) Tape Relay Procedures",
-          "path": "acp/ACP 127 (G) Tape Relay Procedures.pdf",
-          "pdf": 14,
-          "printed": "1-3",
-          "quote": "the date and time when the message was handed into a communications facility for transmission",
-          "section": "para 113 Date-time-group (DTG)"
-        },
-        "ACP127-RI": {
-          "doc": "ACP 127(G) Tape Relay Procedures",
-          "path": "acp/ACP 127 (G) Tape Relay Procedures.pdf",
-          "pdf": 15,
-          "printed": "1-4",
-          "quote": "A group of letters assigned to identify a station within a tape relay network",
-          "section": "para 123 Routing indicator"
-        },
-        "ACP127-SERIAL": {
-          "doc": "ACP 127(G) Tape Relay Procedures",
-          "path": "acp/ACP 127 (G) Tape Relay Procedures.pdf",
-          "pdf": 16,
-          "printed": "1-4",
-          "quote": "A message reference number assigned within a communication/signal center",
-          "section": "para 129 Station serial number"
-        },
-        "AM6-ADDR": {
-          "doc": "AM 6 Net Plan (final, 4 Jan 2021)",
-          "library": "munin",
-          "path": "AM 6 Net Plan final 4 Jan 2021.pdf",
-          "pdf": 6,
-          "printed": "2",
-          "quote": "unique ALE addresses assigned to their role",
-          "section": "2.1.4 Automatic Link Establishment (ALE) in the HF WAN"
-        },
-        "AM6-ALEREQ": {
-          "doc": "AM 6 Net Plan (final, 4 Jan 2021); Annex C Technical Standards for MARS Stations (Dec 2017) C.4, p.C-2",
-          "library": "munin",
-          "path": "AM 6 Net Plan final 4 Jan 2021.pdf",
-          "pdf": 8,
-          "printed": "4",
-          "quote": "all assigned ALE Trunk frequencies",
-          "section": "3.1.6 Requirements for ALE Stations"
-        },
-        "AM6-ANNEXG": {
-          "doc": "AM 6 Annex G, MARS Global Address Book JM 2-203 (11 Feb 2020; distribution statement D, entries not reproduced here)",
-          "library": "munin",
-          "path": "AM 6 Net Plan Annex G MARS Global Address Book 11 FEB 2020.pdf",
-          "pdf": 1,
-          "printed": "1",
-          "quote": "",
-          "section": "the address table: columns RI, ALE address, call sign"
-        },
-        "AM6-CALL": {
-          "doc": "AM 6 Net Plan (final, 4 Jan 2021)",
-          "library": "munin",
-          "path": "AM 6 Net Plan final 4 Jan 2021.pdf",
-          "pdf": 10,
-          "printed": "6",
-          "quote": "call sign by the Chief Army MARS",
-          "section": "4.1.1 Assigned Call Signs"
-        },
-        "AM6-SERIAL": {
-          "doc": "AM 6 Net Plan Annex J, Message Procedures (Mar 2016; FOUO, locator only: the public basis is ACP 127(G) para 129)",
-          "library": "munin",
-          "path": "AM 6 FOUO Net Plan Annex J Message  Procedures MAR2016.pdf",
-          "pdf": 5,
-          "printed": "J-4",
-          "quote": "",
-          "section": "J.1.5 Multiple Page Messages"
-        },
-        "AM6-TRUNK": {
-          "doc": "AM 6 Net Plan (final, 4 Jan 2021)",
-          "library": "munin",
-          "path": "AM 6 Net Plan final 4 Jan 2021.pdf",
-          "pdf": 11,
-          "printed": "7",
-          "quote": "Stations only scan the frequency trunk associated with their area",
-          "section": "4.2.3 ALE Trunk Frequencies and Configuration (with its Figure 6, ALE System Configuration)"
-        },
-        "NISP-5066": {
-          "doc": "NISP Baseline 16 catalogue (5 Sep 2024)",
-          "path": "acp/NISP_Baseline_16_Catalogue_5SEP2024_enclosure_only.pdf",
-          "pdf": 262,
-          "printed": "",
-          "quote": "STANAG 5066 Ed 4",
-          "section": "STD-00944 AComP-5066 Ed A Ver 2 (STANAG 5066 Ed 4), listed as mandatory"
-        },
-        "NISP-ACP127": {
-          "doc": "NISP Baseline 16 catalogue (5 Sep 2024)",
-          "path": "acp/NISP_Baseline_16_Catalogue_5SEP2024_enclosure_only.pdf",
-          "pdf": 185,
-          "printed": "",
-          "quote": "Communications Instructions Tape Relay Procedures",
-          "section": "STD-00022 CCEB ACP 127(G), mandatory in the message-based access services profile"
-        },
-        "NTIA-ADDR": {
-          "doc": "NTIA HF ALE Radio Application Handbook",
-          "path": "n2ckh-library/NTIA_HIGH_FREQUENCY_ALE_RADIO_APPLICATION_HANDBOOK.pdf",
-          "pdf": 120,
-          "printed": "117",
-          "quote": "The network manager must establish and maintain the individual and net addresses of the network.",
-          "section": "6.2.2 Network Implementation, 'Station and network addresses'"
-        },
-        "NTIA-FREQ": {
-          "doc": "NTIA HF ALE Radio Application Handbook",
-          "path": "n2ckh-library/NTIA_HIGH_FREQUENCY_ALE_RADIO_APPLICATION_HANDBOOK.pdf",
-          "pdf": 119,
-          "printed": "116",
-          "quote": "The network manager must establish and maintain the frequency sets and frequency assignments necessary for network operation.",
-          "section": "6.2.2 Network Implementation, 'Frequency sets and frequency assignments'"
-        },
-        "NTIA-PARAM": {
-          "doc": "NTIA HF ALE Radio Application Handbook",
-          "path": "n2ckh-library/NTIA_HIGH_FREQUENCY_ALE_RADIO_APPLICATION_HANDBOOK.pdf",
-          "pdf": 124,
-          "printed": "121",
-          "quote": "slot wait time, maximum slot used, net wait time, maximum wait before ACK, scan minimum dwell",
-          "section": "6.2.2 Network Implementation, items 3 and 5 (configuration and operational parameters)"
-        }
-      }
-    }
-  },
   "core_facts": {
     "core_hides_locked_unless_all_line": 336,
     "core_read": true,
@@ -334,17 +74,15 @@
   "core_ref": "84aa5dd3e3d3a89eb6201117f5a8654857bf80e2",
   "lost_anchors": [],
   "profiles": [
-    "classic",
     "new"
   ],
   "rows": {
     "by_severity": {
-      "high": 4,
-      "info": 59,
-      "low": 32,
+      "info": 58,
+      "low": 35,
       "medium": 19
     },
-    "total": 114
+    "total": 112
   },
   "rules": [
     {
@@ -383,7 +121,7 @@
       "why": "a control look-alike with no action"
     }
   ],
-  "source_digest": "0a2b2d56ae8648ad",
+  "source_digest": "800d3602e2fce989",
   "standards": {
     "141B-C526": {
       "doc": "MIL-STD-188-141B",

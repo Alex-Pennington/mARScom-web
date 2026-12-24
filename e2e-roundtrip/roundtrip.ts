@@ -436,7 +436,7 @@ export async function roundTrip(a: Station, b: Station, o: RoundTripOptions, cal
       const rx = rid ? await listRow(a, 'in', rid) : undefined;
       if (!rx || rx.receipt_for !== id) throw new Error(`${a.name}: ${id}'s receipt row ${JSON.stringify(rid)} is ${rx ? `the receipt for ${JSON.stringify(rx.receipt_for)}` : 'not in A\'s in rows'}, not for ${id}`);
       await until(`${a.name}: MSG-OUTBOX row ${id} shows the receipt`, async () => (await row(a.ui, 'MSG-OUTBOX', id!))?.receipted === 'true', W, () => row(a.ui, 'MSG-OUTBOX', id!));
-      // A's MSG-VIEW of it names who receipted it and the receipt's row (View.tsx view-mark-receipt, under Arrived?: the default profile's block; classic's line is view-receipt).
+      // A's MSG-VIEW of it names who receipted it and the receipt's row (View.tsx view-mark-receipt, under Arrived?).
       await select(a, 'MSG-OUTBOX', id!);
       await a.ui.key(SCREEN_KEYS['MSG-OUTBOX'].read.key);
       await until(`${a.name}: MSG-VIEW opens on ${id}`, async () => (await screenId(a.ui)) === 'MSG-VIEW', W, () => screenId(a.ui));

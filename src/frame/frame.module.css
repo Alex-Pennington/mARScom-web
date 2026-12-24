@@ -383,7 +383,7 @@ select.input option {
 }
 
 /* A box that cannot be typed in (readOnly or disabled) is drawn locked: the look's --locked-border
-   (dashed in the new profile; solid, as before, in classic). Attribute selectors, not :read-only,
+   (dashed). Attribute selectors, not :read-only,
    which a select matches too. */
 .input[readonly],
 .input:disabled,
