@@ -78,12 +78,11 @@
       "lost_anchors": [],
       "rows": {
         "by_severity": {
-          "high": 1,
           "info": 58,
           "low": 36,
           "medium": 19
         },
-        "total": 114
+        "total": 113
       },
       "rules": [
         {
@@ -122,7 +121,7 @@
           "why": "a control look-alike with no action"
         }
       ],
-      "source_digest": "7cd2368140356bc6",
+      "source_digest": "de41e57f2d539313",
       "standards": {
         "141B-C526": {
           "doc": "MIL-STD-188-141B",
@@ -384,7 +383,7 @@
       "why": "a control look-alike with no action"
     }
   ],
-  "source_digest": "7cd2368140356bc6",
+  "source_digest": "de41e57f2d539313",
   "standards": {
     "141B-C526": {
       "doc": "MIL-STD-188-141B",

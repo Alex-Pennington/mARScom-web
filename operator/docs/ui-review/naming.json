@@ -3,7 +3,7 @@
   "new": {
    "counts": {
     "files": 156,
-    "operator_strings": 6942
+    "operator_strings": 6941
    },
    "features": [
     {
@@ -13,7 +13,7 @@
      "id": "settings",
      "names": [
       {
-       "count": 46,
+       "count": 47,
        "name": "Settings / SETTINGS",
        "surfaces": [
         "action bar",
@@ -326,7 +326,7 @@
      "id": "radio-silence",
      "names": [
       {
-       "count": 50,
+       "count": 49,
        "name": "radio silence",
        "surfaces": [
         "F-key help",
@@ -346,7 +346,7 @@
        ]
       },
       {
-       "count": 2,
+       "count": 3,
        "name": "silence (bare)",
        "surfaces": [
         "body text"
@@ -936,7 +936,7 @@
  },
  "counts": {
   "files": 156,
-  "operator_strings": 6927
+  "operator_strings": 6926
  },
  "features": [
   {
