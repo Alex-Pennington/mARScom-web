@@ -29,6 +29,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
+import guideGroups from '../src/guide-features.json' with { type: 'json' };
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'src');
@@ -469,7 +470,13 @@ function sectionFaults(file, v, lines, allowed, what, add) {
  * in a chosen alternative (UI review Phase 7) adds its keys and layout lists, which classic, pinned to its snapshot, never
  * gains. A path or its descendants, dotted. Words are never listed: both profiles word every entry.
  */
+// guideLines reads these off-bar keys dynamically on the new profile.
+const guideReferences = [
+  'keys.guide.related', 'keys.guide.ask-send', 'keys.guide.ask-leave', 'keys.guide.ask-choice',
+  'keys.guide.step', 'keys.guide.training', 'keys.compose.next-field', 'keys.msg-monthly.read-field',
+];
 const NEW_ONLY = [
+  ...guideReferences,
   'keys.compose.more', // MSG-COMPOSE (E15): the key that opens the folded rows
   'layout.compose-standard', // MSG-COMPOSE (E15): the fields the standards set, which stay in view
 ];
@@ -980,6 +987,8 @@ export function checkUnused(srcs, joined, resolver = keyResolver(srcs)) {
       for (const a of Object.keys(acts ?? {})) {
         const esc = a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const member = /^[A-Za-z_]\w*$/.test(a) ? new RegExp(`(?:\\.${esc}\\b|[{,\\s]${esc}\\s*:)`) : null;
+        if (p === 'new' && guideReferences.includes(`keys.${table}.${a}`) &&
+            guideGroups.some(group => group.table === table && group.actions.includes(a))) continue;
         const ok = listed.has(a) || files.some((x) => quoted(x.text, a) || prefixed(x.text, a) || (member && member.test(x.text)));
         if (!ok) add(['keys', table, a], `key ${table}.${a} is read by no component`);
       }

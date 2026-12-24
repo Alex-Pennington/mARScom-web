@@ -202,9 +202,21 @@
       }
     },
     "guide": {
+      "ask-choice": {
+        "help": "Select the choice with this number.",
+        "label": "Choose"
+      },
+      "ask-leave": {
+        "help": "Leave the box. Then change the topic.",
+        "label": "Leave box"
+      },
       "ask-next": {
         "help": "Go to the box. Then ask the next question.",
         "label": "Ask more"
+      },
+      "ask-send": {
+        "help": "Send the question in the box.",
+        "label": "Ask"
       },
       "auxfog": {
         "help": "Read AUXFOG 1.1 on this station.",
@@ -262,6 +274,10 @@
         "help": "Put this page back as built. The core drops the page that you wrote on this box (one question).",
         "label": "Put back as built"
       },
+      "related": {
+        "help": "Open the page with this number.",
+        "label": "Related page"
+      },
       "save-page": {
         "help": "Write this page on the box. The core asks first. Press y on the keyboard.",
         "label": "Save the page"
@@ -269,6 +285,10 @@
       "start": {
         "help": "The start screen (MAIN).",
         "label": "Start"
+      },
+      "step": {
+        "help": "Open the page for the step you selected.",
+        "label": "Open step"
       },
       "top": {
         "help": "To the top.",
@@ -281,6 +301,10 @@
       "topic-prev": {
         "help": "The topic before.",
         "label": "Topic"
+      },
+      "training": {
+        "help": "This key does not work here. In Station setup, press t on MAIN to open Practice traffic.",
+        "label": "Practice traffic"
       },
       "up": {
         "help": "Up a line.",

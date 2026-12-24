@@ -1118,7 +1118,7 @@ export class StubCore {
     }
     // The guide answers in setup mode too, from the built-in pages (docs/api.md, Guide).
     if (req.cmd === 'help_ask') return this.guide.ask(req, this.helpStatus);
-    if (req.cmd.startsWith('guide_')) return this.guide.handle(req, { training: this.training, callSet: !this.setupNeeded, sentOwn: this.outbox.some((m) => m.core_state !== 'cancelled' && !/\b(TAPE|BUNDLE) \S+ PART \d/.test(m.body)) });
+    if (req.cmd.startsWith('guide_')) return this.guide.handle(req, { screenProfile: this.settings.op.value('screen-profile'), training: this.training, callSet: !this.setupNeeded, sentOwn: this.outbox.some((m) => m.core_state !== 'cancelled' && !/\b(TAPE|BUNDLE) \S+ PART \d/.test(m.body)) });
     if (this.setupNeeded) {
       if (req.cmd === 'status') return { ok: true, setup_needed: true, next: SETUP_NEXT };
       return { ok: false, error: 'this box has no station call yet: fill in form SETUP (or setup_station) first' };

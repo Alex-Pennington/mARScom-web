@@ -274,6 +274,8 @@ export function Settings() {
   const followOnOffered = sv.known && autoServices(sv, 'ale_follow_on').length > 0;
   // Radio silence, from status (the status strip reads the same field).
   const emconOn = state.status?.emcon === true;
+  // The EMCON line names the key as the sheet of the row binds it.
+  const emconKey = keyed('radio-SETTINGS', emconOn ? 'emcon-off' : 'emcon-on');
   const boxOpen = !!edit || calls || !!want;
   const back: Action = { ...keyed('radio-SETTINGS', boxOpen ? 'close' : 'back'), ...(boxOpen ? { closesBox: true as const } : {}),
     run: () => (edit ? setEdit(null) : calls ? setCalls(false) : want ? setWant(null) : dispatch({ type: 'back' })) };
@@ -318,7 +320,7 @@ export function Settings() {
         ) : <p className={css.dim} data-testid="settings-services-why">{sv.why}</p>}
       </Fragment>
     ),
-    emcon: <p key="emcon" data-testid="settings-emcon">{t('settings-emcon.before')}<b {...tt(emconOn ? 'settings-emcon.on' : 'settings-emcon.off')} />{t(emconOn ? 'settings-emcon.after.off' : 'settings-emcon.after.on')}</p>,
+    emcon: <p key="emcon" data-testid="settings-emcon">{t('settings-emcon.before')}<b {...tt(emconOn ? 'settings-emcon.on' : 'settings-emcon.off')} />{t(emconOn ? 'settings-emcon.after.off' : 'settings-emcon.after.on', { key: emconKey.show ?? emconKey.key })}</p>,
     ale: (aleOffered || aleOn) ? <p key="ale" data-testid="settings-ale">{t('settings-ale.before')}<b {...tt(aleOn ? 'settings-ale.on' : 'settings-ale.off')} />{t(aleOn ? 'settings-ale.after.off' : 'settings-ale.after.on')}</p> : null,
     find: canFind ? (
       <p key="find" data-testid="settings-find">

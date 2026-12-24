@@ -254,10 +254,29 @@
       }
     },
     "guide": {
+      "ask-choice": {
+        "bar": false,
+        "help": "Pick a numbered answer.",
+        "key": "1-9",
+        "label": "Choose"
+      },
+      "ask-leave": {
+        "bar": false,
+        "help": "Leave the question box to change topics.",
+        "key": "Escape",
+        "label": "Leave box",
+        "show": "Esc"
+      },
       "ask-next": {
         "help": "Go to the box to ask the next question.",
         "key": "Enter",
         "label": "Ask more"
+      },
+      "ask-send": {
+        "bar": false,
+        "help": "Ask the question in the box.",
+        "key": "Enter",
+        "label": "Ask"
       },
       "auxfog": {
         "help": "Read AUXFOG 1.1 on this station.",
@@ -332,6 +351,12 @@
         "key": "R",
         "label": "Put back as built"
       },
+      "related": {
+        "bar": false,
+        "help": "Open a numbered related page.",
+        "key": "1-9",
+        "label": "Related page"
+      },
       "save-page": {
         "help": "Write this page on the box (asks first; press y on the keyboard).",
         "key": "Ctrl+Enter",
@@ -341,6 +366,12 @@
         "help": "The start screen (MAIN).",
         "key": "q",
         "label": "Start"
+      },
+      "step": {
+        "bar": false,
+        "help": "Open the page for the selected step.",
+        "key": "Enter",
+        "label": "Open step"
       },
       "top": {
         "help": "To the top.",
@@ -356,6 +387,12 @@
         "help": "The topic before.",
         "key": "ArrowLeft",
         "label": "Topic"
+      },
+      "training": {
+        "bar": false,
+        "help": "Unavailable here. In Station setup, press t on MAIN to open Practice traffic.",
+        "key": "t",
+        "label": "Practice traffic"
       },
       "up": {
         "help": "Up a line.",
