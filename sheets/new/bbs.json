@@ -254,10 +254,29 @@
       }
     },
     "guide": {
+      "ask-leave": {
+        "bar": false,
+        "help": "Leave the box. Then Left and Right change the topic.",
+        "key": "Escape",
+        "label": "Leave the box",
+        "show": "Esc"
+      },
       "ask-next": {
         "help": "Go to the box to ask the next question.",
         "key": "Enter",
         "label": "Ask more"
+      },
+      "ask-pick": {
+        "bar": false,
+        "help": "Pick the numbered choice that the help offers.",
+        "key": "1-9",
+        "label": "Pick a choice"
+      },
+      "ask-send": {
+        "bar": false,
+        "help": "Ask the question typed. Outside the box: back to the box.",
+        "key": "Enter",
+        "label": "Ask"
       },
       "auxfog": {
         "help": "Read AUXFOG 1.1 on this station.",
@@ -336,6 +355,12 @@
         "help": "Write this page on the box (asks first; press y on the keyboard).",
         "key": "Ctrl+Enter",
         "label": "Save the page"
+      },
+      "see": {
+        "bar": false,
+        "help": "Open the related page with that number.",
+        "key": "1-9",
+        "label": "Related page"
       },
       "start": {
         "help": "The start screen (MAIN).",

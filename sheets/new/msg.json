@@ -172,6 +172,12 @@
         "help": "Read the entered month. A blank month uses the current UTC month.",
         "key": "g",
         "label": "Read report"
+      },
+      "read-field": {
+        "bar": false,
+        "help": "In the month box: read the report.",
+        "key": "Enter",
+        "label": "Read report"
       }
     },
     "msg-outbox": {

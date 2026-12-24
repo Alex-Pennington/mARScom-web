@@ -311,9 +311,19 @@ describe('classic is today (Task 4.2)', () => {
     const ADDED_STEPS = {
       clear: { help: 'Clear the dummy-load confirmation: its question, CLEAR typed, then y. On the 857Draws unit this closes its transmit gate; on other stations it stops the bench key, not on-air keying.', key: 'c', label: 'Clear dummy load' },
     };
+    // And the keys a screen takes that no action bar draws, so GUIDE's Keys block lists them (mARScom-web#12).
+    const ADDED_KEPT_OFF: Record<string, string[]> = {
+      guide: ['see', 'ask-send', 'ask-leave', 'ask-pick'], compose: ['next-field', 'guide-type'], 'msg-monthly': ['read-field'], confirm: ['cancel'],
+    };
     const without = (o: object, added: object) => Object.fromEntries(Object.entries(o).filter(([k]) => !(k in added)));
     for (const sect of ['keys', 'layout'] as const) {
-      const got = SHEETS.classic[sect] as Record<string, unknown>;
+      const got = { ...SHEETS.classic[sect] } as Record<string, unknown>;
+      if (sect === 'keys') {
+        for (const [table, actions] of Object.entries(ADDED_KEPT_OFF)) {
+          for (const a of actions) expect((got[table] as Record<string, { bar?: boolean }>)[a]?.bar, `${table}.${a}`).toBe(false);
+          got[table] = without(got[table] as object, Object.fromEntries(actions.map((a) => [a, true])));
+        }
+      }
       const rest = sect === 'keys'
         ? { ...got, 'radio-SETTINGS': without(got['radio-SETTINGS'] as object, ADDED_ACTIONS), 'radio-RADIO': without(got['radio-RADIO'] as object, ADDED_AUDIO), guide: without(got.guide as object, ADDED_GUIDE), steps: without(got.steps as object, ADDED_STEPS) }
         : got;

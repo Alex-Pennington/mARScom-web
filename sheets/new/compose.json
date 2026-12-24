@@ -25,6 +25,12 @@
         "label": "Back",
         "show": "Esc"
       },
+      "guide-type": {
+        "bar": false,
+        "help": "The page for this screen, and the page for the message type picked. In a box, press F1.",
+        "key": "?",
+        "label": "Guide"
+      },
       "leaveDropIt": {
         "help": "Leave COMPOSE. What is typed is not kept. Nothing is sent.",
         "key": "y",
@@ -35,6 +41,12 @@
         "key": "Alt+m",
         "label": "More, filled in",
         "show": "Alt+M"
+      },
+      "next-field": {
+        "bar": false,
+        "help": "Move to the next box.",
+        "key": "Tab",
+        "label": "Next box"
       },
       "pasteCopied": {
         "help": "Paste the groups copied with y on a message (the app's own buffer) into the field.",

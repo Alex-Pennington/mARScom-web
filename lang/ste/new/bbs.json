@@ -202,9 +202,21 @@
       }
     },
     "guide": {
+      "ask-leave": {
+        "help": "Leave the box. Then press Left or Right to change the topic.",
+        "label": "Leave the box"
+      },
       "ask-next": {
         "help": "Go to the box. Then ask the next question.",
         "label": "Ask more"
+      },
+      "ask-pick": {
+        "help": "Pick the choice that has that number.",
+        "label": "Pick a choice"
+      },
+      "ask-send": {
+        "help": "Ask the question that you typed. When you are not in the box, go back to the box.",
+        "label": "Ask"
       },
       "auxfog": {
         "help": "Read AUXFOG 1.1 on this station.",
@@ -265,6 +277,10 @@
       "save-page": {
         "help": "Write this page on the box. The core asks first. Press y on the keyboard.",
         "label": "Save the page"
+      },
+      "see": {
+        "help": "Open the related page that has that number.",
+        "label": "Related page"
       },
       "start": {
         "help": "The start screen (MAIN).",
@@ -829,6 +845,9 @@
     "guide-contents-head-title": "Title",
     "guide-editor-title": "Edit page {id}: Ctrl+Enter saves (asks first), Esc leaves the box, Esc again closes it unsaved.",
     "guide-error.no-page": "no guide page {id}",
+    "guide-keys": "Keys:",
+    "guide-language.english": "The guide shows this page in English.",
+    "guide-language.stale": "The guide shows this page in English. The STE card for this page is old.",
     "guide-next.done": "every step is complete",
     "guide-next.goes": " goes there.",
     "guide-next.label": "Next step: ",

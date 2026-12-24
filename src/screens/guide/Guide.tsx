@@ -1,6 +1,8 @@
-// GUIDE (W4): `?` or F1 on any screen. Every word of a page comes from the core (docs/api.md
-// Guide, docs/guide.md): gale-web draws the page's `lines`, laid out by the core, and holds no
-// guide text of its own (gale-term's rule as built). Topics, Left/Right:
+// GUIDE (W4): `?` or F1 on any screen. A page's words come from the core (docs/api.md Guide,
+// docs/guide.md): gale-web draws the page's `lines`, laid out by the core, and holds no guide text
+// of its own (gale-term's rule as built). The one part it draws itself is the Keys block: the keys
+// of the page's screen from the sheet (keys-block.ts), in place of the card's KEY lines. Topics,
+// Left/Right:
 //  - This screen: guide_help {screen} for the screen the guide was opened from, by its core id
 //    (screens.ts coreScreenId: first start is FORM-SETUP). A screen with no page of its own gets
 //    the core's MAIN page, found false, and the screen says so.
@@ -35,6 +37,7 @@ import { clearMarks, marksOf, setMarks } from '../../frame/help-marks';
 import { rememberedScreen } from '../../frame/screen-snapshot';
 import css from '../../frame/frame.module.css';
 import { askPagePut, askPageReset, madePage } from './acts';
+import { keyRows, keyScreen, splitLines } from './keys-block';
 import { keyDef } from '../bbs/keydef';
 import { coreText, layoutOf, t, tt } from '../../sheet';
 
@@ -54,6 +57,10 @@ export interface Page {
   origin: string;
   see: string[];
   lines: string[];
+  screens: string[];
+  example: string;
+  /** The card has KEY lines, so `lines` hold the core's own Keys block. */
+  coreKeys: boolean;
 }
 
 export function pageOf(p: unknown): Page | null {
@@ -63,6 +70,7 @@ export function pageOf(p: unknown): Page | null {
   return {
     id: String(o.id ?? ''), title: String(o.title ?? ''), kind: String(o.kind ?? ''), origin: String(o.origin ?? ''),
     see: Array.isArray(o.see) ? o.see.map(String) : [], lines,
+    screens: Array.isArray(o.screens) ? o.screens.map(String) : [], example: String(o.example ?? ''), coreKeys: Array.isArray(o.keys) && o.keys.length > 0,
   };
 }
 
@@ -264,6 +272,12 @@ export function Guide() {
   } else if (topic === 'contents') {
     reply = list;
   }
+  // The screen whose keys go with the page: for this screen's own topic, the screen the guide was opened
+  // from (first start and FORM-EDIT show a form's page); else the screen the page names.
+  const keysFor = page ? keyScreen([...(!top && topic === 'screen' ? [from] : []), page.id, ...page.screens]) : undefined;
+  const rows = keysFor ? keyRows(keysFor, start?.ok && start.next_title ? { title: String(start.next_title) } : {}) : [];
+  const keyWidth = Math.max(0, ...rows.map((r) => r.key.length)) + 2;
+  const parts = page ? splitLines(page.lines, page) : null;
   const steps = stepsOf(start);
   const entries = entriesOf(list);
   const listing = !top && (topic === 'start' ? steps : topic === 'contents' ? entries : null);
@@ -495,9 +509,20 @@ export function Guide() {
               </table>
             </div>
           )}
-          {page && (
+          {page && parts && (
             <pre className={css.pane} ref={pane} data-testid="guide-page" data-page={page.id} data-text-id="core">
-              {page.lines.join('\n')}
+              {parts.head.join('\n')}
+              {rows.length > 0 && (
+                <span data-testid="guide-keys">
+                  {'\n\n'}<span data-testid="guide-keys-title" {...tt('guide-keys')} />
+                  {rows.map((r) => (
+                    <span key={`${r.key} ${r.what}`} data-testid="guide-key-row">
+                      {'\n  '}<span data-testid="guide-key">{r.key.padEnd(keyWidth)}</span><span data-testid="guide-key-what">{r.what}</span>
+                    </span>
+                  ))}
+                </span>
+              )}
+              {parts.tail.length > 0 && `\n${parts.tail.join('\n')}`}
             </pre>
           )}
           {page && page.see.length > 0 && (

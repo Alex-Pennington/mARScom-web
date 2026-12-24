@@ -23,6 +23,10 @@
         "help": "Leave the field, or go back. If you typed a message, the core asks first. The core does not keep it.",
         "label": "Back"
       },
+      "guide-type": {
+        "help": "Show the page for this screen and the page for the message type that you picked. When you are in a box, press F1.",
+        "label": "Guide"
+      },
       "leaveDropIt": {
         "help": "Leave COMPOSE. The core does not keep what you typed. The core sends nothing.",
         "label": "Leave and lose it"
@@ -30,6 +34,10 @@
       "more": {
         "help": "Show the rows that the core fills in and the standards do not set. Press it again to hide them.",
         "label": "More, filled in"
+      },
+      "next-field": {
+        "help": "Go to the next box.",
+        "label": "Next box"
       },
       "pasteCopied": {
         "help": "Paste the groups copied with y on a message (the app's own buffer) into the field.",

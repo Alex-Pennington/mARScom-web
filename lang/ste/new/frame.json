@@ -11,6 +11,10 @@
       }
     },
     "confirm": {
+      "cancel": {
+        "help": "Answer no. All keys other than y answer no.",
+        "label": "No"
+      },
       "no": {
         "label": "No (default)"
       },

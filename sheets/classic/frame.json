@@ -8,6 +8,13 @@
       }
     },
     "confirm": {
+      "cancel": {
+        "bar": false,
+        "help": "Answer no. Any key but y is no.",
+        "key": "Escape",
+        "label": "No",
+        "show": "Esc"
+      },
       "no": {
         "key": "N",
         "label": "No (default)"

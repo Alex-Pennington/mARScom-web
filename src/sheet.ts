@@ -63,9 +63,10 @@ export const SCREEN_PROFILE_KEY = 'screen-profile';
 
 /**
  * One action of a key table: its key (or F-key), the key the action bar shows when it is not the key
- * itself (Esc for Escape), and the label and help the bar and rail show.
+ * itself (Esc for Escape), and the label and help the bar and rail show. bar: false marks a key the screen
+ * takes that no code puts on the action bar; GUIDE's Keys block lists it like any other.
  */
-export interface KeyEntry { key?: string; fkey?: string; show?: string; label?: string; help?: string }
+export interface KeyEntry { key?: string; fkey?: string; show?: string; label?: string; help?: string; bar?: false }
 
 /** One action's words from a key table, as a screen's action takes them. */
 export interface KeyWords { key: string; show?: string; label: string; help: string }
