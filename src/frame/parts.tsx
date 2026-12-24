@@ -327,6 +327,8 @@ export function StatusStrip() {
   const scanFit = scannerFit(state.radio.receivers, state.radio.health, state.radio.scanner, st);
   const viaGaleKey = keyingFit(state.radio.receivers, st).viaGaleKey && notFitted(st?.keying) === null;
   const training = trainingOn(state);
+  // `status` answers from the practice copy in training, so its radio silence is not the real station's.
+  const practiceSilence = training && !!st?.emcon;
   return (
     <div className={down ? `${css.strip} ${css.stale}` : css.strip} data-testid="status-strip">
       {/* Waiting to go: queued, and written but not yet keyed by gale-key (written, 18d33ed). */}
@@ -336,8 +338,8 @@ export function StatusStrip() {
       <Counter testid="st-failed" text={t('strip.failed', { n: st?.failed ?? 0 })} cls={st?.failed ? css.failed : undefined}
         help={t('strip.failed.help')} screen="MSG-OUTBOX" />
       <Counter testid="st-link" text={linkText} help={t('strip.link.help')} />
-      <Counter testid="st-emcon" text={t(st?.emcon ? 'strip.emcon-on' : 'strip.emcon-off')} cls={st?.emcon ? css.failed : undefined}
-        help={t('strip.emcon.help')} />
+      <Counter testid="st-emcon" text={t(practiceSilence ? 'strip.emcon-on-practice' : st?.emcon ? 'strip.emcon-on' : 'strip.emcon-off')} cls={st?.emcon ? css.failed : undefined}
+        help={t(practiceSilence ? 'strip.emcon.help-practice' : 'strip.emcon.help')} />
       {keying && keying.state !== 'none' && viaGaleKey && <Counter testid="st-gale-key" text={keying.held ? t('strip.gale-key-held', { state: keying.state, held: keying.held }) : t('strip.gale-key', { state: keying.state })}
         cls={keying.state === 'not answering' || keying.state === 'busy' ? css.failed : undefined}
         help={keying.why ? t('strip.gale-key-why.help', { state: keying.state, why: keying.why, grants: keying.standing.join(', ') || t('strip.grants-none') }) : t('strip.gale-key.help', { state: keying.state, grants: keying.standing.join(', ') || t('strip.grants-none') })} />}

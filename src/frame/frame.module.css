@@ -253,6 +253,11 @@ button.counter:hover {
   min-height: 1.4em;
 }
 
+/* The practice-copy radio silence warning is longer than one line: it wraps and is never cut off. */
+.help[data-text-id^='practice-emcon.done'] {
+  white-space: normal;
+}
+
 .error,
 .errorText {
   color: var(--red);

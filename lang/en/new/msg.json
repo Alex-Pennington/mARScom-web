@@ -224,6 +224,7 @@
     "outbox-counts.unacked": "   No frame ACK {n} ({key:msg-outbox.sendAgain} sends them again)",
     "outbox-counts.written": " ({n} waiting for the key)",
     "outbox-emcon": "Radio silence is on (EMCON): nothing goes until it is off.",
+    "outbox-emcon-practice": "Practice radio silence is on (EMCON): the practice copy holds its messages. This does not silence the real station.",
     "outbox-empty": "nothing sent or waiting",
     "outbox-error": "can't read Waiting to send: {error}",
     "outbox-filter.aria-label": "Find in Waiting to send",

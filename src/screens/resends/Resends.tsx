@@ -30,9 +30,10 @@ import { fmt, layoutOf, t, tt } from '../../sheet';
 /** Row states, plain words first and the core's word second. */
 const RESEND_STATES = ['WAIT', 'HELD-EMCON', 'FLAGGED', 'HELD-NET', 'SENT', 'DROPPED'];
 
-export function resendStateText(s: string | undefined): string {
+export function resendStateText(s: string | undefined, training = false): string {
   const k = String(s ?? '?').toUpperCase();
-  return RESEND_STATES.includes(k) ? t('resends.state-text', { word: t(`resends.state.${k}`), state: k }) : k;
+  const tag = k === 'HELD-EMCON' && training ? `${k}-practice` : k;
+  return RESEND_STATES.includes(k) ? t('resends.state-text', { word: t(`resends.state.${tag}`), state: k }) : k;
 }
 
 /** How long ago a station asked: 45s, 12m, 3h, 2d (gale-term age_text). */
@@ -129,7 +130,8 @@ export function Resends() {
     const name = lists.services.find((x) => x.service === c.service)?.name ?? c.service;
     return c.kind === 'pick' ? t('resends.cell-picked', { name }) : name;
   };
-  const cellOf: Record<string, Pick<Column<Shown>, 'cell' | 'right'>> = { ...CELLS, service: { cell: serviceCell } };
+  const stateCell = (r: Shown): string => resendStateText(r.state, state.training);
+  const cellOf: Record<string, Pick<Column<Shown>, 'cell' | 'right'>> = { ...CELLS, state: { cell: stateCell }, service: { cell: serviceCell } };
   const columns: Column<Shown>[] = layoutOf('resends.columns').map((c) => ({ head: t(`resends.col.${c}`), ...cellOf[c] }));
 
   const actions: Action[] = [
@@ -138,20 +140,20 @@ export function Resends() {
       ...keyDef('resends', 'send'), changes: true,
       run: () => {
         if (!cur) return none();
-        if (!['WAIT', 'HELD-EMCON', 'FLAGGED'].includes(String(cur.state))) return say(t('resends.nothing-to-send', { request: cur.request, state: resendStateText(cur.state) }), true);
-        if (emconOn) return say(t('resends-acts.not-sent', { why: emconNow() }), true);
+        if (!['WAIT', 'HELD-EMCON', 'FLAGGED'].includes(String(cur.state))) return say(t('resends.nothing-to-send', { request: cur.request, state: resendStateText(cur.state, state.training) }), true);
+        if (emconOn) return say(t('resends-acts.not-sent', { why: emconNow(state.training) }), true);
         askResend(ask, api, cur, when, after, serviceOf);
       },
     },
     {
       ...keyDef('resends', 'send-all'), changes: true,
-      run: () => (emconOn ? say(t('resends-acts.not-sent', { why: emconNow() }), true) : askResendAll(ask, api, when, after, serviceOf)),
+      run: () => (emconOn ? say(t('resends-acts.not-sent', { why: emconNow(state.training) }), true) : askResendAll(ask, api, when, after, serviceOf)),
     },
     {
       ...keyDef('resends', 'drop'), changes: true,
       run: () => {
         if (!cur) return none();
-        if (!(DROPPABLE as readonly string[]).includes(String(cur.state))) return say(t('resends.nothing-to-drop', { request: cur.request, state: resendStateText(cur.state) }), true);
+        if (!(DROPPABLE as readonly string[]).includes(String(cur.state))) return say(t('resends.nothing-to-drop', { request: cur.request, state: resendStateText(cur.state, state.training) }), true);
         askDrop(ask, api, cur, after);
       },
     },
@@ -174,7 +176,7 @@ export function Resends() {
       <h1 data-testid="resends-title" className={css.h1} {...tt('resends-title')} />
       <div className={css.bar} data-testid="resends-summary">
         <span data-testid="resends-summary-text" data-text-id={q?.summary ? 'core' : undefined}>{String(q?.summary ?? t('resends-summary-text'))}</span>
-        {(q?.emcon === true || st?.emcon === true) && <span data-testid="resends-emcon" className={css.errorText} {...tt('resends-emcon')} />}
+        {(q?.emcon === true || st?.emcon === true) && <span data-testid="resends-emcon" className={css.errorText} {...tt(state.training ? 'resends-emcon-practice' : 'resends-emcon')} />}
       </div>
       <div className={css.bar}>
         <span data-testid="resends-when" {...tt(when.when === 'NOW' ? 'resends-when.now' : 'resends-when.net')} />

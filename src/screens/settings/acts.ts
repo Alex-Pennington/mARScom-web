@@ -18,6 +18,7 @@ import { callList } from '../../core/addresses';
 import { servicesOf } from '../../core/services';
 import { failText, gateWords, settingsOf, valueProblem, valueText, type Setting } from './rows';
 import { t } from '../../sheet';
+import { realEmconOf } from './practice';
 
 export type Ask = (spec: ConfirmSpec) => void;
 type Done = { text: string; error?: boolean };
@@ -533,19 +534,31 @@ export function askServices(ask: Ask, api: Api, list: readonly { service: string
 export const emconOnLines = () => [t('act.emcon.on.l1'), t('act.emcon.on.l2'), t('act.emcon.on.l3')];
 export const emconOffLines = () => [t('act.emcon.off.l1'), t('act.emcon.off.l2')];
 
-export function askEmcon(ask: Ask, api: Api, on: boolean, after: () => void): void {
+/** The line after radio silence changed in the practice copy. Turning it on is a warning (error style). */
+async function practiceEmconDone(api: Api, on: boolean): Promise<Done> {
+  const real = realEmconOf(await api.training_status());
+  if (!on) return { text: t(real ? 'practice-emcon.off-done-silent' : 'practice-emcon.off-done') };
+  // With the real station already silent, F11 there would offer to turn it off: never send the operator to it.
+  return { text: t(real === null ? 'practice-emcon.done-unknown' : real ? 'practice-emcon.done-silent' : 'practice-emcon.done-off'), error: true };
+}
+
+export function askEmcon(ask: Ask, api: Api, on: boolean, after: () => void, practice = false): void {
   ask({
     title: on ? t('act.emcon.off.title') : t('act.emcon.on.title'),
     notTraffic: on
       ? 'turning radio silence off queues nothing and grants nothing: what goes was asked with its own y'
       : 'turning radio silence on keys nothing: it stops every send and revokes every standing grant',
-    lines: () => (on ? emconOffLines() : emconOnLines()),
-    question: on ? t('act.emcon.off.ask') : t('act.emcon.on.ask'),
+    lines: () => {
+      if (!practice) return on ? emconOffLines() : emconOnLines();
+      return on ? [t('practice-emcon.ask-off')] : [t('practice-emcon.ask-on'), ...emconOnLines()];
+    },
+    question: practice ? t(on ? 'practice-emcon.question-off' : 'practice-emcon.question-on') : on ? t('act.emcon.off.ask') : t('act.emcon.on.ask'),
     refused: on ? t('act.emcon.off.refused') : t('act.emcon.on.refused'),
     act: async () => {
       const r = await api.emcon(!on);
       after();
       if (!r.ok) return { text: failText(r, on ? t('act.emcon.off.refused') : t('act.emcon.on.refused'), on ? t('act.emcon.off.what') : t('act.emcon.on.what')), error: true };
+      if (r.training === true) return practiceEmconDone(api, r.emcon === true);
       return r.emcon === true
         ? { text: t('act.emcon.on.done') }
         : { text: t('act.emcon.off.done') };

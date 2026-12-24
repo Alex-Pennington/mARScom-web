@@ -136,7 +136,7 @@ export function Outbox() {
       <h1 data-testid="outbox-title" className={css.h1} {...tt('outbox-title')} />
       <div className={css.bar}>
         <span data-testid="outbox-counts">{outboxCounts(st)}</span>
-        {st?.emcon && <span data-testid="outbox-emcon" className={css.errorText} {...tt('outbox-emcon')} />}
+        {st?.emcon && <span data-testid="outbox-emcon" className={css.errorText} {...tt(state.training ? 'outbox-emcon-practice' : 'outbox-emcon')} />}
         <label data-text-id="outbox-find-label" data-testid="outbox-find-label">
           <b>{OUTBOX_KEYS.find.key}</b> {t('outbox-find-label')}{' '}
           <input ref={filterRef} className={css.filter} data-testid="filter" aria-label={t('outbox-filter.aria-label')} name="find" value={filter} spellCheck={false} autoComplete="off"

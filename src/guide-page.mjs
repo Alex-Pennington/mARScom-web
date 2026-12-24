@@ -2,6 +2,10 @@
 // others also bind it (for example, Undo on selected message screens).
 import groups from './guide-features.json' with { type: 'json' };
 
+// The name on the keycap. A browser's name for an arrow or a page key is not on the keyboard.
+const keycap = name => name.replace(/^Arrow(?=.)/, '').replace(/^Page(?=Up$|Down$)/, 'Page ');
+const bare = words => words.toLowerCase().replace(/\.$/, '');
+
 function keyLines(ids, { keys, text }, slots) {
   const rows = [];
   function add(entry, action) {
@@ -11,7 +15,9 @@ function keyLines(ids, { keys, text }, slots) {
     const detail = help?.replace('{help}', () =>
       text['radio.trim.help.' + (action === 'trim-off' ? 'off' : 'on')].replace('{names}', text['settings-services-title']));
     const words = [label, detail?.replace(/\{(\w+)\}/g, (_, name) => slots[name])];
-    rows.push([show || key, words.filter(Boolean).join(' — ')]);
+    // Help that only repeats the label says nothing more.
+    if (words[0] && words[1] && bare(words[0]) === bare(words[1])) words.pop();
+    rows.push([keycap(show || key), words.filter(Boolean).join(' — ')]);
   }
   for (const { pages, table, actions } of groups) {
     if (pages.some(page => ids.has(page))) {
