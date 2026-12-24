@@ -72,7 +72,7 @@ import { keyingOf, standingText, coreText } from '../core/scanner';
 import { KEYING, prepared, STEP_ID_PREFIX, stepResult, type StepName } from '../core/steps';
 import { aleKind } from '../core/ale-address';
 import { ALE_ID_PREFIX, aleLines, aleResult, type FollowOnRole } from '../core/ale';
-import { sheet, t } from '../sheet';
+import { t } from '../sheet';
 
 export { storeWords };
 
@@ -684,7 +684,7 @@ export class Confirmer {
         if (c.written.length) {
           // The key step: what was written before the question; nothing else runs.
           const out: string[] = [];
-          /** The core's notes for the hover, when the profile's words do not draw them. */
+          /** The core's notes for the hover. */
           const details: string[] = [];
           let bad = false;
           /** The messages the core did not send because the radio moved, each with its new dialog. */
@@ -807,11 +807,10 @@ export class Confirmer {
     if (g.ok === false) return { ok: false, lost: false, text: t('confirm.refused-what', { who, what, reason: coreText(g.reason || t('confirm.no-reason')) }) };
     if (g.answered === false) return { ok: true, lost: false, text: t('confirm.took-it', { what, who }) };
     if (k.kind === 'standing') return { ok: true, lost: false, text: t('confirm.granted', { what }) };
-    // The send result. The core's note is the core's text: a profile whose words draw no {note} shows
-    // it, unchanged, as the help line's hover instead (ui-review PLAN.md, Task 1.3 step 1).
-    const sent = viaController ? 'confirm.handed-to-controller' : 'confirm.asked-of-gale-key';
-    const detail = k.note && !String(sheet().text[sent] ?? '').includes('{note}') ? coreText(k.note) : undefined;
-    return { ok: true, lost: false, text: t(viaController ? 'confirm.handed-to-controller' : 'confirm.asked-of-gale-key', { what, note: coreText(k.note || t('confirm.outbox-shows', { who })) }), ...(detail ? { detail } : {}) };
+    // The send result, in operator words. The core's note is the core's text: it is shown, unchanged, as the help
+    // line's hover (ui-review PLAN.md, Task 1.3 step 1).
+    const detail = k.note ? coreText(k.note) : undefined;
+    return { ok: true, lost: false, text: t(viaController ? 'confirm.handed-to-controller' : 'confirm.asked-of-gale-key', { what }), ...(detail ? { detail } : {}) };
   }
 
   /**

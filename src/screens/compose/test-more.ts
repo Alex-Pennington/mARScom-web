@@ -1,5 +1,5 @@
-// For the tests of MSG-COMPOSE: the new profile folds the rows the standards do not set under one line (E15), opened by
-// one key. A test that reads one of them opens the fold first; in a profile with no fold this does nothing.
+// For the tests of MSG-COMPOSE: the rows the standards do not set are folded under one line (E15), opened by
+// one key. A test that reads one of them opens the fold first.
 import { fireEvent, screen } from '@testing-library/react';
 import { keyWords, t } from '../../sheet';
 

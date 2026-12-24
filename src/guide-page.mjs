@@ -36,7 +36,7 @@ export function guideLines(page, sheet, slots) {
   const lines = Array.isArray(page.lines) ? page.lines.map(l => String(l).replace(/\r$/, '')) : [];
   const body = String(page.text ?? '').split('\n');
   const id = String(page.id ?? '').toUpperCase();
-  if (!sheet || /^(FORM|TYPE)-/.test(id)) return lines.length ? lines : body;
+  if (/^(FORM|TYPE)-/.test(id)) return lines.length ? lines : body;
   const ids = new Set([id]);
   if (Array.isArray(page.screens)) for (const screen of page.screens) ids.add(String(screen).toUpperCase());
   const title = String(page.title ?? '');

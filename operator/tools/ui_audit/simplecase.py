@@ -227,7 +227,7 @@ STRIP_ALWAYS = [
     ("st-queued", "waiting 0", "waiting count; opens OUTBOX"),
     ("st-onair", "on air -", "what is on the air now"),
     ("st-failed", "FAILED 0", "failed sends"),
-    ("st-link", "no link", "stations linked now: the new profile reads ale_calls (the station controller's view), classic reads status.link (ale-scan's socket)"),
+    ("st-link", "no link", "stations linked now, from ale_calls (the station controller's view)"),
     ("st-emcon", "EMCON off", "radio silence state, from status.emcon"),
     ("st-counts", "in 3  acked 0  no frame ACK 0", "traffic counts"),
     ("st-core", "core up", "the connection to the core"),
@@ -408,7 +408,7 @@ def main_screen(src: Source, layer: str, screens: list[dict], need: set[str]) ->
     R = "screens/Main.tsx"
     P = "screens/main/panels.ts"
     sc = stub_counts(src)
-    # MAIN's heading, as the profile's sheet words it (classic names the layer; new says Start).
+    # MAIN's heading, as the profile's sheet words it.
     sheet_words = src.sheet_src.sheet.text if src.sheet_src.sheet else {}
     heading = sheet_words.get("main-title.operate" if layer == "operate" else "main-title.station",
                               "Operate" if layer == "operate" else "Station setup")
@@ -445,11 +445,9 @@ def main_screen(src: Source, layer: str, screens: list[dict], need: set[str]) ->
         el(src, R, 'data-testid="call-inactive" aria-disabled="true">[ Call ]', "call panel: inactive Call", "row", 2,
            "Call [ Call ] from the Station book: F8, x, b, then l", False,
            "the Call panel's title and an inactive [ Call ] with the route to the Station book, where l places a call (gale-term's draw_call shape)", STD["none"]),
-        el(src, R, 'data-testid="call-none">no call in progress', "call panel: no call", "row", 1, "no call in progress",
-           1 if "link" in need else False, "says no link or call is in progress", STD["141b_ack"] if "link" in need else STD["none"]),
-        el(src, "screens/main/link.ts", "none: 'ALE link: none'", "call panel: ALE link line", "row", 1,
-           "ALE link: none", 1 if "link" in need else False,
-           "the ALE link line from ale_calls: link up, calling, ended or failed",
+        el(src, "screens/main/link.ts", "export function callRows", "call panel: ALE call line", "row", 1,
+           "Last call: none", 1 if "link" in need else False,
+           "the ALE call line from ale_calls: link up, calling or the last call",
            STD["141b_ack"] if "link" in need else STD["none"]),
         el(src, R, 'data-testid="main-signal"', "signal strip", "field", 3, "CH PRAC-A w1/1 SINAD - SYNC none", False,
            "channel, SINAD and clock sync of the scanner", STD["none"]),
@@ -606,7 +604,7 @@ def send_question(src: Source) -> list[dict]:
            1, "says the y keys the radio (core spec section 4)", STD["none"]),
         el(src, R, "pinned by the core`", "route line", "row", 1, "Route: controller, pinned by the core", False,
            "the route the core pinned", STD["none"]),
-        # Cut before the label's end: classic writes "Urgency:", new "Urgency (PRECEDENCE):" (Task 1.7).
+        # Cut before the label's end: the label is "Urgency (PRECEDENCE):" (Task 1.7).
         el(src, R, "`To: ${to}   Urgency", "to and urgency line", "row", 1,
            "To: AAM492 Urgency: Routine (PRECEDENCE R) Form: General admin message Procedure: 16L station to station, full", 1,
            "addressee and precedence checked before the y", STD["acp127_lines"]),
@@ -709,7 +707,7 @@ def keys_screen(src: Source, after: bool = False) -> list[dict]:
         el(src, R, "<h1 className={css.h1}>Keymasters and cards (KEYS)</h1>", "heading", "row", 1, "Keymasters and cards (KEYS)", False, "the screen's name", STD["none"]),
         el(src, R, 'data-testid="keys-rally"', "rally line", "row", 1, "station AAM491 PRAC TICE FING ERPR, keys now 1, cards 3. Next:", False,
            "the station's fingerprint and counts (rally_status)", STD["none"]),
-        el(src, R, 'data-testid="keys-now">Keys now:', "keys now line", "field", 1, "Keys now: PRA01 (PRACTICE-NET, not CNSA 2.0 compliant).", after,
+        el(src, R, 'data-testid="keys-now"', "keys now line", "field", 1, "In use now, the keys this box sends with: PRA01 (PRACTICE-NET, not CNSA 2.0 compliant).", after,
            "the keys current now (rally_status keys_now): what confirms the loaded key is in use", STD["none"]),
         el(src, R, 'data-testid="keys-tape">', "keys held and cipher slot", "field", 2,
            "Keys held: PRA01 (PRACTICE-NET, not CNSA 2.0 compliant). Cipher slot: pna-aes (built in).", 1 if after else False,
@@ -867,9 +865,9 @@ def tasks(src: Source, screens: list[dict]) -> list[dict]:
     out.append({
         "id": "d", "task": "see whether the station is linked",
         "keys": [],
-        "keys_note": "No key: MAIN's ALE link line and the status strip both say it. They read two sources: the strip status.link.stations (ale-scan's socket, core api.md 'link'), MAIN ale_calls (the station controller).",
+        "keys_note": "No key: the status strip says it, and MAIN's Call panel shows the last call. Both read ale_calls (the station controller).",
         "backed_by": [("ale_calls.linked (MAIN's link line)", src.cite("screens/main/link.ts", "export function linkRows")),
-                      ("status.link.stations[].state 'linked' (status strip)", src.cite("frame/parts.tsx", "filter((x) => x.state === 'linked')"))],
+                      ("ale_calls.linked (status strip)", src.cite("frame/parts.tsx", "v.linked.map((l) => l.to)"))],
         "available": True,
         "not_available_part": {
             "what": "Answer and Decline on an incoming call",
@@ -996,16 +994,10 @@ def findings(src: Source) -> list[dict]:
                     S("screens.ts", "{ id: 'SETTINGS'")],
          "suggestion": "No layout change proposed here (the layer split is the spec's). Keep F11 available in both layers.",
          "standard_basis": STD["acp167_emcon"] + "; " + STD["acp121_ack"] + " (EMCON is an operating condition the operator must be able to set and see; neither says where)"},
-        {"rank": 4, "task": "d", "screen": "every screen (status strip) and MAIN (link line)",
-         "finding": "'Is the station linked' has two answers from two sources: the strip's 'linked X / no link' from status.link (ale-scan's socket) and MAIN's 'ALE link up / ALE link: none' from ale_calls (the station controller). Inference, not measured: they can disagree, and a new operator has no way to know which one rules.",
-         "there_for": "MAIN's line is the stage 4 141B operator alert, read from ale_calls as BOOK reads it (link.ts header). Why the strip reads status.link instead is not stated in the source: NOT DETERMINABLE.",
-         "source": [S("frame/parts.tsx", "filter((x) => x.state === 'linked')"), S("screens/main/link.ts", "export function linkRows")],
-         "suggestion": "Measure first (the walk can read both). If they can disagree, the plan names one source for 'linked' and the other screen shows it from the same field. No new control.",
-         "standard_basis": STD["141b_ack"]},
         {"rank": 5, "task": "c", "screen": "MSG-OUTBOX and MSG-VIEW (out)",
-         "finding": "Arrival is shown in three terms in one row: the link's state ('Frame ACK received (ACKED)', 'Delivered by 5066 ARQ'), a delivery state ('Delivered', 'Next hop receipted', 'Queued for forwarding') and the 'Station receipt (QSL)' column. Only the last is the far station's receipt. A new operator has to know which one answers 'did it arrive'.",
+         "finding": "Arrival is shown in three terms in one row: the link's state ('Frame ACK received (ACKED)', 'Delivered by 5066 ARQ'), a delivery state ('Delivered', 'Next hop receipted', 'Queued for forwarding') and the 'Station receipt (QSL)' mark. Only the last is the far station's receipt. A new operator has to know which one answers 'did it arrive'.",
          "there_for": "Each is a different layer's fact the core reports (frame ACK, 5066 ARQ confirm, ACP receipt). ROADMAP RC-06/RC-07: 'Delivered' shows for queued forwarding and for a next-hop receipt; fix the wording and the state (core).",
-         "source": [S("screens/msg/rows.ts", "const OUT_STATES = ["), S("screens/msg/Outbox.tsx", "{ head: 'Station receipt (QSL)'"),
+         "source": [S("screens/msg/rows.ts", "const OUT_STATES = ["), S("screens/msg/Outbox.tsx", "mark: 'receipt'"),
                     S("ROADMAP.md", "*Core, RC-06 and RC-07:*")],
          "suggestion": "Not a removal: all three are core facts. Candidate: order the row so 'Station receipt (QSL)' reads first, and put the help line's state meaning on the row (outStateHelp exists).",
          "standard_basis": STD["acp126_receipt"] + "; " + STD["acp126_responsible"] + "; " + STD["acp131_qsl"]},

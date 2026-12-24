@@ -5,7 +5,7 @@
 import type { CoreReply } from '../../core/types';
 import { hideFreqs } from '../../core/paths';
 import { dash, heardHead, unknown } from './text';
-import { fmt, sheet, t } from '../../sheet';
+import { fmt, t } from '../../sheet';
 import { decodeBytesNote, NO_CHECK_WHY, noCheckLine } from '../check';
 
 export interface MsgRow {
@@ -159,11 +159,6 @@ export function receiptByText(m: MsgRow): string {
   return t('receipt-by', { by: hideFreqs(r.by) || unknown(), when: whenText(r.at) });
 }
 
-/** The column and head word: "Receipted by STA-B at ...", or "-" / "none yet". */
-export function receiptText(m: MsgRow, none = dash()): string {
-  return isReceipted(m) ? t('receipt-from', { by: receiptByText(m) }) : none;
-}
-
 export function outStateHelp(m: MsgRow): string {
   if (isReceipted(m)) {
     const link = String(m.core_state ?? m.state ?? '').toLowerCase();
@@ -173,16 +168,6 @@ export function outStateHelp(m: MsgRow): string {
   const state = String(m.core_state ?? m.state ?? '').toLowerCase();
   return OUT_HELP_STATES.includes(state) ? t(`out-state-help-${state}`) : '';
 }
-
-/**
- * Whether this profile draws the "Arrived?" marks (the new profile): both profiles carry the entries
- * (the sheets hold the same tags); classic's switch, arrived.on, is empty and classic keeps its State and
- * Station receipt columns (decode.ts namesDecode is the same kind of switch).
- */
-export const arrivedOn = (): boolean => !!sheet().text['arrived.on'];
-
-/** Whether this profile writes MSG-VIEW's head as the message heading (view-heading.on, the same kind of switch). */
-export const headingOn = (): boolean => !!sheet().text['view-heading.on'];
 
 /**
  * The three marks of "Arrived?", each from its own core field, kept apart (PLAN.md, Choices made, E4):

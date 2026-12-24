@@ -266,7 +266,7 @@ WHERE = [
          anchors=[(S + "radio/Radio.tsx", r"The scan plan comes from the service tables"), (S + "parity/Settings.tsx", r"key: 's', label: 'Services'")],
          std=["AM6-TRUNK", "AM6-ALEREQ", "NTIA-FREQ"], std_effect="fixed",
          purpose="what the scanner is doing now", suggestion=""),
-    # "Machine call sign" in the new profile (Task 1.14: "call sign" is two words), "Machine call" in classic.
+    # "Machine call sign" (Task 1.14: "call sign" is two words).
     dict(screen="BBS-SETUP", label=r"^Machine call( sign)?$", kind="other-screen",
          where="the address is the station call with -CM: change the call on STATION (Station call row); nothing on BBS-SETUP changes it",
          anchors=[(S + "bbs/fields.ts", r"(?:key: |\bfield\()'machine_call'"), (S + "bbs/BbsSetup.tsx", r"shown, not set here")],

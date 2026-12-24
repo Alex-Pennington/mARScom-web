@@ -5548,11 +5548,9 @@ BOOK_READ_S = 2.5  # BOOK reads ale_calls every 2 s (settings/Book.tsx ALE_POLL_
 # MAIN's ALE link line (screens/main/link.ts linkRows; docs/ale-link.md, "MAIN's link line"): MIL-STD-188-141B Appendix A,
 # A.5.5.3.4, the operator alerted on the link at both ends; A.5.5.3.5, its end. JITC's 141B conformance test procedure,
 # Subtest 35 (Table C-35.1 steps 5 and 6, references 135 and 136). Each line is its own element: main-ale-up,
-# main-ale-calling, main-ale-end, main-ale-none. The new profile keeps the link on the status strip only (st-link, read
-# from ale_calls) and MAIN's Call panel shows the last call (main-last-call: the peer, the role, the channel and the end);
-# docs/ui-review/PLAN.md, Phase 7, MAIN B. The strip's own link is the controller's view there; in classic it is
-# status.link's, so classic's MAIN lines are read as before and the strip is read only beside a last-call line.
-MAIN_LINK_TIDS = ('main-ale-up', 'main-ale-calling', 'main-ale-end', 'main-ale-none', 'main-last-call', 'st-link')
+# main-ale-calling, main-last-call (the peer, the role, the channel and the end; docs/ui-review/PLAN.md, Phase 7,
+# MAIN B). The link is also on the status strip (st-link, from ale_calls), read beside a last-call line.
+MAIN_LINK_TIDS = ('main-ale-up', 'main-ale-calling', 'main-last-call', 'st-link')
 # The roles this walker names (main_link_walk's role), each by the entry MAIN's line draws for it (main-ale-role.*).
 ROLES = {'this station called': 'main-ale-role.caller', 'it called this station': 'main-ale-role.called'}
 MAIN_LINK_S = 15   # MAIN reads ale_calls every 2 s (Main.tsx MAIN_ALE_MS): a change shows within this
@@ -6325,8 +6323,7 @@ def ale_end_walk(io, drv, to, *, link_to=None, mark=None, call_view=None):
 
 
 def main_link_lines(text):
-    """MAIN's ALE link lines (screens/main/link.ts linkRows): the words of each main-ale-up, main-ale-calling,
-    main-ale-end and main-ale-none element."""
+    """MAIN's ALE link lines (screens/main/link.ts callRows): the words of each element of MAIN_LINK_TIDS."""
     return [e['text'] for e in tagged(text, MAIN_LINK_TIDS)]
 
 
@@ -6340,21 +6337,13 @@ def _opt(tag, slots):
 
 
 def main_link(el):
-    """One MAIN link line read by its entry (screens/main/link.ts): {'state' ('up', 'ended' or 'failed'), 'peer',
+    """One MAIN link line read by its entry (screens/main/link.ts): {'state' ('up' or 'last'), 'peer',
     'role' (this walker's name of it, ROLES), 'channel', 'service', 'time', 'why'}, or None for another line."""
     where = lambda p: _sheet.regex('main-ale-where', p, {'channel': r'(?P<channel>\S+)', 'service': r'(?P<service>\S+)'})  # noqa: E731
     role = _one_of(list(ROLES.values()), 'role')
     if el['tid'] == 'main-ale-up':
-        tag, state_of = 'main-ale-up', None
-        got = shows(el, tag, {'lead': _one_of(['main-ale-up.lead'], 'lead'), 'peer': r'(?P<peer>\S+)', 'role': role,
-                              'where': where, 'since': _opt('main-ale-up.since', {'time': r'(?P<time>\S+)'})})
-    elif el['tid'] == 'main-ale-end':
-        tag = 'main-ale-end'
-        got = shows(el, tag, {'lead': _one_of(['main-ale-end.lead-ended', 'main-ale-end.lead-failed'], 'lead'),
-                              'peer': r'(?P<peer>\S+)', 'role': role, 'where': where,
-                              'at': _opt('main-ale-end.at', {'time': r'(?P<time>\S+)'}),
-                              'why': _opt('main-ale-why', {'why': r'(?P<why>.*)'})})
-        state_of = 'main-ale-end.lead-ended'
+        got = shows(el, 'main-ale-up', {'lead': _one_of(['main-ale-up.lead'], 'lead'), 'peer': r'(?P<peer>\S+)', 'role': role,
+                                        'where': where, 'since': _opt('main-ale-up.since', {'time': r'(?P<time>\S+)'})})
     elif el['tid'] == 'main-last-call':
         # MAIN B: "Last call: <peer> (<role>) <where> at <time>: <why>". The line does not say whether the call ended or
         # failed (ale_calls does: main_link_confirmed), so its state is 'last'.
@@ -6379,9 +6368,8 @@ def main_link(el):
     if not got or 'peer' not in got:
         return None
     p = got['_profile']
-    state = 'up' if state_of is None else 'ended' if got['lead'] == _sheet.words(state_of, profile=p) else 'failed'
     who = next((name for name, t in ROLES.items() if got['role'] == _sheet.words(t, profile=p)), None)
-    return {'state': state, 'peer': got['peer'], 'role': who, 'channel': got['channel'], 'service': got['service'],
+    return {'state': 'up', 'peer': got['peer'], 'role': who, 'channel': got['channel'], 'service': got['service'],
             'time': got.get('time') or '', 'why': got.get('why') or ''}
 
 

@@ -73,12 +73,10 @@ test('N1: a send whose reply is lost says unknown, and the core did queue it', a
   await expectEntry(page.getByTestId('st-queued'), 'strip.waiting', { n: 1 });
 });
 
-test('N6 and N7: under a question the rail and counters are inert, and the text size still works', async ({ page }) => {
+test('N6 and N7: under a question the counters and F-keys are inert, and the text size still works', async ({ page }) => {
   await openDev(page);
   await page.keyboard.press('X');
   await expect(page.getByTestId('confirm')).toBeFocused();
-  // The new profile has no rail on this screen (sheet layout rail-screens); where there is one it is inert.
-  if (await page.getByTestId('rail').count()) await page.getByTestId('rail-MSG-INBOX').click({ force: true });
   await page.getByTestId('st-failed').click({ force: true });
   await page.getByTestId('fkey-F3').click({ force: true });
   await expect(page.getByTestId('screen-id')).toHaveText('DEV-CONFIRM');

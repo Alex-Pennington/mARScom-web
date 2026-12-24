@@ -1,7 +1,7 @@
 // The end of every action bar off MAIN, from the sheet (PLAN.md, Phase 5, Frame A): with the rail on MAIN only, each
 // other screen's bar ends in "q Start", so the way home is drawn where the rail's entry for MAIN used to be. The sheet's
-// layout "bar-end" names the entries and the key table "bar-end" holds their keys and words; a profile whose layout is
-// empty (classic) draws its bars as the screens write them.
+// layout "bar-end" names the entries and the key table "bar-end" holds their keys and words; an empty layout
+// draws the bars as the screens write them.
 
 import type { Action } from '../state/context';
 import { keyWords, layoutOf, type KeyWords } from '../sheet';
