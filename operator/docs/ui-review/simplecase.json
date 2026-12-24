@@ -1,0 +1,2726 @@
+{
+ "audit": "4, simple case",
+ "source_digest": "f6f2581f0b48fe5b",
+ "definitions": {
+  "keys": "buttons that take a key: key-rail entries, action-bar keys, F-key bar keys, question buttons",
+  "fields": "labelled values and boxes: inputs, pickers, label-value pairs, table columns, status-strip counters, title-bar items",
+  "rows": "lines of the screen body: list or table data rows, and each line of fixed text",
+  "words": "whitespace-separated words of the visible text, keys and labels included; data values (calls, DTGs, message text) are not counted",
+  "needed": "what the routine case reads or presses to finish the task; each element says why, and its standard basis",
+  "routine fixture": "the stub core's seed data (apps/gale-web/src/core/stub*.ts): 3 messages in, the one message sent out, scanner up, no call, EMCON off; status-strip values representative, not measured",
+  "not counted": "status-strip items drawn only when fitted (st-gale-key, st-services, st-net, st-scanner, st-<radio strip part>, st-tuner); the TUNER rail entry; COMPOSE's payload-mode and voice pickers (shown only when the service's table offers them)"
+ },
+ "standards_read": [
+  "ACP 121(I) paras 379-380, p. 2-1: an acknowledgement says the message was received and understood; electronic silence is not broken to send it",
+  "ACP 126(C) para 201.bb(4), p. 2-19: 'A call followed by R and identification data means, I have received the message(s) indicated' (identification: originator and DTG, or NR)",
+  "ACP 126(C) para 401.b, p. 4-1: a station receiving a message is responsible for it until a receipt is obtained or delivery is accomplished",
+  "ACP 127(G) Annex B, format line 1 (transmission identification), p. B-1; the core's own note (compose.cpp envelope()) that 16L traffic leaves the channel letters empty",
+  "ACP 127(G) Annex B, format line 8 (INFO), p. B-3, and para 144.b, p. 1-15: line 8 left out when there are no INFO addressees",
+  "ACP 127(G) Annex B, schematic diagram of message format, pp. B-1 to B-4: format line 3 (DE, station serial number, filing time), 5 (precedence, date-time group), 6 (FM, originator), 7 (TO, action addressees), 12 (text, classification first)",
+  "ACP 127(G) Annex B, schematic diagram of message format: format line 5 'Precedence; Date-Time Group', line 6 'Prosign FM; originator's designation', line 7 'Prosign TO'; para 142b: 'All format lines do not necessarily appear in every message.'; locator only (FOUO): AM 6 Net Plan Annex J, Message Procedures (MAR 2016), Table J-1, Contrast of ACP-125, ACP-126 and ACP-127 Schematic Diagrams, p. J-5; J.1.3 The ACP Schematic, p. J-3",
+  "ACP 127(G) para 113, Date-Time Group, p. 1-4",
+  "ACP 127(G) para 145.b, p. 1-15: format lines 1, 2, 3, 11, 12, 13 and 16 are mandatory in abbreviated plaindress; 6 to 9 omitted only when lines 2 and 3 identify addressee and originator",
+  "ACP 127(G) paras 150-151, Section VII Precedence, p. 1-17: precedence designations indicate the relative order in which messages are handled (FLASH, IMMEDIATE, PRIORITY, ROUTINE)",
+  "ACP 131(F), Q-code QSL, p. 2-25: 'I am acknowledging receipt'",
+  "ACP 167(I), Emission Control (EMCON), p. 2-65",
+  "AM 6 Net Plan Annex I, Text Message Formats and Reports (SEP 2019), p. I-2: full 16-line plaindress 'no longer necessary or desirable in the modern environment'",
+  "AM 6 Net Plan Annex I, Text Message Formats and Reports (SEP 2019, Distribution A), Table 1 GENADMIN Schematic, p. I-3: Security Warning (Mandatory), MSGID (Mandatory; names the originator's PLA or RI), SUBJ (Mandatory for GENADMIN), GENTEXT (Mandatory); EXER or OPER, REF, POC and AKNLDG optional",
+  "MIL-STD-188-141B A.5.5.3.4, p. 130: the calling station's ALE controller 'shall alert its operator that a correct response has been received' and enter the linked state",
+  "MIL-STD-188-141B A.5.5.3.5 and A.5.5.3.5.1, p. 131: link termination; 'A means shall be provided for operators to manually reset a station'",
+  "NISP Baseline 16 (5 Sep 2024): names CCEB ACP 127(G) for message text formats (p. 77) and AComP-5066 (STANAG 5066) for BLOS transmission services (p. 51); it names no operator-interface or human-factors standard (searched: human factor, usability, operator interface, MIL-STD-1472, ISO 9241)",
+  "core spec gale-web-screens.md section 8 (phoenix_nest_mars saga/feat/appliance-core): a member sends by filling only To, Subject and Text; the rest is filled in and shown, not asked"
+ ],
+ "tasks": [
+  {
+   "id": "a",
+   "task": "read a received message",
+   "available": true,
+   "keys_pressed": [
+    "m",
+    "Down",
+    "Enter"
+   ],
+   "keystrokes_beyond_typing": 3,
+   "keys_note": "Nothing is picked when INBOX opens (Inbox.tsx B1): Enter alone says 'pick a message first'. Down is not on the action bar (common.ts moveActions bar:false). F3 opens INBOX from any screen.",
+   "backed_by": [
+    {
+     "call": "list {dir:'in'}",
+     "basis": "apps/gale-web/src/screens/msg/Inbox.tsx:54"
+    },
+    {
+     "call": "get {id, read:true} (opening marks it read)",
+     "basis": "apps/gale-web/src/screens/msg/View.tsx:45"
+    }
+   ],
+   "not_available_part": null,
+   "alternative": [],
+   "total_visible": {
+    "keys": 90,
+    "fields": 66,
+    "rows": 42,
+    "words": 510,
+    "unknown_rows": 0
+   },
+   "total_needed": {
+    "keys": 3,
+    "fields": 7,
+    "rows": 10,
+    "words": 35
+   }
+  },
+  {
+   "id": "b",
+   "task": "send a routine message to one station",
+   "available": true,
+   "keys_pressed": [
+    "c",
+    "(type To)",
+    "Tab",
+    "(type Subject)",
+    "Tab",
+    "(type Text)",
+    "Ctrl+Enter",
+    "y"
+   ],
+   "keystrokes_beyond_typing": 5,
+   "keys_note": "Five keys beyond typing: c, Tab, Tab, Ctrl+Enter, y. COMPOSE opens with the cursor in To (Compose.tsx refs[firstField] focus). Core spec section 8's bar: under 10.",
+   "backed_by": [
+    {
+     "call": "compose_form / compose_check / compose_send",
+     "basis": "apps/gale-web/src/screens/Compose.tsx:515"
+    },
+    {
+     "call": "the send question's y, then the controller keys",
+     "basis": "apps/gale-web/src/confirm/gate.ts:65"
+    }
+   ],
+   "not_available_part": null,
+   "alternative": [],
+   "total_visible": {
+    "keys": 54,
+    "fields": 56,
+    "rows": 41,
+    "words": 500,
+    "unknown_rows": 0
+   },
+   "total_needed": {
+    "keys": 3,
+    "fields": 3,
+    "rows": 5,
+    "words": 89
+   }
+  },
+  {
+   "id": "c",
+   "task": "confirm a sent message arrived",
+   "available": true,
+   "keys_pressed": [
+    "o"
+   ],
+   "keystrokes_beyond_typing": 1,
+   "keys_note": "o or F5 from MAIN; the status strip's counters open OUTBOX by a click. The receipt shows in the row with nothing picked.",
+   "backed_by": [
+    {
+     "call": "list {dir:'out'}: receipted, receipt {by, at, receipt_id}, core_state, delivery_state",
+     "basis": "apps/gale-web/src/core/core-api.json:7"
+    },
+    {
+     "call": "status.receipted (the strip's 'receipted N')",
+     "basis": "apps/gale-web/src/frame/parts.tsx:208"
+    }
+   ],
+   "not_available_part": null,
+   "alternative": [],
+   "total_visible": {
+    "keys": 55,
+    "fields": 42,
+    "rows": 35,
+    "words": 354,
+    "unknown_rows": 0
+   },
+   "total_needed": {
+    "keys": 1,
+    "fields": 4,
+    "rows": 2,
+    "words": 27
+   }
+  },
+  {
+   "id": "d",
+   "task": "see whether the station is linked",
+   "available": true,
+   "keys_pressed": [],
+   "keystrokes_beyond_typing": 0,
+   "keys_note": "No key: MAIN's ALE link line and the status strip both say it. They read two sources: the strip status.link.stations (ale-scan's socket, core api.md 'link'), MAIN ale_calls (the station controller).",
+   "backed_by": [
+    {
+     "call": "ale_calls.linked (MAIN's link line)",
+     "basis": "apps/gale-web/src/screens/main/link.ts:63"
+    },
+    {
+     "call": "status.link.stations[].state 'linked' (status strip)",
+     "basis": "apps/gale-web/src/frame/parts.tsx:327"
+    }
+   ],
+   "not_available_part": {
+    "what": "Answer and Decline on an incoming call",
+    "why": "MAIN says 'Answer and Decline: not available' (panels.ts). The core's command list has ale_call_prepare/confirm/cancel/release and no answer or decline command; answering is the standing 'ale' grant (SETTINGS a). ROADMAP.md names no Answer/Decline item as not built: NOT DETERMINABLE from the roadmap which stage owns them.",
+    "basis": [
+     "apps/gale-web/src/screens/main/panels.ts:166",
+     "apps/gale-web/src/core/core-api.json:38",
+     "ROADMAP.md: \"The standing mode `ale` is ruled\""
+    ]
+   },
+   "alternative": [],
+   "total_visible": {
+    "keys": 28,
+    "fields": 18,
+    "rows": 30,
+    "words": 202,
+    "unknown_rows": 0
+   },
+   "total_needed": {
+    "keys": 0,
+    "fields": 1,
+    "rows": 2,
+    "words": 9
+   }
+  },
+  {
+   "id": "e",
+   "task": "turn radio silence (EMCON) on",
+   "available": true,
+   "keys_pressed": [
+    "F11"
+   ],
+   "keystrokes_beyond_typing": 1,
+   "keys_note": "F11 turns on radio silence in either layer. The status strip shows EMCON. To turn it off, press F11 again or use SETTINGS e, then confirm with y.",
+   "backed_by": [
+    {
+     "call": "emcon {on}",
+     "basis": "apps/gale-web/src/core/api.ts:269"
+    },
+    {
+     "call": "status.emcon (strip and SETTINGS line)",
+     "basis": "apps/gale-web/src/frame/parts.tsx:348"
+    }
+   ],
+   "not_available_part": null,
+   "alternative": [],
+   "total_visible": {
+    "keys": 28,
+    "fields": 18,
+    "rows": 30,
+    "words": 202,
+    "unknown_rows": 0
+   },
+   "total_needed": {
+    "keys": 1,
+    "fields": 1,
+    "rows": 0,
+    "words": 4
+   }
+  },
+  {
+   "id": "f",
+   "task": "find a station heard today",
+   "available": true,
+   "keys_pressed": [],
+   "keystrokes_beyond_typing": 0,
+   "keys_note": "MAIN's Contacts shows the 10 heard last, each 'N s/min/h/days ago' (radio/common.ts agoText: hours up to 36 h). No screen gives the UTC date of last heard, so 'today' is worked out against the title-bar clock. Beyond 10 stations: F8, w (HEARD).",
+   "backed_by": [
+    {
+     "call": "heard_stations: address, last_heard (Unix s), heard_24h",
+     "basis": "apps/gale-web/src/screens/radio/Heard.tsx:28"
+    }
+   ],
+   "not_available_part": null,
+   "alternative": [
+    {
+     "screen": "HEARD",
+     "layer": "station",
+     "press": "F8, w",
+     "counts": {
+      "visible": {
+       "keys": 48,
+       "fields": 24,
+       "rows": 6,
+       "words": 256,
+       "unknown_rows": 1
+      },
+      "needed": {
+       "keys": 0,
+       "fields": 2,
+       "rows": 1,
+       "words": 3
+      }
+     },
+     "elements": [
+      {
+       "id": "title:screen id",
+       "part": "title bar",
+       "kind": "field",
+       "n": 1,
+       "text": "HEARD",
+       "basis": "apps/gale-web/src/frame/parts.tsx:63",
+       "needed": false,
+       "why": "frame; not used by the routine case of this task",
+       "std": "none found"
+      },
+      {
+       "id": "title:screen label",
+       "part": "title bar",
+       "kind": "field",
+       "n": 1,
+       "text": "Stations heard (HEARD)",
+       "basis": "apps/gale-web/src/frame/parts.tsx:66",
+       "needed": false,
+       "why": "frame; not used by the routine case of this task",
+       "std": "none found"
+      },
+      {
+       "id": "title:layer badge",
+       "part": "title bar",
+       "kind": "field",
+       "n": 1,
+       "text": "Station setup",
+       "basis": "apps/gale-web/src/frame/parts.tsx:67",
+       "needed": false,
+       "why": "frame; not used by the routine case of this task",
+       "std": "none found"
+      },
+      {
+       "id": "title:state word",
+       "part": "title bar",
+       "kind": "field",
+       "n": 1,
+       "text": "* SCANNING",
+       "basis": "apps/gale-web/src/frame/parts.tsx:70",
+       "needed": false,
+       "why": "frame; not used by the routine case of this task",
+       "std": "none found"
+      },
+      {
+       "id": "title:keys button",
+       "part": "title bar",
+       "kind": "field",
+       "n": 1,
+       "text": "Shift+F1 Keys",
+       "basis": "apps/gale-web/src/frame/parts.tsx:75",
+       "needed": false,
+       "why": "frame; not used by the routine case of this task",
+       "std": "none found"
+      },
+      {
+       "id": "title:station call",
+       "part": "title bar",
+       "kind": "field",
+       "n": 1,
+       "text": "AAM491",
+       "basis": "apps/gale-web/src/frame/parts.tsx:78",
+       "needed": false,
+       "why": "frame; not used by the routine case of this task",
+       "std": "none found"
+      },
+      {
+       "id": "title:UTC clock",
+       "part": "title bar",
+       "kind": "field",
+       "n": 1,
+       "text": "12:00:00Z",
+       "basis": "apps/gale-web/src/frame/parts.tsx:79",
+       "needed": false,
+       "why": "frame; not used by the routine case of this task",
+       "std": "none found"
+      },
+      {
+       "id": "rail:MAIN",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": "F10 Start (MAIN)",
+       "basis": "apps/gale-web/src/screens.ts:47",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:MSG-INBOX",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": "m Received (INBOX)",
+       "basis": "apps/gale-web/src/screens.ts:48",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:MSG-COMPOSE",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": "c New message (COMPOSE)",
+       "basis": "apps/gale-web/src/screens.ts:50",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:NET",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": "z Run a net (NET)",
+       "basis": "apps/gale-web/src/screens.ts:51",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:DUTY",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": "0 Duty and station log (DUTY)",
+       "basis": "apps/gale-web/src/screens.ts:52",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:MONTHLY",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": "1 Monthly station report (MONTHLY)",
+       "basis": "apps/gale-web/src/screens.ts:53",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:CHAT",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": "2 Plain chat (CHAT)",
+       "basis": "apps/gale-web/src/screens.ts:54",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:MSG-OUTBOX",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": "o Waiting to send (OUTBOX)",
+       "basis": "apps/gale-web/src/screens.ts:55",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:STATION",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": "i This station (STATION)",
+       "basis": "apps/gale-web/src/screens.ts:56",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:MSG-PENDING",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": "p Needs action (PENDING)",
+       "basis": "apps/gale-web/src/screens.ts:57",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:MSG-SEARCH",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": "s Find a message (SEARCH)",
+       "basis": "apps/gale-web/src/screens.ts:58",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:MSG-ACTIVITY",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": "a What happened (ACTIVITY)",
+       "basis": "apps/gale-web/src/screens.ts:59",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:MSG-REPORTS",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": "r Reports (REPORTS)",
+       "basis": "apps/gale-web/src/screens.ts:60",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:BBS-SETUP",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": "b Answer by itself (MACHINE MODE)",
+       "basis": "apps/gale-web/src/screens.ts:61",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:BBS-GUARD",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": "g Calls we deliver for (GUARD LIST)",
+       "basis": "apps/gale-web/src/screens.ts:62",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:BBS-ROUTES",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": "u Pass traffic on (ROUTING)",
+       "basis": "apps/gale-web/src/screens.ts:63",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:RESENDS",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": "e Parts asked for again (RESENDS)",
+       "basis": "apps/gale-web/src/screens.ts:65",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:TRAINING",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": "t Practice traffic (TRAINING)",
+       "basis": "apps/gale-web/src/screens.ts:66",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:CALLS",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": "k Calls heard (CALLS)",
+       "basis": "apps/gale-web/src/screens.ts:72",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:HEARD",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": "w Stations heard (HEARD)",
+       "basis": "apps/gale-web/src/screens.ts:73",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:RADIO",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": "d The scanner (RADIO)",
+       "basis": "apps/gale-web/src/screens.ts:74",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:HEALTH",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": "h Station health (HEALTH)",
+       "basis": "apps/gale-web/src/screens.ts:75",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:CAPTURES",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": "v Recordings (CAPTURES)",
+       "basis": "apps/gale-web/src/screens.ts:76",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:RX-LOG",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": "y Modem receive log (RX LOG)",
+       "basis": "apps/gale-web/src/screens.ts:79",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:DETAILS",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": "n Details (DETAILS)",
+       "basis": "apps/gale-web/src/screens.ts:85",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:SETTINGS",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": "x Settings (SETTINGS)",
+       "basis": "apps/gale-web/src/screens.ts:86",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:SCHEDULE",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": " Net schedule (SCHEDULE)",
+       "basis": "apps/gale-web/src/screens.ts:90",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:CHANNELS",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": " Channels (CHANNELS)",
+       "basis": "apps/gale-web/src/screens.ts:91",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:BOOK",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": " Station book (BOOK)",
+       "basis": "apps/gale-web/src/screens.ts:92",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:STEPS",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": " Station steps (STEPS)",
+       "basis": "apps/gale-web/src/screens.ts:95",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:FORMS",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": "f Forms (FORMS)",
+       "basis": "apps/gale-web/src/screens.ts:96",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail:KEYS",
+       "part": "key rail",
+       "kind": "key",
+       "n": 1,
+       "text": "j Keymasters and cards (KEYS)",
+       "basis": "apps/gale-web/src/screens.ts:98",
+       "needed": false,
+       "why": "another screen's key",
+       "std": "none found"
+      },
+      {
+       "id": "rail-head:Keys",
+       "part": "key rail",
+       "kind": "row",
+       "n": 1,
+       "text": "Keys",
+       "basis": "apps/gale-web/src/frame/parts.tsx:75",
+       "needed": false,
+       "why": "rail heading",
+       "std": "none found"
+      },
+      {
+       "id": "rail-head:Station setup",
+       "part": "key rail",
+       "kind": "row",
+       "n": 1,
+       "text": "Station setup",
+       "basis": "apps/gale-web/src/frame/parts.tsx:67",
+       "needed": false,
+       "why": "rail heading",
+       "std": "none found"
+      },
+      {
+       "id": "fkey:F1",
+       "part": "F-key bar",
+       "kind": "key",
+       "n": 1,
+       "text": "F1 Guide",
+       "basis": "apps/gale-web/src/screens.ts:151",
+       "needed": false,
+       "why": "a global key",
+       "std": "none found"
+      },
+      {
+       "id": "fkey:F2",
+       "part": "F-key bar",
+       "kind": "key",
+       "n": 1,
+       "text": "F2 New message",
+       "basis": "apps/gale-web/src/screens.ts:152",
+       "needed": false,
+       "why": "a global key",
+       "std": "none found"
+      },
+      {
+       "id": "fkey:F3",
+       "part": "F-key bar",
+       "kind": "key",
+       "n": 1,
+       "text": "F3 Received",
+       "basis": "apps/gale-web/src/screens.ts:153",
+       "needed": false,
+       "why": "a global key",
+       "std": "none found"
+      },
+      {
+       "id": "fkey:F4",
+       "part": "F-key bar",
+       "kind": "key",
+       "n": 1,
+       "text": "F4 Needs action",
+       "basis": "apps/gale-web/src/screens.ts:154",
+       "needed": false,
+       "why": "a global key",
+       "std": "none found"
+      },
+      {
+       "id": "fkey:F5",
+       "part": "F-key bar",
+       "kind": "key",
+       "n": 1,
+       "text": "F5 Waiting to send",
+       "basis": "apps/gale-web/src/screens.ts:155",
+       "needed": false,
+       "why": "a global key",
+       "std": "none found"
+      },
+      {
+       "id": "fkey:F6",
+       "part": "F-key bar",
+       "kind": "key",
+       "n": 1,
+       "text": "F6 Find",
+       "basis": "apps/gale-web/src/screens.ts:156",
+       "needed": false,
+       "why": "a global key",
+       "std": "none found"
+      },
+      {
+       "id": "fkey:F7",
+       "part": "F-key bar",
+       "kind": "key",
+       "n": 1,
+       "text": "F7 What happened",
+       "basis": "apps/gale-web/src/screens.ts:157",
+       "needed": false,
+       "why": "a global key",
+       "std": "none found"
+      },
+      {
+       "id": "fkey:F8",
+       "part": "F-key bar",
+       "kind": "key",
+       "n": 1,
+       "text": "F8 Back to operate",
+       "basis": "apps/gale-web/src/screens.ts:159",
+       "needed": false,
+       "why": "a global key",
+       "std": "none found"
+      },
+      {
+       "id": "fkey:F9",
+       "part": "F-key bar",
+       "kind": "key",
+       "n": 1,
+       "text": "F9 Routing",
+       "basis": "apps/gale-web/src/screens.ts:160",
+       "needed": false,
+       "why": "a global key",
+       "std": "none found"
+      },
+      {
+       "id": "fkey:F10",
+       "part": "F-key bar",
+       "kind": "key",
+       "n": 1,
+       "text": "F10 Start",
+       "basis": "apps/gale-web/src/screens.ts:161",
+       "needed": false,
+       "why": "a global key",
+       "std": "none found"
+      },
+      {
+       "id": "fkey:F11",
+       "part": "F-key bar",
+       "kind": "key",
+       "n": 1,
+       "text": "F11 EMCON",
+       "basis": "apps/gale-web/src/screens.ts:162",
+       "needed": false,
+       "why": "a global key",
+       "std": "none found"
+      },
+      {
+       "id": "fkey:F12",
+       "part": "F-key bar",
+       "kind": "key",
+       "n": 1,
+       "text": "F12 Theme",
+       "basis": "apps/gale-web/src/screens.ts:163",
+       "needed": false,
+       "why": "a global key",
+       "std": "none found"
+      },
+      {
+       "id": "help line",
+       "part": "help line",
+       "kind": "row",
+       "n": 1,
+       "text": "Every station heard, the most recent first, with your favourites starred.",
+       "basis": "apps/gale-web/src/screens.ts:73",
+       "needed": false,
+       "why": "help; the task can be done without reading it",
+       "std": "none found"
+      },
+      {
+       "id": "strip:st-queued",
+       "part": "status strip",
+       "kind": "field",
+       "n": 1,
+       "text": "waiting 0",
+       "basis": "apps/gale-web/src/frame/parts.tsx:342",
+       "needed": false,
+       "why": "waiting count; opens OUTBOX",
+       "std": "none found"
+      },
+      {
+       "id": "strip:st-onair",
+       "part": "status strip",
+       "kind": "field",
+       "n": 1,
+       "text": "on air -",
+       "basis": "apps/gale-web/src/frame/parts.tsx:343",
+       "needed": false,
+       "why": "what is on the air now",
+       "std": "none found"
+      },
+      {
+       "id": "strip:st-failed",
+       "part": "status strip",
+       "kind": "field",
+       "n": 1,
+       "text": "FAILED 0",
+       "basis": "apps/gale-web/src/frame/parts.tsx:345",
+       "needed": false,
+       "why": "failed sends",
+       "std": "none found"
+      },
+      {
+       "id": "strip:st-link",
+       "part": "status strip",
+       "kind": "field",
+       "n": 1,
+       "text": "no link",
+       "basis": "apps/gale-web/src/frame/parts.tsx:347",
+       "needed": false,
+       "why": "stations linked now: the new profile reads ale_calls (the station controller's view), classic reads status.link (ale-scan's socket)",
+       "std": "none found"
+      },
+      {
+       "id": "strip:st-emcon",
+       "part": "status strip",
+       "kind": "field",
+       "n": 1,
+       "text": "EMCON off",
+       "basis": "apps/gale-web/src/frame/parts.tsx:348",
+       "needed": false,
+       "why": "radio silence state, from status.emcon",
+       "std": "none found"
+      },
+      {
+       "id": "strip:st-counts",
+       "part": "status strip",
+       "kind": "field",
+       "n": 1,
+       "text": "in 3  acked 0  no frame ACK 0",
+       "basis": "apps/gale-web/src/frame/parts.tsx:355",
+       "needed": false,
+       "why": "traffic counts",
+       "std": "none found"
+      },
+      {
+       "id": "strip:st-core",
+       "part": "status strip",
+       "kind": "field",
+       "n": 1,
+       "text": "core up",
+       "basis": "apps/gale-web/src/frame/parts.tsx:368",
+       "needed": false,
+       "why": "the connection to the core",
+       "std": "none found"
+      },
+      {
+       "id": "heading",
+       "part": "body",
+       "kind": "row",
+       "n": 1,
+       "text": "Stations heard (HEARD)",
+       "basis": "apps/gale-web/src/screens/radio/Heard.tsx:98",
+       "needed": false,
+       "why": "the screen's name",
+       "std": "none found"
+      },
+      {
+       "id": "source line",
+       "part": "body",
+       "kind": "row",
+       "n": 1,
+       "text": "from the link quality database",
+       "basis": "apps/gale-web/src/screens/radio/Heard.tsx:103",
+       "needed": false,
+       "why": "where the list comes from",
+       "std": "none found"
+      },
+      {
+       "id": "column star",
+       "part": "body",
+       "kind": "field",
+       "n": 1,
+       "text": "",
+       "basis": "apps/gale-web/src/screens/radio/Heard.tsx:81",
+       "needed": false,
+       "why": "favourite star",
+       "std": "none found"
+      },
+      {
+       "id": "column Station",
+       "part": "body",
+       "kind": "field",
+       "n": 1,
+       "text": "Station",
+       "basis": "apps/gale-web/src/screens/radio/Heard.tsx:82",
+       "needed": true,
+       "why": "the station",
+       "std": "none found"
+      },
+      {
+       "id": "column Name",
+       "part": "body",
+       "kind": "field",
+       "n": 1,
+       "text": "Name",
+       "basis": "apps/gale-web/src/screens/radio/Heard.tsx:83",
+       "needed": false,
+       "why": "favourite's name",
+       "std": "none found"
+      },
+      {
+       "id": "column Last heard",
+       "part": "body",
+       "kind": "field",
+       "n": 1,
+       "text": "Last heard",
+       "basis": "apps/gale-web/src/screens/radio/Heard.tsx:84",
+       "needed": true,
+       "why": "how long ago, not a date",
+       "std": "none found"
+      },
+      {
+       "id": "column Channel",
+       "part": "body",
+       "kind": "field",
+       "n": 1,
+       "text": "Channel",
+       "basis": "apps/gale-web/src/screens/radio/Heard.tsx:86",
+       "needed": false,
+       "why": "last channel",
+       "std": "none found"
+      },
+      {
+       "id": "column Last day",
+       "part": "body",
+       "kind": "field",
+       "n": 1,
+       "text": "Last day",
+       "basis": "apps/gale-web/src/screens/radio/Heard.tsx:87",
+       "needed": false,
+       "why": "times heard in the last day",
+       "std": "none found"
+      },
+      {
+       "id": "column In all",
+       "part": "body",
+       "kind": "field",
+       "n": 1,
+       "text": "In all",
+       "basis": "apps/gale-web/src/screens/radio/Heard.tsx:88",
+       "needed": false,
+       "why": "times heard in all",
+       "std": "none found"
+      },
+      {
+       "id": "column Channels",
+       "part": "body",
+       "kind": "field",
+       "n": 1,
+       "text": "Channels",
+       "basis": "apps/gale-web/src/screens/radio/Heard.tsx:89",
+       "needed": false,
+       "why": "how many channels",
+       "std": "none found"
+      },
+      {
+       "id": "column Best SINAD",
+       "part": "body",
+       "kind": "field",
+       "n": 1,
+       "text": "Best SINAD",
+       "basis": "apps/gale-web/src/screens/radio/Heard.tsx:90",
+       "needed": false,
+       "why": "best SINAD",
+       "std": "none found"
+      },
+      {
+       "id": "column Best 141B",
+       "part": "body",
+       "kind": "field",
+       "n": 1,
+       "text": "Best 141B",
+       "basis": "apps/gale-web/src/screens/radio/Heard.tsx:91",
+       "needed": false,
+       "why": "best 141B score",
+       "std": "none found"
+      },
+      {
+       "id": "favourites note",
+       "part": "body",
+       "kind": "row",
+       "n": 1,
+       "text": "* a favourite. The favourites come with the box (favourites.txt) and are not changed here.",
+       "basis": "apps/gale-web/src/screens/radio/Heard.tsx:107",
+       "needed": false,
+       "why": "explains the star",
+       "std": "none found"
+      },
+      {
+       "id": "station rows",
+       "part": "body",
+       "kind": "row",
+       "n": null,
+       "text": "",
+       "basis": "apps/gale-web/src/core/stub-radio.ts:324",
+       "needed": 1,
+       "why": "one row per station heard: data-dependent, NOT DETERMINABLE from source",
+       "std": "none found"
+      },
+      {
+       "id": "action:Enter",
+       "part": "action bar",
+       "kind": "key",
+       "n": 1,
+       "text": "Enter Its calls",
+       "basis": "apps/gale-web/src/screens/radio/Heard.tsx:71",
+       "needed": false,
+       "why": "another act on this screen",
+       "std": "none found"
+      },
+      {
+       "id": "action:f",
+       "part": "action bar",
+       "kind": "key",
+       "n": 1,
+       "text": "f Favourites only",
+       "basis": "apps/gale-web/src/screens/radio/Heard.tsx:72",
+       "needed": false,
+       "why": "another act on this screen",
+       "std": "none found"
+      },
+      {
+       "id": "action:g",
+       "part": "action bar",
+       "kind": "key",
+       "n": 1,
+       "text": "g Read again",
+       "basis": "apps/gale-web/src/screens/radio/Heard.tsx:73",
+       "needed": false,
+       "why": "another act on this screen",
+       "std": "none found"
+      },
+      {
+       "id": "action:Esc",
+       "part": "action bar",
+       "kind": "key",
+       "n": 1,
+       "text": "Esc Back",
+       "basis": "apps/gale-web/src/screens/radio/Heard.tsx:74",
+       "needed": false,
+       "why": "another act on this screen",
+       "std": "none found"
+      }
+     ]
+    }
+   ],
+   "total_visible": {
+    "keys": 28,
+    "fields": 18,
+    "rows": 30,
+    "words": 202,
+    "unknown_rows": 0
+   },
+   "total_needed": {
+    "keys": 0,
+    "fields": 0,
+    "rows": 11,
+    "words": 3
+   }
+  },
+  {
+   "id": "g",
+   "task": "load or replace a key, and confirm on screen that it is the one in use",
+   "available": true,
+   "keys_pressed": [
+    "F8",
+    "j",
+    "L",
+    "(paste)",
+    "Ctrl+Enter",
+    "LOAD",
+    "Enter",
+    "y"
+   ],
+   "keystrokes_beyond_typing": 6,
+   "keys_note": "The result line 'loaded: tape T for NET: n key(s) added' is on the help line and goes at the next key. KEYS reads again after (Keys.tsx after()): 'Keys now' and 'Keys held' then show it. Which key a send uses is the template's key field (COMPOSE's Key row), not KEYS: whether 'Keys now' is the key a given send uses is NOT DETERMINABLE from KEYS alone.",
+   "backed_by": [
+    {
+     "call": "key_import {text}: tape, net, added, already, expired",
+     "basis": "apps/gale-web/src/core/core-api.json:111"
+    },
+    {
+     "call": "rally_status.keys_now (current now)",
+     "basis": "apps/gale-web/src/core/core-api.json:150"
+    },
+    {
+     "call": "keys_list (held, usable)",
+     "basis": "apps/gale-web/src/core/core-api.json:120"
+    }
+   ],
+   "not_available_part": null,
+   "alternative": [],
+   "total_visible": {
+    "keys": 213,
+    "fields": 80,
+    "rows": 75,
+    "words": 1198,
+    "unknown_rows": 2
+   },
+   "total_needed": {
+    "keys": 5,
+    "fields": 4,
+    "rows": 6,
+    "words": 83
+   }
+  },
+  {
+   "id": "h",
+   "task": "change a setting, and confirm on screen that it was saved and when it takes effect",
+   "available": true,
+   "keys_pressed": [
+    "F8",
+    "x",
+    "Down x n",
+    "Enter",
+    "(type)",
+    "Enter",
+    "y"
+   ],
+   "keystrokes_beyond_typing": 6,
+   "keys_note": "Nothing is picked when SETTINGS opens; Down picks the first row, Up and Down are not on the action bar. 'When it takes effect' shows in the question ('The core applies it at once' / 'from the next start'), in the result on the help line (goes at the next key), and for the picked row in the detail line ('applies at once' / 'at the next start'; '(next start)' in Value while pending).",
+   "backed_by": [
+    {
+     "call": "settings_list rows: value, source, applies, pending_restart",
+     "basis": "apps/gale-web/src/screens/settings/rows.ts:143"
+    },
+    {
+     "call": "settings_set reply: changed, applies, restart_needed",
+     "basis": "apps/gale-web/src/screens/settings/acts.ts:62"
+    }
+   ],
+   "not_available_part": null,
+   "alternative": [],
+   "total_visible": {
+    "keys": 160,
+    "fields": 57,
+    "rows": 119,
+    "words": 974,
+    "unknown_rows": 0
+   },
+   "total_needed": {
+    "keys": 4,
+    "fields": 4,
+    "rows": 9,
+    "words": 55
+   }
+  }
+ ],
+ "findings": [
+  {
+   "rank": 1,
+   "task": "a, c, h",
+   "screen": "MSG-INBOX, MSG-OUTBOX, SETTINGS (every list)",
+   "finding": "A list opens with nothing picked, and the keys that pick (Up, Down) are not on the action bar. Enter, the bar's first key, answers 'pick a message first'. A new operator reading the bar has no visible way to pick a row by keyboard.",
+   "there_for": "B1: an arrival never moves the selection, so a key never acts on a message the operator did not pick (Inbox.tsx comment). Up/Down are declared bar:false in common.ts; the source gives no reason (NOT DETERMINABLE why).",
+   "source": [
+    "apps/gale-web/src/screens/msg/common.ts:34",
+    "apps/gale-web/src/screens/msg/Inbox.tsx:82",
+    "apps/gale-web/src/screens/msg/Inbox.tsx:93"
+   ],
+   "suggestion": "Keep B1. Show one bar item 'Up/Down Pick' on list screens; it adds a hint, not a control, and needs nothing from the core.",
+   "standard_basis": "none found"
+  },
+  {
+   "rank": 2,
+   "task": "f, g, h",
+   "screen": "MAIN (Operate) -> Station setup",
+   "finding": "Three of the eight tasks (stations heard beyond MAIN's ten, keys, settings) are only on the Station setup layer. Their letters on Operate MAIN answer 'is under Station setup: press F8 first'. F11 turns on radio silence in either layer.",
+   "there_for": "Core spec section 8 keeps Operate to inbox, read, compose, send, outbox and status, and puts everything else behind F8 so a member is not shown it.",
+   "source": [
+    "apps/gale-web/src/App.tsx:279",
+    "apps/gale-web/src/frame/parts.tsx:348",
+    "apps/gale-web/src/screens.ts:86"
+   ],
+   "suggestion": "No layout change proposed here (the layer split is the spec's). Keep F11 available in both layers.",
+   "standard_basis": "ACP 167(I), Emission Control (EMCON), p. 2-65; ACP 121(I) paras 379-380, p. 2-1: an acknowledgement says the message was received and understood; electronic silence is not broken to send it (EMCON is an operating condition the operator must be able to set and see; neither says where)"
+  },
+  {
+   "rank": 4,
+   "task": "d",
+   "screen": "every screen (status strip) and MAIN (link line)",
+   "finding": "'Is the station linked' has two answers from two sources: the strip's 'linked X / no link' from status.link (ale-scan's socket) and MAIN's 'ALE link up / ALE link: none' from ale_calls (the station controller). Inference, not measured: they can disagree, and a new operator has no way to know which one rules.",
+   "there_for": "MAIN's line is the stage 4 141B operator alert, read from ale_calls as BOOK reads it (link.ts header). Why the strip reads status.link instead is not stated in the source: NOT DETERMINABLE.",
+   "source": [
+    "apps/gale-web/src/frame/parts.tsx:327",
+    "apps/gale-web/src/screens/main/link.ts:63"
+   ],
+   "suggestion": "Measure first (the walk can read both). If they can disagree, the plan names one source for 'linked' and the other screen shows it from the same field. No new control.",
+   "standard_basis": "MIL-STD-188-141B A.5.5.3.4, p. 130: the calling station's ALE controller 'shall alert its operator that a correct response has been received' and enter the linked state"
+  },
+  {
+   "rank": 5,
+   "task": "c",
+   "screen": "MSG-OUTBOX and MSG-VIEW (out)",
+   "finding": "Arrival is shown in three terms in one row: the link's state ('Frame ACK received (ACKED)', 'Delivered by 5066 ARQ'), a delivery state ('Delivered', 'Next hop receipted', 'Queued for forwarding') and the 'Station receipt (QSL)' column. Only the last is the far station's receipt. A new operator has to know which one answers 'did it arrive'.",
+   "there_for": "Each is a different layer's fact the core reports (frame ACK, 5066 ARQ confirm, ACP receipt). ROADMAP RC-06/RC-07: 'Delivered' shows for queued forwarding and for a next-hop receipt; fix the wording and the state (core).",
+   "source": [
+    "apps/gale-web/src/screens/msg/rows.ts:141",
+    "apps/gale-web/src/screens/msg/Outbox.tsx:102",
+    "ROADMAP.md: \"*Core, RC-06 and RC-07:*\""
+   ],
+   "suggestion": "Not a removal: all three are core facts. Candidate: order the row so 'Station receipt (QSL)' reads first, and put the help line's state meaning on the row (outStateHelp exists).",
+   "standard_basis": "ACP 126(C) para 201.bb(4), p. 2-19: 'A call followed by R and identification data means, I have received the message(s) indicated' (identification: originator and DTG, or NR); ACP 126(C) para 401.b, p. 4-1: a station receiving a message is responsible for it until a receipt is obtained or delivery is accomplished; ACP 131(F), Q-code QSL, p. 2-25: 'I am acknowledging receipt'"
+  },
+  {
+   "rank": 6,
+   "task": "b",
+   "screen": "MSG-COMPOSE",
+   "finding": "To send, the member fills 3 fields; the screen also shows 4 pickers and a 'Filled in for you' table of 17 rows. 9 of them are elements the standards make part of the message and are not reduction candidates (Addressees (heading line), To (TO lines), Precedence, Your call sign (after DE), From (FM line), Originator in the MSGID line, Classification, Date-time group, Serial); 8 are not (Info copies (INFO lines), Channel letters, Station to send to over the air, Break lines at 69 characters, Exercise name, Route, Service, Key).",
+   "there_for": "Section 8: everything not asked is shown, so the member sees what the core will send.",
+   "source": [
+    "apps/gale-web/src/screens/Compose.tsx:1006",
+    "apps/gale-web/src/core/stub.ts:2126"
+   ],
+   "suggestion": "Keep the 9 standard rows shown. The other 8 could fold under one line ('8 more, filled in') in a mockup, opened by a key; no core change. Annex I's own note that full plaindress is no longer needed supports showing less of the envelope.",
+   "standard_basis": "AM 6 Net Plan Annex I, Text Message Formats and Reports (SEP 2019, Distribution A), Table 1 GENADMIN Schematic, p. I-3: Security Warning (Mandatory), MSGID (Mandatory; names the originator's PLA or RI), SUBJ (Mandatory for GENADMIN), GENTEXT (Mandatory); EXER or OPER, REF, POC and AKNLDG optional; ACP 127(G) Annex B, schematic diagram of message format: format line 5 'Precedence; Date-Time Group', line 6 'Prosign FM; originator's designation', line 7 'Prosign TO'; para 142b: 'All format lines do not necessarily appear in every message.'; locator only (FOUO): AM 6 Net Plan Annex J, Message Procedures (MAR 2016), Table J-1, Contrast of ACP-125, ACP-126 and ACP-127 Schematic Diagrams, p. J-5; J.1.3 The ACP Schematic, p. J-3; ACP 127(G) Annex B, schematic diagram of message format, pp. B-1 to B-4: format line 3 (DE, station serial number, filing time), 5 (precedence, date-time group), 6 (FM, originator), 7 (TO, action addressees), 12 (text, classification first); AM 6 Net Plan Annex I, Text Message Formats and Reports (SEP 2019), p. I-2: full 16-line plaindress 'no longer necessary or desirable in the modern environment'; core spec gale-web-screens.md section 8 (phoenix_nest_mars saga/feat/appliance-core): a member sends by filling only To, Subject and Text; the rest is filled in and shown, not asked"
+  },
+  {
+   "rank": 7,
+   "task": "e, h",
+   "screen": "SETTINGS",
+   "finding": "F11 turns on radio silence directly. Press F11 again and confirm with y to turn it off. SETTINGS e also works both ways. SETTINGS shows a services table, a settings table with 4 columns, notes, and a read-only table of what the box runs with: about 60 rows before the EMCON line's neighbours are read.",
+   "there_for": "SETTINGS is the station's one settings screen, built from settings_list so a new setting needs no gale-web release; the read-only table is gale-term's settings view.",
+   "source": [
+    "apps/gale-web/src/screens/parity/Settings.tsx:321",
+    "apps/gale-web/src/screens/parity/Settings.tsx:379"
+   ],
+   "suggestion": "Candidate for a mockup: the EMCON line first on SETTINGS (it is already first after Services). The read-only table belongs with DETAILS or HEALTH; the vocabulary/read-only audits decide.",
+   "standard_basis": "ACP 167(I), Emission Control (EMCON), p. 2-65"
+  },
+  {
+   "rank": 8,
+   "task": "a",
+   "screen": "MSG-VIEW",
+   "finding": "The message head shows 9 label-value pairs but not its precedence; precedence is only in the PROPS tab and INBOX's column. Received and Stored times sit beside the DTG.",
+   "there_for": "The head is gale-term's view head; precedence lives in the core's props block.",
+   "source": [
+    "apps/gale-web/src/screens/msg/View.tsx:373",
+    "apps/gale-web/src/screens/msg/rows.ts:293"
+   ],
+   "suggestion": "Add precedence to the head from the in-box row the screen already has (row.prec); no core change. Candidates to fold: Record (#), Stored.",
+   "standard_basis": "ACP 127(G) Annex B, schematic diagram of message format: format line 5 'Precedence; Date-Time Group', line 6 'Prosign FM; originator's designation', line 7 'Prosign TO'; para 142b: 'All format lines do not necessarily appear in every message.'; locator only (FOUO): AM 6 Net Plan Annex J, Message Procedures (MAR 2016), Table J-1, Contrast of ACP-125, ACP-126 and ACP-127 Schematic Diagrams, p. J-5; J.1.3 The ACP Schematic, p. J-3; ACP 127(G) Annex B, schematic diagram of message format, pp. B-1 to B-4: format line 3 (DE, station serial number, filing time), 5 (precedence, date-time group), 6 (FM, originator), 7 (TO, action addressees), 12 (text, classification first); ACP 127(G) paras 150-151, Section VII Precedence, p. 1-17: precedence designations indicate the relative order in which messages are handled (FLASH, IMMEDIATE, PRIORITY, ROUTINE)"
+  },
+  {
+   "rank": 9,
+   "task": "h, g",
+   "screen": "help line",
+   "finding": "The result of a change ('in force now', 'RESTART NEEDED', 'loaded: n key(s) added') is a note on the help line and goes at the next key. For settings the screen keeps it (Value column, detail line for the picked row); for a key tape KEYS keeps 'Keys now' and 'Keys held' but not which tape was just loaded.",
+   "there_for": "The help line carries act results as notes, cleared on the next key (App.tsx); the reason for clearing is not stated in the source (inference: so an old result is not read as new).",
+   "source": [
+    "apps/gale-web/src/App.tsx:338",
+    "apps/gale-web/src/screens/settings/acts.ts:350"
+   ],
+   "suggestion": "No change to the note. KEYS could mark the keys of the tape just loaded in 'Keys held' (keys_list has tape and from); no core change.",
+   "standard_basis": "none found"
+  },
+  {
+   "rank": 10,
+   "task": "f",
+   "screen": "MAIN Contacts, HEARD",
+   "finding": "'Heard today' is not shown as a date: last heard is 'N h ago' up to 36 h, then days. HEARD's 'Last day' column counts the last 24 h, not the UTC day. HEARD's source comment calls it 'An Operate screen' while screens.ts puts it on Station setup.",
+   "there_for": "Ago text reads fast for recent stations (gale-term's Contacts).",
+   "source": [
+    "apps/gale-web/src/screens/radio/common.ts:19",
+    "apps/gale-web/src/screens/radio/Heard.tsx:2",
+    "apps/gale-web/src/screens.ts:73"
+   ],
+   "suggestion": "Show last heard as HH:MMZ for today and DD HH:MMZ before (heard_stations gives Unix seconds). Fix the comment or the layer; the naming audit decides which.",
+   "standard_basis": "none found"
+  }
+ ],
+ "stale_anchors": [],
+ "profiles": [
+  "classic",
+  "new"
+ ],
+ "by_profile": {
+  "new": {
+   "audit": "4, simple case",
+   "source_digest": "d0b04c87ce00a377",
+   "definitions": {
+    "keys": "buttons that take a key: key-rail entries, action-bar keys, F-key bar keys, question buttons",
+    "fields": "labelled values and boxes: inputs, pickers, label-value pairs, table columns, status-strip counters, title-bar items",
+    "rows": "lines of the screen body: list or table data rows, and each line of fixed text",
+    "words": "whitespace-separated words of the visible text, keys and labels included; data values (calls, DTGs, message text) are not counted",
+    "needed": "what the routine case reads or presses to finish the task; each element says why, and its standard basis",
+    "routine fixture": "the stub core's seed data (apps/gale-web/src/core/stub*.ts): 3 messages in, the one message sent out, scanner up, no call, EMCON off; status-strip values representative, not measured",
+    "not counted": "status-strip items drawn only when fitted (st-gale-key, st-services, st-net, st-scanner, st-<radio strip part>, st-tuner); the TUNER rail entry; COMPOSE's payload-mode and voice pickers (shown only when the service's table offers them)"
+   },
+   "standards_read": [
+    "ACP 121(I) paras 379-380, p. 2-1: an acknowledgement says the message was received and understood; electronic silence is not broken to send it",
+    "ACP 126(C) para 201.bb(4), p. 2-19: 'A call followed by R and identification data means, I have received the message(s) indicated' (identification: originator and DTG, or NR)",
+    "ACP 126(C) para 401.b, p. 4-1: a station receiving a message is responsible for it until a receipt is obtained or delivery is accomplished",
+    "ACP 127(G) Annex B, format line 1 (transmission identification), p. B-1; the core's own note (compose.cpp envelope()) that 16L traffic leaves the channel letters empty",
+    "ACP 127(G) Annex B, format line 8 (INFO), p. B-3, and para 144.b, p. 1-15: line 8 left out when there are no INFO addressees",
+    "ACP 127(G) Annex B, schematic diagram of message format, pp. B-1 to B-4: format line 3 (DE, station serial number, filing time), 5 (precedence, date-time group), 6 (FM, originator), 7 (TO, action addressees), 12 (text, classification first)",
+    "ACP 127(G) Annex B, schematic diagram of message format: format line 5 'Precedence; Date-Time Group', line 6 'Prosign FM; originator's designation', line 7 'Prosign TO'; para 142b: 'All format lines do not necessarily appear in every message.'; locator only (FOUO): AM 6 Net Plan Annex J, Message Procedures (MAR 2016), Table J-1, Contrast of ACP-125, ACP-126 and ACP-127 Schematic Diagrams, p. J-5; J.1.3 The ACP Schematic, p. J-3",
+    "ACP 127(G) para 113, Date-Time Group, p. 1-4",
+    "ACP 127(G) para 145.b, p. 1-15: format lines 1, 2, 3, 11, 12, 13 and 16 are mandatory in abbreviated plaindress; 6 to 9 omitted only when lines 2 and 3 identify addressee and originator",
+    "ACP 127(G) paras 150-151, Section VII Precedence, p. 1-17: precedence designations indicate the relative order in which messages are handled (FLASH, IMMEDIATE, PRIORITY, ROUTINE)",
+    "ACP 131(F), Q-code QSL, p. 2-25: 'I am acknowledging receipt'",
+    "ACP 167(I), Emission Control (EMCON), p. 2-65",
+    "AM 6 Net Plan Annex I, Text Message Formats and Reports (SEP 2019), p. I-2: full 16-line plaindress 'no longer necessary or desirable in the modern environment'",
+    "AM 6 Net Plan Annex I, Text Message Formats and Reports (SEP 2019, Distribution A), Table 1 GENADMIN Schematic, p. I-3: Security Warning (Mandatory), MSGID (Mandatory; names the originator's PLA or RI), SUBJ (Mandatory for GENADMIN), GENTEXT (Mandatory); EXER or OPER, REF, POC and AKNLDG optional",
+    "MIL-STD-188-141B A.5.5.3.4, p. 130: the calling station's ALE controller 'shall alert its operator that a correct response has been received' and enter the linked state",
+    "MIL-STD-188-141B A.5.5.3.5 and A.5.5.3.5.1, p. 131: link termination; 'A means shall be provided for operators to manually reset a station'",
+    "NISP Baseline 16 (5 Sep 2024): names CCEB ACP 127(G) for message text formats (p. 77) and AComP-5066 (STANAG 5066) for BLOS transmission services (p. 51); it names no operator-interface or human-factors standard (searched: human factor, usability, operator interface, MIL-STD-1472, ISO 9241)",
+    "core spec gale-web-screens.md section 8 (phoenix_nest_mars saga/feat/appliance-core): a member sends by filling only To, Subject and Text; the rest is filled in and shown, not asked"
+   ],
+   "tasks": [
+    {
+     "id": "a",
+     "task": "read a received message",
+     "available": true,
+     "keys_pressed": [
+      "m",
+      "Down",
+      "Enter"
+     ],
+     "keystrokes_beyond_typing": 3,
+     "keys_note": "Nothing is picked when INBOX opens (Inbox.tsx B1): Enter alone says 'pick a message first'. Down is not on the action bar (common.ts moveActions bar:false). F3 opens INBOX from any screen.",
+     "backed_by": [
+      {
+       "call": "list {dir:'in'}",
+       "basis": "apps/gale-web/src/screens/msg/Inbox.tsx:54"
+      },
+      {
+       "call": "get {id, read:true} (opening marks it read)",
+       "basis": "apps/gale-web/src/screens/msg/View.tsx:45"
+      }
+     ],
+     "not_available_part": null,
+     "alternative": [],
+     "total_visible": {
+      "keys": 90,
+      "fields": 66,
+      "rows": 42,
+      "words": 510,
+      "unknown_rows": 0
+     },
+     "total_needed": {
+      "keys": 3,
+      "fields": 7,
+      "rows": 10,
+      "words": 35
+     }
+    },
+    {
+     "id": "b",
+     "task": "send a routine message to one station",
+     "available": true,
+     "keys_pressed": [
+      "c",
+      "(type To)",
+      "Tab",
+      "(type Subject)",
+      "Tab",
+      "(type Text)",
+      "Ctrl+Enter",
+      "y"
+     ],
+     "keystrokes_beyond_typing": 5,
+     "keys_note": "Five keys beyond typing: c, Tab, Tab, Ctrl+Enter, y. COMPOSE opens with the cursor in To (Compose.tsx refs[firstField] focus). Core spec section 8's bar: under 10.",
+     "backed_by": [
+      {
+       "call": "compose_form / compose_check / compose_send",
+       "basis": "apps/gale-web/src/screens/Compose.tsx:515"
+      },
+      {
+       "call": "the send question's y, then the controller keys",
+       "basis": "apps/gale-web/src/confirm/gate.ts:65"
+      }
+     ],
+     "not_available_part": null,
+     "alternative": [],
+     "total_visible": {
+      "keys": 54,
+      "fields": 56,
+      "rows": 41,
+      "words": 501,
+      "unknown_rows": 0
+     },
+     "total_needed": {
+      "keys": 3,
+      "fields": 3,
+      "rows": 5,
+      "words": 89
+     }
+    },
+    {
+     "id": "c",
+     "task": "confirm a sent message arrived",
+     "available": true,
+     "keys_pressed": [
+      "o"
+     ],
+     "keystrokes_beyond_typing": 1,
+     "keys_note": "o or F5 from MAIN; the status strip's counters open OUTBOX by a click. The receipt shows in the row with nothing picked.",
+     "backed_by": [
+      {
+       "call": "list {dir:'out'}: receipted, receipt {by, at, receipt_id}, core_state, delivery_state",
+       "basis": "apps/gale-web/src/core/core-api.json:7"
+      },
+      {
+       "call": "status.receipted (the strip's 'receipted N')",
+       "basis": "apps/gale-web/src/frame/parts.tsx:208"
+      }
+     ],
+     "not_available_part": null,
+     "alternative": [],
+     "total_visible": {
+      "keys": 55,
+      "fields": 42,
+      "rows": 35,
+      "words": 354,
+      "unknown_rows": 0
+     },
+     "total_needed": {
+      "keys": 1,
+      "fields": 4,
+      "rows": 2,
+      "words": 27
+     }
+    },
+    {
+     "id": "d",
+     "task": "see whether the station is linked",
+     "available": true,
+     "keys_pressed": [],
+     "keystrokes_beyond_typing": 0,
+     "keys_note": "No key: MAIN's ALE link line and the status strip both say it. They read two sources: the strip status.link.stations (ale-scan's socket, core api.md 'link'), MAIN ale_calls (the station controller).",
+     "backed_by": [
+      {
+       "call": "ale_calls.linked (MAIN's link line)",
+       "basis": "apps/gale-web/src/screens/main/link.ts:63"
+      },
+      {
+       "call": "status.link.stations[].state 'linked' (status strip)",
+       "basis": "apps/gale-web/src/frame/parts.tsx:327"
+      }
+     ],
+     "not_available_part": {
+      "what": "Answer and Decline on an incoming call",
+      "why": "MAIN says 'Answer and Decline: not available' (panels.ts). The core's command list has ale_call_prepare/confirm/cancel/release and no answer or decline command; answering is the standing 'ale' grant (SETTINGS a). ROADMAP.md names no Answer/Decline item as not built: NOT DETERMINABLE from the roadmap which stage owns them.",
+      "basis": [
+       "apps/gale-web/src/screens/main/panels.ts:166",
+       "apps/gale-web/src/core/core-api.json:38",
+       "ROADMAP.md: \"The standing mode `ale` is ruled\""
+      ]
+     },
+     "alternative": [],
+     "total_visible": {
+      "keys": 28,
+      "fields": 18,
+      "rows": 30,
+      "words": 202,
+      "unknown_rows": 0
+     },
+     "total_needed": {
+      "keys": 0,
+      "fields": 1,
+      "rows": 2,
+      "words": 9
+     }
+    },
+    {
+     "id": "e",
+     "task": "turn radio silence (EMCON) on",
+     "available": true,
+     "keys_pressed": [
+      "F11"
+     ],
+     "keystrokes_beyond_typing": 1,
+     "keys_note": "F11 turns on radio silence in either layer. The status strip shows EMCON. To turn it off, press F11 again or use SETTINGS e, then confirm with y.",
+     "backed_by": [
+      {
+       "call": "emcon {on}",
+       "basis": "apps/gale-web/src/core/api.ts:269"
+      },
+      {
+       "call": "status.emcon (strip and SETTINGS line)",
+       "basis": "apps/gale-web/src/frame/parts.tsx:348"
+      }
+     ],
+     "not_available_part": null,
+     "alternative": [],
+     "total_visible": {
+      "keys": 28,
+      "fields": 18,
+      "rows": 30,
+      "words": 202,
+      "unknown_rows": 0
+     },
+     "total_needed": {
+      "keys": 1,
+      "fields": 1,
+      "rows": 0,
+      "words": 4
+     }
+    },
+    {
+     "id": "f",
+     "task": "find a station heard today",
+     "available": true,
+     "keys_pressed": [],
+     "keystrokes_beyond_typing": 0,
+     "keys_note": "MAIN's Contacts shows the 10 heard last, each 'N s/min/h/days ago' (radio/common.ts agoText: hours up to 36 h). No screen gives the UTC date of last heard, so 'today' is worked out against the title-bar clock. Beyond 10 stations: F8, w (HEARD).",
+     "backed_by": [
+      {
+       "call": "heard_stations: address, last_heard (Unix s), heard_24h",
+       "basis": "apps/gale-web/src/screens/radio/Heard.tsx:28"
+      }
+     ],
+     "not_available_part": null,
+     "alternative": [
+      {
+       "screen": "HEARD",
+       "layer": "station",
+       "press": "F8, w",
+       "counts": {
+        "visible": {
+         "keys": 48,
+         "fields": 24,
+         "rows": 6,
+         "words": 260,
+         "unknown_rows": 1
+        },
+        "needed": {
+         "keys": 0,
+         "fields": 2,
+         "rows": 1,
+         "words": 3
+        }
+       },
+       "elements": [
+        {
+         "id": "title:screen id",
+         "part": "title bar",
+         "kind": "field",
+         "n": 1,
+         "text": "HEARD",
+         "basis": "apps/gale-web/src/frame/parts.tsx:63",
+         "needed": false,
+         "why": "frame; not used by the routine case of this task",
+         "std": "none found"
+        },
+        {
+         "id": "title:screen label",
+         "part": "title bar",
+         "kind": "field",
+         "n": 1,
+         "text": "Stations heard (HEARD)",
+         "basis": "apps/gale-web/src/frame/parts.tsx:66",
+         "needed": false,
+         "why": "frame; not used by the routine case of this task",
+         "std": "none found"
+        },
+        {
+         "id": "title:layer badge",
+         "part": "title bar",
+         "kind": "field",
+         "n": 1,
+         "text": "Station setup",
+         "basis": "apps/gale-web/src/frame/parts.tsx:67",
+         "needed": false,
+         "why": "frame; not used by the routine case of this task",
+         "std": "none found"
+        },
+        {
+         "id": "title:state word",
+         "part": "title bar",
+         "kind": "field",
+         "n": 1,
+         "text": "* SCANNING",
+         "basis": "apps/gale-web/src/frame/parts.tsx:70",
+         "needed": false,
+         "why": "frame; not used by the routine case of this task",
+         "std": "none found"
+        },
+        {
+         "id": "title:keys button",
+         "part": "title bar",
+         "kind": "field",
+         "n": 1,
+         "text": "Shift+F1 Keys",
+         "basis": "apps/gale-web/src/frame/parts.tsx:75",
+         "needed": false,
+         "why": "frame; not used by the routine case of this task",
+         "std": "none found"
+        },
+        {
+         "id": "title:station call",
+         "part": "title bar",
+         "kind": "field",
+         "n": 1,
+         "text": "AAM491",
+         "basis": "apps/gale-web/src/frame/parts.tsx:78",
+         "needed": false,
+         "why": "frame; not used by the routine case of this task",
+         "std": "none found"
+        },
+        {
+         "id": "title:UTC clock",
+         "part": "title bar",
+         "kind": "field",
+         "n": 1,
+         "text": "12:00:00Z",
+         "basis": "apps/gale-web/src/frame/parts.tsx:79",
+         "needed": false,
+         "why": "frame; not used by the routine case of this task",
+         "std": "none found"
+        },
+        {
+         "id": "rail:MAIN",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": "F10 Start (MAIN)",
+         "basis": "apps/gale-web/src/screens.ts:47",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:MSG-INBOX",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": "m Received (INBOX)",
+         "basis": "apps/gale-web/src/screens.ts:48",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:MSG-COMPOSE",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": "c New message (COMPOSE)",
+         "basis": "apps/gale-web/src/screens.ts:50",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:NET",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": "z Run a net (NET)",
+         "basis": "apps/gale-web/src/screens.ts:51",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:DUTY",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": "0 Duty and station log (DUTY)",
+         "basis": "apps/gale-web/src/screens.ts:52",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:MONTHLY",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": "1 Monthly station report (MONTHLY)",
+         "basis": "apps/gale-web/src/screens.ts:53",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:CHAT",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": "2 Plain chat (CHAT)",
+         "basis": "apps/gale-web/src/screens.ts:54",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:MSG-OUTBOX",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": "o Waiting to send (OUTBOX)",
+         "basis": "apps/gale-web/src/screens.ts:55",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:STATION",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": "i This station (STATION)",
+         "basis": "apps/gale-web/src/screens.ts:56",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:MSG-PENDING",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": "p Needs action (PENDING)",
+         "basis": "apps/gale-web/src/screens.ts:57",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:MSG-SEARCH",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": "s Find a message (SEARCH)",
+         "basis": "apps/gale-web/src/screens.ts:58",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:MSG-ACTIVITY",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": "a What happened (ACTIVITY)",
+         "basis": "apps/gale-web/src/screens.ts:59",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:MSG-REPORTS",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": "r Reports (REPORTS)",
+         "basis": "apps/gale-web/src/screens.ts:60",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:BBS-SETUP",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": "b Answer by itself (MACHINE MODE)",
+         "basis": "apps/gale-web/src/screens.ts:61",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:BBS-GUARD",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": "g Calls we deliver for (GUARD LIST)",
+         "basis": "apps/gale-web/src/screens.ts:62",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:BBS-ROUTES",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": "u Pass traffic on (ROUTING)",
+         "basis": "apps/gale-web/src/screens.ts:63",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:RESENDS",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": "e Parts asked for again (RESENDS)",
+         "basis": "apps/gale-web/src/screens.ts:65",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:TRAINING",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": "t Practice traffic (TRAINING)",
+         "basis": "apps/gale-web/src/screens.ts:66",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:CALLS",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": "k Calls heard (CALLS)",
+         "basis": "apps/gale-web/src/screens.ts:72",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:HEARD",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": "w Stations heard (HEARD)",
+         "basis": "apps/gale-web/src/screens.ts:73",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:RADIO",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": "d The scanner (RADIO)",
+         "basis": "apps/gale-web/src/screens.ts:74",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:HEALTH",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": "h Station health (HEALTH)",
+         "basis": "apps/gale-web/src/screens.ts:75",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:CAPTURES",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": "v Recordings (CAPTURES)",
+         "basis": "apps/gale-web/src/screens.ts:76",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:RX-LOG",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": "y Modem receive log (RX LOG)",
+         "basis": "apps/gale-web/src/screens.ts:79",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:DETAILS",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": "n Details (DETAILS)",
+         "basis": "apps/gale-web/src/screens.ts:85",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:SETTINGS",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": "x Settings (SETTINGS)",
+         "basis": "apps/gale-web/src/screens.ts:86",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:SCHEDULE",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": " Net schedule (SCHEDULE)",
+         "basis": "apps/gale-web/src/screens.ts:90",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:CHANNELS",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": " Channels (CHANNELS)",
+         "basis": "apps/gale-web/src/screens.ts:91",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:BOOK",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": " Station book (BOOK)",
+         "basis": "apps/gale-web/src/screens.ts:92",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:STEPS",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": " Station steps (STEPS)",
+         "basis": "apps/gale-web/src/screens.ts:95",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:FORMS",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": "f Forms (FORMS)",
+         "basis": "apps/gale-web/src/screens.ts:96",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail:KEYS",
+         "part": "key rail",
+         "kind": "key",
+         "n": 1,
+         "text": "j Keymasters and cards (KEYS)",
+         "basis": "apps/gale-web/src/screens.ts:98",
+         "needed": false,
+         "why": "another screen's key",
+         "std": "none found"
+        },
+        {
+         "id": "rail-head:Keys",
+         "part": "key rail",
+         "kind": "row",
+         "n": 1,
+         "text": "Keys",
+         "basis": "apps/gale-web/src/frame/parts.tsx:75",
+         "needed": false,
+         "why": "rail heading",
+         "std": "none found"
+        },
+        {
+         "id": "rail-head:Station setup",
+         "part": "key rail",
+         "kind": "row",
+         "n": 1,
+         "text": "Station setup",
+         "basis": "apps/gale-web/src/frame/parts.tsx:67",
+         "needed": false,
+         "why": "rail heading",
+         "std": "none found"
+        },
+        {
+         "id": "fkey:F1",
+         "part": "F-key bar",
+         "kind": "key",
+         "n": 1,
+         "text": "F1 Guide",
+         "basis": "apps/gale-web/src/screens.ts:151",
+         "needed": false,
+         "why": "a global key",
+         "std": "none found"
+        },
+        {
+         "id": "fkey:F2",
+         "part": "F-key bar",
+         "kind": "key",
+         "n": 1,
+         "text": "F2 New message",
+         "basis": "apps/gale-web/src/screens.ts:152",
+         "needed": false,
+         "why": "a global key",
+         "std": "none found"
+        },
+        {
+         "id": "fkey:F3",
+         "part": "F-key bar",
+         "kind": "key",
+         "n": 1,
+         "text": "F3 Received",
+         "basis": "apps/gale-web/src/screens.ts:153",
+         "needed": false,
+         "why": "a global key",
+         "std": "none found"
+        },
+        {
+         "id": "fkey:F4",
+         "part": "F-key bar",
+         "kind": "key",
+         "n": 1,
+         "text": "F4 Needs action",
+         "basis": "apps/gale-web/src/screens.ts:154",
+         "needed": false,
+         "why": "a global key",
+         "std": "none found"
+        },
+        {
+         "id": "fkey:F5",
+         "part": "F-key bar",
+         "kind": "key",
+         "n": 1,
+         "text": "F5 Waiting to send",
+         "basis": "apps/gale-web/src/screens.ts:155",
+         "needed": false,
+         "why": "a global key",
+         "std": "none found"
+        },
+        {
+         "id": "fkey:F6",
+         "part": "F-key bar",
+         "kind": "key",
+         "n": 1,
+         "text": "F6 Find a message",
+         "basis": "apps/gale-web/src/screens.ts:156",
+         "needed": false,
+         "why": "a global key",
+         "std": "none found"
+        },
+        {
+         "id": "fkey:F7",
+         "part": "F-key bar",
+         "kind": "key",
+         "n": 1,
+         "text": "F7 What happened",
+         "basis": "apps/gale-web/src/screens.ts:157",
+         "needed": false,
+         "why": "a global key",
+         "std": "none found"
+        },
+        {
+         "id": "fkey:F8",
+         "part": "F-key bar",
+         "kind": "key",
+         "n": 1,
+         "text": "F8 Back to operate",
+         "basis": "apps/gale-web/src/screens.ts:159",
+         "needed": false,
+         "why": "a global key",
+         "std": "none found"
+        },
+        {
+         "id": "fkey:F9",
+         "part": "F-key bar",
+         "kind": "key",
+         "n": 1,
+         "text": "F9 Pass traffic on",
+         "basis": "apps/gale-web/src/screens.ts:160",
+         "needed": false,
+         "why": "a global key",
+         "std": "none found"
+        },
+        {
+         "id": "fkey:F10",
+         "part": "F-key bar",
+         "kind": "key",
+         "n": 1,
+         "text": "F10 Start",
+         "basis": "apps/gale-web/src/screens.ts:161",
+         "needed": false,
+         "why": "a global key",
+         "std": "none found"
+        },
+        {
+         "id": "fkey:F11",
+         "part": "F-key bar",
+         "kind": "key",
+         "n": 1,
+         "text": "F11 EMCON",
+         "basis": "apps/gale-web/src/screens.ts:162",
+         "needed": false,
+         "why": "a global key",
+         "std": "none found"
+        },
+        {
+         "id": "fkey:F12",
+         "part": "F-key bar",
+         "kind": "key",
+         "n": 1,
+         "text": "F12 Theme",
+         "basis": "apps/gale-web/src/screens.ts:163",
+         "needed": false,
+         "why": "a global key",
+         "std": "none found"
+        },
+        {
+         "id": "help line",
+         "part": "help line",
+         "kind": "row",
+         "n": 1,
+         "text": "Every station heard, the most recent first, with your favourites starred.",
+         "basis": "apps/gale-web/src/screens.ts:73",
+         "needed": false,
+         "why": "help; the task can be done without reading it",
+         "std": "none found"
+        },
+        {
+         "id": "strip:st-queued",
+         "part": "status strip",
+         "kind": "field",
+         "n": 1,
+         "text": "waiting 0",
+         "basis": "apps/gale-web/src/frame/parts.tsx:342",
+         "needed": false,
+         "why": "waiting count; opens OUTBOX",
+         "std": "none found"
+        },
+        {
+         "id": "strip:st-onair",
+         "part": "status strip",
+         "kind": "field",
+         "n": 1,
+         "text": "on air -",
+         "basis": "apps/gale-web/src/frame/parts.tsx:343",
+         "needed": false,
+         "why": "what is on the air now",
+         "std": "none found"
+        },
+        {
+         "id": "strip:st-failed",
+         "part": "status strip",
+         "kind": "field",
+         "n": 1,
+         "text": "FAILED 0",
+         "basis": "apps/gale-web/src/frame/parts.tsx:345",
+         "needed": false,
+         "why": "failed sends",
+         "std": "none found"
+        },
+        {
+         "id": "strip:st-link",
+         "part": "status strip",
+         "kind": "field",
+         "n": 1,
+         "text": "no link",
+         "basis": "apps/gale-web/src/frame/parts.tsx:347",
+         "needed": false,
+         "why": "stations linked now: the new profile reads ale_calls (the station controller's view), classic reads status.link (ale-scan's socket)",
+         "std": "none found"
+        },
+        {
+         "id": "strip:st-emcon",
+         "part": "status strip",
+         "kind": "field",
+         "n": 1,
+         "text": "EMCON off",
+         "basis": "apps/gale-web/src/frame/parts.tsx:348",
+         "needed": false,
+         "why": "radio silence state, from status.emcon",
+         "std": "none found"
+        },
+        {
+         "id": "strip:st-counts",
+         "part": "status strip",
+         "kind": "field",
+         "n": 1,
+         "text": "in 3  acked 0  no frame ACK 0",
+         "basis": "apps/gale-web/src/frame/parts.tsx:355",
+         "needed": false,
+         "why": "traffic counts",
+         "std": "none found"
+        },
+        {
+         "id": "strip:st-core",
+         "part": "status strip",
+         "kind": "field",
+         "n": 1,
+         "text": "core up",
+         "basis": "apps/gale-web/src/frame/parts.tsx:368",
+         "needed": false,
+         "why": "the connection to the core",
+         "std": "none found"
+        },
+        {
+         "id": "heading",
+         "part": "body",
+         "kind": "row",
+         "n": 1,
+         "text": "Stations heard (HEARD)",
+         "basis": "apps/gale-web/src/screens/radio/Heard.tsx:98",
+         "needed": false,
+         "why": "the screen's name",
+         "std": "none found"
+        },
+        {
+         "id": "source line",
+         "part": "body",
+         "kind": "row",
+         "n": 1,
+         "text": "from the link quality database",
+         "basis": "apps/gale-web/src/screens/radio/Heard.tsx:103",
+         "needed": false,
+         "why": "where the list comes from",
+         "std": "none found"
+        },
+        {
+         "id": "column star",
+         "part": "body",
+         "kind": "field",
+         "n": 1,
+         "text": "",
+         "basis": "apps/gale-web/src/screens/radio/Heard.tsx:81",
+         "needed": false,
+         "why": "favourite star",
+         "std": "none found"
+        },
+        {
+         "id": "column Station",
+         "part": "body",
+         "kind": "field",
+         "n": 1,
+         "text": "Station",
+         "basis": "apps/gale-web/src/screens/radio/Heard.tsx:82",
+         "needed": true,
+         "why": "the station",
+         "std": "none found"
+        },
+        {
+         "id": "column Name",
+         "part": "body",
+         "kind": "field",
+         "n": 1,
+         "text": "Name",
+         "basis": "apps/gale-web/src/screens/radio/Heard.tsx:83",
+         "needed": false,
+         "why": "favourite's name",
+         "std": "none found"
+        },
+        {
+         "id": "column Last heard",
+         "part": "body",
+         "kind": "field",
+         "n": 1,
+         "text": "Last heard",
+         "basis": "apps/gale-web/src/screens/radio/Heard.tsx:84",
+         "needed": true,
+         "why": "how long ago, not a date",
+         "std": "none found"
+        },
+        {
+         "id": "column Channel",
+         "part": "body",
+         "kind": "field",
+         "n": 1,
+         "text": "Channel",
+         "basis": "apps/gale-web/src/screens/radio/Heard.tsx:86",
+         "needed": false,
+         "why": "last channel",
+         "std": "none found"
+        },
+        {
+         "id": "column Last day",
+         "part": "body",
+         "kind": "field",
+         "n": 1,
+         "text": "Last day",
+         "basis": "apps/gale-web/src/screens/radio/Heard.tsx:87",
+         "needed": false,
+         "why": "times heard in the last day",
+         "std": "none found"
+        },
+        {
+         "id": "column In all",
+         "part": "body",
+         "kind": "field",
+         "n": 1,
+         "text": "In all",
+         "basis": "apps/gale-web/src/screens/radio/Heard.tsx:88",
+         "needed": false,
+         "why": "times heard in all",
+         "std": "none found"
+        },
+        {
+         "id": "column Channels",
+         "part": "body",
+         "kind": "field",
+         "n": 1,
+         "text": "Channels",
+         "basis": "apps/gale-web/src/screens/radio/Heard.tsx:89",
+         "needed": false,
+         "why": "how many channels",
+         "std": "none found"
+        },
+        {
+         "id": "column Best SINAD",
+         "part": "body",
+         "kind": "field",
+         "n": 1,
+         "text": "Best SINAD",
+         "basis": "apps/gale-web/src/screens/radio/Heard.tsx:90",
+         "needed": false,
+         "why": "best SINAD",
+         "std": "none found"
+        },
+        {
+         "id": "column Best 141B",
+         "part": "body",
+         "kind": "field",
+         "n": 1,
+         "text": "Best 141B",
+         "basis": "apps/gale-web/src/screens/radio/Heard.tsx:91",
+         "needed": false,
+         "why": "best 141B score",
+         "std": "none found"
+        },
+        {
+         "id": "favourites note",
+         "part": "body",
+         "kind": "row",
+         "n": 1,
+         "text": "* a favourite. The favourites come with the box (favourites.txt) and are not changed here.",
+         "basis": "apps/gale-web/src/screens/radio/Heard.tsx:107",
+         "needed": false,
+         "why": "explains the star",
+         "std": "none found"
+        },
+        {
+         "id": "station rows",
+         "part": "body",
+         "kind": "row",
+         "n": null,
+         "text": "",
+         "basis": "apps/gale-web/src/core/stub-radio.ts:324",
+         "needed": 1,
+         "why": "one row per station heard: data-dependent, NOT DETERMINABLE from source",
+         "std": "none found"
+        },
+        {
+         "id": "action:Enter",
+         "part": "action bar",
+         "kind": "key",
+         "n": 1,
+         "text": "Enter Its calls",
+         "basis": "apps/gale-web/src/screens/radio/Heard.tsx:71",
+         "needed": false,
+         "why": "another act on this screen",
+         "std": "none found"
+        },
+        {
+         "id": "action:f",
+         "part": "action bar",
+         "kind": "key",
+         "n": 1,
+         "text": "f Favourites only",
+         "basis": "apps/gale-web/src/screens/radio/Heard.tsx:72",
+         "needed": false,
+         "why": "another act on this screen",
+         "std": "none found"
+        },
+        {
+         "id": "action:g",
+         "part": "action bar",
+         "kind": "key",
+         "n": 1,
+         "text": "g Read again",
+         "basis": "apps/gale-web/src/screens/radio/Heard.tsx:73",
+         "needed": false,
+         "why": "another act on this screen",
+         "std": "none found"
+        },
+        {
+         "id": "action:Esc",
+         "part": "action bar",
+         "kind": "key",
+         "n": 1,
+         "text": "Esc Back",
+         "basis": "apps/gale-web/src/screens/radio/Heard.tsx:74",
+         "needed": false,
+         "why": "another act on this screen",
+         "std": "none found"
+        }
+       ]
+      }
+     ],
+     "total_visible": {
+      "keys": 28,
+      "fields": 18,
+      "rows": 30,
+      "words": 202,
+      "unknown_rows": 0
+     },
+     "total_needed": {
+      "keys": 0,
+      "fields": 0,
+      "rows": 11,
+      "words": 3
+     }
+    },
+    {
+     "id": "g",
+     "task": "load or replace a key, and confirm on screen that it is the one in use",
+     "available": true,
+     "keys_pressed": [
+      "F8",
+      "j",
+      "L",
+      "(paste)",
+      "Ctrl+Enter",
+      "LOAD",
+      "Enter",
+      "y"
+     ],
+     "keystrokes_beyond_typing": 6,
+     "keys_note": "The result line 'loaded: tape T for NET: n key(s) added' is on the help line and goes at the next key. KEYS reads again after (Keys.tsx after()): 'Keys now' and 'Keys held' then show it. Which key a send uses is the template's key field (COMPOSE's Key row), not KEYS: whether 'Keys now' is the key a given send uses is NOT DETERMINABLE from KEYS alone.",
+     "backed_by": [
+      {
+       "call": "key_import {text}: tape, net, added, already, expired",
+       "basis": "apps/gale-web/src/core/core-api.json:111"
+      },
+      {
+       "call": "rally_status.keys_now (current now)",
+       "basis": "apps/gale-web/src/core/core-api.json:150"
+      },
+      {
+       "call": "keys_list (held, usable)",
+       "basis": "apps/gale-web/src/core/core-api.json:120"
+      }
+     ],
+     "not_available_part": null,
+     "alternative": [],
+     "total_visible": {
+      "keys": 213,
+      "fields": 80,
+      "rows": 75,
+      "words": 1209,
+      "unknown_rows": 2
+     },
+     "total_needed": {
+      "keys": 5,
+      "fields": 4,
+      "rows": 6,
+      "words": 83
+     }
+    },
+    {
+     "id": "h",
+     "task": "change a setting, and confirm on screen that it was saved and when it takes effect",
+     "available": true,
+     "keys_pressed": [
+      "F8",
+      "x",
+      "Down x n",
+      "Enter",
+      "(type)",
+      "Enter",
+      "y"
+     ],
+     "keystrokes_beyond_typing": 6,
+     "keys_note": "Nothing is picked when SETTINGS opens; Down picks the first row, Up and Down are not on the action bar. 'When it takes effect' shows in the question ('The core applies it at once' / 'from the next start'), in the result on the help line (goes at the next key), and for the picked row in the detail line ('applies at once' / 'at the next start'; '(next start)' in Value while pending).",
+     "backed_by": [
+      {
+       "call": "settings_list rows: value, source, applies, pending_restart",
+       "basis": "apps/gale-web/src/screens/settings/rows.ts:143"
+      },
+      {
+       "call": "settings_set reply: changed, applies, restart_needed",
+       "basis": "apps/gale-web/src/screens/settings/acts.ts:62"
+      }
+     ],
+     "not_available_part": null,
+     "alternative": [],
+     "total_visible": {
+      "keys": 160,
+      "fields": 57,
+      "rows": 119,
+      "words": 980,
+      "unknown_rows": 0
+     },
+     "total_needed": {
+      "keys": 4,
+      "fields": 4,
+      "rows": 9,
+      "words": 55
+     }
+    }
+   ],
+   "findings": [
+    {
+     "rank": 1,
+     "task": "a, c, h",
+     "screen": "MSG-INBOX, MSG-OUTBOX, SETTINGS (every list)",
+     "finding": "A list opens with nothing picked, and the keys that pick (Up, Down) are not on the action bar. Enter, the bar's first key, answers 'pick a message first'. A new operator reading the bar has no visible way to pick a row by keyboard.",
+     "there_for": "B1: an arrival never moves the selection, so a key never acts on a message the operator did not pick (Inbox.tsx comment). Up/Down are declared bar:false in common.ts; the source gives no reason (NOT DETERMINABLE why).",
+     "source": [
+      "apps/gale-web/src/screens/msg/common.ts:34",
+      "apps/gale-web/src/screens/msg/Inbox.tsx:82",
+      "apps/gale-web/src/screens/msg/Inbox.tsx:93"
+     ],
+     "suggestion": "Keep B1. Show one bar item 'Up/Down Pick' on list screens; it adds a hint, not a control, and needs nothing from the core.",
+     "standard_basis": "none found"
+    },
+    {
+     "rank": 2,
+     "task": "f, g, h",
+     "screen": "MAIN (Operate) -> Station setup",
+     "finding": "Three of the eight tasks (stations heard beyond MAIN's ten, keys, settings) are only on the Station setup layer. Their letters on Operate MAIN answer 'is under Station setup: press F8 first'. F11 turns on radio silence in either layer.",
+     "there_for": "Core spec section 8 keeps Operate to inbox, read, compose, send, outbox and status, and puts everything else behind F8 so a member is not shown it.",
+     "source": [
+      "apps/gale-web/src/App.tsx:279",
+      "apps/gale-web/src/frame/parts.tsx:348",
+      "apps/gale-web/src/screens.ts:86"
+     ],
+     "suggestion": "No layout change proposed here (the layer split is the spec's). Keep F11 available in both layers.",
+     "standard_basis": "ACP 167(I), Emission Control (EMCON), p. 2-65; ACP 121(I) paras 379-380, p. 2-1: an acknowledgement says the message was received and understood; electronic silence is not broken to send it (EMCON is an operating condition the operator must be able to set and see; neither says where)"
+    },
+    {
+     "rank": 4,
+     "task": "d",
+     "screen": "every screen (status strip) and MAIN (link line)",
+     "finding": "'Is the station linked' has two answers from two sources: the strip's 'linked X / no link' from status.link (ale-scan's socket) and MAIN's 'ALE link up / ALE link: none' from ale_calls (the station controller). Inference, not measured: they can disagree, and a new operator has no way to know which one rules.",
+     "there_for": "MAIN's line is the stage 4 141B operator alert, read from ale_calls as BOOK reads it (link.ts header). Why the strip reads status.link instead is not stated in the source: NOT DETERMINABLE.",
+     "source": [
+      "apps/gale-web/src/frame/parts.tsx:327",
+      "apps/gale-web/src/screens/main/link.ts:63"
+     ],
+     "suggestion": "Measure first (the walk can read both). If they can disagree, the plan names one source for 'linked' and the other screen shows it from the same field. No new control.",
+     "standard_basis": "MIL-STD-188-141B A.5.5.3.4, p. 130: the calling station's ALE controller 'shall alert its operator that a correct response has been received' and enter the linked state"
+    },
+    {
+     "rank": 5,
+     "task": "c",
+     "screen": "MSG-OUTBOX and MSG-VIEW (out)",
+     "finding": "Arrival is shown in three terms in one row: the link's state ('Frame ACK received (ACKED)', 'Delivered by 5066 ARQ'), a delivery state ('Delivered', 'Next hop receipted', 'Queued for forwarding') and the 'Station receipt (QSL)' column. Only the last is the far station's receipt. A new operator has to know which one answers 'did it arrive'.",
+     "there_for": "Each is a different layer's fact the core reports (frame ACK, 5066 ARQ confirm, ACP receipt). ROADMAP RC-06/RC-07: 'Delivered' shows for queued forwarding and for a next-hop receipt; fix the wording and the state (core).",
+     "source": [
+      "apps/gale-web/src/screens/msg/rows.ts:141",
+      "apps/gale-web/src/screens/msg/Outbox.tsx:102",
+      "ROADMAP.md: \"*Core, RC-06 and RC-07:*\""
+     ],
+     "suggestion": "Not a removal: all three are core facts. Candidate: order the row so 'Station receipt (QSL)' reads first, and put the help line's state meaning on the row (outStateHelp exists).",
+     "standard_basis": "ACP 126(C) para 201.bb(4), p. 2-19: 'A call followed by R and identification data means, I have received the message(s) indicated' (identification: originator and DTG, or NR); ACP 126(C) para 401.b, p. 4-1: a station receiving a message is responsible for it until a receipt is obtained or delivery is accomplished; ACP 131(F), Q-code QSL, p. 2-25: 'I am acknowledging receipt'"
+    },
+    {
+     "rank": 6,
+     "task": "b",
+     "screen": "MSG-COMPOSE",
+     "finding": "To send, the member fills 3 fields; the screen also shows 4 pickers and a 'Filled in for you' table of 17 rows. 9 of them are elements the standards make part of the message and are not reduction candidates (Addressees (heading line), To (TO lines), Precedence, Your call sign (after DE), From (FM line), Originator in the MSGID line, Classification, Date-time group, Serial); 8 are not (Info copies (INFO lines), Channel letters, Station to send to over the air, Break lines at 69 characters, Exercise name, Route, Service, Key).",
+     "there_for": "Section 8: everything not asked is shown, so the member sees what the core will send.",
+     "source": [
+      "apps/gale-web/src/screens/Compose.tsx:1006",
+      "apps/gale-web/src/core/stub.ts:2126"
+     ],
+     "suggestion": "Keep the 9 standard rows shown. The other 8 could fold under one line ('8 more, filled in') in a mockup, opened by a key; no core change. Annex I's own note that full plaindress is no longer needed supports showing less of the envelope.",
+     "standard_basis": "AM 6 Net Plan Annex I, Text Message Formats and Reports (SEP 2019, Distribution A), Table 1 GENADMIN Schematic, p. I-3: Security Warning (Mandatory), MSGID (Mandatory; names the originator's PLA or RI), SUBJ (Mandatory for GENADMIN), GENTEXT (Mandatory); EXER or OPER, REF, POC and AKNLDG optional; ACP 127(G) Annex B, schematic diagram of message format: format line 5 'Precedence; Date-Time Group', line 6 'Prosign FM; originator's designation', line 7 'Prosign TO'; para 142b: 'All format lines do not necessarily appear in every message.'; locator only (FOUO): AM 6 Net Plan Annex J, Message Procedures (MAR 2016), Table J-1, Contrast of ACP-125, ACP-126 and ACP-127 Schematic Diagrams, p. J-5; J.1.3 The ACP Schematic, p. J-3; ACP 127(G) Annex B, schematic diagram of message format, pp. B-1 to B-4: format line 3 (DE, station serial number, filing time), 5 (precedence, date-time group), 6 (FM, originator), 7 (TO, action addressees), 12 (text, classification first); AM 6 Net Plan Annex I, Text Message Formats and Reports (SEP 2019), p. I-2: full 16-line plaindress 'no longer necessary or desirable in the modern environment'; core spec gale-web-screens.md section 8 (phoenix_nest_mars saga/feat/appliance-core): a member sends by filling only To, Subject and Text; the rest is filled in and shown, not asked"
+    },
+    {
+     "rank": 7,
+     "task": "e, h",
+     "screen": "SETTINGS",
+     "finding": "F11 turns on radio silence directly. Press F11 again and confirm with y to turn it off. SETTINGS e also works both ways. SETTINGS shows a services table, a settings table with 4 columns, notes, and a read-only table of what the box runs with: about 60 rows before the EMCON line's neighbours are read.",
+     "there_for": "SETTINGS is the station's one settings screen, built from settings_list so a new setting needs no gale-web release; the read-only table is gale-term's settings view.",
+     "source": [
+      "apps/gale-web/src/screens/parity/Settings.tsx:321",
+      "apps/gale-web/src/screens/parity/Settings.tsx:379"
+     ],
+     "suggestion": "Candidate for a mockup: the EMCON line first on SETTINGS (it is already first after Services). The read-only table belongs with DETAILS or HEALTH; the vocabulary/read-only audits decide.",
+     "standard_basis": "ACP 167(I), Emission Control (EMCON), p. 2-65"
+    },
+    {
+     "rank": 8,
+     "task": "a",
+     "screen": "MSG-VIEW",
+     "finding": "The message head shows 9 label-value pairs but not its precedence; precedence is only in the PROPS tab and INBOX's column. Received and Stored times sit beside the DTG.",
+     "there_for": "The head is gale-term's view head; precedence lives in the core's props block.",
+     "source": [
+      "apps/gale-web/src/screens/msg/View.tsx:373",
+      "apps/gale-web/src/screens/msg/rows.ts:293"
+     ],
+     "suggestion": "Add precedence to the head from the in-box row the screen already has (row.prec); no core change. Candidates to fold: Record (#), Stored.",
+     "standard_basis": "ACP 127(G) Annex B, schematic diagram of message format: format line 5 'Precedence; Date-Time Group', line 6 'Prosign FM; originator's designation', line 7 'Prosign TO'; para 142b: 'All format lines do not necessarily appear in every message.'; locator only (FOUO): AM 6 Net Plan Annex J, Message Procedures (MAR 2016), Table J-1, Contrast of ACP-125, ACP-126 and ACP-127 Schematic Diagrams, p. J-5; J.1.3 The ACP Schematic, p. J-3; ACP 127(G) Annex B, schematic diagram of message format, pp. B-1 to B-4: format line 3 (DE, station serial number, filing time), 5 (precedence, date-time group), 6 (FM, originator), 7 (TO, action addressees), 12 (text, classification first); ACP 127(G) paras 150-151, Section VII Precedence, p. 1-17: precedence designations indicate the relative order in which messages are handled (FLASH, IMMEDIATE, PRIORITY, ROUTINE)"
+    },
+    {
+     "rank": 9,
+     "task": "h, g",
+     "screen": "help line",
+     "finding": "The result of a change ('in force now', 'RESTART NEEDED', 'loaded: n key(s) added') is a note on the help line and goes at the next key. For settings the screen keeps it (Value column, detail line for the picked row); for a key tape KEYS keeps 'Keys now' and 'Keys held' but not which tape was just loaded.",
+     "there_for": "The help line carries act results as notes, cleared on the next key (App.tsx); the reason for clearing is not stated in the source (inference: so an old result is not read as new).",
+     "source": [
+      "apps/gale-web/src/App.tsx:338",
+      "apps/gale-web/src/screens/settings/acts.ts:350"
+     ],
+     "suggestion": "No change to the note. KEYS could mark the keys of the tape just loaded in 'Keys held' (keys_list has tape and from); no core change.",
+     "standard_basis": "none found"
+    },
+    {
+     "rank": 10,
+     "task": "f",
+     "screen": "MAIN Contacts, HEARD",
+     "finding": "'Heard today' is not shown as a date: last heard is 'N h ago' up to 36 h, then days. HEARD's 'Last day' column counts the last 24 h, not the UTC day. HEARD's source comment calls it 'An Operate screen' while screens.ts puts it on Station setup.",
+     "there_for": "Ago text reads fast for recent stations (gale-term's Contacts).",
+     "source": [
+      "apps/gale-web/src/screens/radio/common.ts:19",
+      "apps/gale-web/src/screens/radio/Heard.tsx:2",
+      "apps/gale-web/src/screens.ts:73"
+     ],
+     "suggestion": "Show last heard as HH:MMZ for today and DD HH:MMZ before (heard_stations gives Unix seconds). Fix the comment or the layer; the naming audit decides which.",
+     "standard_basis": "none found"
+    }
+   ],
+   "stale_anchors": [
+    {
+     "anchor": "data-testid=\"keys-now\">Keys now:",
+     "element": "keys now line",
+     "file": "apps/gale-web/src/screens/keys/Keys.tsx"
+    }
+   ]
+  }
+ }
+}

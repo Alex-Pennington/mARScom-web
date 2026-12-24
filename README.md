@@ -26,7 +26,7 @@ unset GALE_WEB_URL
 GALE_TASK_WALK_CHECK=1 npm run test:e2e
 ```
 
-For a reviewed contract change use the corresponding core-api:sync or core-guide:sync script with the same directory argument. Regenerate from Contracts v1 and the Apps guide, then review the diff and repeat the checks. Serve dist through Apps. The CISA [field manuals](docs/references/cisa) are separate station resources at /references/ and are also served by the development server.
+For a reviewed contract change use the corresponding core-api:sync or core-guide:sync script with the same directory argument. Regenerate from Contracts v1 and the Apps guide, then review the diff and repeat the checks. After a UI change, run python3 -I tools/ui_audit/{vocab,naming,editable,keymap,simplecase}.py in the assembled station tree, with a phoenix_nest_mars clone in the home directory, and commit the ten files they write to docs/ui-review as [operator/docs/ui-review](operator/docs/ui-review). Serve dist through Apps. The CISA [field manuals](docs/references/cisa) are separate station resources at /references/ and are also served by the development server.
 
 Use the [main index](https://github.com/Alex-Pennington/mARScom/blob/main/PHASE7.md) for pinned assembly and integration commands. The [original development notes](docs/upstream.md) describe historical paths and host configurations. Never aim the mutating browser tests at a working station.
 
