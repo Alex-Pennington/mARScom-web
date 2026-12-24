@@ -1,1358 +1,7 @@
 {
- "by_profile": {
-  "new": {
-   "core_fields": {
-    "error": [
-     "apps/gale-web/src/confirm/controller.ts:1028",
-     "apps/gale-web/src/confirm/controller.ts:306",
-     "apps/gale-web/src/confirm/controller.ts:643",
-     "apps/gale-web/src/confirm/gate.ts:28",
-     "apps/gale-web/src/confirm/store.ts:48",
-     "apps/gale-web/src/confirm/store.ts:64",
-     "apps/gale-web/src/core/ale.ts:78",
-     "apps/gale-web/src/frame/radio-state.ts:84",
-     "apps/gale-web/src/frame/radio-state.ts:85",
-     "apps/gale-web/src/screens/Setup.tsx:57",
-     "apps/gale-web/src/screens/Station.tsx:70",
-     "apps/gale-web/src/screens/bbs/BbsGuard.tsx:54",
-     "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:120",
-     "apps/gale-web/src/screens/bbs/BbsSetup.tsx:42",
-     "apps/gale-web/src/screens/chat/Chat.tsx:91",
-     "apps/gale-web/src/screens/compose/reference.ts:43",
-     "apps/gale-web/src/screens/duty/Duty.tsx:27",
-     "apps/gale-web/src/screens/forms/FormEdit.tsx:116",
-     "apps/gale-web/src/screens/forms/FormEdit.tsx:197",
-     "apps/gale-web/src/screens/forms/Forms.tsx:113",
-     "apps/gale-web/src/screens/forms/Forms.tsx:71",
-     "apps/gale-web/src/screens/forms/gates.ts:227",
-     "apps/gale-web/src/screens/forms/gates.ts:229",
-     "apps/gale-web/src/screens/forms/gates.ts:297",
-     "apps/gale-web/src/screens/guide/Guide.tsx:328",
-     "apps/gale-web/src/screens/radio/Calls.tsx:114",
-     "apps/gale-web/src/screens/radio/Captures.tsx:253",
-     "apps/gale-web/src/screens/radio/Health.tsx:146",
-     "apps/gale-web/src/screens/radio/Heard.tsx:101",
-     "apps/gale-web/src/screens/radio/Radio.tsx:201",
-     "apps/gale-web/src/screens/radio/Radio.tsx:219",
-     "apps/gale-web/src/screens/radio/acts.ts:45",
-     "apps/gale-web/src/screens/radio/audio.ts:58",
-     "apps/gale-web/src/screens/radio/radios.ts:122",
-     "apps/gale-web/src/screens/resends/Resends.tsx:76",
-     "apps/gale-web/src/screens/rxlog/rx.ts:151",
-     "apps/gale-web/src/screens/settings/Book.tsx:312",
-     "apps/gale-web/src/screens/settings/rows.ts:234",
-     "apps/gale-web/src/screens/settings/rows.ts:75",
-     "apps/gale-web/src/screens/steps/Steps.tsx:116",
-     "apps/gale-web/src/screens/training/Training.tsx:54",
-     "apps/gale-web/src/screens/training/Training.tsx:64",
-     "apps/gale-web/src/screens/tuner/direct.ts:30"
-    ],
-    "label": [
-     "apps/gale-web/src/screens/Station.tsx:100",
-     "apps/gale-web/src/screens/Station.tsx:108",
-     "apps/gale-web/src/screens/steps/Steps.tsx:152",
-     "apps/gale-web/src/screens/steps/Steps.tsx:153",
-     "apps/gale-web/src/screens/steps/Steps.tsx:154",
-     "apps/gale-web/src/screens/steps/Steps.tsx:157"
-    ],
-    "lines": [
-     "apps/gale-web/src/screens/msg/View.tsx:248"
-    ],
-    "reason": [
-     "apps/gale-web/src/confirm/controller.ts:807"
-    ],
-    "source": [
-     "apps/gale-web/src/frame/radio-state.ts:154",
-     "apps/gale-web/src/screens/main/panels.ts:277",
-     "apps/gale-web/src/screens/radio/Health.tsx:35",
-     "apps/gale-web/src/screens/radio/Health.tsx:61"
-    ],
-    "via coreText()": [
-     "apps/gale-web/src/confirm/controller.ts:1028",
-     "apps/gale-web/src/confirm/controller.ts:217",
-     "apps/gale-web/src/confirm/controller.ts:306",
-     "apps/gale-web/src/confirm/controller.ts:438",
-     "apps/gale-web/src/confirm/controller.ts:458",
-     "apps/gale-web/src/confirm/controller.ts:565",
-     "apps/gale-web/src/confirm/controller.ts:643",
-     "apps/gale-web/src/confirm/controller.ts:793",
-     "apps/gale-web/src/confirm/controller.ts:807",
-     "apps/gale-web/src/confirm/controller.ts:980",
-     "apps/gale-web/src/screens/compose/reference.ts:43",
-     "apps/gale-web/src/screens/compose/reference.ts:44",
-     "apps/gale-web/src/screens/radio/trim.ts:24"
-    ],
-    "via hidePaths()": [
-     "apps/gale-web/src/frame/read-again.ts:12",
-     "apps/gale-web/src/screens/forms/FormEdit.tsx:116",
-     "apps/gale-web/src/screens/forms/FormEdit.tsx:197",
-     "apps/gale-web/src/screens/forms/Forms.tsx:113",
-     "apps/gale-web/src/screens/forms/Forms.tsx:71",
-     "apps/gale-web/src/screens/forms/gates.ts:227",
-     "apps/gale-web/src/screens/forms/gates.ts:229",
-     "apps/gale-web/src/screens/forms/gates.ts:231",
-     "apps/gale-web/src/screens/forms/gates.ts:297",
-     "apps/gale-web/src/screens/keys/Keys.tsx:173",
-     "apps/gale-web/src/screens/keys/Keys.tsx:175",
-     "apps/gale-web/src/screens/keys/Keys.tsx:200",
-     "apps/gale-web/src/screens/keys/acts.ts:49",
-     "apps/gale-web/src/screens/parity/Settings.tsx:105",
-     "apps/gale-web/src/screens/parity/Settings.tsx:123",
-     "apps/gale-web/src/screens/radio/Calls.tsx:114",
-     "apps/gale-web/src/screens/radio/Captures.tsx:253",
-     "apps/gale-web/src/screens/radio/Health.tsx:137",
-     "apps/gale-web/src/screens/radio/Health.tsx:146",
-     "apps/gale-web/src/screens/radio/Health.tsx:49",
-     "apps/gale-web/src/screens/radio/Heard.tsx:101",
-     "apps/gale-web/src/screens/radio/Radio.tsx:201",
-     "apps/gale-web/src/screens/radio/Radio.tsx:219",
-     "apps/gale-web/src/screens/radio/Radio.tsx:220",
-     "apps/gale-web/src/screens/radio/acts.ts:45",
-     "apps/gale-web/src/screens/radio/audio.ts:58",
-     "apps/gale-web/src/screens/radio/common.ts:109",
-     "apps/gale-web/src/screens/radio/common.ts:127"
-    ],
-    "via pathless()": [
-     "apps/gale-web/src/frame/radio-state.ts:159",
-     "apps/gale-web/src/frame/radio-state.ts:84",
-     "apps/gale-web/src/frame/radio-state.ts:85",
-     "apps/gale-web/src/screens/parity/Details.tsx:62",
-     "apps/gale-web/src/screens/parity/Details.tsx:83"
-    ],
-    "via safeText()": [
-     "apps/gale-web/src/core/services.ts:260",
-     "apps/gale-web/src/core/steps.ts:157",
-     "apps/gale-web/src/core/steps.ts:167",
-     "apps/gale-web/src/core/steps.ts:169",
-     "apps/gale-web/src/core/steps.ts:259",
-     "apps/gale-web/src/core/steps.ts:278",
-     "apps/gale-web/src/core/steps.ts:280",
-     "apps/gale-web/src/core/steps.ts:281",
-     "apps/gale-web/src/core/steps.ts:291",
-     "apps/gale-web/src/screens/channels/Channels.tsx:130",
-     "apps/gale-web/src/screens/channels/Channels.tsx:73",
-     "apps/gale-web/src/screens/chat/Chat.tsx:84",
-     "apps/gale-web/src/screens/chat/Chat.tsx:91",
-     "apps/gale-web/src/screens/chat/acts.ts:8",
-     "apps/gale-web/src/screens/duty/Duty.tsx:114",
-     "apps/gale-web/src/screens/duty/Duty.tsx:115",
-     "apps/gale-web/src/screens/duty/Duty.tsx:27",
-     "apps/gale-web/src/screens/duty/acts.ts:25",
-     "apps/gale-web/src/screens/keys/Keys.tsx:181",
-     "apps/gale-web/src/screens/radio/radios.ts:122",
-     "apps/gale-web/src/screens/rxlog/RxLog.tsx:250",
-     "apps/gale-web/src/screens/rxlog/RxLog.tsx:281",
-     "apps/gale-web/src/screens/rxlog/RxLog.tsx:306",
-     "apps/gale-web/src/screens/rxlog/RxLog.tsx:320",
-     "apps/gale-web/src/screens/rxlog/rx.ts:151",
-     "apps/gale-web/src/screens/rxlog/rx.ts:152",
-     "apps/gale-web/src/screens/rxlog/rx.ts:313",
-     "apps/gale-web/src/screens/settings/Book.tsx:119",
-     "apps/gale-web/src/screens/settings/Book.tsx:312",
-     "apps/gale-web/src/screens/settings/acts.ts:305",
-     "apps/gale-web/src/screens/settings/acts.ts:335",
-     "apps/gale-web/src/screens/settings/acts.ts:369",
-     "apps/gale-web/src/screens/settings/acts.ts:522",
-     "apps/gale-web/src/screens/settings/acts.ts:58",
-     "apps/gale-web/src/screens/settings/acts.ts:61",
-     "apps/gale-web/src/screens/settings/acts.ts:68",
-     "apps/gale-web/src/screens/settings/rows.ts:234",
-     "apps/gale-web/src/screens/settings/rows.ts:75",
-     "apps/gale-web/src/screens/settings/rows.ts:76"
-    ],
-    "warning": [
-     "apps/gale-web/src/screens/settings/acts.ts:58"
-    ],
-    "why": [
-     "apps/gale-web/src/confirm/controller.ts:718",
-     "apps/gale-web/src/core/steps.ts:289",
-     "apps/gale-web/src/core/steps.ts:291",
-     "apps/gale-web/src/core/steps.ts:292",
-     "apps/gale-web/src/frame/parts.tsx:355",
-     "apps/gale-web/src/frame/radio-state.ts:159",
-     "apps/gale-web/src/frame/radio-state.ts:84",
-     "apps/gale-web/src/screens/Station.tsx:100",
-     "apps/gale-web/src/screens/compose/reference.ts:44",
-     "apps/gale-web/src/screens/forms/gates.ts:279",
-     "apps/gale-web/src/screens/keys/Keys.tsx:104",
-     "apps/gale-web/src/screens/msg/direct.ts:166",
-     "apps/gale-web/src/screens/parity/Details.tsx:62",
-     "apps/gale-web/src/screens/parity/Settings.tsx:105",
-     "apps/gale-web/src/screens/radio/Health.tsx:137",
-     "apps/gale-web/src/screens/radio/Health.tsx:49",
-     "apps/gale-web/src/screens/radio/acts.ts:45",
-     "apps/gale-web/src/screens/rxlog/RxLog.tsx:320",
-     "apps/gale-web/src/screens/rxlog/rx.ts:152",
-     "apps/gale-web/src/screens/settings/rows.ts:76",
-     "apps/gale-web/src/screens/steps/Steps.tsx:152"
-    ]
-   },
-   "counts_by_surface": {
-    "BANDS": {
-     "internal": 1,
-     "operator": 16,
-     "standard": 1
-    },
-    "BBS-GUARD": {
-     "internal": 0,
-     "operator": 45,
-     "standard": 15
-    },
-    "BBS-ROUTES": {
-     "internal": 4,
-     "operator": 71,
-     "standard": 16
-    },
-    "BBS-SETUP": {
-     "internal": 5,
-     "operator": 35,
-     "standard": 0
-    },
-    "BOOK": {
-     "internal": 4,
-     "operator": 88,
-     "standard": 30
-    },
-    "CALLS": {
-     "internal": 1,
-     "operator": 47,
-     "standard": 4
-    },
-    "CAPTURES": {
-     "internal": 4,
-     "operator": 46,
-     "standard": 2
-    },
-    "CHANNELS": {
-     "internal": 6,
-     "operator": 56,
-     "standard": 0
-    },
-    "CHAT": {
-     "internal": 0,
-     "operator": 24,
-     "standard": 0
-    },
-    "CONFIRM-PANEL": {
-     "internal": 47,
-     "operator": 101,
-     "standard": 6
-    },
-    "CORE-TEXT": {
-     "internal": 14,
-     "operator": 161,
-     "standard": 29
-    },
-    "DETAILS": {
-     "internal": 0,
-     "operator": 28,
-     "standard": 3
-    },
-    "DUTY": {
-     "internal": 1,
-     "operator": 38,
-     "standard": 7
-    },
-    "F-KEY-BAR": {
-     "internal": 0,
-     "operator": 23,
-     "standard": 3
-    },
-    "FORM-EDIT": {
-     "internal": 8,
-     "operator": 41,
-     "standard": 0
-    },
-    "FORMS": {
-     "internal": 0,
-     "operator": 34,
-     "standard": 0
-    },
-    "FRAME": {
-     "internal": 3,
-     "operator": 85,
-     "standard": 5
-    },
-    "HEALTH": {
-     "internal": 10,
-     "operator": 44,
-     "standard": 8
-    },
-    "HEARD": {
-     "internal": 0,
-     "operator": 30,
-     "standard": 2
-    },
-    "HELP": {
-     "internal": 2,
-     "operator": 24,
-     "standard": 3
-    },
-    "KEY-RAIL": {
-     "internal": 8,
-     "operator": 66,
-     "standard": 15
-    },
-    "KEYS": {
-     "internal": 1,
-     "operator": 100,
-     "standard": 0
-    },
-    "MAIN": {
-     "internal": 2,
-     "operator": 34,
-     "standard": 1
-    },
-    "MONTHLY": {
-     "internal": 3,
-     "operator": 3,
-     "standard": 3
-    },
-    "MSG-ACTIVITY": {
-     "internal": 4,
-     "operator": 12,
-     "standard": 0
-    },
-    "MSG-COMPOSE": {
-     "internal": 3,
-     "operator": 95,
-     "standard": 1
-    },
-    "MSG-INBOX": {
-     "internal": 0,
-     "operator": 22,
-     "standard": 2
-    },
-    "MSG-OUTBOX": {
-     "internal": 2,
-     "operator": 16,
-     "standard": 7
-    },
-    "MSG-PENDING": {
-     "internal": 0,
-     "operator": 16,
-     "standard": 1
-    },
-    "MSG-REPORTS": {
-     "internal": 2,
-     "operator": 52,
-     "standard": 9
-    },
-    "MSG-SEARCH": {
-     "internal": 1,
-     "operator": 25,
-     "standard": 3
-    },
-    "MSG-VIEW": {
-     "internal": 5,
-     "operator": 45,
-     "standard": 9
-    },
-    "NET": {
-     "internal": 2,
-     "operator": 73,
-     "standard": 22
-    },
-    "NO-DATA": {
-     "internal": 1,
-     "operator": 4,
-     "standard": 0
-    },
-    "RADIO": {
-     "internal": 20,
-     "operator": 69,
-     "standard": 4
-    },
-    "RESENDS": {
-     "internal": 4,
-     "operator": 91,
-     "standard": 18
-    },
-    "RX-LOG": {
-     "internal": 7,
-     "operator": 66,
-     "standard": 1
-    },
-    "SCHEDULE": {
-     "internal": 0,
-     "operator": 59,
-     "standard": 13
-    },
-    "SETTINGS": {
-     "internal": 18,
-     "operator": 105,
-     "standard": 19
-    },
-    "SHARED": {
-     "internal": 100,
-     "operator": 784,
-     "standard": 69
-    },
-    "STATION": {
-     "internal": 4,
-     "operator": 55,
-     "standard": 0
-    },
-    "STATUS-STRIP": {
-     "internal": 17,
-     "operator": 33,
-     "standard": 25
-    },
-    "STEPS": {
-     "internal": 3,
-     "operator": 69,
-     "standard": 1
-    },
-    "TITLE-BAR": {
-     "internal": 24,
-     "operator": 54,
-     "standard": 1
-    },
-    "TRAINING": {
-     "internal": 5,
-     "operator": 31,
-     "standard": 3
-    },
-    "TUNER": {
-     "internal": 29,
-     "operator": 87,
-     "standard": 0
-    },
-    "UNATTRIBUTED": {
-     "internal": 0,
-     "operator": 10,
-     "standard": 0
-    },
-    "first-run": {
-     "internal": 1,
-     "operator": 17,
-     "standard": 1
-    },
-    "guide": {
-     "internal": 4,
-     "operator": 95,
-     "standard": 0
-    }
-   },
-   "internal_terms_ranked": [
-    {
-     "category": "core internal",
-     "hits": 163,
-     "in_guide": 0,
-     "on_every_screen": 10,
-     "on_operate": 83,
-     "proposal": "Say 'station program' (or 'the station') in Operate text; keep 'core' in Station setup and the guide.",
-     "purpose": "The word for the station program that holds messages and talks to the radio; used so a fault can be told apart from the screen's own.",
-     "rule": "core-word",
-     "score": 482,
-     "standard_basis": "none found",
-     "station_only": 70
-    },
-    {
-     "category": "screen code",
-     "hits": 42,
-     "in_guide": 0,
-     "on_every_screen": 16,
-     "on_operate": 20,
-     "proposal": "Show the plain screen name in the title bar and keep the code second, as the rail already does ('Waiting to send (OUTBOX)').",
-     "purpose": "The screen id carried from gale-term's screen spec; the guide and the key help refer to a screen by it.",
-     "rule": "screen-code",
-     "score": 214,
-     "standard_basis": "none found",
-     "station_only": 6
-    },
-    {
-     "category": "socket and log state",
-     "hits": 20,
-     "in_guide": 0,
-     "on_every_screen": 8,
-     "on_operate": 5,
-     "proposal": "Replace with one operator sentence per state (see the state-word definitions); keep the raw words on HEALTH.",
-     "purpose": "Says whether the scan program is running and answering; it separates 'nothing heard' from 'nothing listening'.",
-     "rule": "scanner-link",
-     "score": 91,
-     "standard_basis": "none found",
-     "station_only": 7
-    },
-    {
-     "category": "scanner internal",
-     "hits": 16,
-     "in_guide": 0,
-     "on_every_screen": 7,
-     "on_operate": 4,
-     "proposal": "Leave on the strip only as one 'health' word that opens DETAILS; spell the counters out on DETAILS.",
-     "purpose": "Scanner health counters shown on the status strip so a degrading front end is noticed.",
-     "rule": "scanner-telemetry",
-     "score": 77,
-     "standard_basis": "none found",
-     "station_only": 5
-    },
-    {
-     "category": "controller internal",
-     "hits": 21,
-     "in_guide": 0,
-     "on_every_screen": 1,
-     "on_operate": 14,
-     "proposal": "Explain why the send is held and keep 'controller' on engineering screens.",
-     "purpose": "Names the program that controls the radio; it explains why a send is held.",
-     "rule": "controller",
-     "score": 70,
-     "standard_basis": "none found",
-     "station_only": 6
-    },
-    {
-     "category": "controller internal",
-     "hits": 16,
-     "in_guide": 0,
-     "on_every_screen": 6,
-     "on_operate": 3,
-     "proposal": "Keep on HEALTH; the title-bar state words already summarise it.",
-     "purpose": "The decoder behind the scanner; its state tells whether heard calls are being decoded.",
-     "rule": "engine",
-     "score": 67,
-     "standard_basis": "none found",
-     "station_only": 7
-    },
-    {
-     "category": "controller internal",
-     "hits": 26,
-     "in_guide": 0,
-     "on_every_screen": 0,
-     "on_operate": 12,
-     "proposal": "Say what the act does and that it needs y; keep 'grant' in the guide.",
-     "purpose": "gale-key's permission model: a protected act needs the operator's y, and the standing modes need a grant.",
-     "rule": "grant",
-     "score": 62,
-     "standard_basis": "none found",
-     "station_only": 14
-    },
-    {
-     "category": "scanner internal",
-     "hits": 26,
-     "in_guide": 0,
-     "on_every_screen": 2,
-     "on_operate": 7,
-     "proposal": "Say 'channel group' with its channels named; keep window numbers on RADIO.",
-     "purpose": "The scanner's unit of dwell: the group of channels it holds on; the Hold state and the h key are in terms of it.",
-     "rule": "scan-window",
-     "score": 61,
-     "standard_basis": "none found",
-     "station_only": 17
-    },
-    {
-     "category": "core internal",
-     "hits": 20,
-     "in_guide": 0,
-     "on_every_screen": 0,
-     "on_operate": 12,
-     "proposal": "Say 'ready, waiting for your y' (what it is), keep 'written' in the outbox help.",
-     "purpose": "A burst the core has prepared and gale-key has not keyed yet; it is why 'waiting' counts two things.",
-     "rule": "written",
-     "score": 56,
-     "standard_basis": "none found",
-     "station_only": 8
-    },
-    {
-     "category": "API call or field name",
-     "hits": 27,
-     "in_guide": 0,
-     "on_every_screen": 1,
-     "on_operate": 7,
-     "proposal": "Never in Operate text; keep in the guide's technical lines.",
-     "purpose": "A core call or reply field named in text so a support person can match it to the API.",
-     "rule": "api-name",
-     "score": 55,
-     "standard_basis": "none found",
-     "station_only": 19
-    },
-    {
-     "category": "core internal",
-     "hits": 11,
-     "in_guide": 0,
-     "on_every_screen": 4,
-     "on_operate": 4,
-     "proposal": "Say 'the data drive' and what stops working; keep 'mounted' in the NO DATA screen detail.",
-     "purpose": "The station's data drive; the radio files live there and records are protected there.",
-     "rule": "store",
-     "score": 51,
-     "standard_basis": "none found",
-     "station_only": 3
-    },
-    {
-     "category": "core internal",
-     "hits": 11,
-     "in_guide": 0,
-     "on_every_screen": 0,
-     "on_operate": 11,
-     "proposal": "Keep the plain word first; move the bracket word to the help line or the record view. 'Failed (FAILED)' says the same thing twice.",
-     "purpose": "The core's own state word, drawn in brackets after the plain word so a support person can match the row to the core's record.",
-     "rule": "core-state-word",
-     "score": 44,
-     "standard_basis": "none found",
-     "station_only": 0
-    },
-    {
-     "category": "process name",
-     "hits": 7,
-     "in_guide": 0,
-     "on_every_screen": 2,
-     "on_operate": 5,
-     "proposal": "Show the state in operator words (for example 'Keying: ready / not answering / busy') and keep the service name in the help line and the guide.",
-     "purpose": "Names the one service that keys the transmitter; its state decides whether anything can go on the air.",
-     "rule": "proc-gale-key",
-     "score": 36,
-     "standard_basis": "none found",
-     "station_only": 0
-    },
-    {
-     "category": "process name",
-     "hits": 11,
-     "in_guide": 0,
-     "on_every_screen": 0,
-     "on_operate": 5,
-     "proposal": "Keep on Station setup and HEALTH screens; drop from Operate text.",
-     "purpose": "Names the program or host that did a thing; it is how a technician finds the log.",
-     "rule": "proc-other",
-     "score": 26,
-     "standard_basis": "none found",
-     "station_only": 6
-    },
-    {
-     "category": "screen code",
-     "hits": 2,
-     "in_guide": 0,
-     "on_every_screen": 0,
-     "on_operate": 2,
-     "proposal": "Keep the plain word ('Done', 'Discarded'); the code can sit in the help line.",
-     "purpose": "The three-to-five letter state codes of gale-term's message screens (gale-term-mm-bbs-screens.md: state NEW / READ / QSL / PROC / DISC / DELIV).",
-     "rule": "screen-spec-code",
-     "score": 8,
-     "standard_basis": "none found",
-     "station_only": 0
-    },
-    {
-     "category": "core internal",
-     "hits": 1,
-     "in_guide": 0,
-     "on_every_screen": 0,
-     "on_operate": 1,
-     "proposal": "Show 'No frame ACK' (STANAG 5066 term) not 'unacked'.",
-     "purpose": "The core's state for sent traffic with no frame acknowledgement.",
-     "rule": "unacked",
-     "score": 4,
-     "standard_basis": "none found",
-     "station_only": 0
-    },
-    {
-     "category": "hash or identifier",
-     "hits": 1,
-     "in_guide": 0,
-     "on_every_screen": 0,
-     "on_operate": 0,
-     "proposal": "Show a short serial for the operator; keep the full id behind Enter on the record.",
-     "purpose": "Identifies one message or burst exactly, for checking a copy.",
-     "rule": "hash-id",
-     "score": 1,
-     "standard_basis": "none found",
-     "station_only": 1
-    }
-   ],
-   "screens": {
-    "BBS-GUARD": {
-     "fkey": "",
-     "key": "g",
-     "label": "Calls we deliver for (GUARD LIST)",
-     "layer": "station"
-    },
-    "BBS-ROUTES": {
-     "fkey": "F9",
-     "key": "u",
-     "label": "Pass traffic on (ROUTING)",
-     "layer": "station"
-    },
-    "BBS-SETUP": {
-     "fkey": "",
-     "key": "b",
-     "label": "Answer by itself (MACHINE MODE)",
-     "layer": "station"
-    },
-    "BOOK": {
-     "fkey": "",
-     "key": "",
-     "label": "Station book (BOOK)",
-     "layer": "station"
-    },
-    "CALLS": {
-     "fkey": "",
-     "key": "k",
-     "label": "Calls heard (CALLS)",
-     "layer": "station"
-    },
-    "CAPTURES": {
-     "fkey": "",
-     "key": "v",
-     "label": "Recordings (CAPTURES)",
-     "layer": "station"
-    },
-    "CHANNELS": {
-     "fkey": "",
-     "key": "",
-     "label": "Channels (CHANNELS)",
-     "layer": "station"
-    },
-    "CHAT": {
-     "fkey": "",
-     "key": "2",
-     "label": "Plain chat (CHAT)",
-     "layer": "operate"
-    },
-    "DETAILS": {
-     "fkey": "",
-     "key": "n",
-     "label": "Details (DETAILS)",
-     "layer": "both"
-    },
-    "DUTY": {
-     "fkey": "",
-     "key": "0",
-     "label": "Duty and station log (DUTY)",
-     "layer": "operate"
-    },
-    "FORM-EDIT": {
-     "fkey": "",
-     "key": "",
-     "label": "Fill in a form (FORM)",
-     "layer": "station"
-    },
-    "FORMS": {
-     "fkey": "",
-     "key": "f",
-     "label": "Forms (FORMS)",
-     "layer": "station"
-    },
-    "HEALTH": {
-     "fkey": "",
-     "key": "h",
-     "label": "Station health (HEALTH)",
-     "layer": "station"
-    },
-    "HEARD": {
-     "fkey": "",
-     "key": "w",
-     "label": "Stations heard (HEARD)",
-     "layer": "station"
-    },
-    "HELP": {
-     "fkey": "",
-     "key": "",
-     "label": "Keys and states (HELP)",
-     "layer": "both"
-    },
-    "KEYS": {
-     "fkey": "",
-     "key": "j",
-     "label": "Keymasters and cards (KEYS)",
-     "layer": "station"
-    },
-    "MAIN": {
-     "fkey": "F10",
-     "key": "",
-     "label": "Start (MAIN)",
-     "layer": "both"
-    },
-    "MONTHLY": {
-     "fkey": "",
-     "key": "1",
-     "label": "Monthly station report (MONTHLY)",
-     "layer": "operate"
-    },
-    "MSG-ACTIVITY": {
-     "fkey": "F7",
-     "key": "a",
-     "label": "What happened (ACTIVITY)",
-     "layer": "station"
-    },
-    "MSG-COMPOSE": {
-     "fkey": "F2",
-     "key": "c",
-     "label": "New message (COMPOSE)",
-     "layer": "operate"
-    },
-    "MSG-INBOX": {
-     "fkey": "F3",
-     "key": "m",
-     "label": "Received (INBOX)",
-     "layer": "operate"
-    },
-    "MSG-OUTBOX": {
-     "fkey": "F5",
-     "key": "o",
-     "label": "Waiting to send (OUTBOX)",
-     "layer": "operate"
-    },
-    "MSG-PENDING": {
-     "fkey": "F4",
-     "key": "p",
-     "label": "Needs action (PENDING)",
-     "layer": "station"
-    },
-    "MSG-REPORTS": {
-     "fkey": "",
-     "key": "r",
-     "label": "Reports (REPORTS)",
-     "layer": "station"
-    },
-    "MSG-SEARCH": {
-     "fkey": "F6",
-     "key": "s",
-     "label": "Find a message (SEARCH)",
-     "layer": "station"
-    },
-    "MSG-VIEW": {
-     "fkey": "",
-     "key": "",
-     "label": "Read a message (MSG-VIEW)",
-     "layer": "operate"
-    },
-    "NET": {
-     "fkey": "",
-     "key": "z",
-     "label": "Run a net (NET)",
-     "layer": "operate"
-    },
-    "NO-DATA": {
-     "fkey": "",
-     "key": "",
-     "label": "No data (NO DATA)",
-     "layer": "both"
-    },
-    "RADIO": {
-     "fkey": "",
-     "key": "d",
-     "label": "The scanner (RADIO)",
-     "layer": "station"
-    },
-    "RESENDS": {
-     "fkey": "",
-     "key": "e",
-     "label": "Parts asked for again (RESENDS)",
-     "layer": "station"
-    },
-    "RX-LOG": {
-     "fkey": "",
-     "key": "y",
-     "label": "Modem receive log (RX LOG)",
-     "layer": "station"
-    },
-    "SCHEDULE": {
-     "fkey": "",
-     "key": "",
-     "label": "Net schedule (SCHEDULE)",
-     "layer": "station"
-    },
-    "SETTINGS": {
-     "fkey": "",
-     "key": "x",
-     "label": "Settings (SETTINGS)",
-     "layer": "station"
-    },
-    "STATION": {
-     "fkey": "",
-     "key": "i",
-     "label": "This station (STATION)",
-     "layer": "both"
-    },
-    "STEPS": {
-     "fkey": "",
-     "key": "",
-     "label": "Station steps (STEPS)",
-     "layer": "station"
-    },
-    "TRAINING": {
-     "fkey": "",
-     "key": "t",
-     "label": "Practice traffic (TRAINING)",
-     "layer": "station"
-    },
-    "TUNER": {
-     "fkey": "",
-     "key": "l",
-     "label": "Antenna tuner (TUNER)",
-     "layer": "station"
-    },
-    "guide": {
-     "fkey": "F1",
-     "key": "",
-     "label": "Guide (GUIDE)",
-     "layer": "both"
-    }
-   },
-   "source_digest": "97be94aa0f040d1b1bfe3c2ec0e00a9d8dd58c828939aab93a1ba2b470df42fc",
-   "standard_terms": [
-    {
-     "first_uses": [
-      "apps/gale-web/src/confirm/controller.ts:977",
-      "apps/gale-web/src/screens/msg/Outbox.tsx:103",
-      "apps/gale-web/src/screens/msg/Outbox.tsx:104",
-      "apps/gale-web/src/screens/msg/View.tsx:374",
-      "apps/gale-web/src/screens/msg/View.tsx:382"
-     ],
-     "id": "qsl",
-     "note": "The receipt a station sends back. Defined as an operating signal; MARSCOMAP uses it as the name of the receipt.",
-     "predecessor_context": "Message Machine Operator Instruction Manual (GRSS, 2020), predecessor context only: QSL response, PDF p.9",
-     "standard_basis": "not found in AM 6 Annex I or the Net Plan; ACP 131(F) Operating Signals, operating signals table, PDF p.35: 'QSL: Can you acknowledge receipt? / I am acknowledging receipt'",
-     "term": "QSL",
-     "uses": 34
-    },
-    {
-     "first_uses": [
-      "apps/gale-web/src/screens.ts:58",
-      "apps/gale-web/src/screens/Compose.tsx:950",
-      "apps/gale-web/src/screens/msg/Inbox.tsx:28",
-      "apps/gale-web/src/screens/msg/Outbox.tsx:86",
-      "apps/gale-web/src/screens/msg/Pending.tsx:22"
-     ],
-     "id": "dtg",
-     "note": "Six digits, a zone letter and a month. dtgText() in screens/msg/rows.ts draws DDHHMMZ with no month when the core gives no dtg (rows.ts, 'dtgText'): that differs from the standard form.",
-     "predecessor_context": "",
-     "standard_basis": "ACP 127(G) Tape Relay Procedures, para 113, PDF p.14 ('six digits followed by a zone suffix and the month expressed by the first three letters'); ACP 127(G) Tape Relay Procedures, Annex B, format line 5 'Precedence; Date-Time Group'; ACP 167(I) Glossary of CE Terms, 'Date-time Group (DTG)', PDF p.89; FOUO, locator only: AM 6 Net Plan Annex J, Message Procedures (MAR2016), J.1.3 The ACP Schematic, PDF p.6",
-     "term": "DTG",
-     "uses": 9
-    },
-    {
-     "first_uses": [
-      "apps/gale-web/src/screens/msg/Inbox.tsx:29",
-      "apps/gale-web/src/screens/msg/Outbox.tsx:87",
-      "apps/gale-web/src/screens/msg/View.tsx:370",
-      "apps/gale-web/src/screens/compose/keys.ts:35"
-     ],
-     "id": "prec",
-     "note": "'Urgency' is not a standard word; the standard word is 'precedence', and the interface shows both ('Urgency (PREC)', 'Priority (P)').",
-     "predecessor_context": "",
-     "standard_basis": "ACP 127(G) Tape Relay Procedures, Section VII para 150, PDF p.27 (para 150b: FLASH Z, IMMEDIATE O, PRIORITY P, ROUTINE R); ACP 127(G) Tape Relay Procedures, Annex B, format line 5 'Precedence; Date-Time Group'; AM 6 Net Plan Annex I, Text Message Formats and Reports (SEP 2019), COMTRAFICSUM sets, PDF p.9 (precedence as RR, PP, OO); ACP 167(I) Glossary of CE Terms, 'Precedence Designations', PDF p.160; FOUO, locator only: AM 6 Net Plan Annex J, Message Procedures (MAR2016), J.1.1 and J.1.3, PDF p.2 and p.6",
-     "term": "precedence (PREC, ROUTINE, PRIORITY, IMMEDIATE, FLASH)",
-     "uses": 4
-    },
-    {
-     "first_uses": [
-      "apps/gale-web/src/App.tsx:436",
-      "apps/gale-web/src/confirm/gate.ts:55",
-      "apps/gale-web/src/confirm/gate.ts:67",
-      "apps/gale-web/src/core/services.ts:279",
-      "apps/gale-web/src/screens.ts:162"
-     ],
-     "id": "emcon",
-     "note": "ACP 167 defines EMCON as selective control of emissions and 'Radio Silence' (PDF p.170) as all or certain radio equipment kept inoperative; the status strip says both, 'radio silence ON (EMCON)'.",
-     "predecessor_context": "",
-     "standard_basis": "ACP 167(I) Glossary of CE Terms, 'Emission Control (EMCON)', PDF p.102; not found in AM 6 Annexes B (and Sup 3), C, G, I, the Net Plan (SEP 2019 and 4 Jan 2021), the TTP 60 m or the Region 4 appendix (Annexes D and E not read)",
-     "term": "EMCON",
-     "uses": 32
-    },
-    {
-     "first_uses": [
-      "apps/gale-web/src/App.tsx:436",
-      "apps/gale-web/src/confirm/gate.ts:55",
-      "apps/gale-web/src/confirm/gate.ts:67",
-      "apps/gale-web/src/core/services.ts:279",
-      "apps/gale-web/src/screens.ts:162"
-     ],
-     "id": "radio-silence",
-     "note": "",
-     "predecessor_context": "",
-     "standard_basis": "ACP 167(I) Glossary of CE Terms, 'Radio Silence', PDF p.170; not found in the AM 6 documents listed under EMCON",
-     "term": "radio silence",
-     "uses": 31
-    },
-    {
-     "first_uses": [
-      "apps/gale-web/src/screens/bbs/BbsGuard.tsx:27",
-      "apps/gale-web/src/screens/bbs/BbsGuard.tsx:27",
-      "apps/gale-web/src/screens/bbs/BbsGuard.tsx:28",
-      "apps/gale-web/src/screens/bbs/BbsGuard.tsx:28",
-      "apps/gale-web/src/screens/bbs/BbsGuard.tsx:97"
-     ],
-     "id": "ri",
-     "note": "",
-     "predecessor_context": "",
-     "standard_basis": "ACP 127(G) Tape Relay Procedures, para 123, PDF p.15; ACP 127(G) Tape Relay Procedures, para 204a (routing indicators 'selected from the ACP 117 series'); FOUO, locator only: AM 6 Net Plan Annex J, Message Procedures (MAR2016), J.1.1, PDF p.2",
-     "term": "routing indicator (RI)",
-     "uses": 27
-    },
-    {
-     "first_uses": [
-      "apps/gale-web/src/screens.ts:58",
-      "apps/gale-web/src/screens/msg/Search.tsx:29",
-      "apps/gale-web/src/screens/msg/keys.ts:73"
-     ],
-     "id": "serial",
-     "note": "",
-     "predecessor_context": "",
-     "standard_basis": "ACP 127(G) Tape Relay Procedures, para 129 Station Serial Number, PDF p.16; ACP 127(G) Tape Relay Procedures, Annex B, format line 3 ('Routing indicator of station preparing message ... Station serial number'); ACP 126(C), format line 3 ('Prosign DE; designation of station calling; transmission identification (station serial number)'); FOUO, locator only: AM 6 Net Plan Annex J, Message Procedures (MAR2016), J.1.3 The ACP Schematic, PDF p.6",
-     "term": "serial (station serial number)",
-     "uses": 3
-    },
-    {
-     "first_uses": [],
-     "id": "svc",
-     "note": "",
-     "predecessor_context": "",
-     "standard_basis": "ACP 127(G) Tape Relay Procedures, para 125 Service Message, PDF p.16; ACP 127(G) Tape Relay Procedures, paras 404-407 (service messages); FOUO, locator only: AM 6 Net Plan Annex J, Message Procedures (MAR2016), J.1.4.4 Service Messages, PDF p.5",
-     "term": "service message (SVC)",
-     "uses": 0
-    },
-    {
-     "first_uses": [
-      "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:70",
-      "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:71",
-      "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:84",
-      "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:85",
-      "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:181"
-     ],
-     "id": "ale",
-     "note": "'Linked' is a defined state; the interface shows 'no link' for 'not in the linked state'.",
-     "predecessor_context": "",
-     "standard_basis": "MIL-STD-188-141B Appendix A, A.3.1 Terms (Available, Linking, Linked states; a scanning controller scans in the available state and stops when linking), PDF p.55",
-     "term": "ALE and its states (available, linking, linked, scanning)",
-     "uses": 107
-    },
-    {
-     "first_uses": [
-      "apps/gale-web/src/screens/settings/Book.tsx:148",
-      "apps/gale-web/src/screens/settings/Book.tsx:208",
-      "apps/gale-web/src/screens/settings/Book.tsx:210",
-      "apps/gale-web/src/screens/settings/Book.tsx:217",
-      "apps/gale-web/src/confirm/controller.ts:486"
-     ],
-     "id": "lqa",
-     "note": "",
-     "predecessor_context": "",
-     "standard_basis": "MIL-STD-188-141B, requirement for limited link quality analysis (LQA), PDF p.15",
-     "term": "LQA",
-     "uses": 15
-    },
-    {
-     "first_uses": [
-      "apps/gale-web/src/screens/radio/Calls.tsx:43",
-      "apps/gale-web/src/screens/radio/Calls.tsx:135"
-     ],
-     "id": "sounding",
-     "note": "",
-     "predecessor_context": "",
-     "standard_basis": "MIL-STD-188-141B, automatic sounding requirement, PDF p.15",
-     "term": "sounding",
-     "uses": 2
-    },
-    {
-     "first_uses": [
-      "apps/gale-web/src/screens/radio/Calls.tsx:106",
-      "apps/gale-web/src/screens/radio/Calls.tsx:136",
-      "apps/gale-web/src/screens/Main.tsx:216"
-     ],
-     "id": "amd",
-     "note": "",
-     "predecessor_context": "",
-     "standard_basis": "MIL-STD-188-141B, A.5.7.2 AMD, listed PDF p.39",
-     "term": "AMD (automatic message display)",
-     "uses": 3
-    },
-    {
-     "first_uses": [
-      "apps/gale-web/src/confirm/gate.ts:21",
-      "apps/gale-web/src/confirm/gate.ts:37",
-      "apps/gale-web/src/confirm/gate.ts:55",
-      "apps/gale-web/src/confirm/gate.ts:67"
-     ],
-     "id": "sis",
-     "note": "'SIS' in screen text names the interface to the data link, not an operator action.",
-     "predecessor_context": "",
-     "standard_basis": "STANAG 5066 v1.2 Annex A (SIS), PDF p.1 onwards",
-     "term": "SIS (subnetwork interface sublayer)",
-     "uses": 4
-    },
-    {
-     "first_uses": [
-      "apps/gale-web/src/screens/msg/Outbox.tsx:29",
-      "apps/gale-web/src/screens/msg/Outbox.tsx:101",
-      "apps/gale-web/src/screens/msg/View.tsx:397",
-      "apps/gale-web/src/screens/msg/acts.ts:239",
-      "apps/gale-web/src/screens/msg/keys.ts:53"
-     ],
-     "id": "frame-ack",
-     "note": "'frame ACK' is the data link's acknowledgement; 'receipted'/QSL is the far station's end-to-end receipt. The two are different and the strip counts both. Inference: Node-to-Node confirmation matches 'frame ACK', Client-to-Client matches the QSL receipt; neither document maps them to these words.",
-     "predecessor_context": "",
-     "standard_basis": "STANAG 5066 v1.2 Annex C (Data Link), PDF p.6 (Idle RQ: the local node waits for an acknowledgement of each I-frame); STANAG 5066 v1.2 Annex A (SIS), 'Data Delivery Confirmation', PDF p.32 (None, Node-to-Node, Client-to-Client)",
-     "term": "frame ACK (data link acknowledgement)",
-     "uses": 22
-    },
-    {
-     "first_uses": [
-      "apps/gale-web/src/screens/duty/Duty.tsx:32",
-      "apps/gale-web/src/screens/radio/Health.tsx:62",
-      "apps/gale-web/src/screens.ts:53",
-      "apps/gale-web/src/screens/msg/MonthlyReport.tsx:52",
-      "apps/gale-web/src/screens/msg/Reports.tsx:209"
-     ],
-     "id": "utc",
-     "note": "",
-     "predecessor_context": "",
-     "standard_basis": "ACP 167(I) Glossary of CE Terms, DTG definition (zone time suffix), PDF p.89; NISP Baseline 16 Catalogue (5 SEP 2024), UTC entry STD-00645, PDF p.252",
-     "term": "UTC / Zulu",
-     "uses": 12
-    },
-    {
-     "first_uses": [
-      "apps/gale-web/src/screens/radio/Captures.tsx:122",
-      "apps/gale-web/src/confirm/other-names.ts:119",
-      "apps/gale-web/src/core/ale.ts:56",
-      "apps/gale-web/src/core/records.ts:57",
-      "apps/gale-web/src/screens.ts:51"
-     ],
-     "id": "net",
-     "note": "No AM 6 or ACP document read defines a 'net open / net due / next net' display.",
-     "predecessor_context": "",
-     "standard_basis": "AM 6 Net Plan (final, 4 Jan 2021), access control section, PDF p.5 (Free Net, Net Control Station, Directed Net, listen-before-transmit); ACP 131(F) Operating Signals, contents 'Circuit discipline and net control', PDF p.5",
-     "term": "net / net control (NCS, Directed Net, Free Net)",
-     "uses": 64
-    },
-    {
-     "first_uses": [
-      "apps/gale-web/src/screens.ts:60",
-      "apps/gale-web/src/screens/msg/Reports.tsx:26",
-      "apps/gale-web/src/screens/msg/Reports.tsx:26",
-      "apps/gale-web/src/screens/msg/Reports.tsx:27",
-      "apps/gale-web/src/screens/msg/Reports.tsx:27"
-     ],
-     "id": "comtraf",
-     "note": "AM 6 spells the message type COMTRAFICSUM; the interface says COMTRAFSUM. COMTRAFSTAT is not found in AM 6 Annex I or in the ACP texts. Both spellings come from the core's screen spec and the predecessor.",
-     "predecessor_context": "Message Machine Operator Instruction Manual (GRSS, 2020), predecessor context only: 'Generate COMTRAFSTAT', PDF p.34",
-     "standard_basis": "AM 6 Net Plan Annex I, Text Message Formats and Reports (SEP 2019), COMMUNICATIONS TRAFFIC SUMMARY (COMTRAFICSUM), PDF p.9 (contents p.1); ACP 121, 127, 131, 167: no COMTRAFSTAT",
-     "term": "COMTRAFSTAT / COMTRAFSUM",
-     "uses": 9
-    },
-    {
-     "first_uses": [],
-     "id": "aknldg",
-     "note": "In AM 6 an acknowledgement of a message is the AKNLDG message type; the interface's 'QSL receipt' is the ACP 131 operating signal. AM 6 Annex I does not use QSL.",
-     "predecessor_context": "",
-     "standard_basis": "ACP 131(F) Operating Signals, ZEV 'Request you acknowledge message.'; AM 6 Net Plan Annex I, Text Message Formats and Reports (SEP 2019), ACKNOWLEDGE MESSAGE (AKNLDG), PDF p.5 ('acknowledge receipt of a message'); FOUO, locator only: AM 6 Net Plan Annex J, Message Procedures (MAR2016), J.2 Common operating signals used in the handling of messages, PDF p.9",
-     "term": "acknowledge message (AKNLDG, ZEV)",
-     "uses": 0
-    },
-    {
-     "first_uses": [
-      "apps/gale-web/src/screens/settings/acts.ts:132"
-     ],
-     "id": "exercise",
-     "note": "The interface says TRAINING and 'practice'; the standards say exercise.",
-     "predecessor_context": "",
-     "standard_basis": "ACP 131(F) Operating Signals, ZEU 'Exercise (drill) message.'; ACP 121(I), para 342a ('Exercise messages are identified by the word \"EXERCISE\" followed by the exercise identification'); FOUO, locator only: AM 6 Net Plan Annex J, Message Procedures (MAR2016), J.2 Common operating signals used in the handling of messages, PDF p.9; J.1.1.4 Exercise Messages and Notional Information, PDF p.2",
-     "term": "exercise / training message (ZEU)",
-     "uses": 1
-    },
-    {
-     "first_uses": [
-      "apps/gale-web/src/screens.ts:53",
-      "apps/gale-web/src/screens/msg/MonthlyReport.tsx:51",
-      "apps/gale-web/src/screens/msg/MonthlyReport.tsx:63",
-      "apps/gale-web/src/screens.ts:53"
-     ],
-     "id": "monthly-report",
-     "note": "AM 6 names it the individual member monthly report; the screen is 'Monthly station report'.",
-     "predecessor_context": "",
-     "standard_basis": "AM 6 Net Plan Annex I, Text Message Formats and Reports (SEP 2019), INDIVIDUAL MEMBER MONTHLY REPORT, PDF p.17",
-     "term": "monthly report",
-     "uses": 4
-    },
-    {
-     "first_uses": [
-      "apps/gale-web/src/core/services.ts:191",
-      "apps/gale-web/src/screens.ts:159",
-      "apps/gale-web/src/frame/guards.ts:52",
-      "apps/gale-web/src/screens.ts:61",
-      "apps/gale-web/src/screens/settings/acts.ts:534"
-     ],
-     "id": "machine-mode",
-     "note": "",
-     "predecessor_context": "Message Machine Operator Instruction Manual (GRSS, 2020), predecessor context only: Machine Mode, contents PDF p.4",
-     "standard_basis": "none found",
-     "term": "machine mode (BBS)",
-     "uses": 8
-    },
-    {
-     "first_uses": [
-      "apps/gale-web/src/screens/duty/Duty.tsx:26",
-      "apps/gale-web/src/screens/duty/Duty.tsx:84",
-      "apps/gale-web/src/screens/duty/Duty.tsx:107",
-      "apps/gale-web/src/screens/duty/Duty.tsx:112",
-      "apps/gale-web/src/screens/duty/acts.ts:13"
-     ],
-     "id": "station-log",
-     "note": "",
-     "predecessor_context": "Message Machine Operator Instruction Manual (GRSS, 2020), predecessor context only: Station log, PDF p.34",
-     "standard_basis": "none found",
-     "term": "station log",
-     "uses": 8
-    },
-    {
-     "first_uses": [
-      "apps/gale-web/lang/en/new/frame.json:221",
-      "apps/gale-web/sheets/new/frame.json:26",
-      "apps/gale-web/src/screens/msg/Reports.tsx:26",
-      "apps/gale-web/src/screens/msg/Reports.tsx:27",
-      "apps/gale-web/src/screens/msg/Reports.tsx:28"
-     ],
-     "id": "pending",
-     "note": "",
-     "predecessor_context": "Message Machine Operator Instruction Manual (GRSS, 2020), predecessor context only: 'pending action queue', PDF p.6",
-     "standard_basis": "none found",
-     "term": "pending (action queue)",
-     "uses": 7
-    },
-    {
-     "first_uses": [
-      "apps/gale-web/src/screens/radio/Captures.tsx:242",
-      "apps/gale-web/src/screens/radio/Health.tsx:34",
-      "apps/gale-web/src/screens/radio/Health.tsx:34",
-      "apps/gale-web/src/screens/radio/Health.tsx:51",
-      "apps/gale-web/src/screens/radio/Health.tsx:151"
-     ],
-     "id": "wwv",
-     "note": "A NIST time station, not in the ACP set or the NISP.",
-     "predecessor_context": "",
-     "standard_basis": "none found",
-     "term": "WWV (time station)",
-     "uses": 21
-    },
-    {
-     "first_uses": [
-      "apps/gale-web/src/screens/parity/Details.tsx:74",
-      "apps/gale-web/src/screens/radio/Health.tsx:35",
-      "apps/gale-web/src/screens/radio/Health.tsx:64",
-      "apps/gale-web/src/screens/radio/Health.tsx:152",
-      "apps/gale-web/src/screens.ts:75"
-     ],
-     "id": "gps",
-     "note": "NISP Baseline 16 Catalogue (5 SEP 2024) has GPS-time and UTC entries (STD-00645, PDF p.252); no operator-display rule.",
-     "predecessor_context": "",
-     "standard_basis": "none found",
-     "term": "GPS",
-     "uses": 19
-    },
-    {
-     "first_uses": [],
-     "id": "marsservices",
-     "note": "",
-     "predecessor_context": "",
-     "standard_basis": "none found",
-     "term": "MARS / SHARES / CFARS",
-     "uses": 0
-    }
-   ],
-   "state_word_type_check": {
-    "defined_words": [
-     "Hold",
-     "Idle",
-     "Incoming",
-     "No data",
-     "No radio",
-     "Scanning"
-    ],
-    "match": true,
-    "type_words": [
-     "Hold",
-     "Idle",
-     "Incoming",
-     "No data",
-     "No radio",
-     "Scanning"
-    ]
-   },
-   "state_words": [
-    {
-     "available": "Answer / Decline: not available (no core command); Call: BOOK l",
-     "core_source": "phoenix_nest_mars appliance-core docs/api.md, 'scanner_status': view `incoming` = a call to our own address in its service heard in the last 60 s, with incoming {caller, channel, service, end}.",
-     "do": "Nothing is needed to keep the station running. To see who called and on which channel, open CALLS (Station setup, k): the call is at the top as INCOMING. Answer and Decline are not available: the station answers by itself while ALE answers is on (SETTINGS, a). An ALE call is placed and ended in the Station book (l, r).",
-     "legend_at": "apps/gale-web/lang/en/new/radio.json:171",
-     "legend_now": "Another station has just called this station's address on the air. Nothing is needed to keep the station running. To see who called and on which channel, open CALLS (Station setup, k): the call is at the top as INCOMING. Answer and Decline are not available: the station answers by itself while ALE answers is on (SETTINGS, a). An ALE call is placed and ended in the Station book (l, r).",
-     "means": "Another station has just called this station's address on the air.",
-     "not_determinable": "",
-     "set_at": "apps/gale-web/src/frame/radio-state.ts:101",
-     "shown_as": "* INCOMING",
-     "standard_basis": "none found for the word. 141B A.3.1 defines the 'linking state' entered when an ALE call frame is received (PDF p.55), which is the nearest defined behaviour.",
-     "word": "Incoming"
-    },
-    {
-     "available": "yes (RADIO d, r).",
-     "core_source": "api.md 'scanner_status': view `hold` or `recording`; scanner.hold {window, left_s, record_channel?}. Ends by itself when left_s runs out (scanner_hold seconds, at most 900 in RADIO) or on scanner_release.",
-     "do": "Normally nothing: the hold ends by itself; the seconds left show when the pointer rests on the word (the reason text, radio-state.ts, 'left'). To end it now, open RADIO (Station setup, d) and press r (Release). Inference: calls on other channels are not heard while it lasts.",
-     "legend_at": "apps/gale-web/lang/en/new/radio.json:167",
-     "legend_now": "The scanner has stopped stepping through channels and is staying on one channel group on purpose, or recording one channel. It is listening, not transmitting. Normally nothing: the hold ends by itself; the seconds left show when the pointer rests on the word. To end it now, open RADIO (Station setup, d) and press r (Release).",
-     "means": "The scanner has stopped stepping through channels and is staying on one channel group on purpose, or recording one channel. It is listening, not transmitting.",
-     "not_determinable": "",
-     "set_at": "apps/gale-web/src/frame/radio-state.ts:109",
-     "shown_as": "* HOLD",
-     "standard_basis": "none found for 'Hold'. 141B A.3.1 says a scanning controller stops scanning only in the linking and linked states (PDF p.55); a hold set by the operator is not defined there.",
-     "word": "Hold"
-    },
-    {
-     "available": "yes.",
-     "core_source": "api.md 'scanner_status' view `scanning`/`wwv`, or health.scanner_log.state `running`, or health.engine.connected (scannerUp in radio-state.ts).",
-     "do": "Nothing. A call to this station changes the word to INCOMING.",
-     "legend_at": "apps/gale-web/lang/en/new/radio.json:177",
-     "legend_now": "The receiver is stepping through the channel plan and listening for calls. This is the normal working state. Nothing. A call to this station changes the word to INCOMING.",
-     "means": "The receiver is stepping through the channel plan and listening for calls. This is the normal working state.",
-     "not_determinable": "",
-     "set_at": "apps/gale-web/src/frame/radio-state.ts:111",
-     "shown_as": "* SCANNING",
-     "standard_basis": "MIL-STD-188-141B A.3.1, Available State: a controller programmed for multichannel scanning scans while in the available state (PDF p.55).",
-     "word": "Scanning"
-    },
-    {
-     "available": "yes, hardware action.",
-     "core_source": "health.radio.radio == 'no radio' with `why`, from radio.json (station_view.cpp, 'Radio (the launcher's radio.json)'); the image launcher image/mkosi.extra/opt/greybeard-ale/libexec/ale-scan-launch writes it when ale-scan finds no RSP2 or the SDRplay API is absent. A scanner seen up wins over it.",
-     "do": "Read the reason beside the word (the launcher adds '(plug in the RSP2)'). Check the receiver's USB lead and power. The launcher looks for the device every 5 s and tries again 30 s after the last try once it is there, so no restart is needed. If the reason does not change after the device is attached, tell the station technician.",
-     "legend_at": "apps/gale-web/lang/en/new/radio.json:175",
-     "legend_now": "The station program is running but no receiver is attached, so no call can be heard and nothing arrives by radio. Read the reason beside the word. Check the receiver's USB lead and power. The launcher looks for the device every 5 s and tries again 30 s after the last try once it is there, so no restart is needed. If the reason does not change after the device is attached, tell the station technician.",
-     "means": "The station program is running but no receiver is attached, so no call can be heard and nothing arrives by radio.",
-     "not_determinable": "Which launcher a dev box (Gangleri, Har) runs and whether it writes radio.json: not read; the image launcher's behaviour is cited from the repo. Whether COMPOSE refuses or queues a message with no radio: not read in this audit.",
-     "set_at": "apps/gale-web/src/frame/radio-state.ts:115",
-     "shown_as": "* NO RADIO",
-     "standard_basis": "none found.",
-     "word": "No radio"
-    },
-    {
-     "available": "yes.",
-     "core_source": "api.md 'A store that isn't there': every radio reply carries store {root, mounted, why?}; mounted false = the data drive is not mounted (noDataWhy in radio-state.ts).",
-     "do": "Keep working on messages. Report it to the station technician; do not restart the box to clear it. The NO DATA screen (click the red band) says why.",
-     "legend_at": "apps/gale-web/lang/en/new/radio.json:173",
-     "legend_now": "The station's data drive is not mounted, so what the radio screens show is not what the box has stored: the radio cannot record, decode or log to it. Messages are not on that drive and still work. Keep working on messages. Report it to the station technician; do not restart the box to clear it. The NO DATA screen (click the red band) says why.",
-     "means": "The station's data drive is not mounted, so what the radio screens show is not what the box has stored: the radio cannot record, decode or log to it (NoData.tsx). Messages are not on that drive and still work (NoData.tsx).",
-     "not_determinable": "",
-     "set_at": "apps/gale-web/src/frame/radio-state.ts:96",
-     "shown_as": "* NO DATA",
-     "standard_basis": "none found.",
-     "word": "No data"
-    },
-    {
-     "available": "no control for it on screen.",
-     "core_source": "Fallback in radioState(): the scanner is not seen up and no radio.json says 'no radio'; or the core serves no radio calls (an older core). The reason beside the word is the scanner's own state or error.",
-     "do": "Read the reason beside the word. If it says the scanner stopped or no scanner answers, ask the technician to start the scanner (this interface has no start control: NOT DETERMINABLE whether the box restarts it by itself; the image launcher's header says the unit restarts only when the launcher exits non-zero, ale-scan-launch 'Restarts:').",
-     "legend_at": "apps/gale-web/lang/en/new/radio.json:169",
-     "legend_now": "The station is not seen to be scanning, and the cause is neither a missing radio nor a missing drive. Read the reason beside the word. If it says the scanner stopped or no scanner answers, ask the technician to start the scanner (this interface has no start control).",
-     "means": "The station is not seen to be scanning, and the cause is neither a missing radio nor a missing drive. Inference: nothing is being decoded.",
-     "not_determinable": "",
-     "set_at": "apps/gale-web/src/frame/radio-state.ts:93",
-     "shown_as": "* IDLE",
-     "standard_basis": "none found. 141B 'Available State' (PDF p.55) is not idle: it is the state in which a controller scans.",
-     "word": "Idle"
-    }
-   ],
-   "strings": 3967
-  }
- },
  "core_fields": {
   "error": [
-   "apps/gale-web/src/confirm/controller.ts:1028",
+   "apps/gale-web/src/confirm/controller.ts:1027",
    "apps/gale-web/src/confirm/controller.ts:306",
    "apps/gale-web/src/confirm/controller.ts:643",
    "apps/gale-web/src/confirm/gate.ts:28",
@@ -1386,7 +35,7 @@
    "apps/gale-web/src/screens/radio/acts.ts:45",
    "apps/gale-web/src/screens/radio/audio.ts:58",
    "apps/gale-web/src/screens/radio/radios.ts:122",
-   "apps/gale-web/src/screens/resends/Resends.tsx:76",
+   "apps/gale-web/src/screens/resends/Resends.tsx:74",
    "apps/gale-web/src/screens/rxlog/rx.ts:151",
    "apps/gale-web/src/screens/settings/Book.tsx:312",
    "apps/gale-web/src/screens/settings/rows.ts:234",
@@ -1417,7 +66,7 @@
    "apps/gale-web/src/screens/radio/Health.tsx:61"
   ],
   "via coreText()": [
-   "apps/gale-web/src/confirm/controller.ts:1028",
+   "apps/gale-web/src/confirm/controller.ts:1027",
    "apps/gale-web/src/confirm/controller.ts:217",
    "apps/gale-web/src/confirm/controller.ts:306",
    "apps/gale-web/src/confirm/controller.ts:438",
@@ -1426,8 +75,7 @@
    "apps/gale-web/src/confirm/controller.ts:643",
    "apps/gale-web/src/confirm/controller.ts:793",
    "apps/gale-web/src/confirm/controller.ts:807",
-   "apps/gale-web/src/confirm/controller.ts:814",
-   "apps/gale-web/src/confirm/controller.ts:980",
+   "apps/gale-web/src/confirm/controller.ts:979",
    "apps/gale-web/src/screens/compose/reference.ts:43",
    "apps/gale-web/src/screens/compose/reference.ts:44",
    "apps/gale-web/src/screens/radio/trim.ts:24"
@@ -1446,8 +94,8 @@
    "apps/gale-web/src/screens/keys/Keys.tsx:175",
    "apps/gale-web/src/screens/keys/Keys.tsx:200",
    "apps/gale-web/src/screens/keys/acts.ts:49",
-   "apps/gale-web/src/screens/parity/Settings.tsx:105",
-   "apps/gale-web/src/screens/parity/Settings.tsx:123",
+   "apps/gale-web/src/screens/parity/Settings.tsx:101",
+   "apps/gale-web/src/screens/parity/Settings.tsx:119",
    "apps/gale-web/src/screens/radio/Calls.tsx:114",
    "apps/gale-web/src/screens/radio/Captures.tsx:253",
    "apps/gale-web/src/screens/radio/Health.tsx:137",
@@ -1459,8 +107,8 @@
    "apps/gale-web/src/screens/radio/Radio.tsx:220",
    "apps/gale-web/src/screens/radio/acts.ts:45",
    "apps/gale-web/src/screens/radio/audio.ts:58",
-   "apps/gale-web/src/screens/radio/common.ts:109",
-   "apps/gale-web/src/screens/radio/common.ts:127"
+   "apps/gale-web/src/screens/radio/common.ts:107",
+   "apps/gale-web/src/screens/radio/common.ts:125"
   ],
   "via pathless()": [
    "apps/gale-web/src/frame/radio-state.ts:159",
@@ -1499,26 +147,26 @@
    "apps/gale-web/src/screens/rxlog/rx.ts:313",
    "apps/gale-web/src/screens/settings/Book.tsx:119",
    "apps/gale-web/src/screens/settings/Book.tsx:312",
-   "apps/gale-web/src/screens/settings/acts.ts:305",
-   "apps/gale-web/src/screens/settings/acts.ts:335",
-   "apps/gale-web/src/screens/settings/acts.ts:369",
-   "apps/gale-web/src/screens/settings/acts.ts:522",
-   "apps/gale-web/src/screens/settings/acts.ts:58",
-   "apps/gale-web/src/screens/settings/acts.ts:61",
-   "apps/gale-web/src/screens/settings/acts.ts:68",
+   "apps/gale-web/src/screens/settings/acts.ts:304",
+   "apps/gale-web/src/screens/settings/acts.ts:334",
+   "apps/gale-web/src/screens/settings/acts.ts:368",
+   "apps/gale-web/src/screens/settings/acts.ts:521",
+   "apps/gale-web/src/screens/settings/acts.ts:57",
+   "apps/gale-web/src/screens/settings/acts.ts:60",
+   "apps/gale-web/src/screens/settings/acts.ts:67",
    "apps/gale-web/src/screens/settings/rows.ts:234",
    "apps/gale-web/src/screens/settings/rows.ts:75",
    "apps/gale-web/src/screens/settings/rows.ts:76"
   ],
   "warning": [
-   "apps/gale-web/src/screens/settings/acts.ts:58"
+   "apps/gale-web/src/screens/settings/acts.ts:57"
   ],
   "why": [
    "apps/gale-web/src/confirm/controller.ts:718",
    "apps/gale-web/src/core/steps.ts:289",
    "apps/gale-web/src/core/steps.ts:291",
    "apps/gale-web/src/core/steps.ts:292",
-   "apps/gale-web/src/frame/parts.tsx:355",
+   "apps/gale-web/src/frame/parts.tsx:344",
    "apps/gale-web/src/frame/radio-state.ts:159",
    "apps/gale-web/src/frame/radio-state.ts:84",
    "apps/gale-web/src/screens/Station.tsx:100",
@@ -1527,7 +175,7 @@
    "apps/gale-web/src/screens/keys/Keys.tsx:104",
    "apps/gale-web/src/screens/msg/direct.ts:166",
    "apps/gale-web/src/screens/parity/Details.tsx:62",
-   "apps/gale-web/src/screens/parity/Settings.tsx:105",
+   "apps/gale-web/src/screens/parity/Settings.tsx:101",
    "apps/gale-web/src/screens/radio/Health.tsx:137",
    "apps/gale-web/src/screens/radio/Health.tsx:49",
    "apps/gale-web/src/screens/radio/acts.ts:45",
@@ -1540,7 +188,7 @@
  "counts_by_surface": {
   "BANDS": {
    "internal": 1,
-   "operator": 6,
+   "operator": 16,
    "standard": 0
   },
   "BBS-GUARD": {
@@ -1550,13 +198,13 @@
   },
   "BBS-ROUTES": {
    "internal": 4,
-   "operator": 69,
+   "operator": 71,
    "standard": 16
   },
   "BBS-SETUP": {
-   "internal": 3,
-   "operator": 32,
-   "standard": 1
+   "internal": 5,
+   "operator": 35,
+   "standard": 0
   },
   "BOOK": {
    "internal": 4,
@@ -1570,7 +218,7 @@
   },
   "CAPTURES": {
    "internal": 4,
-   "operator": 45,
+   "operator": 46,
    "standard": 2
   },
   "CHANNELS": {
@@ -1584,9 +232,9 @@
    "standard": 0
   },
   "CONFIRM-PANEL": {
-   "internal": 62,
-   "operator": 90,
-   "standard": 4
+   "internal": 47,
+   "operator": 100,
+   "standard": 6
   },
   "CORE-TEXT": {
    "internal": 14,
@@ -1619,8 +267,8 @@
    "standard": 0
   },
   "FRAME": {
-   "internal": 6,
-   "operator": 82,
+   "internal": 3,
+   "operator": 85,
    "standard": 5
   },
   "HEALTH": {
@@ -1634,14 +282,14 @@
    "standard": 2
   },
   "HELP": {
-   "internal": 6,
-   "operator": 22,
-   "standard": 1
+   "internal": 2,
+   "operator": 24,
+   "standard": 3
   },
   "KEY-RAIL": {
-   "internal": 9,
-   "operator": 64,
-   "standard": 14
+   "internal": 8,
+   "operator": 66,
+   "standard": 15
   },
   "KEYS": {
    "internal": 1,
@@ -1650,7 +298,7 @@
   },
   "MAIN": {
    "internal": 2,
-   "operator": 35,
+   "operator": 33,
    "standard": 1
   },
   "MONTHLY": {
@@ -1665,7 +313,7 @@
   },
   "MSG-COMPOSE": {
    "internal": 3,
-   "operator": 93,
+   "operator": 95,
    "standard": 1
   },
   "MSG-INBOX": {
@@ -1674,9 +322,9 @@
    "standard": 2
   },
   "MSG-OUTBOX": {
-   "internal": 1,
+   "internal": 2,
    "operator": 16,
-   "standard": 7
+   "standard": 5
   },
   "MSG-PENDING": {
    "internal": 0,
@@ -1695,13 +343,13 @@
   },
   "MSG-VIEW": {
    "internal": 5,
-   "operator": 45,
-   "standard": 9
+   "operator": 40,
+   "standard": 7
   },
   "NET": {
    "internal": 2,
    "operator": 73,
-   "standard": 23
+   "standard": 22
   },
   "NO-DATA": {
    "internal": 1,
@@ -1719,24 +367,24 @@
    "standard": 14
   },
   "RX-LOG": {
-   "internal": 3,
-   "operator": 70,
+   "internal": 7,
+   "operator": 66,
    "standard": 1
   },
   "SCHEDULE": {
    "internal": 0,
-   "operator": 58,
+   "operator": 59,
    "standard": 13
   },
   "SETTINGS": {
    "internal": 18,
-   "operator": 105,
+   "operator": 104,
    "standard": 17
   },
   "SHARED": {
-   "internal": 95,
-   "operator": 781,
-   "standard": 65
+   "internal": 100,
+   "operator": 782,
+   "standard": 59
   },
   "STATION": {
    "internal": 4,
@@ -1744,8 +392,8 @@
    "standard": 0
   },
   "STATUS-STRIP": {
-   "internal": 25,
-   "operator": 27,
+   "internal": 17,
+   "operator": 33,
    "standard": 23
   },
   "STEPS": {
@@ -1759,8 +407,8 @@
    "standard": 1
   },
   "TRAINING": {
-   "internal": 4,
-   "operator": 32,
+   "internal": 5,
+   "operator": 31,
    "standard": 3
   },
   "TUNER": {
@@ -1770,7 +418,7 @@
   },
   "UNATTRIBUTED": {
    "internal": 0,
-   "operator": 7,
+   "operator": 10,
    "standard": 0
   },
   "first-run": {
@@ -1780,153 +428,140 @@
   },
   "guide": {
    "internal": 4,
-   "operator": 96,
+   "operator": 95,
    "standard": 0
   }
  },
  "internal_terms_ranked": [
   {
    "category": "core internal",
-   "hits": 180,
+   "hits": 163,
    "in_guide": 0,
-   "on_every_screen": 16,
-   "on_operate": 95,
+   "on_every_screen": 10,
+   "on_operate": 83,
    "proposal": "Say 'station program' (or 'the station') in Operate text; keep 'core' in Station setup and the guide.",
    "purpose": "The word for the station program that holds messages and talks to the radio; used so a fault can be told apart from the screen's own.",
    "rule": "core-word",
-   "score": 577,
+   "score": 482,
    "standard_basis": "none found",
-   "station_only": 69
+   "station_only": 70
   },
   {
    "category": "screen code",
-   "hits": 25,
+   "hits": 42,
    "in_guide": 0,
-   "on_every_screen": 15,
-   "on_operate": 9,
+   "on_every_screen": 16,
+   "on_operate": 20,
    "proposal": "Show the plain screen name in the title bar and keep the code second, as the rail already does ('Waiting to send (OUTBOX)').",
    "purpose": "The screen id carried from gale-term's screen spec; the guide and the key help refer to a screen by it.",
    "rule": "screen-code",
-   "score": 157,
-   "standard_basis": "none found",
-   "station_only": 1
-  },
-  {
-   "category": "process name",
-   "hits": 23,
-   "in_guide": 0,
-   "on_every_screen": 7,
-   "on_operate": 16,
-   "proposal": "Show the state in operator words (for example 'Keying: ready / not answering / busy') and keep the service name in the help line and the guide.",
-   "purpose": "Names the one service that keys the transmitter; its state decides whether anything can go on the air.",
-   "rule": "proc-gale-key",
-   "score": 120,
-   "standard_basis": "none found",
-   "station_only": 0
-  },
-  {
-   "category": "socket and log state",
-   "hits": 25,
-   "in_guide": 0,
-   "on_every_screen": 11,
-   "on_operate": 6,
-   "proposal": "Replace with one operator sentence per state (see the state-word definitions); keep the raw words on HEALTH.",
-   "purpose": "Says whether the scan program is running and answering; it separates 'nothing heard' from 'nothing listening'.",
-   "rule": "scanner-link",
-   "score": 120,
-   "standard_basis": "none found",
-   "station_only": 8
-  },
-  {
-   "category": "controller internal",
-   "hits": 35,
-   "in_guide": 0,
-   "on_every_screen": 3,
-   "on_operate": 18,
-   "proposal": "Say what the act does and that it needs y; keep 'grant' in the guide.",
-   "purpose": "gale-key's permission model: a protected act needs the operator's y, and the standing modes need a grant.",
-   "rule": "grant",
-   "score": 110,
-   "standard_basis": "none found",
-   "station_only": 14
-  },
-  {
-   "category": "controller internal",
-   "hits": 27,
-   "in_guide": 0,
-   "on_every_screen": 2,
-   "on_operate": 19,
-   "proposal": "Explain why the send is held and keep 'controller' on engineering screens.",
-   "purpose": "Names the program that controls the radio; it explains why a send is held.",
-   "rule": "controller",
-   "score": 98,
+   "score": 214,
    "standard_basis": "none found",
    "station_only": 6
   },
   {
-   "category": "core internal",
-   "hits": 27,
+   "category": "socket and log state",
+   "hits": 20,
    "in_guide": 0,
-   "on_every_screen": 1,
-   "on_operate": 18,
-   "proposal": "Say 'ready, waiting for your y' (what it is), keep 'written' in the outbox help.",
-   "purpose": "A burst the core has prepared and gale-key has not keyed yet; it is why 'waiting' counts two things.",
-   "rule": "written",
-   "score": 88,
+   "on_every_screen": 8,
+   "on_operate": 5,
+   "proposal": "Replace with one operator sentence per state (see the state-word definitions); keep the raw words on HEALTH.",
+   "purpose": "Says whether the scan program is running and answering; it separates 'nothing heard' from 'nothing listening'.",
+   "rule": "scanner-link",
+   "score": 91,
    "standard_basis": "none found",
-   "station_only": 8
+   "station_only": 7
   },
   {
    "category": "scanner internal",
-   "hits": 15,
+   "hits": 16,
    "in_guide": 0,
    "on_every_screen": 7,
-   "on_operate": 3,
+   "on_operate": 4,
    "proposal": "Leave on the strip only as one 'health' word that opens DETAILS; spell the counters out on DETAILS.",
    "purpose": "Scanner health counters shown on the status strip so a degrading front end is noticed.",
    "rule": "scanner-telemetry",
-   "score": 73,
+   "score": 77,
    "standard_basis": "none found",
    "station_only": 5
   },
   {
-   "category": "scanner internal",
-   "hits": 27,
-   "in_guide": 0,
-   "on_every_screen": 2,
-   "on_operate": 8,
-   "proposal": "Say 'channel group' with its channels named; keep window numbers on RADIO.",
-   "purpose": "The scanner's unit of dwell: the group of channels it holds on; the Hold state and the h key are in terms of it.",
-   "rule": "scan-window",
-   "score": 65,
-   "standard_basis": "none found",
-   "station_only": 17
-  },
-  {
-   "category": "API call or field name",
-   "hits": 29,
+   "category": "controller internal",
+   "hits": 21,
    "in_guide": 0,
    "on_every_screen": 1,
-   "on_operate": 9,
-   "proposal": "Never in Operate text; keep in the guide's technical lines.",
-   "purpose": "A core call or reply field named in text so a support person can match it to the API.",
-   "rule": "api-name",
-   "score": 63,
+   "on_operate": 14,
+   "proposal": "Explain why the send is held and keep 'controller' on engineering screens.",
+   "purpose": "Names the program that controls the radio; it explains why a send is held.",
+   "rule": "controller",
+   "score": 70,
    "standard_basis": "none found",
-   "station_only": 19
+   "station_only": 6
   },
   {
    "category": "controller internal",
    "hits": 16,
    "in_guide": 0,
-   "on_every_screen": 5,
-   "on_operate": 4,
+   "on_every_screen": 6,
+   "on_operate": 3,
    "proposal": "Keep on HEALTH; the title-bar state words already summarise it.",
    "purpose": "The decoder behind the scanner; its state tells whether heard calls are being decoded.",
    "rule": "engine",
-   "score": 63,
+   "score": 67,
    "standard_basis": "none found",
    "station_only": 7
+  },
+  {
+   "category": "controller internal",
+   "hits": 26,
+   "in_guide": 0,
+   "on_every_screen": 0,
+   "on_operate": 12,
+   "proposal": "Say what the act does and that it needs y; keep 'grant' in the guide.",
+   "purpose": "gale-key's permission model: a protected act needs the operator's y, and the standing modes need a grant.",
+   "rule": "grant",
+   "score": 62,
+   "standard_basis": "none found",
+   "station_only": 14
+  },
+  {
+   "category": "scanner internal",
+   "hits": 26,
+   "in_guide": 0,
+   "on_every_screen": 2,
+   "on_operate": 7,
+   "proposal": "Say 'channel group' with its channels named; keep window numbers on RADIO.",
+   "purpose": "The scanner's unit of dwell: the group of channels it holds on; the Hold state and the h key are in terms of it.",
+   "rule": "scan-window",
+   "score": 61,
+   "standard_basis": "none found",
+   "station_only": 17
+  },
+  {
+   "category": "core internal",
+   "hits": 20,
+   "in_guide": 0,
+   "on_every_screen": 0,
+   "on_operate": 12,
+   "proposal": "Say 'ready, waiting for your y' (what it is), keep 'written' in the outbox help.",
+   "purpose": "A burst the core has prepared and gale-key has not keyed yet; it is why 'waiting' counts two things.",
+   "rule": "written",
+   "score": 56,
+   "standard_basis": "none found",
+   "station_only": 8
+  },
+  {
+   "category": "API call or field name",
+   "hits": 27,
+   "in_guide": 0,
+   "on_every_screen": 1,
+   "on_operate": 7,
+   "proposal": "Never in Operate text; keep in the guide's technical lines.",
+   "purpose": "A core call or reply field named in text so a support person can match it to the API.",
+   "rule": "api-name",
+   "score": 55,
+   "standard_basis": "none found",
+   "station_only": 19
   },
   {
    "category": "core internal",
@@ -1956,29 +591,29 @@
   },
   {
    "category": "process name",
-   "hits": 12,
+   "hits": 7,
    "in_guide": 0,
-   "on_every_screen": 1,
+   "on_every_screen": 2,
+   "on_operate": 5,
+   "proposal": "Show the state in operator words (for example 'Keying: ready / not answering / busy') and keep the service name in the help line and the guide.",
+   "purpose": "Names the one service that keys the transmitter; its state decides whether anything can go on the air.",
+   "rule": "proc-gale-key",
+   "score": 36,
+   "standard_basis": "none found",
+   "station_only": 0
+  },
+  {
+   "category": "process name",
+   "hits": 11,
+   "in_guide": 0,
+   "on_every_screen": 0,
    "on_operate": 5,
    "proposal": "Keep on Station setup and HEALTH screens; drop from Operate text.",
    "purpose": "Names the program or host that did a thing; it is how a technician finds the log.",
    "rule": "proc-other",
-   "score": 34,
+   "score": 26,
    "standard_basis": "none found",
    "station_only": 6
-  },
-  {
-   "category": "core internal",
-   "hits": 3,
-   "in_guide": 0,
-   "on_every_screen": 1,
-   "on_operate": 2,
-   "proposal": "Show 'No frame ACK' (STANAG 5066 term) not 'unacked'.",
-   "purpose": "The core's state for sent traffic with no frame acknowledgement.",
-   "rule": "unacked",
-   "score": 16,
-   "standard_basis": "none found",
-   "station_only": 0
   },
   {
    "category": "screen code",
@@ -1990,6 +625,19 @@
    "purpose": "The three-to-five letter state codes of gale-term's message screens (gale-term-mm-bbs-screens.md: state NEW / READ / QSL / PROC / DISC / DELIV).",
    "rule": "screen-spec-code",
    "score": 8,
+   "standard_basis": "none found",
+   "station_only": 0
+  },
+  {
+   "category": "core internal",
+   "hits": 1,
+   "in_guide": 0,
+   "on_every_screen": 0,
+   "on_operate": 1,
+   "proposal": "Show 'No frame ACK' (STANAG 5066 term) not 'unacked'.",
+   "purpose": "The core's state for sent traffic with no frame acknowledgement.",
+   "rule": "unacked",
+   "score": 4,
    "standard_basis": "none found",
    "station_only": 0
   },
@@ -2008,7 +656,6 @@
   }
  ],
  "profiles": [
-  "classic",
   "new"
  ],
  "screens": {
@@ -2241,29 +888,29 @@
    "layer": "both"
   }
  },
- "source_digest": "97be94aa0f040d1b1bfe3c2ec0e00a9d8dd58c828939aab93a1ba2b470df42fc",
+ "source_digest": "d7a3d89fa86ce1069d73bd7f9c86ca48c7d34a5a359f3fe4ce453625d3c64fa7",
  "standard_terms": [
   {
    "first_uses": [
-    "apps/gale-web/src/confirm/controller.ts:977",
-    "apps/gale-web/src/screens/msg/Outbox.tsx:103",
-    "apps/gale-web/src/screens/msg/Outbox.tsx:104",
-    "apps/gale-web/src/screens/msg/View.tsx:374",
-    "apps/gale-web/src/screens/msg/View.tsx:382"
+    "apps/gale-web/src/confirm/controller.ts:976",
+    "apps/gale-web/src/screens/msg/Outbox.tsx:95",
+    "apps/gale-web/src/screens/msg/View.tsx:375",
+    "apps/gale-web/src/screens/msg/View.tsx:377",
+    "apps/gale-web/src/screens/msg/View.tsx:388"
    ],
    "id": "qsl",
    "note": "The receipt a station sends back. Defined as an operating signal; MARSCOMAP uses it as the name of the receipt.",
    "predecessor_context": "Message Machine Operator Instruction Manual (GRSS, 2020), predecessor context only: QSL response, PDF p.9",
    "standard_basis": "not found in AM 6 Annex I or the Net Plan; ACP 131(F) Operating Signals, operating signals table, PDF p.35: 'QSL: Can you acknowledge receipt? / I am acknowledging receipt'",
    "term": "QSL",
-   "uses": 33
+   "uses": 31
   },
   {
    "first_uses": [
     "apps/gale-web/src/screens.ts:58",
-    "apps/gale-web/src/screens/Compose.tsx:950",
+    "apps/gale-web/src/screens/Compose.tsx:937",
     "apps/gale-web/src/screens/msg/Inbox.tsx:28",
-    "apps/gale-web/src/screens/msg/Outbox.tsx:86",
+    "apps/gale-web/src/screens/msg/Outbox.tsx:85",
     "apps/gale-web/src/screens/msg/Pending.tsx:22"
    ],
    "id": "dtg",
@@ -2271,13 +918,13 @@
    "predecessor_context": "",
    "standard_basis": "ACP 127(G) Tape Relay Procedures, para 113, PDF p.14 ('six digits followed by a zone suffix and the month expressed by the first three letters'); ACP 127(G) Tape Relay Procedures, Annex B, format line 5 'Precedence; Date-Time Group'; ACP 167(I) Glossary of CE Terms, 'Date-time Group (DTG)', PDF p.89; FOUO, locator only: AM 6 Net Plan Annex J, Message Procedures (MAR2016), J.1.3 The ACP Schematic, PDF p.6",
    "term": "DTG",
-   "uses": 9
+   "uses": 8
   },
   {
    "first_uses": [
     "apps/gale-web/src/screens/msg/Inbox.tsx:29",
-    "apps/gale-web/src/screens/msg/Outbox.tsx:87",
-    "apps/gale-web/src/screens/msg/View.tsx:370",
+    "apps/gale-web/src/screens/msg/Outbox.tsx:86",
+    "apps/gale-web/src/screens/msg/View.tsx:369",
     "apps/gale-web/src/screens/compose/keys.ts:35"
    ],
    "id": "prec",
@@ -2304,18 +951,18 @@
   },
   {
    "first_uses": [
+    "apps/gale-web/src/confirm/gate.ts:55",
+    "apps/gale-web/src/confirm/gate.ts:67",
     "apps/gale-web/src/core/services.ts:279",
     "apps/gale-web/src/screens.ts:162",
-    "apps/gale-web/src/frame/guards.ts:52",
-    "apps/gale-web/src/screens/resends/Resends.tsx:37",
-    "apps/gale-web/src/screens/resends/Resends.tsx:37"
+    "apps/gale-web/src/frame/guards.ts:52"
    ],
    "id": "radio-silence",
    "note": "",
    "predecessor_context": "",
    "standard_basis": "ACP 167(I) Glossary of CE Terms, 'Radio Silence', PDF p.170; not found in the AM 6 documents listed under EMCON",
    "term": "radio silence",
-   "uses": 15
+   "uses": 19
   },
   {
    "first_uses": [
@@ -2367,7 +1014,7 @@
    "predecessor_context": "",
    "standard_basis": "MIL-STD-188-141B Appendix A, A.3.1 Terms (Available, Linking, Linked states; a scanning controller scans in the available state and stops when linking), PDF p.55",
    "term": "ALE and its states (available, linking, linked, scanning)",
-   "uses": 105
+   "uses": 102
   },
   {
    "first_uses": [
@@ -2400,7 +1047,7 @@
    "first_uses": [
     "apps/gale-web/src/screens/radio/Calls.tsx:106",
     "apps/gale-web/src/screens/radio/Calls.tsx:136",
-    "apps/gale-web/src/screens/Main.tsx:216"
+    "apps/gale-web/src/screens/Main.tsx:211"
    ],
    "id": "amd",
    "note": "",
@@ -2425,9 +1072,9 @@
   },
   {
    "first_uses": [
-    "apps/gale-web/src/screens/msg/Outbox.tsx:29",
-    "apps/gale-web/src/screens/msg/Outbox.tsx:101",
-    "apps/gale-web/src/screens/msg/View.tsx:397",
+    "apps/gale-web/src/screens/msg/Outbox.tsx:28",
+    "apps/gale-web/src/screens/msg/Outbox.tsx:93",
+    "apps/gale-web/src/screens/msg/View.tsx:388",
     "apps/gale-web/src/screens/msg/acts.ts:239",
     "apps/gale-web/src/screens/msg/keys.ts:53"
    ],
@@ -2466,7 +1113,7 @@
    "predecessor_context": "",
    "standard_basis": "AM 6 Net Plan (final, 4 Jan 2021), access control section, PDF p.5 (Free Net, Net Control Station, Directed Net, listen-before-transmit); ACP 131(F) Operating Signals, contents 'Circuit discipline and net control', PDF p.5",
    "term": "net / net control (NCS, Directed Net, Free Net)",
-   "uses": 64
+   "uses": 63
   },
   {
    "first_uses": [
@@ -2494,7 +1141,7 @@
   },
   {
    "first_uses": [
-    "apps/gale-web/src/screens/settings/acts.ts:132"
+    "apps/gale-web/src/screens/settings/acts.ts:131"
    ],
    "id": "exercise",
    "note": "The interface says TRAINING and 'practice'; the standards say exercise.",
@@ -2519,18 +1166,18 @@
   },
   {
    "first_uses": [
-    "apps/gale-web/src/screens/bbs/BbsSetup.tsx:42",
     "apps/gale-web/src/core/services.ts:191",
     "apps/gale-web/src/screens.ts:159",
     "apps/gale-web/src/frame/guards.ts:52",
-    "apps/gale-web/src/screens.ts:61"
+    "apps/gale-web/src/screens.ts:61",
+    "apps/gale-web/src/screens/settings/acts.ts:533"
    ],
    "id": "machine-mode",
    "note": "",
    "predecessor_context": "Message Machine Operator Instruction Manual (GRSS, 2020), predecessor context only: Machine Mode, contents PDF p.4",
    "standard_basis": "none found",
    "term": "machine mode (BBS)",
-   "uses": 12
+   "uses": 8
   },
   {
    "first_uses": [
@@ -2549,8 +1196,8 @@
   },
   {
    "first_uses": [
-    "apps/gale-web/lang/en/classic/frame.json:220",
-    "apps/gale-web/sheets/classic/frame.json:26",
+    "apps/gale-web/lang/en/new/frame.json:219",
+    "apps/gale-web/sheets/new/frame.json:26",
     "apps/gale-web/src/screens/msg/Reports.tsx:26",
     "apps/gale-web/src/screens/msg/Reports.tsx:27",
     "apps/gale-web/src/screens/msg/Reports.tsx:28"
@@ -2626,8 +1273,8 @@
    "available": "Answer / Decline: not available (no core command); Call: BOOK l",
    "core_source": "phoenix_nest_mars appliance-core docs/api.md, 'scanner_status': view `incoming` = a call to our own address in its service heard in the last 60 s, with incoming {caller, channel, service, end}.",
    "do": "Nothing is needed to keep the station running. To see who called and on which channel, open CALLS (Station setup, k): the call is at the top as INCOMING. Answer and Decline are not available: the station answers by itself while ALE answers is on (SETTINGS, a). An ALE call is placed and ended in the Station book (l, r).",
-   "legend_at": "apps/gale-web/lang/en/classic/radio.json:171",
-   "legend_now": "a call to one of our own addresses heard in the last 60 s (the core's scanner_status view)",
+   "legend_at": "apps/gale-web/lang/en/new/radio.json:170",
+   "legend_now": "Another station has just called this station's address on the air. Nothing is needed to keep the station running. To see who called and on which channel, open CALLS (Station setup, k): the call is at the top as INCOMING. Answer and Decline are not available: the station answers by itself while ALE answers is on (SETTINGS, a). An ALE call is placed and ended in the Station book (l, r).",
    "means": "Another station has just called this station's address on the air.",
    "not_determinable": "",
    "set_at": "apps/gale-web/src/frame/radio-state.ts:101",
@@ -2639,8 +1286,8 @@
    "available": "yes (RADIO d, r).",
    "core_source": "api.md 'scanner_status': view `hold` or `recording`; scanner.hold {window, left_s, record_channel?}. Ends by itself when left_s runs out (scanner_hold seconds, at most 900 in RADIO) or on scanner_release.",
    "do": "Normally nothing: the hold ends by itself; the seconds left show when the pointer rests on the word (the reason text, radio-state.ts, 'left'). To end it now, open RADIO (Station setup, d) and press r (Release). Inference: calls on other channels are not heard while it lasts.",
-   "legend_at": "apps/gale-web/lang/en/classic/radio.json:167",
-   "legend_now": "the scanner holds one window, or records one channel, until the hold ends or r (RADIO) releases it",
+   "legend_at": "apps/gale-web/lang/en/new/radio.json:166",
+   "legend_now": "The scanner has stopped stepping through channels and is staying on one channel group on purpose, or recording one channel. It is listening, not transmitting. Normally nothing: the hold ends by itself; the seconds left show when the pointer rests on the word. To end it now, open RADIO (Station setup, d) and press r (Release).",
    "means": "The scanner has stopped stepping through channels and is staying on one channel group on purpose, or recording one channel. It is listening, not transmitting.",
    "not_determinable": "",
    "set_at": "apps/gale-web/src/frame/radio-state.ts:109",
@@ -2652,8 +1299,8 @@
    "available": "yes.",
    "core_source": "api.md 'scanner_status' view `scanning`/`wwv`, or health.scanner_log.state `running`, or health.engine.connected (scannerUp in radio-state.ts).",
    "do": "Nothing. A call to this station changes the word to INCOMING.",
-   "legend_at": "apps/gale-web/lang/en/classic/radio.json:177",
-   "legend_now": "the scanner is up: its socket answers, its log says running, or the decoder has the radio",
+   "legend_at": "apps/gale-web/lang/en/new/radio.json:176",
+   "legend_now": "The receiver is stepping through the channel plan and listening for calls. This is the normal working state. Nothing. A call to this station changes the word to INCOMING.",
    "means": "The receiver is stepping through the channel plan and listening for calls. This is the normal working state.",
    "not_determinable": "",
    "set_at": "apps/gale-web/src/frame/radio-state.ts:111",
@@ -2665,8 +1312,8 @@
    "available": "yes, hardware action.",
    "core_source": "health.radio.radio == 'no radio' with `why`, from radio.json (station_view.cpp, 'Radio (the launcher's radio.json)'); the image launcher image/mkosi.extra/opt/greybeard-ale/libexec/ale-scan-launch writes it when ale-scan finds no RSP2 or the SDRplay API is absent. A scanner seen up wins over it.",
    "do": "Read the reason beside the word (the launcher adds '(plug in the RSP2)'). Check the receiver's USB lead and power. The launcher looks for the device every 5 s and tries again 30 s after the last try once it is there, so no restart is needed. If the reason does not change after the device is attached, tell the station technician.",
-   "legend_at": "apps/gale-web/lang/en/classic/radio.json:175",
-   "legend_now": "the scanner waits for a radio, and says why (station_health radio)",
+   "legend_at": "apps/gale-web/lang/en/new/radio.json:174",
+   "legend_now": "The station program is running but no receiver is attached, so no call can be heard and nothing arrives by radio. Read the reason beside the word. Check the receiver's USB lead and power. The launcher looks for the device every 5 s and tries again 30 s after the last try once it is there, so no restart is needed. If the reason does not change after the device is attached, tell the station technician.",
    "means": "The station program is running but no receiver is attached, so no call can be heard and nothing arrives by radio.",
    "not_determinable": "Which launcher a dev box (Gangleri, Har) runs and whether it writes radio.json: not read; the image launcher's behaviour is cited from the repo. Whether COMPOSE refuses or queues a message with no radio: not read in this audit.",
    "set_at": "apps/gale-web/src/frame/radio-state.ts:115",
@@ -2678,8 +1325,8 @@
    "available": "yes.",
    "core_source": "api.md 'A store that isn't there': every radio reply carries store {root, mounted, why?}; mounted false = the data drive is not mounted (noDataWhy in radio-state.ts).",
    "do": "Keep working on messages. Report it to the station technician; do not restart the box to clear it. The NO DATA screen (click the red band) says why.",
-   "legend_at": "apps/gale-web/lang/en/classic/radio.json:173",
-   "legend_now": "the store drive is not mounted: what the radio screens show is not the store",
+   "legend_at": "apps/gale-web/lang/en/new/radio.json:172",
+   "legend_now": "The station's data drive is not mounted, so what the radio screens show is not what the box has stored: the radio cannot record, decode or log to it. Messages are not on that drive and still work. Keep working on messages. Report it to the station technician; do not restart the box to clear it. The NO DATA screen (click the red band) says why.",
    "means": "The station's data drive is not mounted, so what the radio screens show is not what the box has stored: the radio cannot record, decode or log to it (NoData.tsx). Messages are not on that drive and still work (NoData.tsx).",
    "not_determinable": "",
    "set_at": "apps/gale-web/src/frame/radio-state.ts:96",
@@ -2691,8 +1338,8 @@
    "available": "no control for it on screen.",
    "core_source": "Fallback in radioState(): the scanner is not seen up and no radio.json says 'no radio'; or the core serves no radio calls (an older core). The reason beside the word is the scanner's own state or error.",
    "do": "Read the reason beside the word. If it says the scanner stopped or no scanner answers, ask the technician to start the scanner (this interface has no start control: NOT DETERMINABLE whether the box restarts it by itself; the image launcher's header says the unit restarts only when the launcher exits non-zero, ale-scan-launch 'Restarts:').",
-   "legend_at": "apps/gale-web/lang/en/classic/radio.json:169",
-   "legend_now": "the scanner is not running, or this core serves no radio side; the reason is beside it",
+   "legend_at": "apps/gale-web/lang/en/new/radio.json:168",
+   "legend_now": "The station is not seen to be scanning, and the cause is neither a missing radio nor a missing drive. Read the reason beside the word. If it says the scanner stopped or no scanner answers, ask the technician to start the scanner (this interface has no start control).",
    "means": "The station is not seen to be scanning, and the cause is neither a missing radio nor a missing drive. Inference: nothing is being decoded.",
    "not_determinable": "",
    "set_at": "apps/gale-web/src/frame/radio-state.ts:93",
@@ -2701,5 +1348,5 @@
    "word": "Idle"
   }
  ],
- "strings": 3927
+ "strings": 3934
 }

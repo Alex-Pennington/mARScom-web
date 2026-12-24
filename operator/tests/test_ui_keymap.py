@@ -37,7 +37,7 @@ class KeymapTest(unittest.TestCase):
         self.assertEqual(d["warnings"], [])
         keys = {(s, b["key"]) for s, bl in d["screens"].items() for b in bl}
         for want in [("MSG-INBOX", "k"), ("MSG-INBOX", "Enter"), ("MSG-OUTBOX", "x"), ("MSG-COMPOSE", "Ctrl+Enter"),
-                     ("MAIN", "m"), ("MAIN", "T"), ("MAIN", "t"), ("MSG-VIEW", "T"), ("MSG-VIEW", "t")]:
+                     ("MAIN", "m"), ("MAIN", "Alt+t"), ("MAIN", "t"), ("MSG-VIEW", "a"), ("MSG-VIEW", "t")]:
             self.assertIn(want, keys)
         self.assertEqual([f["fkey"] for f in d["fkey_bar"]["operate"]], ["F1", "F2", "F3", "F5", "F8", "F10", "F11", "F12"])
         self.assertTrue(d["findings"] and d["findings"][0]["id"] == "K1")
@@ -78,7 +78,7 @@ class KeymapCoreRef(unittest.TestCase):
             run(a)
             with open(os.path.join(a, "keymap.json"), encoding="utf-8") as f:
                 d = json.load(f)
-            self.assertEqual(d["profiles"], ["classic", "new"])
+            self.assertEqual(d["profiles"], ["new"])
             # the F-key bar and the rail come from the sheet's key tables and layout
             self.assertIn({"fkey": "F5", "label": "Waiting to send"}, [{k: x[k] for k in ("fkey", "label")} for x in d["fkey_bar"]["operate"]])
             self.assertEqual(d["rail"]["operate"][0]["screen"], "MAIN")

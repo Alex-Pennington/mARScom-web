@@ -15,7 +15,7 @@ import { doExport, doHold } from './direct';
 import { moveActions, refreshKey, selectionGone } from './common';
 import { MsgList, useRemembered, type Column } from './MsgList';
 import { dash, errText, unknown } from './text';
-import { ackMark, arrivedOn, deliveryMark, deliveryStateText, dtgText, filterRows, LIST_LIMIT, outStateHelp, outStateText, pageLimit, precText, receiptMark, receiptText, rowsOf, type MsgRow } from './rows';
+import { ackMark, deliveryMark, dtgText, filterRows, LIST_LIMIT, outStateHelp, outStateText, pageLimit, precText, receiptMark, rowsOf, type MsgRow } from './rows';
 
 /**
  * The header's counts. Waiting counts what the status strip's "waiting" counts: queued, and
@@ -88,20 +88,12 @@ export function Outbox() {
     { head: t('msg-col-to'), cell: (m) => m.to ?? unknown() },
     { head: t('msg-col-id'), cell: (m) => m.id },
     { head: t('msg-col-next'), cell: (m) => (place[m.id] ? t('outbox-next', { n: place[m.id] }) : dash()), right: true },
-    { head: t('msg-col-state'), cell: (m) => {
-      const label = outStateText(m);
-      // The new profile's Delivery mark says it: State is the link's state alone.
-      if (arrivedOn()) return label;
-      const delivery = deliveryStateText(m);
-      return delivery && (String(m.core_state ?? m.state).toLowerCase() !== 'delivered' || delivery !== t('delivery-unconfirmed'))
-        ? t('in-state.delivery', { workflow: label, delivery }) : label;
-    } },
-    // classic: one Station receipt column. The new profile: Arrived?, the three facts kept apart (E4).
-    ...(arrivedOn() ? [
-      { head: t('arrived-ack'), group: t('arrived-col'), mark: 'ack', cell: (m: MsgRow) => ackMark(m) },
-      { head: t('arrived-delivery'), group: t('arrived-col'), mark: 'delivery', cell: (m: MsgRow) => deliveryMark(m) },
-      { head: t('arrived-receipt'), group: t('arrived-col'), mark: 'receipt', cell: (m: MsgRow) => receiptMark(m) },
-    ] : [{ head: t('msg-col-receipt'), cell: (m: MsgRow) => receiptText(m) }]),
+    // State is the link's state alone: the Delivery mark says delivery.
+    { head: t('msg-col-state'), cell: (m) => outStateText(m) },
+    // Arrived?, the three facts kept apart (E4).
+    { head: t('arrived-ack'), group: t('arrived-col'), mark: 'ack', cell: (m: MsgRow) => ackMark(m) },
+    { head: t('arrived-delivery'), group: t('arrived-col'), mark: 'delivery', cell: (m: MsgRow) => deliveryMark(m) },
+    { head: t('arrived-receipt'), group: t('arrived-col'), mark: 'receipt', cell: (m: MsgRow) => receiptMark(m) },
   ];
 
   const shown = filterRows(rows ?? [], filter);

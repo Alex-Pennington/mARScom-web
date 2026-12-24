@@ -10,44 +10,7 @@ const LANG_DIR = join(__dirname, '..', 'lang');
 const TEST_DIR = join(__dirname, '..', 'tests', 'test-lang');
 afterEach(() => { setProfile(null); setLang(null); clearFallback(); });
 
-/**
- * What the new profile's sheets hold that classic's do not: a screen built in a chosen alternative (Phase 7) adds its keys
- * and layout lists here, and the code reads them only where its layout names the part that uses them. Classic is pinned to
- * its snapshot (below), so it never gains one. Words are no part of this list: both profiles word every entry.
- */
-const NEW_ONLY: readonly string[] = [
-  // GUIDE references field and numbered keys without adding actions to the bar.
-  ...['guide/related', 'guide/ask-send', 'guide/ask-leave', 'guide/ask-choice', 'guide/step', 'guide/training',
-    'compose/next-field', 'msg-monthly/read-field'].flatMap((path) =>
-    ['bar', 'help', 'key', 'label'].map((field) => `/keys/${path}/${field}`)),
-  '/keys/guide/ask-leave/show',
-  // MSG-COMPOSE (E15): the rows the standards do not set fold under one line, opened by one key.
-  '/keys/compose/more/help', '/keys/compose/more/key', '/keys/compose/more/label', '/keys/compose/more/show', '/layout/compose-standard',
-];
-
-/**
- * Words only the new profile has: what radio silence in Practice traffic is (screens/settings/practice.ts). The
- * code reads them only in the new profile. Classic is being removed and gains none.
- */
-const NEW_ONLY_TEXT: readonly string[] = [
-  'band.training-silent', 'strip.emcon-on-practice', 'strip.emcon.help-practice', 'outbox-emcon-practice',
-  'resends-emcon-practice', 'resends-acts.emcon-now-practice', 'resends.state.HELD-EMCON-practice',
-  ...['done-off', 'done-unknown', 'done-silent', 'off-done', 'off-done-silent', 'ask-on', 'ask-off', 'question-on',
-    'question-off', 'settings-after', 'settings-real'].map((x) => `practice-emcon.${x}`),
-].map((id) => `/text/${id}`);
-
 describe('the sheets', () => {
-  it.each([['sheets', DIR], ['lang/en', join(LANG_DIR, 'en')]])('each profile has the same group files in %s, with the same key paths (the words may differ)', (_n, DIR) => {
-    const files = (p: string) => readdirSync(join(DIR, p)).sort();
-    const paths = (v: unknown, at = ''): string[] => (v && typeof v === 'object' && !Array.isArray(v)
-      ? Object.entries(v as Record<string, unknown>).flatMap(([k, x]) => paths(x, `${at}/${k}`)) : [at]);
-    expect(files('new')).toEqual(files('classic'));
-    for (const f of files('classic')) {
-      const read = (p: string) => paths(JSON.parse(readFileSync(join(DIR, p, f), 'utf8'))).sort();
-      const extra = (DIR === join(LANG_DIR, 'en') ? NEW_ONLY_TEXT : NEW_ONLY).filter((x) => read('new').includes(x));
-      expect(`${f}\n${read('new').join('\n')}`).toBe(`${f}\n${[...read('classic'), ...extra].sort().join('\n')}`);
-    }
-  });
   it('every file is canonical JSON: sorted keys, two-space indent, one trailing newline', () => {
     const sorted = (v: unknown): unknown => (Array.isArray(v) ? v.map(sorted)
       : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sorted((v as Record<string, unknown>)[k])])) : v);
@@ -85,18 +48,16 @@ describe('the sheets', () => {
     }
   });
   it('the screens read their label, help, keys and rail from the sheet', () => {
-    expect(screenDef('MSG-INBOX').label).toBe(SHEETS.classic.text['screen-MSG-INBOX']);
+    expect(screenDef('MSG-INBOX').label).toBe(SHEETS.new.text['screen-MSG-INBOX']);
     expect(SCREENS.filter((s) => s.rail).map((s) => s.id)).toEqual(layoutOf('rail'));
     expect(fkeyBar('operate').map((f) => f.fkey)).toEqual(['F1', 'F2', 'F3', 'F5', 'F8', 'F10', 'F11', 'F12']);
     expect(fkeyBar('station').find((f) => f.fkey === 'F8')?.label).toBe('Back to operate');
   });
   it("the stub's ?profile= and ?lang= name the stub core's screen-profile row, beside the stub's own head", () => {
-    expect(stubScreenRow('?stub=1&profile=classic')).toBe('classic:en');
     expect(stubScreenRow('?stub=1&profile=head,new')).toBe('new:en');
     expect(stubScreenRow('?stub=1&profile=head')).toBeNull();
     expect(stubScreenRow('?stub=1&lang=zz')).toBe('new:zz');
-    expect(stubScreenRow('?stub=1&profile=classic&lang=zz')).toBe('classic:zz');
-    expect(stubScreenRow('?profile=classic')).toBeNull(); // outside the stub it does nothing
+    expect(stubScreenRow('?profile=new')).toBeNull(); // outside the stub it does nothing
   });
 });
 
@@ -128,7 +89,6 @@ describe('the text id (PLAN.md design point 4)', () => {
 
 describe('the screen-profile row selects the profile and the language (#166)', () => {
   it('names both: <profile>:<lang>', () => {
-    expect(screenRow('classic:en')).toEqual({ profile: 'classic', lang: 'en', unknown: false });
     expect(screenRow('new:zz')).toEqual({ profile: 'new', lang: 'zz', unknown: false });
     expect(screenRow('New:EN')).toEqual({ profile: 'new', lang: 'en', unknown: false });
     expect(DEFAULT_PROFILE).toBe('new');
@@ -136,14 +96,13 @@ describe('the screen-profile row selects the profile and the language (#166)', (
   });
   it('shows the default for a row that is not there or names nothing', () => {
     for (const v of [undefined, null, '']) expect(screenRow(v)).toEqual({ profile: 'new', lang: 'en', unknown: false });
-    expect(screenRow('classic')).toEqual({ profile: 'classic', lang: 'en', unknown: false });
+    expect(screenRow('new')).toEqual({ profile: 'new', lang: 'en', unknown: false });
   });
-  it('shows the default language for a language the bundle does not have, and the profile it names', () => {
+  it('shows the default language for a language the bundle does not have', () => {
     expect(languages()).toContain('zz');
-    expect(screenRow('classic:xx')).toEqual({ profile: 'classic', lang: 'en', unknown: true });
-    expect(screenRow('classic:xx:yy')).toEqual({ profile: 'classic', lang: 'en', unknown: true });
-    applyScreenRow('classic:xx');
-    expect(profile()).toBe('classic');
+    expect(screenRow('new:xx')).toEqual({ profile: 'new', lang: 'en', unknown: true });
+    expect(screenRow('new:xx:yy')).toEqual({ profile: 'new', lang: 'en', unknown: true });
+    applyScreenRow('new:xx');
     expect(lang()).toBe('en');
     expect(t('state-word', { word: 'IDLE' })).toBe('* IDLE');
   });
@@ -155,19 +114,17 @@ describe('the screen-profile row selects the profile and the language (#166)', (
     expect(applyScreenRow('new:zz')).toBe(true);
     expect([profile(), lang()]).toEqual(['new', 'zz']);
     expect(applyScreenRow('new:zz')).toBe(false);
-    expect(applyScreenRow('classic:en')).toBe(true);
-    expect([profile(), lang()]).toEqual(['classic', 'en']);
     expect(applyScreenRow(undefined)).toBe(true);
     expect([profile(), lang()]).toEqual(['new', 'en']);
   });
-  it('the test language is not an operator choice: the stub row offers new:en, classic:en and new:ste only', async () => {
+  it('the test language is not an operator choice: the stub row offers new:en and new:ste only', async () => {
     const { opTable } = await import('./core/stub-optable');
-    expect(opTable().find((r) => r.key === 'screen-profile')).toMatchObject({ group: 'Display', class: 'operator', type: 'choice', choices: ['new:en', 'classic:en', 'new:ste'], def: 'new:en' });
+    expect(opTable().find((r) => r.key === 'screen-profile')).toMatchObject({ group: 'Display', class: 'operator', type: 'choice', choices: ['new:en', 'new:ste'], def: 'new:en' });
   });
 });
 
 describe('a language words the sheet its own way (#166)', () => {
-  const words = (p: 'new' | 'classic', l: string) => { setProfile(p); setLang(l); return t('state-word', { word: 'IDLE' }); };
+  const words = (p: 'new', l: string) => { setProfile(p); setLang(l); return t('state-word', { word: 'IDLE' }); };
   it('draws an entry with its slots in the order the language gives them', () => {
     const tag = 'bbs-acts.lost';
     const slots = { what: 'AAA', why: 'BBB' };
@@ -205,13 +162,6 @@ describe('a language words the sheet its own way (#166)', () => {
     const has = Object.keys(zzText.text)[0];
     expect(tt(has)).toEqual({ 'data-text-id': has, children: zzText.text[has] });
     expect(fallbackDrawn()).toEqual([tag]);
-  });
-  it('shows English throughout for a profile the language does not word', () => {
-    setProfile('classic');
-    setLang('zz');
-    clearFallback();
-    expect(t('state-word', { word: 'IDLE' })).toBe('* IDLE');
-    expect(fallbackDrawn()).toEqual(['state-word']);
   });
   it('English never marks a fallback', () => {
     for (const p of PROFILES) {
@@ -287,60 +237,7 @@ describe('STE, the first shipped second language (#165)', () => {
     expect(w.help).not.toBe(en.help);
     expect(fallbackDrawn()).toEqual([]);
   });
-  it('classic has no STE words: the row classic:ste draws classic in English and marks every entry', () => {
-    expect(applyScreenRow('classic:ste')).toBe(true);
-    clearFallback();
-    expect(t('state-word', { word: 'IDLE' })).toBe('* IDLE');
-    expect(fallbackDrawn()).toEqual(['state-word']);
-  });
-});
 
-describe('classic is today (Task 4.2)', () => {
-  it("classic's key tables and layout equal those of main before the language split and the new profile's key fixes", () => {
-    const want = JSON.parse(readFileSync(join(__dirname, 'classic-keys.snapshot.json'), 'utf8')) as { keys: unknown; layout: unknown };
-    // The entries Phase 7 added to every profile (the profiles hold the same keys), and what classic holds in them:
-    // the values that reproduce today's behaviour, so the rest of the snapshot is compared as it was.
-    const ADDED = {
-      keys: { 'bar-end': { main: { help: 'The start screen (MAIN).', key: 'q', label: 'Start' } } },
-      layout: { 'rail-screens': ['*'], 'bar-end': [], 'strip-link-source': ['status.link'], 'main-call': ['route', 'link'] },
-    };
-    // And the actions the follow-on channel (#154) added to the Radio settings screen, which classic holds in the new
-    // profile's words (the profiles hold the same key paths).
-    const ADDED_ACTIONS = {
-      'follow-on-off': { help: 'Revoke automatic replies to AQC follow-on channel proposals.', key: 'f', label: 'ALE follow-on replies OFF' },
-      'follow-on-on': { help: 'Grant automatic replies to AQC follow-on channel proposals, after confirmation.', key: 'f', label: 'ALE follow-on replies ON' },
-    };
-    // And the sound-card level keys (#122, #123) on RADIO.
-    const ADDED_AUDIO = {
-      'audio-next': { help: "Pick the next sound-card level: a radio's receive level or transmit drive.", key: 'a', label: 'Pick a level' },
-      'audio-up': { help: 'Raise the picked sound-card level by {n}. Nothing transmits; the station keeps it across a restart.', key: ']', label: 'Level up' },
-      'audio-down': { help: 'Lower the picked sound-card level by {n}. Nothing transmits; the station keeps it across a restart.', key: '[', label: 'Level down' },
-    };
-    // And GUIDE's Ask keys (#167): Enter back to the box, N a new conversation (the profiles hold the same key paths).
-    const ADDED_GUIDE = {
-      auxfog: { help: 'Read AUXFOG 1.1 on this station.', key: 'a', label: 'AUXFOG 1.1' },
-      nifog: { help: 'Read NIFOG 2.02 on this station.', key: 'f', label: 'NIFOG 2.02' },
-      'ask-next': { help: 'Go to the box to ask the next question.', key: 'Enter', label: 'Ask more' },
-      'new-conversation': { help: 'Start a new conversation: forget the answers so far and ask a fresh question.', key: 'N', label: 'New conversation' },
-    };
-    // And STEPS' clear of the dummy-load confirmation (#7).
-    const ADDED_STEPS = {
-      clear: { help: 'Clear the dummy-load confirmation: its question, CLEAR typed, then y. On the 857Draws unit this closes its transmit gate; on other stations it stops the bench key, not on-air keying.', key: 'c', label: 'Clear dummy load' },
-    };
-    const without = (o: object, added: object) => Object.fromEntries(Object.entries(o).filter(([k]) => !(k in added)));
-    for (const sect of ['keys', 'layout'] as const) {
-      const got = SHEETS.classic[sect] as Record<string, unknown>;
-      const rest = sect === 'keys'
-        ? { ...got, 'radio-SETTINGS': without(got['radio-SETTINGS'] as object, ADDED_ACTIONS), 'radio-RADIO': without(got['radio-RADIO'] as object, ADDED_AUDIO), guide: without(got.guide as object, ADDED_GUIDE), steps: without(got.steps as object, ADDED_STEPS) }
-        : got;
-      expect(without(rest, ADDED[sect])).toEqual(want[sect]);
-      for (const [k, v] of Object.entries(ADDED[sect])) expect(got[k], `${sect}.${k}`).toEqual(v);
-    }
-    expect((SHEETS.classic.keys as Record<string, unknown>)['radio-SETTINGS']).toMatchObject(ADDED_ACTIONS);
-    expect((SHEETS.classic.keys as Record<string, unknown>)['radio-RADIO']).toMatchObject(ADDED_AUDIO);
-    expect((SHEETS.classic.keys as Record<string, unknown>).guide).toMatchObject(ADDED_GUIDE);
-    expect((SHEETS.classic.keys as Record<string, unknown>).steps).toMatchObject(ADDED_STEPS);
-  });
 });
 
 /** A key typed by hand next to what it does (release, stop, send again, requeue, turn on or off). */

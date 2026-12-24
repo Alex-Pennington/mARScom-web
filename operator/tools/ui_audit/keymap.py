@@ -424,11 +424,6 @@ def parse_index(files):
     return screen_file
 
 
-# Key table entries the new profile's sheet holds and classic's does not (src/sheet.test.ts NEW_ONLY): a screen reads
-# one only where its layout names the part that uses it, so a profile without the entry never spreads it.
-NEW_ONLY_KEYS = {("COMPOSE_KEYS", "more")}
-
-
 def parse_key_tables(files):
     """NAME_KEYS tables: {table: {entry: def}} from every file under screens/ that exports one (the sheet's
     key words, as sheet.py puts them back), and SCREEN_KEYS {screen: table} from screens/msg/keys.ts."""
@@ -599,8 +594,6 @@ def scan_actions(files, screen_file, tables, screen_table, warn, sheet=None):
                 if not m or m.group(1) not in tables:
                     continue
                 d = tables[m.group(1)].get(m.group(2))
-                if d is None and (m.group(1), m.group(2)) in NEW_ONLY_KEYS:
-                    continue   # the new profile's sheet only (a screen built in a chosen alternative); this profile's sheet has none
                 if d is None:
                     warn.append("%s spreads %s.%s: not in the table" % (s.loc(off), m.group(1), m.group(2)))
                     continue

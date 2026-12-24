@@ -40,12 +40,12 @@ import { newestOfSlot, noDecoder, stripSlots, useReceiverStrip } from './main/st
 import { toneClass } from './rxlog/RxLog';
 import { CallPrompt } from './settings/Identity';
 import { serviceName, worked } from '../core/services';
-import { heardSlots, namesDecode, popupLines } from './decode';
+import { heardSlots, popupLines } from './decode';
 import { whenText } from './msg/rows';
 import { askTrim, trimLine } from './radio/trim';
 import { useBackoffPolled } from './rxlog/poll';
 import { aleView } from '../core/ale';
-import { callRows, lastCallLayout, linkRows, type LinkRow, type LinkTone } from './main/link';
+import { callRows, type LinkRow, type LinkTone } from './main/link';
 import { sheetKey, maybe } from './compose/keys';
 import { layoutOf, t, textIdOf, tt } from '../sheet';
 
@@ -101,25 +101,20 @@ function useNewestLog(read: (after: number) => Promise<{ ok: boolean; events?: u
 }
 
 const LINK_TONE: Record<LinkTone, string | undefined> = {
-  up: css.screenId, calling: undefined, ended: undefined, failed: css.errorText, none: css.dim,
+  up: css.screenId, calling: undefined, ended: undefined, none: css.dim,
 };
 
 /**
  * The Call panel (#11), gale-term's draw_call (tools/gale_term.py:1798) in its inactive shape:
  * `[ Call ]` inactive and "no call in progress" until stage 6. Stage 6 turns it into Active Call
- * (who, an MM:SS timer, quality, End Call); nothing feeds that yet. Under it, the ALE link line
- * (main/link.ts): a link up and its end, read from ale_calls; "no call in progress" is not drawn
- * while a link is up.
+ * (who, an MM:SS timer, quality, End Call); nothing feeds that yet. Under it, the ALE call lines
+ * (main/link.ts callRows): links up, calls in progress and the last call, read from ale_calls.
  */
 export function CallPanel({ link = [] }: { link?: LinkRow[] }) {
-  const up = link.some((r) => r.tone === 'up');
-  // The new layout shows live links alongside calls in progress or the last call.
-  const stripLink = lastCallLayout();
   return (
     <div className={css.panel} data-testid="main-call" data-title={t('main-call-title')}>
       <div data-testid="main-call-title" className={css.panelTitle} {...tt('main-call-title')} />
       <div><span className={css.dim} data-testid="call-inactive" aria-disabled="true" {...tt('call-inactive')} /> <span data-testid="main-call-stage" className={css.dim} {...tt('main-call-stage')} /></div>
-      {!up && !stripLink && <div className={css.dim} data-testid="call-none" {...tt('call-none')} />}
       <div data-testid="main-ale">
         {link.map((r, i) => <div key={i} className={LINK_TONE[r.tone]} data-testid={r.testid} data-text-id={textIdOf(r.text)}>{r.text}</div>)}
       </div>
@@ -165,7 +160,7 @@ export function Main() {
   // The ALE link line: a failed read keeps the last good one, as BOOK's panel reads it.
   const ale = useBackoffPolled(useCallback(() => api.ale_calls(), [api]), MAIN_ALE_MS, state.link);
   const aleSeen = aleView(ale.reply?.ok ? ale.reply : ale.last ?? ale.reply);
-  const link = lastCallLayout() ? callRows(aleSeen) : linkRows(aleSeen);
+  const link = callRows(aleSeen);
 
   const now = Math.floor(Date.now() / 1000);
   const fd = feed.reply?.ok ? feed.reply : feed.last;
@@ -217,8 +212,8 @@ export function Main() {
         {recv.length > 0 && <div className={css.dim} data-testid="main-received-hint" {...tt('main-received-hint')} />}
         {recv.map((r) => {
           const decode = r.source === decodeSource();
-          // The new profile names a decode on its line: time, waveform, channel label, size (decode.ts).
-          const heardLine = decode && r.heard && namesDecode() ? heardSlots(r.heard, { time: clockText(r.t).slice(0, 5) }) : null;
+          // A decode is named on its line: time, waveform, channel label, size (decode.ts).
+          const heardLine = decode && r.heard ? heardSlots(r.heard, { time: clockText(r.t).slice(0, 5) }) : null;
           return (
             <div key={r.id} data-testid={`recv-${r.source}`} data-id={r.id} data-selected={r.id === pickId ? 'true' : 'false'} aria-selected={r.id === pickId}
               className={r.id === pickId ? css.selRow : undefined} onClick={() => setPickId(r.id)} onDoubleClick={() => openRow(r)}>

@@ -10,8 +10,8 @@ export async function openStub(page: Page, extra = ''): Promise<void> {
 }
 
 /**
- * Open a screen by its rail entry. The new profile draws the rail on MAIN only (PLAN.md, Phase 7, Frame A), so from
- * another screen go to MAIN first (F10); classic draws the rail on every screen and is clicked where it stands.
+ * Open a screen by its rail entry. The rail is on MAIN only (PLAN.md, Phase 7, Frame A), so from another screen go
+ * to MAIN first (F10).
  */
 export async function openByRail(page: Page, id: string): Promise<void> {
   if ((await page.getByTestId('rail').count()) === 0) {

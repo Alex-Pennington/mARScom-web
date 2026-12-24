@@ -1,12 +1,11 @@
 // The screen style sheet (ui-review PLAN.md, Phase 0; #166). The operator's screen is two axes.
 //
 //   profile   sheets/<profile>/<group>.json: the keys, the layout (rail and panel order) and the look
-//             (colours and font), each keyed by a stable tag. classic and new are profiles.
+//             (colours and font), each keyed by a stable tag. new is the one profile.
 //   language  lang/<code>/<profile>/<group>.json: the words (text) and the value formats (formats), the
 //             same tags in each language. en is standard English and the default language. A language
 //             other than en may also word the label and help of a key (keys: table, action, label, help; #165),
-//             because a key's words are the language's and its key is the profile's. A profile
-//             words each language its own way (new corrects words classic keeps), so a language holds
+//             because a key's words are the language's and its key is the profile's. A language holds
 //             one set of files per profile it words.
 //
 // One core settings row, screen-profile, names both: "<profile>:<lang>" (screenRow). An unknown profile
@@ -21,24 +20,12 @@
 //
 // The sheets are part of the bundle (Vite imports them at build time): nothing is fetched at run time.
 
-import classicBbs from '../sheets/classic/bbs.json' with { type: 'json' };
-import classicCompose from '../sheets/classic/compose.json' with { type: 'json' };
-import classicFrame from '../sheets/classic/frame.json' with { type: 'json' };
-import classicMsg from '../sheets/classic/msg.json' with { type: 'json' };
-import classicRadio from '../sheets/classic/radio.json' with { type: 'json' };
-import classicSettings from '../sheets/classic/settings.json' with { type: 'json' };
 import newBbs from '../sheets/new/bbs.json' with { type: 'json' };
 import newCompose from '../sheets/new/compose.json' with { type: 'json' };
 import newFrame from '../sheets/new/frame.json' with { type: 'json' };
 import newMsg from '../sheets/new/msg.json' with { type: 'json' };
 import newRadio from '../sheets/new/radio.json' with { type: 'json' };
 import newSettings from '../sheets/new/settings.json' with { type: 'json' };
-import enClassicBbs from '../lang/en/classic/bbs.json' with { type: 'json' };
-import enClassicCompose from '../lang/en/classic/compose.json' with { type: 'json' };
-import enClassicFrame from '../lang/en/classic/frame.json' with { type: 'json' };
-import enClassicMsg from '../lang/en/classic/msg.json' with { type: 'json' };
-import enClassicRadio from '../lang/en/classic/radio.json' with { type: 'json' };
-import enClassicSettings from '../lang/en/classic/settings.json' with { type: 'json' };
 import enNewBbs from '../lang/en/new/bbs.json' with { type: 'json' };
 import enNewCompose from '../lang/en/new/compose.json' with { type: 'json' };
 import enNewFrame from '../lang/en/new/frame.json' with { type: 'json' };
@@ -52,7 +39,7 @@ import steNewMsg from '../lang/ste/new/msg.json' with { type: 'json' };
 import steNewRadio from '../lang/ste/new/radio.json' with { type: 'json' };
 import steNewSettings from '../lang/ste/new/settings.json' with { type: 'json' };
 
-export const PROFILES = ['classic', 'new'] as const;
+export const PROFILES = ['new'] as const;
 export type Profile = (typeof PROFILES)[number];
 /** The profile a box shows until the core's screen-profile row names one (PLAN.md, "Choices made"). */
 export const DEFAULT_PROFILE: Profile = 'new';
@@ -93,7 +80,6 @@ const LANG_SECTIONS_OTHER = ['formats', 'keys', 'text'] as const;
 
 /** The files of each profile, by group. A group's file is the same name in every profile. */
 const FILES: Record<Profile, Record<string, unknown>> = {
-  classic: { bbs: classicBbs, compose: classicCompose, frame: classicFrame, msg: classicMsg, radio: classicRadio, settings: classicSettings },
   new: { bbs: newBbs, compose: newCompose, frame: newFrame, msg: newMsg, radio: newRadio, settings: newSettings },
 };
 
@@ -101,10 +87,9 @@ const FILES: Record<Profile, Record<string, unknown>> = {
 type LangFiles = Partial<Record<string, Record<string, unknown>>>;
 const LANGS: Record<string, LangFiles> = {
   en: {
-    classic: { bbs: enClassicBbs, compose: enClassicCompose, frame: enClassicFrame, msg: enClassicMsg, radio: enClassicRadio, settings: enClassicSettings },
     new: { bbs: enNewBbs, compose: enNewCompose, frame: enNewFrame, msg: enNewMsg, radio: enNewRadio, settings: enNewSettings },
   },
-  // Simplified Technical English (ASD-STE100, #165): words the new profile only; classic is English in it.
+  // Simplified Technical English (ASD-STE100, #165).
   ste: {
     new: { bbs: steNewBbs, compose: steNewCompose, frame: steNewFrame, msg: steNewMsg, radio: steNewRadio, settings: steNewSettings },
   },
@@ -134,7 +119,6 @@ export function joinSheet(label: string, files: Record<string, unknown>, section
 
 /** A profile's own sheet: its keys, layout and look. */
 const PROFILE_SHEETS: Record<Profile, Sheet> = {
-  classic: joinSheet('classic', FILES.classic, PROFILE_SECTIONS),
   new: joinSheet('new', FILES.new, PROFILE_SECTIONS),
 };
 
@@ -214,7 +198,6 @@ function compose(p: Profile, code: string): Composed {
 
 /** Each profile's sheet in the default language. */
 export const SHEETS: Record<Profile, Sheet> = {
-  classic: compose('classic', DEFAULT_LANG),
   new: compose('new', DEFAULT_LANG),
 };
 
@@ -266,7 +249,8 @@ export interface ScreenRow {
 /**
  * The profile and the language the core's screen-profile row names ("<profile>:<lang>"). A profile or a
  * language the bundle does not have is the default (unknown says so); a row that is not there, or has no
- * language part, gives the default for what it does not name.
+ * language part, gives the default for what it does not name. A row stored before the classic profile was
+ * removed ("classic:en") is one such row: it shows the new profile in the language it names.
  */
 export function screenRow(value: string | null | undefined): ScreenRow {
   const [p = '', l = '', ...rest] = (value ?? '').trim().toLowerCase().split(':');
@@ -289,7 +273,7 @@ export function applyScreenRow(value: string | null | undefined): boolean {
 }
 
 /**
- * The screen-profile row value the stub's URL asks for: ?profile=classic|new and ?lang=<code> (the
+ * The screen-profile row value the stub's URL asks for: ?profile=new and ?lang=<code> (the
  * parameter is a comma list, and head, the stub's second station in core/connect.ts, is the stub's own and
  * is passed over here). It sets the stub core's own row, as an operator would set the core's: gale-web
  * reads the row, never the URL (PLAN.md design point 6). null: the URL names neither, so the stub's row

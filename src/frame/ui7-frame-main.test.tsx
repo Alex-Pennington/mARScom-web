@@ -1,6 +1,5 @@
-// UI review Phase 7: the Frame rail (E1, choice A), the Title bar (E8, choice A) and MAIN (E2, E3, choice B), built in the
-// new profile as data in its sheet. classic is today's: the rail on every screen, the code and the label as they were,
-// the link line on MAIN's Call panel and the strip's link from status.link.
+// UI review Phase 7: the Frame rail (E1, choice A), the Title bar (E8, choice A) and MAIN (E2, E3, choice B), built as
+// data in the sheet.
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { App } from '../App';
@@ -10,36 +9,30 @@ import { screenDef } from '../screens';
 import { MAIN_ALE_MS } from '../screens/Main';
 import { callRows, newestCall } from '../screens/main/link';
 import { aleView } from '../core/ale';
-import { layoutOf, setProfile, t, keysOf } from '../sheet';
+import { layoutOf, t, keysOf } from '../sheet';
 import { plainName, railShownOn, STRIP_LINK_MS } from './parts';
 import { withBarEnd } from './bar-end';
 
 afterEach(() => {
   cleanup();
   forgetRemembered();
-  setProfile(null);
 });
 
 const wait = { timeout: Math.max(MAIN_ALE_MS, STRIP_LINK_MS) * 2 + 1000 };
 
-function show(profile: 'new' | 'classic', screenId: string, core = new StubCore()) {
-  setProfile(profile);
-  core.settings.op.op['screen-profile'] = `${profile}:en`;
+function show(screenId: string, core = new StubCore()) {
   return { core, ...render(<App transport={new StubTransport(core, 0)} initial={{ screen: screenId }} />) };
 }
 const key = (k: string) => fireEvent.keyDown(window, { key: k });
 
-describe('Frame A: the rail on MAIN only (new)', () => {
-  it('the sheet names MAIN as the one screen with a rail; classic names every screen', () => {
-    setProfile('new');
+describe('Frame A: the rail on MAIN only', () => {
+  it('the sheet names MAIN as the one screen with a rail', () => {
     expect(railShownOn('MAIN')).toBe(true);
     expect(railShownOn('MSG-INBOX')).toBe(false);
-    setProfile('classic');
-    expect(railShownOn('MSG-INBOX')).toBe(true);
   });
 
   it('MAIN draws the rail; Received (INBOX) does not, and its bar ends in q Start, which goes to MAIN', async () => {
-    show('new', 'MAIN');
+    show('MAIN');
     expect(screen.getByTestId('rail')).toBeTruthy();
     key('m');
     await screen.findByTestId('screen-MSG-INBOX');
@@ -55,36 +48,26 @@ describe('Frame A: the rail on MAIN only (new)', () => {
   });
 
   it('the q key goes to MAIN from a screen, as it did; no screen gets two q entries', async () => {
-    show('new', 'MSG-INBOX');
+    show('MSG-INBOX');
     await screen.findByTestId('screen-MSG-INBOX');
     expect(screen.getAllByTestId('action-q')).toHaveLength(1);
     key('q');
     expect(screen.getByTestId('screen-id').textContent).toBe('MAIN');
   });
 
-  it('classic keeps the rail on every screen and no q entry on a bar', async () => {
-    show('classic', 'MSG-INBOX');
-    await screen.findByTestId('screen-MSG-INBOX');
-    expect(screen.getByTestId('rail')).toBeTruthy();
-    expect(screen.queryByTestId('action-q')).toBeNull();
-  });
-
   it('withBarEnd adds the entry once, off MAIN and off first start, and never over a screen\'s own key', () => {
-    setProfile('new');
     const own = { key: 'a', label: 'A', help: 'a', run: () => undefined };
     const go = () => undefined;
     expect(withBarEnd([own], 'MAIN', false, go)).toEqual([own]);
     expect(withBarEnd([own], 'MSG-INBOX', true, go)).toEqual([own]);
     expect(withBarEnd([own], 'MSG-INBOX', false, go).map((a) => a.key)).toEqual(['a', 'q']);
     expect(withBarEnd([own, { ...own, key: 'q' }], 'MSG-INBOX', false, go).map((a) => a.key)).toEqual(['a', 'q']);
-    setProfile('classic');
-    expect(withBarEnd([own], 'MSG-INBOX', false, go)).toEqual([own]);
   });
 });
 
-describe('Title bar A: the code first and dim, then the plain name bright and bold (new)', () => {
+describe('Title bar A: the code first and dim, then the plain name bright and bold', () => {
   it('Received (INBOX) reads "MSG-INBOX" then "Received", the code dim and the name bold', async () => {
-    show('new', 'MSG-INBOX');
+    show('MSG-INBOX');
     await screen.findByTestId('screen-MSG-INBOX');
     const id = screen.getByTestId('screen-id');
     const name = screen.getByTestId('screen-label');
@@ -98,23 +81,15 @@ describe('Title bar A: the code first and dim, then the plain name bright and bo
   });
 
   it('the plain name is the label without its code in parentheses, as MAIN\'s bar writes it', () => {
-    setProfile('new');
     for (const id of ['MAIN', 'MSG-INBOX', 'MSG-OUTBOX', 'SETTINGS']) {
       expect(plainName(screenDef(id).label)).toBe(screenDef(id).label.replace(/\s*\(.*\)$/, ''));
       expect(plainName(screenDef(id).label)).not.toMatch(/\(/);
     }
   });
 
-  it('classic is today: the code bright, the label dim with its code in parentheses', async () => {
-    show('classic', 'MSG-INBOX');
-    await screen.findByTestId('screen-MSG-INBOX');
-    expect(screen.getByTestId('screen-id').className).not.toMatch(/Quiet/);
-    expect(screen.getByTestId('screen-label').textContent).toBe(screenDef('MSG-INBOX').label);
-    expect(screen.getByTestId('screen-label').textContent).toMatch(/\(INBOX\)/);
-  });
 });
 
-describe('MAIN B: the link on the strip only, from ale_calls (new)', () => {
+describe('MAIN B: the link on the strip only, from ale_calls', () => {
   it('callRows: calling lines, else the newest call, else "Last call: none" with live links', () => {
     const base = { ok: true, ale: { radio: 'ft897d', service: 'amateur' } };
     const placed = { claim: 'C-1', to: 'STAB1', placed: '2099-12-31T14:59:58Z', service: 'amateur', channel: 'PRAC-A' };
@@ -150,10 +125,9 @@ describe('MAIN B: the link on the strip only, from ale_calls (new)', () => {
     core.ale.answers = [{ from: 'STAC1', service: 'amateur', channel: 'PRAC-HFL-2', result: 'linked', why: '', at: '2099-12-31T16:00:00Z' }];
     // The stub's status.link names AAM492 as linked: the strip does not read it.
     expect(core.status().link?.stations).toEqual([{ state: 'linked', station: 'AAM492' }]);
-    show('new', 'MAIN', core);
+    show('MAIN', core);
     await waitFor(() => expect(screen.getByTestId('st-link').textContent).toBe(t('strip.linked', { stations: 'STAC1' })), wait);
     expect(screen.getByTestId('main-ale-up')).toBeTruthy();
-    expect(screen.queryByTestId('call-none')).toBeNull();
     expect(screen.getByTestId('main-last-call').textContent).toContain('STAC1');
     core.ale.answered = [];
     core.ale.answers.unshift({ from: 'STAC1', service: 'amateur', channel: 'PRAC-HFL-2', result: 'released', why: 'TWAS heard', at: '2099-12-31T16:01:30Z' });
@@ -163,17 +137,9 @@ describe('MAIN B: the link on the strip only, from ale_calls (new)', () => {
   });
 
   it('with no ALE call the Call panel says "Last call: none" and the strip "no link", whatever status.link says', async () => {
-    show('new', 'MAIN');
+    show('MAIN');
     await waitFor(() => expect(screen.getByTestId('main-last-call').textContent).toBe(t('main-last-call.none')), wait);
     expect(screen.getByTestId('st-link').textContent).toBe(t('strip.no-link'));
   });
 
-  it('classic keeps the strip on status.link: the controller link is not on it', async () => {
-    const core = new StubCore();
-    core.ale.answered = [{ to: 'STAC1', service: 'amateur', channel: 'PRAC-HFL-2', since: '2099-12-31T16:00:00Z' }];
-    show('classic', 'MAIN', core);
-    await waitFor(() => expect(screen.getByTestId('main-ale-up')).toBeTruthy(), wait);
-    await waitFor(() => expect(screen.getByTestId('st-link').textContent).toBe(t('strip.linked', { stations: 'AAM492' })));
-    expect(screen.queryByTestId('main-last-call')).toBeNull();
-  });
 });

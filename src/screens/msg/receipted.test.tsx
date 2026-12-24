@@ -2,32 +2,23 @@
 // an out row says whether the far station's QSL receipt came back, by whom and when, apart from the
 // frame ACK; the receipt's own row says which message it receipts; get's `reception` block shows on
 // a received row's details with no frequency in it.
-import { setProfile as setSheetProfile, t as expectedSheetText } from '../../sheet';
-import type { Profile } from '../../sheet';
+import { t as expectedSheetText } from '../../sheet';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { App } from '../../App';
 import { StubCore, StubTransport } from '../../core/stub';
 import type { FrameState } from '../../state/frame';
 import { forgetRemembered } from './MsgList';
 import { countsText } from '../../frame/parts';
 import { outboxCounts } from './Outbox';
-import { isReceipted, outStateHelp, receiptText, receptionLines, stateTone, whenText } from './rows';
+import { isReceipted, outStateHelp, receptionLines, stateTone } from './rows';
 
 afterEach(() => {
   cleanup();
   forgetRemembered();
-  setProfile(null);
 });
 
-/** The profile the box shows: the sheet for the words, the core's screen-profile row for the app. */
-let shown: Profile | null = null;
-function setProfile(p: Profile | null) {
-  shown = p;
-  setSheetProfile(p);
-}
 function setup(initial: Partial<FrameState>, core: StubCore) {
-  if (shown === 'classic') core.settings.op.op['screen-profile'] = 'classic:en';
   render(<App transport={new StubTransport(core, 0)} initial={{ screen: 'MAIN', ...initial }} />);
 }
 /** A message composed to `to` and marked sent; the row filed (the newest). */
@@ -49,18 +40,12 @@ async function receiptedCore(linkState: 'sent' | 'unacked' | 'acked' = 'unacked'
 }
 
 const byAt = (by: string, when: string) => expectedSheetText('receipt-by', { by, when });
-const receiptFrom = (by: string) => expectedSheetText('receipt-from', { by });
 const heardLine = (tag: string, value: string) => expectedSheetText(`view-heard-${tag}`).padEnd(14) + value;
-const outState = (state: 'acked' | 'unacked') => expectedSheetText('out-state', {
-  word: expectedSheetText(`out-state-${state}`), state: state.toUpperCase(),
-});
-
 describe('the receipt on a row', () => {
   const at = Date.UTC(2026, 10, 25, 4, 11) / 1000;
   const m = { id: 'STA-A-7', core_state: 'unacked', receipted: true, receipt: { by: 'STA-B', at, receipt_id: 'CHAT-1' } };
   it('says who and when, and keeps the station receipt distinct from a frame ACK', () => {
     expect(isReceipted(m)).toBe(true);
-    expect(receiptText(m)).toBe(receiptFrom(byAt('STA-B', '2026-11-25 04:11Z')));
     expect(outStateHelp(m)).toBe(expectedSheetText('receipt-help-unacked', { by: byAt('STA-B', '2026-11-25 04:11Z') }));
     expect(outStateHelp(m)).not.toMatch(/send it again/);
     expect(stateTone({ ...m, direction: 'out' })).toBe('qsl');
@@ -68,8 +53,6 @@ describe('the receipt on a row', () => {
   it('an unreceipted row says nothing of it and keeps its own help', () => {
     const n = { id: 'X', core_state: 'unacked', receipted: false, receipt: null };
     expect(isReceipted(n)).toBe(false);
-    expect(receiptText(n)).toBe('-');
-    expect(receiptText(n, 'none yet')).toBe('none yet');
     expect(outStateHelp(n)).toBe(expectedSheetText('out-state-help-unacked'));
   });
 });
@@ -101,49 +84,12 @@ describe('the reception lines', () => {
   });
 });
 
-// classic keeps its State and Station receipt columns and its head lines (arrived.on is empty there).
-describe('OUTBOX and MSG-VIEW, with the stub (classic)', () => {
-  beforeEach(() => setProfile('classic'));
-  it('OUTBOX: the receipted row names who and when beside the link state; the help line describes a station receipt', async () => {
-    const { core, out } = await receiptedCore('unacked');
-    setup({ screen: 'MSG-OUTBOX' }, core);
-    await screen.findByTestId('outbox-row-0');
-    const row = screen.getByTestId('outbox-row-0').textContent ?? '';
-    expect(row).toContain(expectedSheetText('in-state.delivery', {
-      workflow: outState('unacked'), delivery: expectedSheetText('delivery-next_hop_receipted'),
-    }));
-    const by = byAt('AAM492', whenText(core.outbox.find((m) => m.id === out)?.receipt?.at));
-    expect(row).toContain(receiptFrom(by));
-    fireEvent.keyDown(window, { key: 'ArrowDown' });
-    expect(screen.getByTestId('outbox-state-help').textContent).toBe(expectedSheetText('outbox-state-help', { id: out, help: expectedSheetText('receipt-help-unacked', { by }) }));
-  });
-  it('OUTBOX: a row with no receipt shows a dash', async () => {
-    const core = new StubCore();
-    sentRow(core, 'AAM492');
-    setup({ screen: 'MSG-OUTBOX' }, core);
-    await screen.findByTestId('outbox-row-0');
-    expect(screen.getByTestId('outbox-row-0').textContent).not.toMatch(/Receipted/);
-  });
-  it('MSG-VIEW out: State is the link, Receipt (QSL) is its own line, with the receipt row', async () => {
-    const { core, out, back } = await receiptedCore('acked');
-    setup({ screen: 'MSG-VIEW', msg: out }, core);
-    const by = byAt('AAM492', whenText(core.outbox.find((m) => m.id === out)?.receipt?.at));
-    await waitFor(() => expect(screen.getByTestId('view-receipt').textContent)
-      .toBe(receiptFrom(by) + expectedSheetText('view-receipt.row', { row: back })));
-    expect(screen.getByTestId('view-delivery').textContent).toBe(expectedSheetText('delivery-next_hop_receipted'));
-    expect(screen.getByTestId('view-state').textContent).toContain(outState('acked'));
-  });
-  it('MSG-VIEW out, no receipt yet: says none yet', async () => {
-    const core = new StubCore();
-    const m = sentRow(core, 'AAM492');
-    setup({ screen: 'MSG-VIEW', msg: m.id }, core);
-    await waitFor(() => expect(screen.getByTestId('view-receipt').textContent).toBe(expectedSheetText('view-receipt.none')));
-  });
+describe('MSG-VIEW on a receipt and on a message sent, with the stub', () => {
   it('MSG-VIEW on the receipt row: says which message it receipts, and PROPS shows how it was heard', async () => {
     const { core, out, back } = await receiptedCore('sent');
     setup({ screen: 'MSG-VIEW', msg: back }, core);
     await waitFor(() => expect(screen.getByTestId('view-receipt-for').textContent).toBe(expectedSheetText('view-receipt-for', { id: out })));
-    expect(screen.queryByTestId('view-receipt')).toBeNull();
+    expect(screen.queryByTestId('view-arrived')).toBeNull();
     fireEvent.click(screen.getByTestId('tab-PROPS'));
     const pane = screen.getByTestId('view-pane').textContent ?? '';
     expect(pane).toContain(expectedSheetText('view-heard-head'));
@@ -156,7 +102,7 @@ describe('OUTBOX and MSG-VIEW, with the stub (classic)', () => {
   it('MSG-VIEW out: the details carry no reception block', async () => {
     const { core, out } = await receiptedCore('sent');
     setup({ screen: 'MSG-VIEW', msg: out }, core);
-    await screen.findByTestId('view-receipt');
+    await screen.findByTestId('view-arrived');
     fireEvent.click(screen.getByTestId('tab-PROPS'));
     expect(screen.getByTestId('view-pane').textContent).not.toMatch(/How it was heard/);
   });

@@ -10,14 +10,14 @@ import { isUnverified, noHeader, stateTone, type MsgRow } from './rows';
 import { rowState } from './keys';
 import { unknown } from './text';
 import { decodeSource, NO_HEADER } from '../check';
-import { heardOf, heardSlots, namesDecode } from '../decode';
+import { heardOf, heardSlots } from '../decode';
 
 /** A row's message id; a modem decode carries a compact dim tag (check.ts decodeSource()), as MAIN shows. */
 export function idCell(m: MsgRow): ReactNode {
   if (!isUnverified(m)) return m.id;
-  // The new profile names the waveform, channel label and size; classic keeps its short tag (decode.ts).
+  // The waveform, channel label and size; the short tag for a row with no heard block (decode.ts).
   const h = heardOf(m);
-  if (h && namesDecode()) return <>{m.id} <span className={css.dim} data-testid="decode-tag" {...tt('msg-list.decode-heard', heardSlots(h))} /></>;
+  if (h) return <>{m.id} <span className={css.dim} data-testid="decode-tag" {...tt('msg-list.decode-heard', heardSlots(h))} /></>;
   return <>{m.id} <span className={css.dim} data-testid="decode-tag" {...tt('msg-list.decode-tag', { source: decodeSource() })} /></>;
 }
 

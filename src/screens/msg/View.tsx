@@ -30,7 +30,7 @@ import { t, textIdOf, tt } from '../../sheet';
 import { dash, errText, unknown } from './text';
 import { openReply } from './reply';
 import {
-  ackMark, arrivedOn, decodedBytes, decodeLines, deliveryMark, deliveryStateText, headingOn, precText, receiptByText, dtgText, groupLines, inStateText, isUnverified, messageLines, noHeader, outStateHelp, outStateText, PAGE_ROWS, propValue, propKeys, receiptText, receptionLines, unverifiedNote, whenText, whenTimeText, type MsgRow,
+  ackMark, decodedBytes, decodeLines, deliveryMark, precText, receiptByText, dtgText, groupLines, inStateText, isUnverified, messageLines, noHeader, outStateHelp, outStateText, PAGE_ROWS, propValue, propKeys, receptionLines, unverifiedNote, whenText, whenTimeText, type MsgRow,
 } from './rows';
 
 /** A tab's words, the sheet's (tab-<TAB>). */
@@ -359,35 +359,26 @@ export function View() {
       {m && unverified && <p className={`${css.panelTitle} ${css.tHeld}`} data-testid="view-unverified" {...tt('view-unverified', { note: unverifiedNote(), bytes: decodedBytes(m.body) })} />}
       {m && (
         <>
-          {headingOn() && (
-            // The head as the message's heading, in the order of the standard's: precedence and DTG,
-            // then from, then to (E16; AM 6 Net Plan Annex J, J.1.3, Table J-1, format lines 5 to 7).
-            <div className={css.heading} data-testid="view-heading">
-              <span className={css.headingLabel} data-testid="view-head-prec-label" {...tt('view-head-prec-label')} /><span className={css.headingValue} data-testid="view-head-prec">{precText(m.prec)}</span>
-              <span className={css.headingLabel} data-testid="view-head-dtg-label" {...tt('view-head-dtg-label')} /><span className={css.headingValue} data-testid="view-head-dtg">{row ? dtgText(row) : dash()}</span>
-              <span className={css.headingLabel} data-testid="view-head-from-label" {...tt('view-head-from-label')} /><span className={`${css.headingValue} ${css.headingWide}`} data-testid="view-from">{partyText(m.from)}</span>
-              <span className={css.headingLabel} data-testid="view-head-to-label" {...tt('view-head-to-label')} /><span className={`${css.headingValue} ${css.headingWide}`} data-testid="view-to">{partyText(m.to)}</span>
-            </div>
-          )}
+          {/* The head as the message's heading, in the order of the standard's: precedence and DTG,
+              then from, then to (E16; AM 6 Net Plan Annex J, J.1.3, Table J-1, format lines 5 to 7). */}
+          <div className={css.heading} data-testid="view-heading">
+            <span className={css.headingLabel} data-testid="view-head-prec-label" {...tt('view-head-prec-label')} /><span className={css.headingValue} data-testid="view-head-prec">{precText(m.prec)}</span>
+            <span className={css.headingLabel} data-testid="view-head-dtg-label" {...tt('view-head-dtg-label')} /><span className={css.headingValue} data-testid="view-head-dtg">{row ? dtgText(row) : dash()}</span>
+            <span className={css.headingLabel} data-testid="view-head-from-label" {...tt('view-head-from-label')} /><span className={`${css.headingValue} ${css.headingWide}`} data-testid="view-from">{partyText(m.from)}</span>
+            <span className={css.headingLabel} data-testid="view-head-to-label" {...tt('view-head-to-label')} /><span className={`${css.headingValue} ${css.headingWide}`} data-testid="view-to">{partyText(m.to)}</span>
+          </div>
           <div className={css.head} data-testid="view-head">
             <span data-testid="view-head-record-label" {...tt('view-head-record-label')} /><span data-testid="view-head-record">{String(row?.record ?? dash())}</span>
-            {!headingOn() && <><span data-testid="view-head-dtg-label" {...tt('view-head-dtg-label')} /><span data-testid="view-head-dtg">{row ? dtgText(row) : dash()}</span></>}
             <span data-testid="view-head-received-label" {...tt('view-head-received-label')} /><span data-testid="view-head-received">{whenText(m.created_at)}</span>
             <span data-testid="view-head-stored-label" {...tt('view-head-stored-label')} /><span data-testid="view-head-stored">{whenText(m.updated_at)}</span>
-            {!headingOn() && <>
-              <span data-testid="view-head-from-label" {...tt('view-head-from-label')} /><span data-testid="view-from">{partyText(m.from)}</span>
-              <span data-testid="view-head-to-label" {...tt('view-head-to-label')} /><span data-testid="view-to">{partyText(m.to)}</span>
-            </>}
             <span data-testid="view-head-state-label" {...tt('view-head-state-label')} /><span data-testid="view-state" data-text-id={inbound && row ? textIdOf(inStateText(row)) : undefined}>{inbound && row ? inStateText(row) : <>{outStateText({ id: m.id, core_state: m.coreState })}{linkHelp(m) ? t('view-state.help', { help: linkHelp(m) }) : ''}</>}</span>
-            {!inbound && !arrivedOn() && <><span data-testid="view-head-receipt-label" {...tt('view-head-receipt-label')} /><span data-testid="view-receipt">{receiptText(sent(m), t('view-receipt.none'))}{sent(m).receipt?.receipt_id ? t('view-receipt.row', { row: sent(m).receipt!.receipt_id ?? '' }) : ''}</span></>}
             {inbound && m.receiptFor && <><span data-testid="view-head-receipt-for-label" {...tt('view-head-receipt-for-label')} /><span data-testid="view-receipt-for" {...tt('view-receipt-for', { id: m.receiptFor })} /></>}
             <span data-testid="view-head-tag-label" {...tt('view-head-tag-label')} /><span data-testid="view-tag">{row?.tag || dash()}</span>
             <span data-testid="view-head-qsl-label" {...tt('view-head-qsl-label')} /><span data-testid="view-head-qsl">{row?.qsl?.length ? row.qsl.join(', ') : dash()}</span>
-            {!inbound && !arrivedOn() && <><span data-testid="view-head-delivery-label" {...tt('view-head-delivery-label')} /><span data-testid="view-delivery">{deliveryStateText({ delivered: row?.delivered, delivery_state: m.deliveryState }) || dash()}</span></>}
             {row?.corrected && <><span data-testid="view-head-corrected-label" {...tt('view-head-corrected-label')} /><span data-testid="view-head-corrected" {...tt('view-head-corrected')} /></>}
             {routed && <><span data-testid="view-head-routed-label" {...tt('view-head-routed-label')} /><span data-testid="view-routed" className={routed.failed ? css.errorText : undefined}>{routedText(routed)}</span></>}
           </div>
-          {!inbound && arrivedOn() && (
+          {!inbound && (
             // A message sent: did it arrive? The three facts kept apart, each from its own core field (E4).
             <div className={css.arrived} data-testid="view-arrived">
               <span className={css.arrivedTitle} data-testid="view-arrived-title" {...tt('arrived-col')} />

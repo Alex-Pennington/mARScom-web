@@ -63,7 +63,7 @@ export const ALLOWED_TEXT_TESTIDS: readonly string[] = [
   // Hints and help lines the sheet supplies.
   '*-hint', '*-help', '*.help',
   // The action bar, function-key hints, tab names, topic and screen names.
-  'action-bar', 'action-*', 'fkey-*', 'atab-*', 'topic-next', 'topic-prev', 'screen-name',
+  'action-bar', 'action-*', 'fkey-*', 'atab-*', 'topic-next', 'topic-prev',
 ];
 
 function matches(rule: string, testid: string): boolean {

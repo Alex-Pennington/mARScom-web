@@ -12,8 +12,7 @@ the three ways a real language will:
   order      the entries of REORDER give their two slots in the other order ("{a} of {b}" is "{b} of {a}"), which the
              sheet allows because slots are named; only these, because the walks build some lines from several
              entries and a reordered one would be a line the walk did not expect;
-  gaps       the formats in SWITCHES are left to the profile, and one entry in every GAP is left out, so the screens draw it in English and say so (data-text-lang), and
-             the whole classic profile is left out, so a profile a language does not word is English throughout.
+  gaps       one entry in every GAP is left out, so the screens draw it in English and say so (data-text-lang).
 
 The files are apps/gale-web/tests/test-lang/zz/<profile>/<group>.json, canonical JSON like the sheets. The bundle never
 holds them (src/test-lang.ts is imported by a dev build only), and no core row offers zz as a choice: the stub's URL
@@ -29,14 +28,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 WEB = os.path.join(REPO, "apps", "gale-web")
 CODE = "zz"
-PROFILES = ("new",)  # the profiles zz words; any other is English throughout
+PROFILES = ("new",)  # the profiles zz words
 GAP = 23
 ACCENT = str.maketrans("aeiouyAEIOUY", "áéíóúýÁÉÍÓÚÝ")
 SLOT = re.compile(r"\{\w+\}")
 # Entries on BBS screens, which the task walk does not read, kept in the walks' own words by being left alone elsewhere.
 REORDER = ("bbs-acts.alias-stands", "bbs-acts.lost")
-# Formats that switch how the screen draws a value (the profile's choice), not words: a language leaves them to the profile.
-SWITCHES = ("radio-heard-form",)
 
 
 def zz(words, reorder=False):
@@ -62,7 +59,7 @@ def make():
             for i, tag in enumerate(sorted(en.get("text", {}))):
                 if i % GAP != GAP - 1:
                     text[tag] = zz(en["text"][tag], tag in REORDER)
-            formats = {k: zz(v) for k, v in en.get("formats", {}).items() if k not in SWITCHES}
+            formats = {k: zz(v) for k, v in en.get("formats", {}).items()}
             doc = {"formats": formats, "text": text}
             out[f"{p}/{fn}"] = json.dumps(doc, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
     return out

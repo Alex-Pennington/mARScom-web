@@ -70,22 +70,21 @@ class EditableAudit(unittest.TestCase):
         self.assertEqual(run(out, "--check").returncode, 1)
 
     def test_known_rule_hits(self):
-        """A fixed BBS-SETUP row is found and ranked high; a SETTINGS read-only row carries a standard basis."""
+        """A fixed BBS-SETUP row is found, and the rows come out ranked by severity."""
         run(os.path.join(TMP, "d"))
         rows = json.loads(self.read(os.path.join(TMP, "d"), "editable.full.json"))["rows"]
         fixed = [r for r in rows if r["kind"] == "FIELD_FIXED"]
         self.assertTrue(fixed)
-        self.assertTrue(all(r["severity"] == "high" for r in fixed))
         order = [r["severity"] for r in rows]
         self.assertEqual(order, sorted(order, key=lambda s: ["high", "medium", "low", "info"].index(s)))
 
     def test_fixed_rows_are_judged_by_their_words(self):
-        """In the new profile each fixed BBS-SETUP row's value cell says where it comes from: all four rows
+        """Each fixed BBS-SETUP row's value cell says where it comes from: all four rows
         are read (Machine call's help holds an apostrophe, so the sheet puts it back in double quotes),
         each by its row text, and none is high."""
         run(os.path.join(TMP, "e"))
         rep = json.loads(self.read(os.path.join(TMP, "e"), "editable.full.json"))
-        fixed = [r for r in rep["by_profile"]["new"]["rows"] if r["kind"] == "FIELD_FIXED"]
+        fixed = [r for r in rep["rows"] if r["kind"] == "FIELD_FIXED"]
         with open(os.path.join(REPO, "apps", "gale-web", "lang", "en", "new", "bbs.json"), encoding="utf-8") as f:
             words = json.load(f)["text"]
         labels = [words["bbs-field.%s" % k].strip() for k in ("machine_call", "zee_limit", "remote_sync", "duplicates")]
@@ -97,17 +96,16 @@ class EditableAudit(unittest.TestCase):
             self.assertNotIn("key", r)
 
     def test_calls_incoming_is_a_reading(self):
-        """CALLS' INCOMING line is a live reading of the call heard, in both profiles; SETTINGS' Incoming
-        row stays a setting. With it, the new profile has no high row."""
+        """CALLS' INCOMING line is a live reading of the call heard; SETTINGS' Incoming row stays a setting.
+        With it, there is no high row."""
         run(os.path.join(TMP, "f"))
-        rep = json.loads(self.read(os.path.join(TMP, "f"), "editable.full.json"))
-        for prof, rows in (("classic", rep["rows"]), ("new", rep["by_profile"]["new"]["rows"])):
-            inc = [r for r in rows if r["path"].endswith("screens/radio/Calls.tsx") and r["label"].strip() == "INCOMING"]
-            self.assertEqual(len(inc), 1, prof)
-            self.assertEqual((inc[0]["looks"], inc[0]["severity"], inc[0]["where_kind"]), ("reading", "info", "n/a"), prof)
-            box = [r for r in rows if r["path"].endswith("parity/Settings.tsx") and r["label"].strip() == "Incoming"]
-            self.assertTrue(box and all(r["looks"] == "setting" for r in box), prof)
-        self.assertEqual([r["label"] for r in rep["by_profile"]["new"]["rows"] if r["severity"] == "high"], [])
+        rows = json.loads(self.read(os.path.join(TMP, "f"), "editable.full.json"))["rows"]
+        inc = [r for r in rows if r["path"].endswith("screens/radio/Calls.tsx") and r["label"].strip() == "INCOMING"]
+        self.assertEqual(len(inc), 1)
+        self.assertEqual((inc[0]["looks"], inc[0]["severity"], inc[0]["where_kind"]), ("reading", "info", "n/a"))
+        box = [r for r in rows if r["path"].endswith("parity/Settings.tsx") and r["label"].strip() == "Incoming"]
+        self.assertTrue(box and all(r["looks"] == "setting" for r in box))
+        self.assertEqual([r["label"] for r in rows if r["severity"] == "high"], [])
 
 
 @unittest.skipUnless(os.path.isdir(os.path.join(CORE_REPO, ".git")), "no phoenix_nest_mars repository here")

@@ -24,13 +24,13 @@ test.afterEach(({}, info) => {
 
 const BUDGET = 9; // "under 10 keystrokes" (gale-web-screens.md v1.1, section 8)
 
-// The walk runs once per profile (ui-review PLAN.md, Task 2.5): each profile's tests are pinned to it
-// (pinProfile), so their words come from its sheet and the stub draws it (?profile=), and each profile
-// writes its own record, walk-tasks.<profile>.{md,json}.
-// And once in the test language (#166, tests/make_test_lang.py), on the new profile: the same walk in words that are
+// The walk runs per profile (ui-review PLAN.md, Task 2.5; new is the one profile): its tests are pinned to it
+// (pinProfile), so their words come from its sheet and the stub draws it (?profile=), and it writes its own
+// record, walk-tasks.<profile>.{md,json}.
+// And once in the test language (#166, tests/make_test_lang.py): the same walk in words that are
 // not English, with a language that leaves some entries out. It writes no record in docs (the record is of the shipped
 // profiles' English); the walk must pass in it, which proves a second language the core row names can be walked.
-// And once in STE (#165), the first shipped second language, on the new profile: the same walk in Simplified Technical English.
+// And once in STE (#165), the first shipped second language: the same walk in Simplified Technical English.
 const RUNS: { prof: (typeof PROFILES)[number]; lang: string | null }[] = [...PROFILES.map((prof) => ({ prof, lang: null })), { prof: 'new', lang: TEST_LANG }, { prof: 'new', lang: 'ste' }];
 for (const { prof, lang } of RUNS) {
 test.describe(lang ? `profile ${prof} in language ${lang}` : `profile ${prof}`, () => {
@@ -54,7 +54,7 @@ test.describe(lang ? `profile ${prof} in language ${lang}` : `profile ${prof}`, 
     await openStub(page); // power-on of a box that has its call (AAM491): the start screen
     await expect(page.getByTestId('screen-first-run')).toHaveCount(0);
     await expectEntry(page.getByTestId('layer'), 'layer.operate');
-    await sendMessage(w, prof);
+    await sendMessage(w);
     expect(await stubCalls(page, 'compose_send')).toBe(1);
 
     const walk = await page.evaluate(() => (window as unknown as { __walk: { guide: boolean; station: boolean } }).__walk);
@@ -124,7 +124,7 @@ test.describe(lang ? `profile ${prof} in language ${lang}` : `profile ${prof}`, 
   // cannot finish is recorded "stopped" with where; the run fails only when a screen no longer shows what the
   // record says it showed.
   test.describe('review tasks: walked and recorded', () => {
-    if (prof === 'new' && (!lang || lang === 'ste')) {
+    if (!lang || lang === 'ste') {
       for (const [id, walk] of Object.entries({ start: firstStart, practice, ask })) {
         test(id, async ({ page }) => {
           const query = id === 'start' ? '&fresh=1' : '';
@@ -155,7 +155,7 @@ test.describe(lang ? `profile ${prof} in language ${lang}` : `profile ${prof}`, 
     test('d. see whether the station is linked', async ({ page }) => {
       const w = new TaskWalk(new PlaywrightUI(page), 'd', '');
       await openStub(page);
-      await link(w, prof);
+      await link(w);
     });
 
     test('e. turn radio silence (EMCON) on', async ({ page }) => {
@@ -170,7 +170,7 @@ test.describe(lang ? `profile ${prof} in language ${lang}` : `profile ${prof}`, 
       // of day the walk runs at: the stub's stations were heard 15 min and 3 h before it.
       await page.clock.setFixedTime(new Date(`${new Date().toISOString().slice(0, 10)}T12:00:00Z`));
       await openStub(page);
-      await heard(w, prof);
+      await heard(w);
     });
 
     test('g. load or replace a key, and confirm on screen that it is the one in use', async ({ page }) => {
@@ -182,7 +182,7 @@ test.describe(lang ? `profile ${prof} in language ${lang}` : `profile ${prof}`, 
     test('h. change a setting, and confirm on screen that it was saved and when it takes effect', async ({ page }) => {
       const w = new TaskWalk(new PlaywrightUI(page), 'h', '');
       await openStub(page);
-      await setting(w, prof);
+      await setting(w);
     });
   });
 });

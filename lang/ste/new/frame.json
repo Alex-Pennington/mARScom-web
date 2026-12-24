@@ -259,7 +259,6 @@
     "confirm.not-undone-written": "not undone: {id} {waiting}",
     "confirm.nothing-to-do": "{refused}: the question has nothing to do",
     "confirm.one-at-a-time": "one question at a time: answer the one asked first",
-    "confirm.outbox-shows": "OUTBOX shows it sent once {who} says it keyed",
     "confirm.prepared-controller": "Ready to send. The core keys it after your y.{exp}",
     "confirm.prepared-gale-key": "Ready to send. The core keys it after your y.{exp}",
     "confirm.press-y": "press y on the keyboard: a click never says yes",

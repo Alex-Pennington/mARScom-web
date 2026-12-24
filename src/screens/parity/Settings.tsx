@@ -10,12 +10,9 @@
 // Ctrl+Enter sets the services worked with one plain y (screens/settings/Services.tsx).
 //
 // The panels go in the order the sheet's layout `settings-panels` names: services, emcon, ale, find,
-// table, box. Classic's order is the one the screen always had: services, radio silence, ALE answers,
-// the settings table, then, read only, what this box runs with (BoxTable, below). The new profile puts
-// radio silence and ALE answers first, adds the find box (`/` shows only the settings whose label holds
-// what is typed, as MSG-INBOX's Find; the core's row order is kept) and moves "what this box runs with"
-// to DETAILS (layout `details-panels`, where BoxTable, below, is drawn: it reads its own sources, so a
-// screen that does not draw it makes none of those reads).
+// table. Radio silence and ALE answers come first; the find box (`/`) shows only the settings whose label
+// holds what is typed, as MSG-INBOX's Find, and the core's row order is kept. "What this box runs with" is on
+// DETAILS (layout `details-panels`, which draws BoxTable, below: it reads its own sources).
 //
 // Nothing in the box table is typed, and nothing changes. Station setup. Sources: status (route, link
 // socket), word_feed (word log, own-address file), heard_stations (LQA database or word log,
@@ -29,7 +26,6 @@ import { readAgain } from '../../frame/read-again';
 import { moveActions } from '../msg/common';
 import { useRemembered } from '../msg/MsgList';
 import { askAleFollowOnReplies, askAleAnswers, askEmcon, askReset, askServices, askSet } from '../settings/acts';
-import { practiceWords } from '../settings/practice';
 import { ServicesTable } from '../settings/Services';
 import { autoServices, stationServices } from '../../core/services';
 
@@ -188,8 +184,6 @@ export function settingRows(r: { status: O | null; feed: O | null; heard: O | nu
 
 export function Settings() {
   const { api, ask, dispatch, say, state } = useFrame();
-  // The box table (classic) reads its own sources; g bumps this to make it read again.
-  const [boxAgain, setBoxAgain] = useState(0);
   const filterRef = useRef<HTMLInputElement>(null);
   const [filter, setFilter] = useState('');
   // ALE answers, from the controller's ALE ANSWER row in steps: a grant the step made is the controller's
@@ -202,10 +196,9 @@ export function Settings() {
   // The PTT line and keying by CAT are gale-key's: a station keyed another way (the radio table's ptt) has neither row, and says how it keys.
   const keyFit = keyingFit(state.radio.receivers, state.status);
   const all: Setting[] = grouped(settingsOf(shown), labels).flatMap((g) => g.rows).filter((r) => keyFit.viaGaleKey || !GALE_KEY_ROWS.includes(canonKey(r.key)));
-  // Find: only where the sheet's panel order names it. The rows keep the core's order.
+  // Find. The rows keep the core's order.
   const panelOrder = layoutOf('settings-panels');
-  const canFind = panelOrder.includes('find');
-  const needle = canFind ? filter.trim().toLowerCase() : '';
+  const needle = filter.trim().toLowerCase();
   const rows: Setting[] = needle ? all.filter((r) => r.label.toLowerCase().includes(needle)) : all;
   const [selKey, setSelKey] = useRemembered<string | null>('settings.sel', null);
   const sel = selKey === null ? -1 : rows.findIndex((r) => r.key === selKey);
@@ -276,7 +269,7 @@ export function Settings() {
   // Radio silence, from status (the status strip reads the same field).
   const emconOn = state.status?.emcon === true;
   // In Practice traffic that is the practice copy's; the real station's is state.realEmcon (App.tsx).
-  const practice = practiceWords(state.training);
+  const practice = state.training;
   const boxOpen = !!edit || calls || !!want;
   const back: Action = { ...keyed('radio-SETTINGS', boxOpen ? 'close' : 'back'), ...(boxOpen ? { closesBox: true as const } : {}),
     run: () => (edit ? setEdit(null) : calls ? setCalls(false) : want ? setWant(null) : dispatch({ type: 'back' })) };
@@ -298,12 +291,12 @@ export function Settings() {
       changes: true, run: () => askAleFollowOnReplies(ask, api, followOnOn, () => void list.load()) }] : []),
     { ...keyed('radio-SETTINGS', emconOn ? 'emcon-off' : 'emcon-on'), changes: true,
       run: () => askEmcon(ask, api, emconOn, () => { void list.load(); void stepsRead.load(); }, state.training) },
-    ...(canFind ? [{ ...keyed('radio-SETTINGS', 'find'), run: () => filterRef.current?.focus() }] : []),
+    { ...keyed('radio-SETTINGS', 'find'), run: () => filterRef.current?.focus() },
     { ...keyed('radio-SETTINGS', 'schedule'), run: go('SCHEDULE') },
     { ...keyed('radio-SETTINGS', 'channels'), run: go('CHANNELS') },
     { ...keyed('radio-SETTINGS', 'book'), run: go('BOOK') },
     { ...keyed('radio-SETTINGS', 'steps'), run: go('STEPS') },
-    { ...keyed('radio-SETTINGS', 'again'), run: () => { setBoxAgain((n) => n + 1); void readAgain(say, t('settings.again'), [list.load(), stepsRead.load()]); } },
+    { ...keyed('radio-SETTINGS', 'again'), run: () => { void readAgain(say, t('settings.again'), [list.load(), stepsRead.load()]); } },
     back,
     ...moveActions(sel, rows.length, (i) => setSelKey(rows[i]?.key ?? null)),
   ];
@@ -330,7 +323,7 @@ export function Settings() {
       </Fragment>
     ),
     ale: (aleOffered || aleOn) ? <p key="ale" data-testid="settings-ale">{t('settings-ale.before')}<b {...tt(aleOn ? 'settings-ale.on' : 'settings-ale.off')} />{t(aleOn ? 'settings-ale.after.off' : 'settings-ale.after.on')}</p> : null,
-    find: canFind ? (
+    find: (
       <p key="find" data-testid="settings-find">
         <label data-text-id="settings-find-label" data-testid="settings-find-label">
           <b>{keyed('radio-SETTINGS', 'find').key}</b> {t('settings-find-label')}{' '}
@@ -338,7 +331,7 @@ export function Settings() {
             onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
         </label>
       </p>
-    ) : null,
+    ),
     table: (
       <Fragment key="table">
         {!avail.ok && <p className={avail.missing ? css.dim : css.errorText} data-testid="settings-why">{avail.why}</p>}
@@ -354,7 +347,6 @@ export function Settings() {
         <p data-testid="settings-hint" className={css.dim} {...tt('settings-hint')} />
       </Fragment>
     ),
-    box: <BoxTable key="box" again={boxAgain} />,
   };
   return (
     <section className={state.link === 'up' ? css.screen : `${css.screen} ${css.stale}`} data-testid="screen-SETTINGS">

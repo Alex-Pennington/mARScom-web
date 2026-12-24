@@ -1,942 +1,7 @@
 {
- "by_profile": {
-  "new": {
-   "counts": {
-    "files": 156,
-    "operator_strings": 6941
-   },
-   "features": [
-    {
-     "basis": "Station configuration: SETTINGS (screens.ts:62), layer F8 \"Station setup\", first-run SETUP, STATION screen.",
-     "feature": "Settings / setup",
-     "flagged": true,
-     "id": "settings",
-     "names": [
-      {
-       "count": 47,
-       "name": "Settings / SETTINGS",
-       "surfaces": [
-        "action bar",
-        "body text",
-        "help line",
-        "help line (menu)",
-        "menu + title bar",
-        "screen heading",
-        "status strip / frame",
-        "title bar"
-       ]
-      },
-      {
-       "count": 19,
-       "name": "Station setup",
-       "surfaces": [
-        "F-key bar",
-        "F-key help",
-        "action bar",
-        "body text",
-        "help line",
-        "panel heading",
-        "status strip / frame"
-       ]
-      },
-      {
-       "count": 12,
-       "name": "SETUP / First start",
-       "surfaces": [
-        "action bar",
-        "body text",
-        "menu + title bar",
-        "screen heading",
-        "status strip / frame",
-        "title bar"
-       ]
-      },
-      {
-       "count": 2,
-       "name": "set up (verb)",
-       "surfaces": [
-        "body text"
-       ]
-      }
-     ],
-     "navigation_names": [
-      "SETUP / First start",
-      "Settings / SETTINGS",
-      "Station setup"
-     ],
-     "ruling": "",
-     "same_screen": {
-      "HELP": [
-       "Settings / SETTINGS",
-       "Station setup"
-      ],
-      "MAIN": [
-       "Settings / SETTINGS",
-       "Station setup"
-      ],
-      "STATION": [
-       "Settings / SETTINGS",
-       "set up (verb)"
-      ],
-      "guide": [
-       "SETUP / First start",
-       "Station setup"
-      ]
-     },
-     "standard": "none found.",
-     "tier": "A"
-    },
-    {
-     "basis": "One screen: MSG-OUTBOX (screens.ts:34), F5, status strip counter st-queued.",
-     "feature": "Messages waiting to go",
-     "flagged": true,
-     "id": "outbox",
-     "names": [
-      {
-       "count": 44,
-       "name": "Waiting to send (OUTBOX)",
-       "surfaces": [
-        "F-key bar",
-        "F-key help",
-        "action bar",
-        "body text",
-        "help line",
-        "menu + title bar",
-        "screen heading",
-        "status strip / frame",
-        "title bar"
-       ]
-      },
-      {
-       "count": 16,
-       "name": "OUTBOX/Outbox",
-       "surfaces": [
-        "body text",
-        "help line"
-       ]
-      },
-      {
-       "count": 3,
-       "name": "waiting N (strip)",
-       "surfaces": [
-        "body text",
-        "status strip / frame"
-       ]
-      },
-      {
-       "count": 1,
-       "name": "the queue / send queue",
-       "surfaces": [
-        "help line"
-       ]
-      },
-      {
-       "count": 1,
-       "name": "Messages waiting to go",
-       "surfaces": [
-        "help line (menu)"
-       ]
-      }
-     ],
-     "navigation_names": [
-      "Waiting to send (OUTBOX)"
-     ],
-     "ruling": "",
-     "same_screen": {
-      "MSG-OUTBOX": [
-       "Messages waiting to go",
-       "Waiting to send (OUTBOX)"
-      ],
-      "RESENDS": [
-       "Waiting to send (OUTBOX)",
-       "the queue / send queue"
-      ]
-     },
-     "standard": "none found.",
-     "tier": "B"
-    },
-    {
-     "basis": "One act: the station receipt (QSL) and the frame ACK.",
-     "feature": "Receipt / acknowledgement",
-     "flagged": true,
-     "id": "receipt",
-     "names": [
-      {
-       "count": 38,
-       "name": "QSL",
-       "surfaces": [
-        "action bar",
-        "body text",
-        "help line",
-        "status strip / frame"
-       ]
-      },
-      {
-       "count": 13,
-       "name": "receipt",
-       "surfaces": [
-        "action bar",
-        "body text"
-       ]
-      },
-      {
-       "count": 7,
-       "name": "ACK",
-       "surfaces": [
-        "body text",
-        "help line",
-        "status strip / frame"
-       ]
-      },
-      {
-       "count": 2,
-       "name": "acknowledge",
-       "surfaces": [
-        "action bar",
-        "body text"
-       ]
-      }
-     ],
-     "navigation_names": [],
-     "ruling": "",
-     "same_screen": {
-      "BBS-SETUP": [
-       "QSL",
-       "acknowledge"
-      ],
-      "MSG-OUTBOX": [
-       "ACK",
-       "QSL",
-       "receipt"
-      ],
-      "MSG-VIEW": [
-       "ACK",
-       "QSL",
-       "receipt"
-      ]
-     },
-     "standard": "ACP 131(F) pdf p35: QSL = \"I am acknowledging receipt\"; ACP 167(I) pdf p39 defines Acknowledgement. A frame ACK is a 5066/ARQ term (S5066 Main pdf p3). ACP 131(F) ZEV: \"Request you acknowledge message.\" Locator only (FOUO): AM 6 Net Plan Annex J (Message Procedures, MAR2016) pdf p9.",
-     "tier": "B"
-    },
-    {
-     "basis": "One screen: MSG-INBOX (screens.ts:27), F3, MAIN panel \"Received\".",
-     "feature": "Received messages list",
-     "flagged": true,
-     "id": "inbox",
-     "names": [
-      {
-       "count": 9,
-       "name": "Received (INBOX)",
-       "surfaces": [
-        "F-key help",
-        "body text",
-        "help line",
-        "menu + title bar",
-        "screen heading",
-        "status strip / frame",
-        "title bar"
-       ]
-      },
-      {
-       "count": 5,
-       "name": "INBOX/Inbox",
-       "surfaces": [
-        "body text"
-       ]
-      },
-      {
-       "count": 2,
-       "name": "Received messages / messages received",
-       "surfaces": [
-        "body text",
-        "help line (menu)"
-       ]
-      }
-     ],
-     "navigation_names": [
-      "Received (INBOX)"
-     ],
-     "ruling": "",
-     "same_screen": {
-      "MSG-INBOX": [
-       "Received (INBOX)",
-       "Received messages / messages received"
-      ]
-     },
-     "standard": "none found (no standard names a message list screen). ACP 167 pdf p39 defines Acknowledgement, not an inbox.",
-     "tier": "B"
-    },
-    {
-     "basis": "One screen: BBS-SETUP (screens.ts:46) and the core call bbs_set machine_mode.",
-     "feature": "Machine mode (BBS)",
-     "flagged": true,
-     "id": "machine-mode",
-     "names": [
-      {
-       "count": 17,
-       "name": "Answer by itself",
-       "surfaces": [
-        "action bar",
-        "body text",
-        "help line",
-        "menu + title bar",
-        "screen heading",
-        "title bar"
-       ]
-      },
-      {
-       "count": 6,
-       "name": "Machine mode / MACHINE MODE",
-       "surfaces": [
-        "F-key help",
-        "body text",
-        "help line",
-        "help line (menu)"
-       ]
-      },
-      {
-       "count": 3,
-       "name": "BBS",
-       "surfaces": [
-        "body text"
-       ]
-      }
-     ],
-     "navigation_names": [
-      "Answer by itself"
-     ],
-     "ruling": "",
-     "same_screen": {
-      "BBS-SETUP": [
-       "Answer by itself",
-       "Machine mode / MACHINE MODE"
-      ],
-      "BBS-SETUP/BBS-ROUTES": [
-       "Answer by itself",
-       "Machine mode / MACHINE MODE"
-      ]
-     },
-     "standard": "none found. Predecessor term: the Message Machine manual (UserManual.pdf, \"MACHINE MODE\", line 400 of its text) uses Machine Mode; context only, not a standard.",
-     "tier": "B"
-    },
-    {
-     "basis": "One control: core call `emcon` (core/api.ts:256), SETTINGS e, status strip st-emcon.",
-     "feature": "Radio silence / EMCON",
-     "flagged": true,
-     "id": "radio-silence",
-     "names": [
-      {
-       "count": 49,
-       "name": "radio silence",
-       "surfaces": [
-        "F-key help",
-        "body text",
-        "help line",
-        "status strip / frame"
-       ]
-      },
-      {
-       "count": 9,
-       "name": "EMCON alone",
-       "surfaces": [
-        "F-key bar",
-        "action bar",
-        "body text",
-        "status strip / frame"
-       ]
-      },
-      {
-       "count": 3,
-       "name": "silence (bare)",
-       "surfaces": [
-        "body text"
-       ]
-      }
-     ],
-     "navigation_names": [
-      "EMCON alone"
-     ],
-     "ruling": "Converge on the one fixed pairing the UI already uses most, \"Radio silence (EMCON)\", at every place; both terms are standard.",
-     "same_screen": {
-      "RESENDS": [
-       "EMCON alone",
-       "radio silence"
-      ],
-      "SETTINGS": [
-       "radio silence",
-       "silence (bare)"
-      ]
-     },
-     "standard": "ACP 167(I) pdf p170 defines Radio Silence and pdf p102 defines Emission Control (EMCON) as two terms; MIL-STD-188-141B pdf p329 (AMD table) names the state \"Commencing EMCON\". The standards name both; none makes one a synonym of the other.",
-     "tier": "B"
-    },
-    {
-     "basis": "One screen: RESENDS (screens.ts:65), e.",
-     "feature": "Parts asked for again",
-     "flagged": true,
-     "id": "resends",
-     "names": [
-      {
-       "count": 9,
-       "name": "Parts asked for again (RESENDS)",
-       "surfaces": [
-        "body text",
-        "help line (menu)",
-        "menu + title bar",
-        "screen heading",
-        "title bar"
-       ]
-      },
-      {
-       "count": 2,
-       "name": "Resends / RESENDS",
-       "surfaces": [
-        "body text"
-       ]
-      },
-      {
-       "count": 5,
-       "name": "send it again",
-       "surfaces": [
-        "action bar",
-        "body text",
-        "help line",
-        "panel heading"
-       ]
-      }
-     ],
-     "navigation_names": [
-      "Parts asked for again (RESENDS)"
-     ],
-     "ruling": "",
-     "same_screen": {
-      "RESENDS": [
-       "Parts asked for again (RESENDS)",
-       "Resends / RESENDS"
-      ]
-     },
-     "standard": "ACP 167(I) pdf p174: \"Retransmission. The repetition of a message which was previously transmitted\"; locator only (FOUO): AM 6 Net Plan Annex J (Message Procedures, MAR2016) pdf p9; the UI uses RETRANSMIT (View) for whole messages and RESENDS for parts: two names for related acts.",
-     "tier": "B"
-    },
-    {
-     "basis": "One mode: core call `training` (core/training.ts), TRAINING screen, title-bar TRAINING.",
-     "feature": "Training (practice) mode",
-     "flagged": true,
-     "id": "training",
-     "names": [
-      {
-       "count": 93,
-       "name": "Practice traffic / practice store",
-       "surfaces": [
-        "action bar",
-        "body text",
-        "help line",
-        "help line (menu)",
-        "menu + title bar",
-        "screen heading",
-        "status strip / frame",
-        "title bar"
-       ]
-      },
-      {
-       "count": 11,
-       "name": "Training / TRAINING",
-       "surfaces": [
-        "body text",
-        "status strip / frame"
-       ]
-      },
-      {
-       "count": 4,
-       "name": "Exercise",
-       "surfaces": [
-        "action bar",
-        "body text"
-       ]
-      }
-     ],
-     "navigation_names": [
-      "Practice traffic / practice store"
-     ],
-     "ruling": "Converge on the standard's term for practice traffic, exercise. The UI already uses \"Exercise\" in the SCHEDULE column.",
-     "same_screen": {
-      "MSG-COMPOSE": [
-       "Practice traffic / practice store",
-       "Training / TRAINING"
-      ]
-     },
-     "standard": "ACP 167(I) pdf p202 defines \"Training. The process in which a receiving modem achieves equalization with a transmitting modem\"; pdf p106 defines \"Exercise, Communications\" for traffic sent to evaluate procedures and training. TRAINING for practice traffic collides with the standard's modem meaning; the standard's term for practice traffic is exercise. AM 6 Net Plan Annex I (Text Message Formats and Reports, SEP 2019, Distribution A) pdf p3.",
-     "tier": "B"
-    },
-    {
-     "basis": "The station identity string.",
-     "feature": "Call sign",
-     "flagged": true,
-     "id": "call-sign",
-     "names": [
-      {
-       "count": 30,
-       "name": "call sign",
-       "surfaces": [
-        "action bar",
-        "body text",
-        "help line",
-        "help line (menu)",
-        "panel heading",
-        "status strip / frame"
-       ]
-      },
-      {
-       "count": 9,
-       "name": "call (alone)",
-       "surfaces": [
-        "body text",
-        "panel heading"
-       ]
-      }
-     ],
-     "navigation_names": [],
-     "ruling": "",
-     "same_screen": {
-      "BOOK": [
-       "call (alone)",
-       "call sign"
-      ]
-     },
-     "standard": "ACP 167(I) pdf p59 spells it \"Call Sign\" (two words), as does AM 6 Net Plan of 4 Jan 2021 pdf p4 (4.1.1; section 4.1 is headed \"Radio Station Call Signs\") and AR 25-6 (3 Jan 2014), which also spells it as two words. Locator only (FOUO): AM 6 Net Plan Annex A (Army MARS Call Sign System, APR2018) A.1.2, pdf p1.",
-     "tier": "B"
-    },
-    {
-     "basis": "One screen: BBS-GUARD (screens.ts:47).",
-     "feature": "Guard list",
-     "flagged": true,
-     "id": "guard",
-     "names": [
-      {
-       "count": 8,
-       "name": "Calls we deliver for",
-       "surfaces": [
-        "body text",
-        "help line",
-        "menu + title bar",
-        "panel heading",
-        "screen heading",
-        "title bar"
-       ]
-      },
-      {
-       "count": 17,
-       "name": "Guard list / GUARD LIST",
-       "surfaces": [
-        "F-key help",
-        "action bar",
-        "body text",
-        "help line",
-        "help line (menu)",
-        "panel heading"
-       ]
-      }
-     ],
-     "navigation_names": [
-      "Calls we deliver for"
-     ],
-     "ruling": "",
-     "same_screen": {
-      "BBS-GUARD": [
-       "Calls we deliver for",
-       "Guard list / GUARD LIST"
-      ]
-     },
-     "standard": "none found.",
-     "tier": "B"
-    },
-    {
-     "basis": "Same core view as HEARD (screens.ts:50); MAIN panel \"Contacts\" (screens/Main.tsx:231) draws the heard list (hd = heard data), DETAILS panel \"Stations heard best\".",
-     "feature": "Stations heard",
-     "flagged": true,
-     "id": "heard",
-     "names": [
-      {
-       "count": 14,
-       "name": "Stations heard",
-       "surfaces": [
-        "action bar",
-        "body text",
-        "help line",
-        "help line (menu)",
-        "menu + title bar",
-        "panel heading",
-        "screen heading",
-        "title bar"
-       ]
-      },
-      {
-       "count": 2,
-       "name": "Contacts",
-       "surfaces": [
-        "body text",
-        "panel heading"
-       ]
-      }
-     ],
-     "navigation_names": [
-      "Stations heard"
-     ],
-     "ruling": "",
-     "same_screen": {
-      "MAIN": [
-       "Contacts",
-       "Stations heard"
-      ]
-     },
-     "standard": "none found. (LQA is a standard term: MIL-STD-188-141B pdf p10.)",
-     "tier": "B"
-    },
-    {
-     "basis": "One field: the message precedence (Routine, Priority, Immediate, Flash): Compose's PRECEDENCE field, the INBOX/OUTBOX column, MSG-VIEW's row, the SEARCH field `prec`.",
-     "feature": "Precedence (message urgency)",
-     "flagged": true,
-     "id": "precedence",
-     "names": [
-      {
-       "count": 9,
-       "name": "Urgency",
-       "surfaces": [
-        "action bar",
-        "body text",
-        "help line"
-       ]
-      },
-      {
-       "count": 5,
-       "name": "Precedence",
-       "surfaces": [
-        "body text",
-        "help line"
-       ]
-      }
-     ],
-     "navigation_names": [],
-     "ruling": "The standard's name is precedence. \"Urgency\" is a plain-English rename of a standard term: converge on \"Precedence\" everywhere.",
-     "same_screen": {
-      "MSG-COMPOSE": [
-       "Precedence",
-       "Urgency"
-      ]
-     },
-     "standard": "ACP 127(G) pdf p27 (PRECEDENCE: ROUTINE, PRIORITY, IMMEDIATE, FLASH with prosign letters; para 150b: FLASH Z, IMMEDIATE O, PRIORITY P, ROUTINE R) and Annex B, format line 5 \"Precedence; Date-Time Group\"; ACP 121(I) pdf p37-39; ACP 167(I) pdf p160 defines Precedence; AM 6 Net Plan Annex I (Text Message Formats and Reports, SEP 2019, Distribution A) pdf p21; locator only (FOUO): AM 6 Net Plan Annex J (Message Procedures, MAR2016) pdf p6. No standard uses \"urgency\" for it.",
-     "tier": "B"
-    },
-    {
-     "basis": "One screen: CAPTURES (screens.ts:57).",
-     "feature": "Recordings",
-     "flagged": true,
-     "id": "recordings",
-     "names": [
-      {
-       "count": 38,
-       "name": "Recordings",
-       "surfaces": [
-        "F-key help",
-        "action bar",
-        "body text",
-        "help line",
-        "help line (menu)",
-        "menu + title bar",
-        "panel heading",
-        "screen heading",
-        "title bar"
-       ]
-      },
-      {
-       "count": 9,
-       "name": "CAPTURES / captures",
-       "surfaces": [
-        "body text"
-       ]
-      }
-     ],
-     "navigation_names": [
-      "Recordings"
-     ],
-     "ruling": "",
-     "same_screen": {
-      "CAPTURES": [
-       "CAPTURES / captures",
-       "Recordings"
-      ],
-      "SETTINGS": [
-       "CAPTURES / captures",
-       "Recordings"
-      ]
-     },
-     "standard": "none found.",
-     "tier": "B"
-    },
-    {
-     "basis": "One screen: BBS-ROUTES (screens.ts:48), F9.",
-     "feature": "Routing rules",
-     "flagged": true,
-     "id": "routing",
-     "names": [
-      {
-       "count": 8,
-       "name": "Pass traffic on",
-       "surfaces": [
-        "F-key bar",
-        "F-key help",
-        "action bar",
-        "body text",
-        "help line",
-        "menu + title bar",
-        "screen heading",
-        "title bar"
-       ]
-      },
-      {
-       "count": 33,
-       "name": "Routing / ROUTING",
-       "surfaces": [
-        "F-key help",
-        "body text",
-        "help line",
-        "help line (menu)"
-       ]
-      }
-     ],
-     "navigation_names": [
-      "Pass traffic on"
-     ],
-     "ruling": "",
-     "same_screen": {
-      "BBS-ROUTES": [
-       "Pass traffic on",
-       "Routing / ROUTING"
-      ]
-     },
-     "standard": "ACP 127(G) uses routing line / routing indicator (RI) for message routing (pdf p28); no term for the rule list. ACP 193(A) is the ALE ground routing protocol.",
-     "tier": "B"
-    },
-    {
-     "basis": "One subsystem: the scanner (screens.ts:53 RADIO), title-bar state word, MAIN strip.",
-     "feature": "The radio / scanner",
-     "flagged": true,
-     "id": "scanner",
-     "names": [
-      {
-       "count": 76,
-       "name": "scanner",
-       "surfaces": [
-        "F-key help",
-        "body text",
-        "help line",
-        "help line (menu)",
-        "menu + title bar",
-        "screen heading",
-        "status strip / frame",
-        "title bar"
-       ]
-      },
-      {
-       "count": 7,
-       "name": "RADIO (id)",
-       "surfaces": [
-        "body text",
-        "help line",
-        "status strip / frame"
-       ]
-      }
-     ],
-     "navigation_names": [
-      "scanner"
-     ],
-     "ruling": "",
-     "same_screen": {
-      "RADIO": [
-       "RADIO (id)",
-       "scanner"
-      ]
-     },
-     "standard": "MIL-STD-188-141B pdf p113 uses scanning/sounding for the ALE scan; the state words Scanning and Hold come from gale-term (screens/parity/Help.tsx:15).",
-     "tier": "B"
-    },
-    {
-     "basis": "One daemon: gale-key (frame/fit.ts, screens/Station.tsx).",
-     "feature": "The keying service",
-     "flagged": true,
-     "id": "key-service",
-     "names": [
-      {
-       "count": 7,
-       "name": "gale-key",
-       "surfaces": [
-        "body text",
-        "panel heading",
-        "status strip / frame"
-       ]
-      },
-      {
-       "count": 10,
-       "name": "keying service",
-       "surfaces": [
-        "body text"
-       ]
-      },
-      {
-       "count": 1,
-       "name": "the key",
-       "surfaces": [
-        "body text"
-       ]
-      }
-     ],
-     "navigation_names": [],
-     "ruling": "",
-     "same_screen": {},
-     "standard": "none found. NISP baseline (nisp.txt pdf p51) lists STANAG 5066 as the HF link standard; a \"controller\" is not named there as a UI term.",
-     "tier": "C"
-    },
-    {
-     "basis": "One screen: MSG-ACTIVITY (screens.ts:39), F7.",
-     "feature": "Message activity log",
-     "flagged": true,
-     "id": "activity",
-     "names": [
-      {
-       "count": 9,
-       "name": "What happened (ACTIVITY)",
-       "surfaces": [
-        "F-key help",
-        "body text",
-        "help line",
-        "menu + title bar",
-        "screen heading",
-        "title bar"
-       ]
-      },
-      {
-       "count": 1,
-       "name": "ACTIVITY",
-       "surfaces": [
-        "body text"
-       ]
-      }
-     ],
-     "navigation_names": [
-      "What happened (ACTIVITY)"
-     ],
-     "ruling": "",
-     "same_screen": {},
-     "standard": "none found.",
-     "tier": "C"
-    },
-    {
-     "basis": "One store: the core's station book (core/calls.ts book_list); BOOK screen and the address lookups in Compose, FormEdit, BBS-ROUTES read the same call.",
-     "feature": "Station / address book",
-     "flagged": false,
-     "id": "book",
-     "names": [
-      {
-       "count": 46,
-       "name": "Station book",
-       "surfaces": [
-        "body text",
-        "help line",
-        "help line (menu)",
-        "menu + title bar",
-        "panel heading",
-        "screen heading",
-        "title bar"
-       ]
-      }
-     ],
-     "navigation_names": [
-      "Station book"
-     ],
-     "ruling": "",
-     "same_screen": {},
-     "standard": "none found.",
-     "tier": "-"
-    }
-   ],
-   "screen_names": [
-    {
-     "found": "What happened (EVENTS)",
-     "found_at": "apps/gale-web/src/screens/msg/View.tsx:37",
-     "kind": "cross-reference names a screen with a term that is not its own",
-     "menu_at": "apps/gale-web/lang/en/new/frame.json:391",
-     "menu_label": "What happened (ACTIVITY)",
-     "screen": "MSG-ACTIVITY"
-    },
-    {
-     "found": "~ (~)",
-     "found_at": "apps/gale-web/src/screens/forms/FormEdit.tsx:195",
-     "kind": "heading differs from menu/title-bar label",
-     "menu_at": "apps/gale-web/lang/en/new/frame.json:375",
-     "menu_label": "Fill in a form (FORM)",
-     "screen": "FORM-EDIT"
-    },
-    {
-     "found": "Start|Start",
-     "found_at": "apps/gale-web/src/screens/Main.tsx:266",
-     "kind": "heading differs from menu/title-bar label",
-     "menu_at": "apps/gale-web/lang/en/new/frame.json:387",
-     "menu_label": "Start (MAIN)",
-     "screen": "MAIN"
-    },
-    {
-     "found": "{m ? inbound ? `From $~: $~` : `To $~: $~` : `Message $~`}",
-     "found_at": "apps/gale-web/src/screens/msg/View.tsx:356",
-     "kind": "heading differs from menu/title-bar label",
-     "menu_at": "apps/gale-web/lang/en/new/frame.json:405",
-     "menu_label": "Read a message (MSG-VIEW)",
-     "screen": "MSG-VIEW"
-    },
-    {
-     "found": "* NO DATA",
-     "found_at": "apps/gale-web/src/screens/parity/NoData.tsx:30",
-     "kind": "heading differs from menu/title-bar label",
-     "menu_at": "apps/gale-web/lang/en/new/frame.json:409",
-     "menu_label": "No data (NO DATA)",
-     "screen": "NO-DATA"
-    },
-    {
-     "found": "Guide: ~",
-     "found_at": "apps/gale-web/src/screens/guide/Guide.tsx:388",
-     "kind": "heading differs from menu/title-bar label",
-     "menu_at": "apps/gale-web/lang/en/new/frame.json:431",
-     "menu_label": "Guide (GUIDE)",
-     "screen": "guide"
-    }
-   ],
-   "values": {
-    "mixed_on_one_screen": {},
-    "one_renderer_two_conventions": [
-     {
-      "screen": "BBS-SETUP",
-      "snippet": "if (typeof v === 'boolean') return key === 'machine_mode' ? v ? 'ON' : 'OFF' : v ? 'yes' : 'no';",
-      "spellings": [
-       "ON / OFF",
-       "yes / no"
-      ],
-      "where": "apps/gale-web/src/screens/bbs/fields.ts:78"
-     },
-     {
-      "screen": "SCHEDULE",
-      "snippet": "exercise: s.exercise ? 'yes' : 'no', auto_open: s.auto_open ? 'by itself' : 'by hand', note: s.note,",
-      "spellings": [
-       "by itself / by hand (auto open)",
-       "yes / no"
-      ],
-      "where": "apps/gale-web/src/screens/settings/Schedule.tsx:111"
-     }
-    ]
-   }
-  }
- },
  "counts": {
-  "files": 156,
-  "operator_strings": 6926
+  "files": 155,
+  "operator_strings": 6866
  },
  "features": [
   {
@@ -946,7 +11,7 @@
    "id": "settings",
    "names": [
     {
-     "count": 41,
+     "count": 46,
      "name": "Settings / SETTINGS",
      "surfaces": [
       "action bar",
@@ -969,7 +34,6 @@
       "body text",
       "help line",
       "panel heading",
-      "screen heading",
       "status strip / frame"
      ]
     },
@@ -1000,6 +64,10 @@
    ],
    "ruling": "",
    "same_screen": {
+    "HELP": [
+     "Settings / SETTINGS",
+     "Station setup"
+    ],
     "MAIN": [
      "Settings / SETTINGS",
      "Station setup"
@@ -1017,58 +85,13 @@
    "tier": "A"
   },
   {
-   "basis": "One screen: BBS-ROUTES (screens.ts:48), F9.",
-   "feature": "Routing rules",
-   "flagged": true,
-   "id": "routing",
-   "names": [
-    {
-     "count": 6,
-     "name": "Pass traffic on",
-     "surfaces": [
-      "F-key help",
-      "body text",
-      "help line",
-      "menu + title bar",
-      "screen heading",
-      "title bar"
-     ]
-    },
-    {
-     "count": 35,
-     "name": "Routing / ROUTING",
-     "surfaces": [
-      "F-key bar",
-      "F-key help",
-      "action bar",
-      "body text",
-      "help line",
-      "help line (menu)"
-     ]
-    }
-   ],
-   "navigation_names": [
-    "Pass traffic on",
-    "Routing / ROUTING"
-   ],
-   "ruling": "",
-   "same_screen": {
-    "BBS-ROUTES": [
-     "Pass traffic on",
-     "Routing / ROUTING"
-    ]
-   },
-   "standard": "ACP 127(G) uses routing line / routing indicator (RI) for message routing (pdf p28); no term for the rule list. ACP 193(A) is the ALE ground routing protocol.",
-   "tier": "A"
-  },
-  {
    "basis": "One screen: MSG-OUTBOX (screens.ts:34), F5, status strip counter st-queued.",
    "feature": "Messages waiting to go",
    "flagged": true,
    "id": "outbox",
    "names": [
     {
-     "count": 28,
+     "count": 44,
      "name": "Waiting to send (OUTBOX)",
      "surfaces": [
       "F-key bar",
@@ -1083,10 +106,11 @@
      ]
     },
     {
-     "count": 21,
+     "count": 16,
      "name": "OUTBOX/Outbox",
      "surfaces": [
-      "body text"
+      "body text",
+      "help line"
      ]
     },
     {
@@ -1098,12 +122,10 @@
      ]
     },
     {
-     "count": 11,
+     "count": 1,
      "name": "the queue / send queue",
      "surfaces": [
-      "body text",
-      "help line",
-      "help line (menu)"
+      "help line"
      ]
     },
     {
@@ -1119,17 +141,12 @@
    ],
    "ruling": "",
    "same_screen": {
-    "FORMS/FORM-EDIT": [
-     "OUTBOX/Outbox",
-     "Waiting to send (OUTBOX)"
-    ],
     "MSG-OUTBOX": [
      "Messages waiting to go",
-     "OUTBOX/Outbox",
      "Waiting to send (OUTBOX)"
     ],
     "RESENDS": [
-     "OUTBOX/Outbox",
+     "Waiting to send (OUTBOX)",
      "the queue / send queue"
     ]
    },
@@ -1143,12 +160,13 @@
    "id": "receipt",
    "names": [
     {
-     "count": 38,
+     "count": 35,
      "name": "QSL",
      "surfaces": [
       "action bar",
       "body text",
-      "help line"
+      "help line",
+      "status strip / frame"
      ]
     },
     {
@@ -1160,7 +178,7 @@
      ]
     },
     {
-     "count": 8,
+     "count": 7,
      "name": "ACK",
      "surfaces": [
       "body text",
@@ -1196,52 +214,6 @@
     ]
    },
    "standard": "ACP 131(F) pdf p35: QSL = \"I am acknowledging receipt\"; ACP 167(I) pdf p39 defines Acknowledgement. A frame ACK is a 5066/ARQ term (S5066 Main pdf p3). ACP 131(F) ZEV: \"Request you acknowledge message.\" Locator only (FOUO): AM 6 Net Plan Annex J (Message Procedures, MAR2016) pdf p9.",
-   "tier": "B"
-  },
-  {
-   "basis": "One screen: MSG-ACTIVITY (screens.ts:39), F7.",
-   "feature": "Message activity log",
-   "flagged": true,
-   "id": "activity",
-   "names": [
-    {
-     "count": 7,
-     "name": "What happened (ACTIVITY)",
-     "surfaces": [
-      "F-key help",
-      "body text",
-      "help line",
-      "menu + title bar",
-      "screen heading",
-      "title bar"
-     ]
-    },
-    {
-     "count": 2,
-     "name": "What happened (IN/OUT)",
-     "surfaces": [
-      "body text"
-     ]
-    },
-    {
-     "count": 1,
-     "name": "ACTIVITY",
-     "surfaces": [
-      "body text"
-     ]
-    }
-   ],
-   "navigation_names": [
-    "What happened (ACTIVITY)"
-   ],
-   "ruling": "",
-   "same_screen": {
-    "BBS-SETUP/BBS-ROUTES": [
-     "What happened (ACTIVITY)",
-     "What happened (IN/OUT)"
-    ]
-   },
-   "standard": "none found.",
    "tier": "B"
   },
   {
@@ -1299,21 +271,22 @@
    "id": "machine-mode",
    "names": [
     {
-     "count": 4,
+     "count": 17,
      "name": "Answer by itself",
      "surfaces": [
+      "action bar",
       "body text",
+      "help line",
       "menu + title bar",
       "screen heading",
       "title bar"
      ]
     },
     {
-     "count": 19,
+     "count": 6,
      "name": "Machine mode / MACHINE MODE",
      "surfaces": [
       "F-key help",
-      "action bar",
       "body text",
       "help line",
       "help line (menu)"
@@ -1335,6 +308,10 @@
     "BBS-SETUP": [
      "Answer by itself",
      "Machine mode / MACHINE MODE"
+    ],
+    "BBS-SETUP/BBS-ROUTES": [
+     "Answer by itself",
+     "Machine mode / MACHINE MODE"
     ]
    },
    "standard": "none found. Predecessor term: the Message Machine manual (UserManual.pdf, \"MACHINE MODE\", line 400 of its text) uses Machine Mode; context only, not a standard.",
@@ -1347,25 +324,25 @@
    "id": "resends",
    "names": [
     {
-     "count": 4,
+     "count": 9,
      "name": "Parts asked for again (RESENDS)",
      "surfaces": [
       "body text",
+      "help line (menu)",
       "menu + title bar",
       "screen heading",
       "title bar"
      ]
     },
     {
-     "count": 6,
+     "count": 2,
      "name": "Resends / RESENDS",
      "surfaces": [
-      "body text",
-      "help line (menu)"
+      "body text"
      ]
     },
     {
-     "count": 4,
+     "count": 5,
      "name": "send it again",
      "surfaces": [
       "action bar",
@@ -1389,63 +366,13 @@
    "tier": "B"
   },
   {
-   "basis": "One subsystem: the scanner (screens.ts:53 RADIO), title-bar state word, MAIN strip.",
-   "feature": "The radio / scanner",
-   "flagged": true,
-   "id": "scanner",
-   "names": [
-    {
-     "count": 75,
-     "name": "scanner",
-     "surfaces": [
-      "F-key help",
-      "body text",
-      "help line",
-      "help line (menu)",
-      "menu + title bar",
-      "screen heading",
-      "status strip / frame",
-      "title bar"
-     ]
-    },
-    {
-     "count": 3,
-     "name": "radio side",
-     "surfaces": [
-      "body text",
-      "help line (menu)"
-     ]
-    },
-    {
-     "count": 2,
-     "name": "RADIO (id)",
-     "surfaces": [
-      "body text",
-      "status strip / frame"
-     ]
-    }
-   ],
-   "navigation_names": [
-    "scanner"
-   ],
-   "ruling": "",
-   "same_screen": {
-    "MAIN": [
-     "radio side",
-     "scanner"
-    ]
-   },
-   "standard": "MIL-STD-188-141B pdf p113 uses scanning/sounding for the ALE scan; the state words Scanning and Hold come from gale-term (screens/parity/Help.tsx:15).",
-   "tier": "B"
-  },
-  {
    "basis": "One mode: core call `training` (core/training.ts), TRAINING screen, title-bar TRAINING.",
    "feature": "Training (practice) mode",
    "flagged": true,
    "id": "training",
    "names": [
     {
-     "count": 79,
+     "count": 76,
      "name": "Practice traffic / practice store",
      "surfaces": [
       "action bar",
@@ -1495,21 +422,22 @@
    "id": "call-sign",
    "names": [
     {
-     "count": 5,
+     "count": 30,
      "name": "call sign",
-     "surfaces": [
-      "body text",
-      "help line (menu)",
-      "status strip / frame"
-     ]
-    },
-    {
-     "count": 33,
-     "name": "call (alone)",
      "surfaces": [
       "action bar",
       "body text",
       "help line",
+      "help line (menu)",
+      "panel heading",
+      "status strip / frame"
+     ]
+    },
+    {
+     "count": 9,
+     "name": "call (alone)",
+     "surfaces": [
+      "body text",
       "panel heading"
      ]
     }
@@ -1517,11 +445,7 @@
    "navigation_names": [],
    "ruling": "",
    "same_screen": {
-    "BBS-SETUP": [
-     "call (alone)",
-     "call sign"
-    ],
-    "first-run": [
+    "BOOK": [
      "call (alone)",
      "call sign"
     ]
@@ -1657,7 +581,7 @@
    "id": "radio-silence",
    "names": [
     {
-     "count": 29,
+     "count": 35,
      "name": "radio silence",
      "surfaces": [
       "F-key help",
@@ -1667,7 +591,7 @@
      ]
     },
     {
-     "count": 16,
+     "count": 8,
      "name": "EMCON alone",
      "surfaces": [
       "F-key bar",
@@ -1685,10 +609,6 @@
     "RESENDS": [
      "EMCON alone",
      "radio silence"
-    ],
-    "SETTINGS": [
-     "EMCON alone",
-     "radio silence"
     ]
    },
    "standard": "ACP 167(I) pdf p170 defines Radio Silence and pdf p102 defines Emission Control (EMCON) as two terms; MIL-STD-188-141B pdf p329 (AMD table) names the state \"Commencing EMCON\". The standards name both; none makes one a synonym of the other.",
@@ -1701,7 +621,7 @@
    "id": "recordings",
    "names": [
     {
-     "count": 36,
+     "count": 38,
      "name": "Recordings",
      "surfaces": [
       "F-key help",
@@ -1741,13 +661,170 @@
    "tier": "B"
   },
   {
+   "basis": "One screen: BBS-ROUTES (screens.ts:48), F9.",
+   "feature": "Routing rules",
+   "flagged": true,
+   "id": "routing",
+   "names": [
+    {
+     "count": 8,
+     "name": "Pass traffic on",
+     "surfaces": [
+      "F-key bar",
+      "F-key help",
+      "action bar",
+      "body text",
+      "help line",
+      "menu + title bar",
+      "screen heading",
+      "title bar"
+     ]
+    },
+    {
+     "count": 33,
+     "name": "Routing / ROUTING",
+     "surfaces": [
+      "F-key help",
+      "body text",
+      "help line",
+      "help line (menu)"
+     ]
+    }
+   ],
+   "navigation_names": [
+    "Pass traffic on"
+   ],
+   "ruling": "",
+   "same_screen": {
+    "BBS-ROUTES": [
+     "Pass traffic on",
+     "Routing / ROUTING"
+    ]
+   },
+   "standard": "ACP 127(G) uses routing line / routing indicator (RI) for message routing (pdf p28); no term for the rule list. ACP 193(A) is the ALE ground routing protocol.",
+   "tier": "B"
+  },
+  {
+   "basis": "One subsystem: the scanner (screens.ts:53 RADIO), title-bar state word, MAIN strip.",
+   "feature": "The radio / scanner",
+   "flagged": true,
+   "id": "scanner",
+   "names": [
+    {
+     "count": 76,
+     "name": "scanner",
+     "surfaces": [
+      "F-key help",
+      "body text",
+      "help line",
+      "help line (menu)",
+      "menu + title bar",
+      "screen heading",
+      "status strip / frame",
+      "title bar"
+     ]
+    },
+    {
+     "count": 7,
+     "name": "RADIO (id)",
+     "surfaces": [
+      "body text",
+      "help line",
+      "status strip / frame"
+     ]
+    }
+   ],
+   "navigation_names": [
+    "scanner"
+   ],
+   "ruling": "",
+   "same_screen": {
+    "RADIO": [
+     "RADIO (id)",
+     "scanner"
+    ]
+   },
+   "standard": "MIL-STD-188-141B pdf p113 uses scanning/sounding for the ALE scan; the state words Scanning and Hold come from gale-term (screens/parity/Help.tsx:15).",
+   "tier": "B"
+  },
+  {
+   "basis": "One daemon: gale-key (frame/fit.ts, screens/Station.tsx).",
+   "feature": "The keying service",
+   "flagged": true,
+   "id": "key-service",
+   "names": [
+    {
+     "count": 7,
+     "name": "gale-key",
+     "surfaces": [
+      "body text",
+      "panel heading",
+      "status strip / frame"
+     ]
+    },
+    {
+     "count": 10,
+     "name": "keying service",
+     "surfaces": [
+      "body text"
+     ]
+    },
+    {
+     "count": 1,
+     "name": "the key",
+     "surfaces": [
+      "body text"
+     ]
+    }
+   ],
+   "navigation_names": [],
+   "ruling": "",
+   "same_screen": {},
+   "standard": "none found. NISP baseline (nisp.txt pdf p51) lists STANAG 5066 as the HF link standard; a \"controller\" is not named there as a UI term.",
+   "tier": "C"
+  },
+  {
+   "basis": "One screen: MSG-ACTIVITY (screens.ts:39), F7.",
+   "feature": "Message activity log",
+   "flagged": true,
+   "id": "activity",
+   "names": [
+    {
+     "count": 9,
+     "name": "What happened (ACTIVITY)",
+     "surfaces": [
+      "F-key help",
+      "body text",
+      "help line",
+      "menu + title bar",
+      "screen heading",
+      "title bar"
+     ]
+    },
+    {
+     "count": 1,
+     "name": "ACTIVITY",
+     "surfaces": [
+      "body text"
+     ]
+    }
+   ],
+   "navigation_names": [
+    "What happened (ACTIVITY)"
+   ],
+   "ruling": "",
+   "same_screen": {},
+   "standard": "none found.",
+   "tier": "C"
+  },
+  {
    "basis": "One store: the core's station book (core/calls.ts book_list); BOOK screen and the address lookups in Compose, FormEdit, BBS-ROUTES read the same call.",
    "feature": "Station / address book",
-   "flagged": true,
+   "flagged": false,
    "id": "book",
    "names": [
     {
-     "count": 19,
+     "count": 46,
      "name": "Station book",
      "surfaces": [
       "body text",
@@ -1758,14 +835,6 @@
       "screen heading",
       "title bar"
      ]
-    },
-    {
-     "count": 26,
-     "name": "address book",
-     "surfaces": [
-      "body text",
-      "help line"
-     ]
     }
    ],
    "navigation_names": [
@@ -1774,81 +843,18 @@
    "ruling": "",
    "same_screen": {},
    "standard": "none found.",
-   "tier": "C"
-  },
-  {
-   "basis": "One daemon: gale-key (frame/fit.ts, screens/Station.tsx).",
-   "feature": "The keying service",
-   "flagged": true,
-   "id": "key-service",
-   "names": [
-    {
-     "count": 23,
-     "name": "gale-key",
-     "surfaces": [
-      "body text",
-      "panel heading",
-      "status strip / frame"
-     ]
-    },
-    {
-     "count": 4,
-     "name": "the key",
-     "surfaces": [
-      "body text",
-      "status strip / frame"
-     ]
-    }
-   ],
-   "navigation_names": [],
-   "ruling": "",
-   "same_screen": {},
-   "standard": "none found. NISP baseline (nisp.txt pdf p51) lists STANAG 5066 as the HF link standard; a \"controller\" is not named there as a UI term.",
-   "tier": "C"
+   "tier": "-"
   }
  ],
  "profiles": [
-  "classic",
   "new"
  ],
  "screen_names": [
   {
-   "found": "Routing",
-   "found_at": "apps/gale-web/sheets/classic/frame.json:91",
-   "kind": "F-key bar label differs from the screen's menu label",
-   "menu_at": "apps/gale-web/lang/en/classic/frame.json:354",
-   "menu_label": "Pass traffic on (ROUTING)",
-   "screen": "BBS-ROUTES"
-  },
-  {
-   "found": "Find",
-   "found_at": "apps/gale-web/sheets/classic/frame.json:96",
-   "kind": "F-key bar label differs from the screen's menu label",
-   "menu_at": "apps/gale-web/lang/en/classic/frame.json:402",
-   "menu_label": "Find a message (SEARCH)",
-   "screen": "MSG-SEARCH"
-  },
-  {
-   "found": "What happened (IN/OUT)",
-   "found_at": "apps/gale-web/src/screens/bbs/acts.ts:103",
-   "kind": "cross-reference names a screen with a term that is not its own",
-   "menu_at": "apps/gale-web/lang/en/classic/frame.json:390",
-   "menu_label": "What happened (ACTIVITY)",
-   "screen": "MSG-ACTIVITY"
-  },
-  {
-   "found": "What happened (IN/OUT)",
-   "found_at": "apps/gale-web/src/screens/bbs/acts.ts:152",
-   "kind": "cross-reference names a screen with a term that is not its own",
-   "menu_at": "apps/gale-web/lang/en/classic/frame.json:390",
-   "menu_label": "What happened (ACTIVITY)",
-   "screen": "MSG-ACTIVITY"
-  },
-  {
    "found": "What happened (EVENTS)",
    "found_at": "apps/gale-web/src/screens/msg/View.tsx:37",
    "kind": "cross-reference names a screen with a term that is not its own",
-   "menu_at": "apps/gale-web/lang/en/classic/frame.json:390",
+   "menu_at": "apps/gale-web/lang/en/new/frame.json:389",
    "menu_label": "What happened (ACTIVITY)",
    "screen": "MSG-ACTIVITY"
   },
@@ -1856,15 +862,15 @@
    "found": "~ (~)",
    "found_at": "apps/gale-web/src/screens/forms/FormEdit.tsx:195",
    "kind": "heading differs from menu/title-bar label",
-   "menu_at": "apps/gale-web/lang/en/classic/frame.json:374",
+   "menu_at": "apps/gale-web/lang/en/new/frame.json:373",
    "menu_label": "Fill in a form (FORM)",
    "screen": "FORM-EDIT"
   },
   {
-   "found": "Operate|Station setup",
-   "found_at": "apps/gale-web/src/screens/Main.tsx:266",
+   "found": "Start|Start",
+   "found_at": "apps/gale-web/src/screens/Main.tsx:261",
    "kind": "heading differs from menu/title-bar label",
-   "menu_at": "apps/gale-web/lang/en/classic/frame.json:386",
+   "menu_at": "apps/gale-web/lang/en/new/frame.json:385",
    "menu_label": "Start (MAIN)",
    "screen": "MAIN"
   },
@@ -1872,7 +878,7 @@
    "found": "{m ? inbound ? `From $~: $~` : `To $~: $~` : `Message $~`}",
    "found_at": "apps/gale-web/src/screens/msg/View.tsx:356",
    "kind": "heading differs from menu/title-bar label",
-   "menu_at": "apps/gale-web/lang/en/classic/frame.json:404",
+   "menu_at": "apps/gale-web/lang/en/new/frame.json:403",
    "menu_label": "Read a message (MSG-VIEW)",
    "screen": "MSG-VIEW"
   },
@@ -1880,7 +886,7 @@
    "found": "* NO DATA",
    "found_at": "apps/gale-web/src/screens/parity/NoData.tsx:30",
    "kind": "heading differs from menu/title-bar label",
-   "menu_at": "apps/gale-web/lang/en/classic/frame.json:408",
+   "menu_at": "apps/gale-web/lang/en/new/frame.json:407",
    "menu_label": "No data (NO DATA)",
    "screen": "NO-DATA"
   },
@@ -1888,33 +894,20 @@
    "found": "Guide: ~",
    "found_at": "apps/gale-web/src/screens/guide/Guide.tsx:388",
    "kind": "heading differs from menu/title-bar label",
-   "menu_at": "apps/gale-web/lang/en/classic/frame.json:430",
+   "menu_at": "apps/gale-web/lang/en/new/frame.json:429",
    "menu_label": "Guide (GUIDE)",
    "screen": "guide"
   }
  ],
  "values": {
-  "mixed_on_one_screen": {
-   "BBS-SETUP": {
-    "onoff": [
-     "ON / OFF",
-     "auto QSL / off (choice)"
-    ]
-   },
-   "SCHEDULE": {
-    "yesno": [
-     "yes / -",
-     "yes / no"
-    ]
-   }
-  },
+  "mixed_on_one_screen": {},
   "one_renderer_two_conventions": [
    {
     "screen": "BBS-SETUP",
-    "snippet": "if (typeof v === 'boolean') return key === 'machine_mode' ? v ? 'ON' : 'OFF' : v ? 'Y' : 'N';",
+    "snippet": "if (typeof v === 'boolean') return key === 'machine_mode' ? v ? 'ON' : 'OFF' : v ? 'yes' : 'no';",
     "spellings": [
      "ON / OFF",
-     "Y / N"
+     "yes / no"
     ],
     "where": "apps/gale-web/src/screens/bbs/fields.ts:78"
    },
