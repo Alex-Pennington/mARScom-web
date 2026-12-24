@@ -18,7 +18,7 @@ import { callList } from '../../core/addresses';
 import { servicesOf } from '../../core/services';
 import { failText, gateWords, settingsOf, valueProblem, valueText, type Setting } from './rows';
 import { t } from '../../sheet';
-import { practiceWords, realEmconOf } from './practice';
+import { realEmconOf } from './practice';
 
 export type Ask = (spec: ConfirmSpec) => void;
 type Done = { text: string; error?: boolean };
@@ -542,8 +542,7 @@ async function practiceEmconDone(api: Api, on: boolean): Promise<Done> {
   return { text: t(real === null ? 'practice-emcon.done-unknown' : real ? 'practice-emcon.done-silent' : 'practice-emcon.done-off'), error: true };
 }
 
-export function askEmcon(ask: Ask, api: Api, on: boolean, after: () => void, training = false): void {
-  const practice = practiceWords(training);
+export function askEmcon(ask: Ask, api: Api, on: boolean, after: () => void, practice = false): void {
   ask({
     title: on ? t('act.emcon.off.title') : t('act.emcon.on.title'),
     notTraffic: on
@@ -559,7 +558,7 @@ export function askEmcon(ask: Ask, api: Api, on: boolean, after: () => void, tra
       const r = await api.emcon(!on);
       after();
       if (!r.ok) return { text: failText(r, on ? t('act.emcon.off.refused') : t('act.emcon.on.refused'), on ? t('act.emcon.off.what') : t('act.emcon.on.what')), error: true };
-      if (practiceWords(r.training === true)) return practiceEmconDone(api, r.emcon === true);
+      if (r.training === true) return practiceEmconDone(api, r.emcon === true);
       return r.emcon === true
         ? { text: t('act.emcon.on.done') }
         : { text: t('act.emcon.off.done') };

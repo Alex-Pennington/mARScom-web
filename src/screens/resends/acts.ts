@@ -27,7 +27,6 @@ import { sendNote, unknownSend } from '../../confirm/controller';
 import { keyingLine } from '../../confirm/gate';
 import type { CoreReply } from '../../core/types';
 import { t } from '../../sheet';
-import { practiceWords } from '../settings/practice';
 
 export type Ask = (spec: ConfirmSpec) => void;
 
@@ -73,7 +72,7 @@ export const DROPPABLE = ['WAIT', 'HELD-EMCON', 'FLAGGED'] as const;
 /** The most rows one read of the queue holds (the core's limit; A names them all). */
 export const QUEUE_READ = 1000;
 
-export const emconNow = (training = false): string => t(practiceWords(training) ? 'resends-acts.emcon-now-practice' : 'resends-acts.emcon-now');
+export const emconNow = (training = false): string => t(training ? 'resends-acts.emcon-now-practice' : 'resends-acts.emcon-now');
 
 const err = (r: CoreReply) => String(r.error ?? t('bbs.no-reply'));
 

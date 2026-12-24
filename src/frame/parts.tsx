@@ -11,7 +11,6 @@ import { radioState, stateWordText, stripParts, type StateWord } from './radio-s
 import { keyingOf, coreText } from '../core/scanner';
 import { serviceStrip, stationServices } from '../core/services';
 import { keyingFit, notFitted, scannerFit, tunerFit } from './fit';
-import { practiceWords } from '../screens/settings/practice';
 import type { CoreReply } from '../core/types';
 import { fmt, layoutOf, t, textIdOf, tt } from '../sheet';
 import { aleView } from '../core/ale';
@@ -329,7 +328,7 @@ export function StatusStrip() {
   const viaGaleKey = keyingFit(state.radio.receivers, st).viaGaleKey && notFitted(st?.keying) === null;
   const training = trainingOn(state);
   // `status` answers from the practice copy in training, so its radio silence is not the real station's.
-  const practiceSilence = practiceWords(training) && !!st?.emcon;
+  const practiceSilence = training && !!st?.emcon;
   return (
     <div className={down ? `${css.strip} ${css.stale}` : css.strip} data-testid="status-strip">
       {/* Waiting to go: queued, and written but not yet keyed by gale-key (written, 18d33ed). */}

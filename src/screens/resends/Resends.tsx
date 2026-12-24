@@ -26,14 +26,13 @@ import { choiceText, sendable, serviceChoice } from '../compose/service';
 import { listsRead, useServiceLists } from '../compose/lists';
 import { keyDef } from '../bbs/keydef';
 import { fmt, layoutOf, t, tt } from '../../sheet';
-import { practiceWords } from '../settings/practice';
 
 /** Row states, plain words first and the core's word second. */
 const RESEND_STATES = ['WAIT', 'HELD-EMCON', 'FLAGGED', 'HELD-NET', 'SENT', 'DROPPED'];
 
 export function resendStateText(s: string | undefined, training = false): string {
   const k = String(s ?? '?').toUpperCase();
-  const tag = k === 'HELD-EMCON' && practiceWords(training) ? `${k}-practice` : k;
+  const tag = k === 'HELD-EMCON' && training ? `${k}-practice` : k;
   return RESEND_STATES.includes(k) ? t('resends.state-text', { word: t(`resends.state.${tag}`), state: k }) : k;
 }
 
@@ -177,7 +176,7 @@ export function Resends() {
       <h1 data-testid="resends-title" className={css.h1} {...tt('resends-title')} />
       <div className={css.bar} data-testid="resends-summary">
         <span data-testid="resends-summary-text" data-text-id={q?.summary ? 'core' : undefined}>{String(q?.summary ?? t('resends-summary-text'))}</span>
-        {(q?.emcon === true || st?.emcon === true) && <span data-testid="resends-emcon" className={css.errorText} {...tt(practiceWords(state.training) ? 'resends-emcon-practice' : 'resends-emcon')} />}
+        {(q?.emcon === true || st?.emcon === true) && <span data-testid="resends-emcon" className={css.errorText} {...tt(state.training ? 'resends-emcon-practice' : 'resends-emcon')} />}
       </div>
       <div className={css.bar}>
         <span data-testid="resends-when" {...tt(when.when === 'NOW' ? 'resends-when.now' : 'resends-when.net')} />
