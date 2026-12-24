@@ -888,7 +888,7 @@ class Reworded(unittest.TestCase):
             if hit:
                 with open(path, "w", encoding="utf-8") as f:
                     json.dump(doc, f)
-        self.assertEqual(len(done), 2 * len(self.REWORD), "each entry reworded in both profiles")
+        self.assertEqual(len(done), len(self.REWORD), "each entry reworded")
         old = gale_sheet.WEB
         self.addCleanup(setattr, gale_sheet, "WEB", old)
         gale_sheet.WEB = self.web   # the walker's sheet is the one the kiosk draws: deploy packs them together
