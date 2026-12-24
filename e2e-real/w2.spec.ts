@@ -5,7 +5,7 @@
 // AAM492 asks for parts again in signed requests (the cards are exchanged first), so the
 // queue's rows are the real core's. Nothing reaches a radio: the pair is wired back to back.
 import { expect, test } from '@playwright/test';
-import { API, ME, PEER, PEER_API, line, open, yes } from './core';
+import { API, ME, PEER, PEER_API, act, actionId, fkey, lead, line, literal, open, screenKey, words, yes } from './core';
 
 test.skip(process.env.GALE_REAL_MODE === 'fresh', 'runs against a loopback pair, not a fresh core');
 
@@ -28,10 +28,14 @@ async function sendParts(tag: string, n: number): Promise<void> {
   }
 }
 
-async function station(page: import('@playwright/test').Page, letter: string, id: string): Promise<void> {
+/** A resend row's words for parts of this run's tape. */
+const rowWords = (parts: string): string => words('resends-acts.row', { what: `tape ${TAG}`, word: words(parts.includes(' ') ? 'resends-acts.parts' : 'resends-acts.part'), parts, station: PEER });
+const resendState = (s: string): string => words('resends.state-text', { word: words(`resends.state.${s}`), state: s });
+
+async function station(page: import('@playwright/test').Page, id: string): Promise<void> {
   await open(page);
-  await page.keyboard.press('F8');
-  await page.keyboard.press(letter);
+  await page.keyboard.press(fkey('layer-station'));
+  await page.keyboard.press(screenKey(id));
   await expect(page.getByTestId('screen-id')).toHaveText(id);
 }
 
@@ -59,60 +63,60 @@ test.beforeAll(async () => {
 
 test('MSG-SEARCH on the real core: the core\'s filter line, an expression, a bad one, Enter reads', async ({ page }) => {
   const id = await peerSends(`W2 SEARCH ${TAG}`);
-  await station(page, 's', 'MSG-SEARCH');
-  await page.keyboard.press('/');
+  await station(page, 'MSG-SEARCH');
+  await page.keyboard.press(act('msg-search', 'fields'));
   await page.keyboard.type(PEER);
   await page.keyboard.press('Enter');
   await expect(page.locator(`[data-testid^="search-row-"][data-id="${id}"]`)).toBeVisible();
-  await expect(page.getByTestId('search-filter')).toHaveText(`filter: SENDER CONTAINS ${PEER} AND NOT DISCARDED`);
+  await expect(page.getByTestId('search-filter')).toHaveText(words('search-filter', { effective: `SENDER CONTAINS ${PEER} AND NOT DISCARDED`, more: '' }));
   await page.getByTestId('s-sender').fill('');
   await page.getByTestId('s-expr').fill('frm ~ X');
-  await page.getByTestId('action-Ctrl+Enter').click();
+  await page.getByTestId(actionId('msg-search', 'search')).click();
   await expect(page.getByTestId('search-error')).toContainText('(at character');
   await page.getByTestId('s-expr').fill(`id = ${id}`);
-  await page.getByTestId('action-Ctrl+Enter').click();
+  await page.getByTestId(actionId('msg-search', 'search')).click();
   await expect(page.getByTestId('search-row-0')).toHaveAttribute('data-id', id);
   await expect(page.getByTestId('search-row-1')).toHaveCount(0);
-  await expect(page.getByTestId('search-filter')).toHaveText(`filter: NOT DISCARDED AND (id = ${id})`);
+  await expect(page.getByTestId('search-filter')).toHaveText(words('search-filter', { effective: `NOT DISCARDED AND (id = ${id})`, more: '' }));
   await page.getByTestId('search-row-0').dblclick();
   await expect(page.getByTestId('screen-id')).toHaveText('MSG-VIEW');
   await expect(page.getByTestId('view-pane')).toContainText(`W2 SEARCH ${TAG}`);
 });
 
 test('MSG-ACTIVITY on the real core: an arrival shows on IN/OUT within a poll; APP; EVENTS of one message; c', async ({ page }) => {
-  await station(page, 'a', 'MSG-ACTIVITY');
-  await expect(page.getByTestId('activity-counters')).toContainText('Since the core started: received');
+  await station(page, 'MSG-ACTIVITY');
+  await expect(page.getByTestId('activity-counters')).toContainText(lead('activity-counters').trim());
   const id = await peerSends(`W2 ACTIVITY ${TAG}`);
   await expect(page.getByTestId('activity-pane')).toContainText(`IN   -  ${id}`, { timeout: 10_000 });
-  await page.keyboard.press('ArrowRight');
-  await expect(page.getByTestId('activity-pane')).not.toHaveText('nothing yet');
-  await page.keyboard.press('/');
+  await page.keyboard.press(act('msg-activity', 'nextTab'));
+  await expect(page.getByTestId('activity-pane')).not.toHaveText(words('activity-nothing'));
+  await page.keyboard.press(act('msg-activity', 'eventsOf'));
   await page.keyboard.type(id);
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('activity-pane')).toContainText(id);
   await expect(page.getByTestId('activity-pane')).toHaveAttribute('data-stream', 'msg');
-  await page.keyboard.press('c');
-  await expect(page.getByTestId('activity-pane')).toHaveText('nothing yet');
+  await page.keyboard.press(act('msg-activity', 'clearView'));
+  await expect(page.getByTestId('activity-pane')).toHaveText(words('activity-nothing'));
 });
 
 test('MSG-REPORTS on the real core: station log, COMTRAFSTAT, COMTRAFICSUM as a draft that sends nothing; e exports the report (report_export)', async ({ page }) => {
   const today = new Date().toISOString().slice(0, 10);
   const before = (await line(API, { cmd: 'list', dir: 'out', limit: '1000' })).messages as unknown[];
-  await station(page, 'r', 'MSG-REPORTS');
+  await station(page, 'MSG-REPORTS');
   await page.getByTestId('r-from').fill(today);
   await page.getByTestId('r-to').fill(today);
   await page.keyboard.press('Enter');
-  await page.keyboard.press('1');
+  await page.keyboard.press(act('msg-reports', 'station_log'));
   await expect(page.getByTestId('report-out')).toContainText(`STATION LOG ${ME} ${today} TO ${today}`);
-  await page.keyboard.press('2');
+  await page.keyboard.press(act('msg-reports', 'comtrafstat'));
   await expect(page.getByTestId('report-out')).toContainText(`COMTRAFSTAT ${ME}`);
-  await page.keyboard.press('e');
-  await expect(page.getByTestId('help-line')).toContainText(`report exported: comtrafstat-${today}-${today}.txt`);
-  await page.getByTestId('action-3').click();
+  await page.keyboard.press(act('msg-reports', 'export'));
+  await expect(page.getByTestId('help-line')).toContainText(words('do-report-export.done', { file: `comtrafstat-${today}-${today}.txt`, folder: '', bytes: '', practice: '' }));
+  await page.getByTestId(actionId('msg-reports', 'comtrafsum')).click();
   await expect(page.getByTestId('screen-id')).toHaveText('MSG-COMPOSE');
   await expect(page.getByTestId('f-subject')).toHaveValue(`COMTRAFICSUM ${today} TO ${today}`);
   await expect(page.getByTestId('f-text')).toHaveValue(/^RECEIVED {2}Z \d+ .*\nPENDING ACTION NOW \d+\n$/s);
-  await expect(page.getByTestId('help-line')).toContainText('COMTRAFICSUM: a draft');
+  await expect(page.getByTestId('help-line')).toContainText(words('reports-say-draft', { note: '' }).split('. ')[0]);
   const after = (await line(API, { cmd: 'list', dir: 'out', limit: '1000' })).messages as unknown[];
   expect(after.length).toBe(before.length);
 });
@@ -131,33 +135,35 @@ test('RESENDS on the real core: real rows; s and A send by request id after a y;
   await expect.poll(async () => (await queueRow(r1))?.state).toBe('WAIT');
   expect((await queueRow(r23))?.state).toBe('WAIT');
 
-  await station(page, 'e', 'RESENDS');
+  await station(page, 'RESENDS');
   const row = (id: string) => page.locator(`[data-testid^="resends-row-"][data-id="${id}"]`);
   await expect(row(r23)).toContainText(`tape ${TAG}`);
-  await expect(row(r23)).toContainText('Waiting (WAIT)');
+  await expect(row(r23)).toContainText(resendState('WAIT'));
 
   // s on the part-1 request, by click and a keyboard y.
   await row(r1).click();
-  await page.getByTestId('action-s').click();
-  await yes(page, new RegExp(`Loopback practice; nothing goes on the air\\.Resend tape ${TAG} part 1 for ${PEER}, as asked in request ${r1}\\.`));
-  await expect(page.getByTestId('help-line')).toHaveText(`request ${r1}: 1 send(s) for 1 station(s)`);
-  await expect(row(r1)).toContainText('Sent (SENT)');
+  await page.getByTestId(actionId('resends', 'send')).click();
+  await yes(page, new RegExp(literal(words('gate.loopback') + words('resends-acts.send-resend', { row: rowWords('1'), request: r1 }))));
+  await expect(page.getByTestId('help-line')).toHaveText(words('resends-acts.result', { what: words('resends-acts.what-request', { request: r1 }), sends: 1, stations: 1 }));
+  await expect(row(r1)).toContainText(resendState('SENT'));
 
   // A names exactly the other request, then sends it by id.
-  await page.keyboard.press('A');
-  await yes(page, new RegExp(`2 send\\(s\\) go now, for these 1 request\\(s\\), and only these: ${r23} \\(tape ${TAG} parts 2 3 for ${PEER}\\)\\.`));
-  await expect(page.getByTestId('help-line')).toHaveText('resend all: 2 send(s)');
-  await expect(row(r23)).toContainText('Sent (SENT)');
+  await page.keyboard.press(act('resends', 'send-all'));
+  const named = words('resends-acts.all-named', { n: 1, list: words('resends-acts.all-row', { request: r23, row: rowWords('2 3') }), more: '' });
+  await yes(page, new RegExp(literal(words('resends-acts.all-head-all', { sends: 2, named }))));
+  await expect(page.getByTestId('help-line')).toHaveText(words('resends-acts.all-done', { sent: 2, held: '' }));
+  await expect(row(r23)).toContainText(resendState('SENT'));
 
   // d: a new request for part 2 (sent once: it waits), dropped after a y.
   const again = await peerSends(`PNA PARTS REQUEST TAPE ${TAG}\nMISSING 2\nEND REQUEST`);
-  await page.keyboard.press('g');
-  await expect(row(again)).toContainText('Waiting (WAIT)');
+  await page.keyboard.press(act('resends', 'again'));
+  await expect(row(again)).toContainText(resendState('WAIT'));
   await row(again).click();
-  await page.keyboard.press('d');
+  await page.keyboard.press(act('resends', 'drop'));
   // W2 review N6: the question names the part the core drops, read from the real queue.
-  await yes(page, new RegExp(`Drop: tape ${TAG} part 2 for ${PEER} \\(DROP\\)Drop part 2 of tape ${TAG} that ${PEER} asked for in request ${again} \\(part 2 waiting\\): it is not resent to it\\.`));
-  await expect(row(again)).toContainText('Dropped (DROPPED)');
+  const drop = words('resends-acts.drop-line', { parts: 'part 2', what: `tape ${TAG}`, station: PEER, request: again, words: 'part 2 waiting', verb: 'it is' });
+  await yes(page, new RegExp(literal(words('resends-acts.drop-title', { row: rowWords('2') }) + drop)));
+  await expect(row(again)).toContainText(resendState('DROPPED'));
   expect((await queueRow(again))?.state).toBe('DROPPED');
   // Coordinator ruling on W3, point 3: d names parts from parts_list, each part's own state.
   // Its shape on the real core: requests[{id, from, kind, tag, missing, states}], states per part.
@@ -171,15 +177,15 @@ test('RESENDS on the real core: real rows; s and A send by request id after a y;
   const more = await peerSends(`PNA PARTS REQUEST TAPE ${TAG}\nMISSING 3\nEND REQUEST`);
   await line(API, { cmd: 'emcon', on: 'Y' });
   try {
-    await page.keyboard.press('g');
-    await expect(row(more)).toContainText('Held: radio silence (HELD-EMCON)');
+    await page.keyboard.press(act('resends', 'again'));
+    await expect(row(more)).toContainText(resendState('HELD-EMCON'));
     await row(more).click();
-    await page.keyboard.press('s');
+    await page.keyboard.press(act('resends', 'send'));
     await expect(page.getByTestId('help-line')).toContainText('not sent: radio silence (EMCON) is on');
     await expect(page.getByTestId('confirm')).toHaveCount(0);
-    await page.keyboard.press('w');
-    await page.keyboard.press('s');
-    await yes(page, 'When: at the net slot (the next to sit)');
+    await page.keyboard.press(act('resends', 'when-net'));
+    await page.keyboard.press(act('resends', 'send'));
+    await yes(page, words('resends-acts.when-net', { net: words('resends.next-to-sit') }).split(';')[0]);
     await expect(page.getByTestId('help-line')).toContainText('no net is scheduled');
     expect((await queueRow(more))?.state).toBe('HELD-EMCON');
   } finally {
