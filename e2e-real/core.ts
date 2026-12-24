@@ -10,12 +10,12 @@ export { lead, literal, pattern, words, wordsLike };
 
 // Words and keys come from the sheet and the language files of the layout the built app draws.
 /** A screen's key, as the sheet names it. */
-export const screenKey = (id: string): string => sheet().keys.screens[id].key;
+export const screenKey = (id: string): string => sheet().keys.screens[id].key!;
 /** The key of one action of a key table, as Playwright presses it. */
 export const act = (table: string, name: string): string => key(table, name).key.replace(/^Ctrl\+/, 'Control+');
 /** An action bar button's test id: it names the sheet's key. */
 export const actionId = (table: string, name: string): string => `action-${key(table, name).key}`;
-export const fkey = (name: string): string => sheet().keys.fkeys[name].key;
+export const fkey = (name: string): string => sheet().keys.fkeys[name].key!;
 export const inState = (s: string): string => words('in-state', { word: words(`in-state-${s}`), state: s });
 export const outState = (s: string): string => words('out-state', { word: words(`out-state-${s.toLowerCase()}`), state: s });
 export const prec = (letter: string): string => words('prec-word', { word: words(`prec-${letter}`), letter });
