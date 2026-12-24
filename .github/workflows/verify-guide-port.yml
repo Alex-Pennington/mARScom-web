@@ -25,6 +25,11 @@ jobs:
             git clone -q https://github.com/Alex-Pennington/$r ../$r; echo "$r $(git -C ../$r rev-parse --short HEAD)"
           done
           git clone -q https://github.com/Alex-Pennington/phoenix_nest_mars "$HOME/phoenix_nest_mars"
+          # The pair this PR lands with: Apps PR 20 and Contracts PR 9 (the before run clones their mains).
+          if [ -f src/guide-page.mjs ]; then
+            git -C ../mARScom-apps fetch -q origin 679f763b558f3232e31ba3a04ae0434d0eaa9f7c && git -C ../mARScom-apps checkout -q FETCH_HEAD
+            git -C ../mARScom-contracts fetch -q origin 52de888e67333c67cbe79e438393a1534d6662e5 && git -C ../mARScom-contracts checkout -q FETCH_HEAD
+          fi
           git clone -q https://github.com/Alex-Pennington/greybeard-ale-public ../greybeard-ale-public
           git -C ../greybeard-ale-public show 9e790b613d5d88330b50681082e6b70f83ca57d8:ROADMAP.md > ../ROADMAP.md
           mkdir -p "$RUNNER_TEMP/out"

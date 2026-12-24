@@ -2,7 +2,7 @@
 
 Sheet profiles read: classic, new; they differ, so each profile's findings follow in turn.
 
-Written by `tools/ui_audit/simplecase.py` from the gale-web source. Do not edit by hand: change the script's data and run it again. Source digest `f6f2581f0b48fe5b`.
+Written by `tools/ui_audit/simplecase.py` from the gale-web source. Do not edit by hand: change the script's data and run it again. Source digest `0bd5a2fbb75d89ff`.
 
 For each routine task: the route a new operator takes, and on each screen of it what is visible before the operator can act, beside what the routine case needs. Every element in the JSON carries its file:line, why it is needed or not, and its standard basis.
 
@@ -124,7 +124,7 @@ What the core backs:
 
 - `ale_calls.linked (MAIN's link line)` (apps/gale-web/src/screens/main/link.ts:63)
 - `status.link.stations[].state 'linked' (status strip)` (apps/gale-web/src/frame/parts.tsx:327)
-- **Not available:** Answer and Decline on an incoming call. MAIN says 'Answer and Decline: not available' (panels.ts). The core's command list has ale_call_prepare/confirm/cancel/release and no answer or decline command; answering is the standing 'ale' grant (SETTINGS a). ROADMAP.md names no Answer/Decline item as not built: NOT DETERMINABLE from the roadmap which stage owns them. (apps/gale-web/src/screens/main/panels.ts:166, apps/gale-web/src/core/core-api.json:38, ROADMAP.md: "The standing mode `ale` is ruled")
+- **Not available:** Answer and Decline on an incoming call. MAIN says 'Answer and Decline: not available' (panels.ts). The core's command list has ale_call_prepare/confirm/cancel/release and no answer or decline command; answering is the standing 'ale' grant (SETTINGS a). ROADMAP.md names no Answer/Decline item as not built: NOT DETERMINABLE from the roadmap which stage owns them. (apps/gale-web/src/screens/main/panels.ts:166, apps/gale-web/src/core/core-api.json:39, ROADMAP.md: "The standing mode `ale` is ruled")
 
 | Step | Layer | Press | Keys | Fields | Rows | Words |
 |---|---|---|---|---|---|---|
@@ -177,9 +177,9 @@ Keys: `F8 j L (paste) Ctrl+Enter LOAD Enter y`. The result line 'loaded: tape T 
 
 What the core backs:
 
-- `key_import {text}: tape, net, added, already, expired` (apps/gale-web/src/core/core-api.json:111)
-- `rally_status.keys_now (current now)` (apps/gale-web/src/core/core-api.json:150)
-- `keys_list (held, usable)` (apps/gale-web/src/core/core-api.json:120)
+- `key_import {text}: tape, net, added, already, expired` (apps/gale-web/src/core/core-api.json:112)
+- `rally_status.keys_now (current now)` (apps/gale-web/src/core/core-api.json:151)
+- `keys_list (held, usable)` (apps/gale-web/src/core/core-api.json:121)
 
 | Step | Layer | Press | Keys | Fields | Rows | Words |
 |---|---|---|---|---|---|---|
@@ -285,7 +285,7 @@ ACP 127 US SUP-1 (K) in the library is the one-page correction message only (its
 
 # UI review, audit 4: the simple case
 
-Written by `tools/ui_audit/simplecase.py` from the gale-web source. Do not edit by hand: change the script's data and run it again. Source digest `d0b04c87ce00a377`.
+Written by `tools/ui_audit/simplecase.py` from the gale-web source. Do not edit by hand: change the script's data and run it again. Source digest `5a0d83566d2000eb`.
 
 For each routine task: the route a new operator takes, and on each screen of it what is visible before the operator can act, beside what the routine case needs. Every element in the JSON carries its file:line, why it is needed or not, and its standard basis.
 
@@ -374,7 +374,7 @@ Needed on this route, with standard basis:
 - MSG-COMPOSE / body / input To (call sign): asked of the member (spec section 8). `apps/gale-web/src/screens/Compose.tsx:717`. Standard: ACP 127(G) Annex B, schematic diagram of message format: format line 5 'Precedence; Date-Time Group', line 6 'Prosign FM; originator's designation', line 7 'Prosign TO'; para 142b: 'All format lines do not necessarily appear in every message.'; locator only (FOUO): AM 6 Net Plan Annex J, Message Procedures (MAR 2016), Table J-1, Contrast of ACP-125, ACP-126 and ACP-127 Schematic Diagrams, p. J-5; J.1.3 The ACP Schematic, p. J-3; core spec gale-web-screens.md section 8 (phoenix_nest_mars saga/feat/appliance-core): a member sends by filling only To, Subject and Text; the rest is filled in and shown, not asked
 - MSG-COMPOSE / body / input Subject: asked of the member (spec section 8). `apps/gale-web/src/screens/Compose.tsx:745`. Standard: AM 6 Net Plan Annex I, Text Message Formats and Reports (SEP 2019, Distribution A), Table 1 GENADMIN Schematic, p. I-3: Security Warning (Mandatory), MSGID (Mandatory; names the originator's PLA or RI), SUBJ (Mandatory for GENADMIN), GENTEXT (Mandatory); EXER or OPER, REF, POC and AKNLDG optional; core spec gale-web-screens.md section 8 (phoenix_nest_mars saga/feat/appliance-core): a member sends by filling only To, Subject and Text; the rest is filled in and shown, not asked
 - MSG-COMPOSE / body / input Text: asked of the member (spec section 8). `apps/gale-web/src/screens/Compose.tsx:753`. Standard: AM 6 Net Plan Annex I, Text Message Formats and Reports (SEP 2019, Distribution A), Table 1 GENADMIN Schematic, p. I-3: Security Warning (Mandatory), MSGID (Mandatory; names the originator's PLA or RI), SUBJ (Mandatory for GENADMIN), GENTEXT (Mandatory); EXER or OPER, REF, POC and AKNLDG optional; core spec gale-web-screens.md section 8 (phoenix_nest_mars saga/feat/appliance-core): a member sends by filling only To, Subject and Text; the rest is filled in and shown, not asked
-- MSG-COMPOSE / action bar / action:Ctrl+Enter: sends; one question with y. `apps/gale-web/sheets/new/compose.json:51`. Standard: none found
+- MSG-COMPOSE / action bar / action:Ctrl+Enter: sends; one question with y. `apps/gale-web/sheets/new/compose.json:57`. Standard: none found
 - send question / body / question title: names subject and addressee. `apps/gale-web/src/screens/msg/text.ts:14`. Standard: ACP 127(G) Annex B, schematic diagram of message format, pp. B-1 to B-4: format line 3 (DE, station serial number, filing time), 5 (precedence, date-time group), 6 (FM, originator), 7 (TO, action addressees), 12 (text, classification first)
 - send question / body / keying line: says the y keys the radio (core spec section 4). `apps/gale-web/src/confirm/gate.ts:69`. Standard: none found
 - send question / body / to and urgency line: addressee and precedence checked before the y. `apps/gale-web/src/screens/Compose.tsx:529`. Standard: ACP 127(G) Annex B, schematic diagram of message format, pp. B-1 to B-4: format line 3 (DE, station serial number, filing time), 5 (precedence, date-time group), 6 (FM, originator), 7 (TO, action addressees), 12 (text, classification first)
@@ -413,7 +413,7 @@ What the core backs:
 
 - `ale_calls.linked (MAIN's link line)` (apps/gale-web/src/screens/main/link.ts:63)
 - `status.link.stations[].state 'linked' (status strip)` (apps/gale-web/src/frame/parts.tsx:327)
-- **Not available:** Answer and Decline on an incoming call. MAIN says 'Answer and Decline: not available' (panels.ts). The core's command list has ale_call_prepare/confirm/cancel/release and no answer or decline command; answering is the standing 'ale' grant (SETTINGS a). ROADMAP.md names no Answer/Decline item as not built: NOT DETERMINABLE from the roadmap which stage owns them. (apps/gale-web/src/screens/main/panels.ts:166, apps/gale-web/src/core/core-api.json:38, ROADMAP.md: "The standing mode `ale` is ruled")
+- **Not available:** Answer and Decline on an incoming call. MAIN says 'Answer and Decline: not available' (panels.ts). The core's command list has ale_call_prepare/confirm/cancel/release and no answer or decline command; answering is the standing 'ale' grant (SETTINGS a). ROADMAP.md names no Answer/Decline item as not built: NOT DETERMINABLE from the roadmap which stage owns them. (apps/gale-web/src/screens/main/panels.ts:166, apps/gale-web/src/core/core-api.json:39, ROADMAP.md: "The standing mode `ale` is ruled")
 
 | Step | Layer | Press | Keys | Fields | Rows | Words |
 |---|---|---|---|---|---|---|
@@ -466,9 +466,9 @@ Keys: `F8 j L (paste) Ctrl+Enter LOAD Enter y`. The result line 'loaded: tape T 
 
 What the core backs:
 
-- `key_import {text}: tape, net, added, already, expired` (apps/gale-web/src/core/core-api.json:111)
-- `rally_status.keys_now (current now)` (apps/gale-web/src/core/core-api.json:150)
-- `keys_list (held, usable)` (apps/gale-web/src/core/core-api.json:120)
+- `key_import {text}: tape, net, added, already, expired` (apps/gale-web/src/core/core-api.json:112)
+- `rally_status.keys_now (current now)` (apps/gale-web/src/core/core-api.json:151)
+- `keys_list (held, usable)` (apps/gale-web/src/core/core-api.json:121)
 
 | Step | Layer | Press | Keys | Fields | Rows | Words |
 |---|---|---|---|---|---|---|

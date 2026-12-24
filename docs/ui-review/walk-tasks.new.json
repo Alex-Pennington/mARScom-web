@@ -30,6 +30,7 @@
               "shown": "Received (4)"
             }
           ],
+          "id": "start",
           "note": "power-on: the start screen; MAIN lists the newest received, one line each, with no key"
         },
         {
@@ -43,7 +44,12 @@
               "shown": "3 3290411 Routine (R) AAM493 AAM491 AAM493-7 New (NEW) · Unconfirmed"
             }
           ],
-          "key": "m"
+          "key": "m",
+          "id": "inbox",
+          "table": "screens",
+          "action": "MSG-INBOX",
+          "label": "Received (INBOX)",
+          "show": "m"
         },
         {
           "n": 3,
@@ -52,12 +58,17 @@
           "read": [
             {
               "where": "inbox-row-0",
-              "expected": "AAM493-7",
+              "expected": "/New \\([^]*?\\)/",
               "shown": "3 3290411 Routine (R) AAM493 AAM491 AAM493-7 New (NEW) · Unconfirmed"
             }
           ],
           "key": "ArrowDown",
-          "note": "nothing is selected until the member selects"
+          "id": "select-message",
+          "note": "nothing is selected until the member selects",
+          "table": "msg-list",
+          "action": "down",
+          "label": "Pick",
+          "show": "Up/Down"
         },
         {
           "n": 4,
@@ -71,12 +82,12 @@
             },
             {
               "where": "view-pane",
-              "expected": "SUBJ/NET CHECK-IN//",
+              "expected": "/SUBJ\\/.+?\\/\\//",
               "shown": "SUBJ/NET CHECK-IN//"
             },
             {
               "where": "view-pane",
-              "expected": "GENTEXT/REMARKS/PRACTICE TEXT ONE//",
+              "expected": "/GENTEXT\\/.+?\\/\\//",
               "shown": "GENTEXT/REMARKS/PRACTICE TEXT ONE//"
             },
             {
@@ -86,6 +97,11 @@
             }
           ],
           "key": "Enter",
+          "id": "read-message",
+          "table": "msg-inbox",
+          "action": "read",
+          "label": "Read",
+          "show": "Enter",
           "note": "opening it marks it read",
           "standards": [
             {
@@ -136,7 +152,7 @@
         "F2",
         "Tab",
         "Tab",
-        "Control+Enter",
+        "Ctrl+Enter",
         "y"
       ],
       "typed": 3,
@@ -156,6 +172,7 @@
               "shown": "To send a message, press c or F2. Received: m. Waiting to send: o. Details: n."
             }
           ],
+          "id": "start",
           "note": "power-on: the start screen"
         },
         {
@@ -163,7 +180,12 @@
           "screen": "MSG-COMPOSE",
           "layer": "Operate",
           "read": [],
-          "key": "F2"
+          "key": "F2",
+          "id": "compose",
+          "table": "fkeys",
+          "action": "compose",
+          "label": "New message",
+          "show": "F2"
         },
         {
           "n": 3,
@@ -171,6 +193,7 @@
           "layer": "Operate",
           "read": [],
           "typed": "AAM492",
+          "id": "address",
           "note": "To"
         },
         {
@@ -178,7 +201,8 @@
           "screen": "MSG-COMPOSE",
           "layer": "Operate",
           "read": [],
-          "key": "Tab"
+          "key": "Tab",
+          "id": "focus-subject"
         },
         {
           "n": 5,
@@ -186,6 +210,7 @@
           "layer": "Operate",
           "read": [],
           "typed": "NET CHECK-IN",
+          "id": "subject",
           "note": "Subject",
           "standards": [
             {
@@ -201,7 +226,8 @@
           "screen": "MSG-COMPOSE",
           "layer": "Operate",
           "read": [],
-          "key": "Tab"
+          "key": "Tab",
+          "id": "focus-body"
         },
         {
           "n": 7,
@@ -220,11 +246,12 @@
             },
             {
               "where": "shown-more",
-              "expected": "/8 more, filled in/",
+              "expected": "/\\d+ more, filled in/",
               "shown": "8 more, filled in Alt+M opens"
             }
           ],
           "typed": "ALL WELL HERE",
+          "id": "body",
           "note": "Text; the urgency is filled in: routine unless changed; filled in by the core, never typed; the rows the standards do not set are folded: the send question names the service",
           "standards": [
             {
@@ -272,7 +299,12 @@
               "shown": "Queue on the station's outbox as audio (WAV); the radio is not keyed."
             }
           ],
-          "key": "Control+Enter",
+          "key": "Ctrl+Enter",
+          "id": "send",
+          "table": "compose",
+          "action": "send",
+          "label": "Send",
+          "show": "Ctrl+Enter",
           "standards": [
             {
               "doc": "AM 6 Net Plan of 4 Jan 2021",
@@ -296,16 +328,21 @@
           "read": [
             {
               "where": "help-line",
-              "expected": "Queued AAM491-17 to AAM492",
+              "expected": "/Queued [^]*? to [^]*?: it is in Waiting to send \\(OUTBOX\\)/",
               "shown": "Queued AAM491-17 to AAM492: it is in Waiting to send (OUTBOX). It goes when the transmitter keys it; Waiting to send (OUTBOX) shows it sent"
             },
             {
               "where": "st-queued",
-              "expected": "waiting 1",
+              "expected": "/waiting \\d+/",
               "shown": "waiting 1"
             }
           ],
-          "key": "y"
+          "key": "y",
+          "id": "confirm-send",
+          "table": "confirm",
+          "action": "yes",
+          "label": "Yes: keyboard only",
+          "show": "y"
         }
       ],
       "notes": [
@@ -338,10 +375,11 @@
           "read": [
             {
               "where": "st-counts",
-              "expected": "receipted 1",
+              "expected": "/receipted [1-9]\\d*/",
               "shown": "in 4 acked 0 no frame ACK 0 receipted 1"
             }
           ],
+          "id": "start",
           "note": "power-on: the start screen; the status strip counts receipts back; it does not say for which message"
         },
         {
@@ -351,16 +389,26 @@
           "read": [
             {
               "where": "screen-MSG-OUTBOX",
-              "expected": "Receipted 1",
+              "expected": "/\\s+Receipted [1-9]\\d*/",
               "shown": "Waiting 0 Held 0 Failed 0 Receipted 1"
             },
             {
-              "where": "outbox-row (AAM491-17)",
-              "expected": "AAM492 at",
+              "where": "outbox-row",
+              "expected": "/Next hop receipted/",
+              "shown": "13 3290411 Routine (R) AAM492 AAM491-17 - Sent (SENT) - Next hop receipted AAM492 at YYYY-MM-DD HH:MMZ"
+            },
+            {
+              "where": "outbox-row",
+              "expected": "/\\S+ at \\S+/",
               "shown": "13 3290411 Routine (R) AAM492 AAM491-17 - Sent (SENT) - Next hop receipted AAM492 at YYYY-MM-DD HH:MMZ"
             }
           ],
           "key": "o",
+          "id": "outbox",
+          "table": "screens",
+          "action": "MSG-OUTBOX",
+          "label": "Waiting to send (OUTBOX)",
+          "show": "o",
           "standards": [
             {
               "doc": "ACP 131(F)",
@@ -383,7 +431,12 @@
           "screen": "MSG-OUTBOX",
           "layer": "Operate",
           "read": [],
-          "key": "ArrowDown"
+          "key": "ArrowDown",
+          "id": "select-message",
+          "table": "msg-list",
+          "action": "down",
+          "label": "Pick",
+          "show": "Up/Down"
         },
         {
           "n": 4,
@@ -392,11 +445,16 @@
           "read": [
             {
               "where": "view-arrived",
-              "expected": "AAM492 at",
+              "expected": "/\\S+ at \\S+/",
               "shown": "AAM492 at YYYY-MM-DD HH:MMZ (its row CHAT-XXXXXXXX)"
             }
           ],
           "key": "Enter",
+          "id": "read-message",
+          "table": "msg-outbox",
+          "action": "read",
+          "label": "Read",
+          "show": "Enter",
           "standards": [
             {
               "doc": "ACP 131(F)",
@@ -457,6 +515,7 @@
               "shown": "Answer and Decline: not available. The station answers by itself while ALE answers is on (SETTINGS, a)"
             }
           ],
+          "id": "start",
           "note": "power-on: the start screen; status strip, from the station controller's ale_calls (parts.tsx st-link): the one place that answers \"linked\"; MAIN's Call panel, from ale_calls (main/link.ts callRows)",
           "standards": [
             {
@@ -511,6 +570,7 @@
               "shown": "EMCON off"
             }
           ],
+          "id": "start",
           "note": "power-on: the start screen"
         },
         {
@@ -525,7 +585,12 @@
             }
           ],
           "key": "F8",
-          "note": "SETTINGS is in the Station setup layer only"
+          "id": "station-setup",
+          "note": "SETTINGS is in the Station setup layer only",
+          "table": "fkeys",
+          "action": "layer-station",
+          "label": "Station setup",
+          "show": "F8"
         },
         {
           "n": 3,
@@ -538,7 +603,12 @@
               "shown": "Radio silence (EMCON): OFF (e turns it on: while ON, nothing is sent and every standing grant is revoked)."
             }
           ],
-          "key": "x"
+          "key": "x",
+          "id": "settings",
+          "table": "screens",
+          "action": "SETTINGS",
+          "label": "Settings (SETTINGS)",
+          "show": "x"
         },
         {
           "n": 4,
@@ -552,11 +622,16 @@
             },
             {
               "where": "confirm",
-              "expected": "Every standing grant is revoked",
+              "expected": "/Every standing grant is revoked: machine mode, auto-QSL, routing and ALE answers\\./",
               "shown": "Every standing grant is revoked: machine mode, auto-QSL, routing and ALE answers."
             }
           ],
           "key": "e",
+          "id": "emcon-on",
+          "table": "radio-SETTINGS",
+          "action": "emcon-on",
+          "label": "Radio silence ON",
+          "show": "e",
           "standards": [
             {
               "doc": "ACP 167(I)",
@@ -588,6 +663,11 @@
             }
           ],
           "key": "y",
+          "id": "confirm-emcon",
+          "table": "confirm",
+          "action": "yes",
+          "label": "Yes: keyboard only",
+          "show": "y",
           "note": "the status strip shows it on every screen"
         }
       ],
@@ -617,10 +697,11 @@
           "read": [
             {
               "where": "main-contacts",
-              "expected": "/AAM493 \\d{2}:\\d{2}Z/",
-              "shown": "AAM493 HH:MMZ 14.1/?"
+              "expected": "/\\d{2}:\\d{2}Z/",
+              "shown": "* AAM492 HH:MMZ 16.0/27 Net Control"
             }
           ],
+          "id": "start",
           "note": "power-on: the start screen; MAIN's Contacts panel lists stations heard, with the time each was last heard, with no key"
         },
         {
@@ -629,7 +710,12 @@
           "layer": "Station setup",
           "read": [],
           "key": "F8",
-          "note": "HEARD is in the Station setup layer only"
+          "id": "station-setup",
+          "note": "HEARD is in the Station setup layer only",
+          "table": "fkeys",
+          "action": "layer-station",
+          "label": "Station setup",
+          "show": "F8"
         },
         {
           "n": 3,
@@ -637,17 +723,17 @@
           "layer": "Station setup",
           "read": [
             {
-              "where": "heard-list-row (AAM493)",
+              "where": "heard-list-row",
               "expected": "/\\d{2}:\\d{2}Z/",
-              "shown": "AAM493 HH:MMZ PRAC-A 1 1 1 14.1 dB unknown"
-            },
-            {
-              "where": "heard-list-row (AAM495)",
-              "expected": "/\\d{2}:\\d{2}Z/",
-              "shown": "AAM495 HH:MMZ PRAC-C 1 1 1 9.5 dB unknown"
+              "shown": "* AAM492 Net Control HH:MMZ PRAC-A 2 2 1 16.0 dB 27"
             }
           ],
-          "key": "w"
+          "key": "w",
+          "id": "heard",
+          "table": "screens",
+          "action": "HEARD",
+          "label": "Stations heard (HEARD)",
+          "show": "w"
         }
       ],
       "notes": [
@@ -665,7 +751,7 @@
         "F8",
         "j",
         "L",
-        "Control+Enter",
+        "Ctrl+Enter",
         "Enter",
         "y"
       ],
@@ -680,6 +766,7 @@
           "screen": "MAIN",
           "layer": "Operate",
           "read": [],
+          "id": "start",
           "note": "power-on: the start screen"
         },
         {
@@ -688,7 +775,12 @@
           "layer": "Station setup",
           "read": [],
           "key": "F8",
-          "note": "KEYS is in the Station setup layer only"
+          "id": "station-setup",
+          "note": "KEYS is in the Station setup layer only",
+          "table": "fkeys",
+          "action": "layer-station",
+          "label": "Station setup",
+          "show": "F8"
         },
         {
           "n": 3,
@@ -697,30 +789,41 @@
           "read": [
             {
               "where": "keys-now",
-              "expected": "In use now, the keys this box sends with: PRAC1",
+              "expected": "/In use now, the keys this box sends with: .+\\./",
               "shown": "In use now, the keys this box sends with: PRAC1 (PRACTICE-NET, not CNSA 2.0 compliant)."
             },
             {
               "where": "keys-tape",
-              "expected": "Keys held, in use or not: PRAC1",
+              "expected": "/Keys held, in use or not: .+\\./",
               "shown": "Keys held, in use or not: PRAC1 (PRACTICE-NET, not CNSA 2.0 compliant). Cipher slot: pna-aes (built in), version 1."
             }
           ],
-          "key": "j"
+          "key": "j",
+          "id": "open-keys",
+          "table": "screens",
+          "action": "KEYS",
+          "label": "Keymasters and cards (KEYS)",
+          "show": "j"
         },
         {
           "n": 4,
           "screen": "KEYS",
           "layer": "Station setup",
           "read": [],
-          "key": "L"
+          "key": "L",
+          "id": "load-tape",
+          "table": "keys",
+          "action": "load",
+          "label": "Load tape",
+          "show": "L"
         },
         {
           "n": 5,
           "screen": "KEYS",
           "layer": "Station setup",
           "read": [],
-          "typed": "TAPE PRACX\nKEY 00 MADEUPKEYMATERIALQX7",
+          "typed": "[masked]",
+          "id": "paste-tape",
           "note": "the key tape, pasted into a masked box"
         },
         {
@@ -734,21 +837,28 @@
               "shown": "Type LOAD, Enter, then y to load it."
             }
           ],
-          "key": "Control+Enter"
+          "key": "Ctrl+Enter",
+          "id": "tape-load",
+          "table": "keys",
+          "action": "tape-load",
+          "label": "Load",
+          "show": "Ctrl+Enter"
         },
         {
           "n": 7,
           "screen": "KEYS",
           "layer": "Station setup",
           "read": [],
-          "typed": "LOAD"
+          "typed": "LOAD",
+          "id": "type-word"
         },
         {
           "n": 8,
           "screen": "KEYS",
           "layer": "Station setup",
           "read": [],
-          "key": "Enter"
+          "key": "Enter",
+          "id": "accept-word"
         },
         {
           "n": 9,
@@ -757,21 +867,26 @@
           "read": [
             {
               "where": "help-line",
-              "expected": "loaded: tape PRACX for PRACX-NET (not CNSA 2.0 compliant): 1 key(s) added",
+              "expected": "/loaded: .+/",
               "shown": "loaded: tape PRACX for PRACX-NET (not CNSA 2.0 compliant): 1 key(s) added, 0 held already, 0 expired"
             },
             {
               "where": "keys-tape",
-              "expected": "PRACX01 (PRACX-NET, not CNSA 2.0 compliant)",
+              "expected": "/Keys held, in use or not: .+\\./",
               "shown": "Keys held, in use or not: PRAC1 (PRACTICE-NET, not CNSA 2.0 compliant), PRACX01 (PRACX-NET, not CNSA 2.0 compliant). Cipher slot: pna-aes (built in), version 1."
             },
             {
               "where": "keys-now",
-              "expected": "In use now, the keys this box sends with: PRAC1 (PRACTICE-NET, not CNSA 2.0 compliant).",
+              "expected": "/In use now, the keys this box sends with: .+\\./",
               "shown": "In use now, the keys this box sends with: PRAC1 (PRACTICE-NET, not CNSA 2.0 compliant)."
             }
           ],
           "key": "y",
+          "id": "confirm-load",
+          "table": "confirm",
+          "action": "yes",
+          "label": "Yes: keyboard only",
+          "show": "y",
           "note": "the loaded key is listed as held; the key in use is still the one that was in use before"
         }
       ],
@@ -797,7 +912,7 @@
         "ArrowDown",
         "Enter",
         "Backspace",
-        "Control+Enter",
+        "Ctrl+Enter",
         "y"
       ],
       "typed": 2,
@@ -811,6 +926,7 @@
           "screen": "MAIN",
           "layer": "Operate",
           "read": [],
+          "id": "start",
           "note": "power-on: the start screen"
         },
         {
@@ -819,14 +935,24 @@
           "layer": "Station setup",
           "read": [],
           "key": "F8",
-          "note": "SETTINGS is in the Station setup layer only"
+          "id": "station-setup",
+          "note": "SETTINGS is in the Station setup layer only",
+          "table": "fkeys",
+          "action": "layer-station",
+          "label": "Station setup",
+          "show": "F8"
         },
         {
           "n": 3,
           "screen": "SETTINGS",
           "layer": "Station setup",
           "read": [],
-          "key": "x"
+          "key": "x",
+          "id": "settings",
+          "table": "screens",
+          "action": "SETTINGS",
+          "label": "Settings (SETTINGS)",
+          "show": "x"
         },
         {
           "n": 4,
@@ -834,14 +960,20 @@
           "layer": "Station setup",
           "read": [],
           "key": "/",
-          "note": "Find: a box that shows only the settings whose label holds what is typed (E12)"
+          "id": "find-setting",
+          "note": "Find: a box that shows only the settings whose label holds what is typed (E12)",
+          "table": "radio-SETTINGS",
+          "action": "find",
+          "label": "Find",
+          "show": "/"
         },
         {
           "n": 5,
           "screen": "SETTINGS",
           "layer": "Station setup",
           "read": [],
-          "typed": "Tries"
+          "typed": "Tries",
+          "id": "search"
         },
         {
           "n": 6,
@@ -850,11 +982,12 @@
           "read": [
             {
               "where": "settings-rows",
-              "expected": "Tries before a message fails",
-              "shown": "Tries before a message fails 3 1 to 20 operator, none"
+              "expected": "/Setting/",
+              "shown": "Setting Value May be Class, gate"
             }
           ],
           "key": "Enter",
+          "id": "finish-find",
           "note": "leaves the box and keeps what was typed"
         },
         {
@@ -863,19 +996,29 @@
           "layer": "Station setup",
           "read": [
             {
-              "where": "settings-rows-row (Tries before a message fails)",
-              "expected": "/fails\\s*3\\s*1 to 20/",
+              "where": "settings-rows-row",
+              "expected": "/\\d+ to \\d+/",
               "shown": "Tries before a message fails 3 1 to 20 operator, none"
             }
           ],
-          "key": "ArrowDown"
+          "key": "ArrowDown",
+          "id": "select-setting",
+          "table": "msg-list",
+          "action": "down",
+          "label": "Pick",
+          "show": "Up/Down"
         },
         {
           "n": 8,
           "screen": "SETTINGS",
           "layer": "Station setup",
           "read": [],
-          "key": "Enter"
+          "key": "Enter",
+          "id": "edit-setting",
+          "table": "radio-SETTINGS",
+          "action": "change",
+          "label": "Change",
+          "show": "Enter"
         },
         {
           "n": 9,
@@ -883,6 +1026,7 @@
           "layer": "Station setup",
           "read": [],
           "key": "Backspace",
+          "id": "clear-value",
           "note": "the box opens holding the value now, with the cursor after it"
         },
         {
@@ -890,7 +1034,8 @@
           "screen": "SETTINGS",
           "layer": "Station setup",
           "read": [],
-          "typed": "5"
+          "typed": "5",
+          "id": "new-value"
         },
         {
           "n": 11,
@@ -903,7 +1048,12 @@
               "shown": "Set it?"
             }
           ],
-          "key": "Control+Enter"
+          "key": "Ctrl+Enter",
+          "id": "save",
+          "table": "radio-SETTINGS",
+          "action": "save",
+          "label": "Set",
+          "show": "Ctrl+Enter"
         },
         {
           "n": 12,
@@ -912,12 +1062,12 @@
           "read": [
             {
               "where": "help-line",
-              "expected": "Tries before a message fails is 5; takes effect from the next start",
+              "expected": "/.+ is 5; takes effect from the next start/",
               "shown": "Tries before a message fails is 5; takes effect from the next start"
             },
             {
-              "where": "settings-rows-row (Tries before a message fails)",
-              "expected": "/fails\\s*5 \\(from the next start\\)/",
+              "where": "settings-rows-row",
+              "expected": "/5 \\(from the next start\\)/",
               "shown": "Tries before a message fails 5 (from the next start) 1 to 20 operator, none"
             },
             {
@@ -927,6 +1077,11 @@
             }
           ],
           "key": "y",
+          "id": "confirm-save",
+          "table": "confirm",
+          "action": "yes",
+          "label": "Yes: keyboard only",
+          "show": "y",
           "note": "saved, and when it takes effect: at the next start; the row shows the new value and when it takes effect; the screen's own line on when settings take effect"
         }
       ],

@@ -624,7 +624,7 @@
     "training-not-served": "Práctícé tráffíc ís nót áváíláblé fróm thís córé",
     "training-on.off": "ÓFF: thé státíón's ówn stóré",
     "training-on.on": "ÓN: thé práctícé stóré ánswérs; nóthíng ís sént",
-    "training-real.again": " (R ín Wáítíng tó sénd sénds thém ágáín)",
+    "training-real.again": " ({key:msg-outbox.sendAgain} ín Wáítíng tó sénd sénds thém ágáín)",
     "training-real.counts": "{received} récéívéd, {waiting} wáítíng tó sénd{key}, {unacked} nó frámé ÁCK{again}{emcon}",
     "training-real.emcon": ", rádíó síléncé (ÉMCÓN) ón",
     "training-real.key": " ({n} wáítíng fór thé kéý)",

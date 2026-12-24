@@ -24,11 +24,13 @@ const additions = {
   'msg-monthly': { 'read-field': 'Enter' },
 };
 
-test('only the eight off-bar references differ from the working sheets at 84f54fba', () => {
+// The digests pin the words of the working screens. Since 84f54fba they also hold the dummy-load clear
+// action (#7) and the texts that now take their key from the sheet (#12).
+test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
-    'sheets/new': 'f7042e75103ca9f3643f7e00eda5f8d611fd812f48aa6cf1880bddea5d9df156',
-    'lang/en/new': '057cbbfb34ed67581cc800a881045415c6f280fc2ccf8dfda21b4c1bdd820349',
-    'lang/ste/new': '5cc1912b89acf60e2ae2877c1b18d6e8a71de98aaa8005ed4db321c50d03e14d',
+    'sheets/new': 'c667b8982d866ce0f0a1d909da86c24fe802a5cc643f233dc0bcde318fbdb865',
+    'lang/en/new': 'e03a795f6334dd06a4bccb6c93000476fef33a49181e7ea6d40f56c02f431bf5',
+    'lang/ste/new': '9ddac50f4891fd4b26f83d9486411d75236bf00181209aaeabf5cd4ad5994f71',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {
