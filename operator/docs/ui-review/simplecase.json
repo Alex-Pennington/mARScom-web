@@ -1,6 +1,6 @@
 {
  "audit": "4, simple case",
- "source_digest": "0500b03f6f32b788",
+ "source_digest": "ff508e6c64cc19bd",
  "definitions": {
   "keys": "buttons that take a key: key-rail entries, action-bar keys, F-key bar keys, question buttons",
   "fields": "labelled values and boxes: inputs, pickers, label-value pairs, table columns, status-strip counters, title-bar items",
@@ -1361,7 +1361,7 @@
  "by_profile": {
   "new": {
    "audit": "4, simple case",
-   "source_digest": "e81609f969a58164",
+   "source_digest": "f4b02077314e38ce",
    "definitions": {
     "keys": "buttons that take a key: key-rail entries, action-bar keys, F-key bar keys, question buttons",
     "fields": "labelled values and boxes: inputs, pickers, label-value pairs, table columns, status-strip counters, title-bar items",
