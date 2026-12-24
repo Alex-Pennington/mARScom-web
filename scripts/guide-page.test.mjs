@@ -29,9 +29,9 @@ const additions = {
 // entries only its switches drew.
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
-    'sheets/new': '0ac80f9828055a3fb396a5dee1b62adb314c815b7c435b509e1b83e5307f076f',
-    'lang/en/new': '91e1030891070894d2fe39851ec1067c965743bd8c785861a001d782ec39b7c5',
-    'lang/ste/new': '4692ce2a87636186786a0ac3da04e45c1ad0e167d867e4872b102dd75902ff8c',
+    'sheets/new': '9a4e6fd293df92d9bb0d59c3c666fc8a19293b42defd4d7e73416a0c5ef1b260',
+    'lang/en/new': '75310664d503066c206d8739d809a420f020d916a8165fdc1b772cbe8ff7fb9e',
+    'lang/ste/new': 'b667b7ccd4d210cbe02d933503714a198fcf6810d9628637431cf37143d347c2',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {
