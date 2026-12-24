@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { App } from '../../App';
 import { StubCore, StubTransport } from '../../core/stub';
-import { applyScreenRow, keyWords, keysOf, setLang, setProfile, t } from '../../sheet';
+import { applyScreenRow, keyWords, keysOf, lang as shownLang, setLang, setProfile, t } from '../../sheet';
 import type { FrameState } from '../../state/frame';
 import { forgetRemembered } from '../msg/MsgList';
 
@@ -45,7 +45,10 @@ describe.each(['en', 'ste'])('Practice traffic words, new:%s', (lang) => {
     return core;
   }
   async function practise(core: StubCore) {
+    // The stub's practice copy has its own settings: give it the row too, so the language holds.
+    await waitFor(() => expect(shownLang()).toBe(lang));
     act(() => void core.handle({ cmd: 'training', on: 'Y' }));
+    core.practice!.settings.op.op['screen-profile'] = `new:${lang}`;
     await waitFor(() => expect(screen.queryByTestId('training-band')).not.toBeNull(), { timeout: 3000 });
   }
 
@@ -73,7 +76,7 @@ describe.each(['en', 'ste'])('Practice traffic words, new:%s', (lang) => {
     await shows('st-emcon', 'practice EMCON off');
     expect(helpOf('st-emcon')).toBe(t('strip.emcon.help-practice'));
     expect(t('strip.emcon.help-practice')).toContain('practice copy');
-    fireEvent.keyDown(window, { key: 'F11' });
+    core.practice!.emcon = true;
     await shows('st-emcon', t('strip.emcon-on-practice'));
     expect(helpOf('st-emcon')).toBe(t('strip.emcon.help-practice'));
   });

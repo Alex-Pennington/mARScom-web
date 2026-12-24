@@ -121,6 +121,7 @@ for (const row of ['en', 'ste']) {
     await yes(page, { id: 'training-ask.on.ask' });
     await expect(page.getByTestId('training-band')).toBeVisible();
     await whole();
+    await page.keyboard.press('F10');
     await page.getByTestId('fkey-F11').hover();
     await expect(help(page)).toHaveAttribute('data-text-id', 'practice-help.f11');
     await whole();
