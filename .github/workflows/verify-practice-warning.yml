@@ -97,7 +97,7 @@ jobs:
       - name: digests
         if: always()
         run: |
-          git rm -qf src/zz-verify-dump.test.tsx
+          rm -f src/zz-verify-dump.test.tsx
           node -e "
           const {createHash}=require('node:crypto'),{readdirSync,readFileSync}=require('node:fs');
           const src=readFileSync('scripts/guide-page.test.mjs','utf8');
