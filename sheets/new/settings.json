@@ -263,7 +263,7 @@
         "show": "Esc"
       },
       "enter": {
-        "help": "A practice store of made-up traffic where nothing is sent: one question, keyboard y.",
+        "help": "A practice store of made-up traffic: one question, keyboard y. Nothing that you do in practice goes on the air. If the real station is not in radio silence (EMCON), it can still transmit by itself.",
         "key": "t",
         "label": "Enter Practice traffic"
       },

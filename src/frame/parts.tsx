@@ -12,7 +12,7 @@ import { keyingOf, coreText } from '../core/scanner';
 import { serviceStrip, stationServices } from '../core/services';
 import { keyingFit, notFitted, scannerFit, tunerFit } from './fit';
 import type { CoreReply } from '../core/types';
-import { fmt, layoutOf, t, textIdOf, tt } from '../sheet';
+import { fmt, keysOf, layoutOf, t, textIdOf, tt } from '../sheet';
 import { aleView } from '../core/ale';
 import { useBackoffPolled } from '../screens/rxlog/poll';
 
@@ -328,7 +328,6 @@ export function StatusStrip() {
   const viaGaleKey = keyingFit(state.radio.receivers, st).viaGaleKey && notFitted(st?.keying) === null;
   const training = trainingOn(state);
   // `status` answers from the practice copy in training, so its radio silence is not the real station's.
-  const practiceSilence = training && !!st?.emcon;
   return (
     <div className={down ? `${css.strip} ${css.stale}` : css.strip} data-testid="status-strip">
       {/* Waiting to go: queued, and written but not yet keyed by gale-key (written, 18d33ed). */}
@@ -338,8 +337,8 @@ export function StatusStrip() {
       <Counter testid="st-failed" text={t('strip.failed', { n: st?.failed ?? 0 })} cls={st?.failed ? css.failed : undefined}
         help={t('strip.failed.help')} screen="MSG-OUTBOX" />
       <Counter testid="st-link" text={linkText} help={t('strip.link.help')} />
-      <Counter testid="st-emcon" text={t(practiceSilence ? 'strip.emcon-on-practice' : st?.emcon ? 'strip.emcon-on' : 'strip.emcon-off')} cls={st?.emcon ? css.failed : undefined}
-        help={t(practiceSilence ? 'strip.emcon.help-practice' : 'strip.emcon.help')} />
+      <Counter testid="st-emcon" text={t(training ? (st?.emcon ? 'strip.emcon-on-practice' : 'strip.emcon-off-practice') : st?.emcon ? 'strip.emcon-on' : 'strip.emcon-off')} cls={st?.emcon ? css.failed : undefined}
+        help={t(training ? 'strip.emcon.help-practice' : 'strip.emcon.help')} />
       {keying && keying.state !== 'none' && viaGaleKey && <Counter testid="st-gale-key" text={keying.held ? t('strip.gale-key-held', { state: keying.state, held: keying.held }) : t('strip.gale-key', { state: keying.state })}
         cls={keying.state === 'not answering' || keying.state === 'busy' ? css.failed : undefined}
         help={keying.why ? t('strip.gale-key-why.help', { state: keying.state, why: keying.why, grants: keying.standing.join(', ') || t('strip.grants-none') }) : t('strip.gale-key.help', { state: keying.state, grants: keying.standing.join(', ') || t('strip.grants-none') })} />}
@@ -368,7 +367,8 @@ export function FKeyBar({ onFKey }: { onFKey: (fkey: string) => void }) {
   const { state } = useFrame();
   return (
     <div className={css.fkeys} data-testid="fkey-bar">
-      {fkeyBar(state.layer).map((k) => <FKeyButton key={k.fkey} fkey={k.fkey} label={k.label} help={k.help} onFKey={onFKey} />)}
+      {fkeyBar(state.layer).map((k) => <FKeyButton key={k.fkey} fkey={k.fkey} label={k.label} onFKey={onFKey}
+        help={trainingOn(state) && k.fkey === keysOf('fkeys').emcon.key ? t('practice-help.f11') : k.help} />)}
     </div>
   );
 }

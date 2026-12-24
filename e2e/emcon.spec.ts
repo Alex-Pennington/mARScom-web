@@ -94,11 +94,39 @@ for (const row of ['en', 'ste']) {
     await expect(page.locator('html')).toHaveAttribute('lang', row);
     await page.evaluate(() => (window as unknown as { __galeStub: { core: { handle(r: object): unknown } } }).__galeStub.core.handle({ cmd: 'training', on: 'Y' }));
     await expect(page.getByTestId('training-band')).toBeVisible();
-    await expect(page.getByTestId('st-emcon')).toHaveAttribute('data-text-id', 'strip.emcon-off');
+    await expect(page.getByTestId('st-emcon')).toHaveAttribute('data-text-id', 'strip.emcon-off-practice');
     await page.keyboard.press('F11');
     await expect(help(page)).toHaveAttribute('data-text-id', 'practice-emcon.done-off');
     await expect(help(page)).toContainText('F11');
     expect(await help(page).evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
     await expect(page.getByTestId('st-emcon')).toHaveAttribute('data-text-id', 'strip.emcon-on-practice');
+  });
+}
+
+for (const row of ['en', 'ste']) {
+  test(`Practice traffic (new:${row}): the TRAINING words and the F11 and e help are whole`, async ({ page }) => {
+    await openStub(page, `&profile=new&lang=${row}`);
+    await expect(page.locator('html')).toHaveAttribute('lang', row);
+    const whole = async () => expect(await help(page).evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+    await page.keyboard.press('F8');
+    await openByRail(page, 'TRAINING');
+    await expect(help(page)).toHaveAttribute('data-text-id', 'screen-TRAINING.help');
+    await whole();
+    await page.getByTestId('action-t').hover();
+    await expect(help(page)).toContainText('(EMCON)');
+    await whole();
+    await page.mouse.move(0, 0);
+    await page.keyboard.press('t');
+    await expect(page.getByTestId('confirm')).toContainText('(EMCON)');
+    await yes(page, { id: 'training-ask.on.ask' });
+    await expect(page.getByTestId('training-band')).toBeVisible();
+    await whole();
+    await page.getByTestId('fkey-F11').hover();
+    await expect(help(page)).toHaveAttribute('data-text-id', 'practice-help.f11');
+    await whole();
+    await openByRail(page, 'SETTINGS');
+    await page.getByTestId('action-e').hover();
+    await expect(help(page)).toHaveAttribute('data-text-id', 'practice-help.emcon-on');
+    await whole();
   });
 }

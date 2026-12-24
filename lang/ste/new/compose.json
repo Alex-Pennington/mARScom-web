@@ -610,7 +610,7 @@
     "shown-serial-value": "the next number. The core takes it when it sends the message (SERIAL)",
     "shown-service-label": "Service",
     "shown-training-label": "Practice traffic",
-    "shown-training-value": "Practice traffic is on. The core sends nothing on the air",
+    "shown-training-value": "Practice traffic is on. This does not go on the air",
     "shown-wrap-no": "no (N)",
     "shown-wrap-yes": "yes (Y)",
     "sig-ch": "CH -",
