@@ -97,7 +97,7 @@ jobs:
       - name: digests
         if: always()
         run: |
-          rm -f src/zz-verify-dump.test.tsx
+          git rm -qf src/zz-verify-dump.test.tsx
           node -e "
           const {createHash}=require('node:crypto'),{readdirSync,readFileSync}=require('node:fs');
           const src=readFileSync('scripts/guide-page.test.mjs','utf8');
@@ -111,7 +111,7 @@ jobs:
         if: always()
         run: |
           git checkout -q -- .
-          rm -f src/zz-verify-dump.test.tsx
+          git rm -qf src/zz-verify-dump.test.tsx
           node scripts/core-api.mjs gen
           node scripts/gen-testids.mjs || true
           GALE_SHEET_RENDER=write npx vitest run src/sheet-render.test.tsx || true
