@@ -226,6 +226,24 @@ describe('FORMS and FORM-EDIT on screen', () => {
     await waitFor(() => expect(screen.getByTestId('guide-page').getAttribute('data-page')).toBe('FORM-CARD_SEND'));
     expect(changes(core)).toEqual([]);
   });
+  it('a shown field is the station\'s value: text, never a box, and "not known" when empty', async () => {
+    const core = new StubCore();
+    const handle = core.handle.bind(core);
+    core.handle = ((req: Record<string, unknown>) => (req.cmd === 'form_get' ? {
+      ok: true, form: 'CHANNEL', title: 'Channel', summary: '', origin: 'built in', fixed: [], actions: [{ cmd: 'channel_put' }], next_forms: [],
+      fields: [
+        { key: 'name', label: 'Designator', kind: 'text' },
+        { key: 'ant_rx', label: 'RX antenna, tuner port', kind: 'choice', shown: true, value: '' },
+        { key: 'ant_tx', label: 'TX antenna, tuner port', kind: 'choice', shown: true, value: '2' },
+      ],
+    } : handle(req as never))) as typeof core.handle;
+    setup({ screen: 'FORM-EDIT', form: 'CHANNEL' }, core);
+    const tx = await screen.findByTestId('ff-ant_tx');
+    expect(tx.tagName).toBe('SPAN');
+    expect(tx.textContent).toBe('2');
+    expect(screen.getByTestId('ff-ant_rx').tagName).toBe('SPAN');
+    expect(screen.getByTestId('ff-ant_rx').textContent).toBe(expectedSheetText('ff-shown.not-known'));
+  });
   it('a block of text is typed in the browser; the secret fields are password boxes', async () => {
     setup({ screen: 'FORM-EDIT', form: 'BUNDLE_SEND' });
     const box = await screen.findByTestId('ff-text');

@@ -71,7 +71,7 @@
     },
     "channels": {
       "add": {
-        "help": "Add a channel: its designator, label, use, service and antenna ports.",
+        "help": "Add a channel: its designator, label, use and service.",
         "label": "Add"
       },
       "back": {
@@ -99,7 +99,7 @@
         "label": "Read again"
       },
       "save": {
-        "help": "The core asks first. For a new channel or a new transmit antenna, type its designator, then press y. For all others, press y once. Enter in a box does the same.",
+        "help": "The core asks first. For a new channel, type its designator, then press y. For all others, press y once. Enter in a box does the same.",
         "label": "Save"
       }
     },
@@ -265,7 +265,7 @@
     "act.book.who-station": "call {call}{ri}{ale}",
     "act.chan.add": "Add the channel {name} to the plan.",
     "act.chan.change": "Change the channel {name}.",
-    "act.chan.line": "  label {label}, use {use}, receive antenna {rx}, transmit antenna {tx}{was}, service {service}",
+    "act.chan.line": "  label {label}, use {use}, service {service}",
     "act.chan.remove": "Remove the channel {name} from the plan.",
     "act.chan.remove-note": "A net or schedule that names it names a channel the plan no longer holds.",
     "act.chan.removed": "channel {name} removed",
@@ -273,9 +273,8 @@
     "act.chan.result.added": "added",
     "act.chan.result.same": "unchanged",
     "act.chan.result.saved": "saved",
-    "act.chan.table": "Its frequency and mode come from the channel table of the station controller. The core keys nothing and sends nothing.",
+    "act.chan.table": "Its frequency, mode and antenna ports come from the channel table of the station controller. The core keys nothing and sends nothing.",
     "act.chan.title": "Channel {name}",
-    "act.chan.was": " (was {was})",
     "act.cipher.builtin": " (built in)",
     "act.cipher.install.l1": "Install the cipher module in the folder named on KEYS. It must pass every slot check.",
     "act.cipher.install.l2": "Keys for the module now in the slot stay held, but are not used while another module is in it.",
@@ -554,6 +553,7 @@
     "channels-col.service": "Service",
     "channels-col.source": "Source",
     "channels-col.use": "Use",
+    "channels-edit-ant-note": "The station channel table sets the antenna ports. You cannot change them here.",
     "channels-edit-ant-rx-label": "Ant RX",
     "channels-edit-ant-tx-label": "Ant TX",
     "channels-edit-designator-label": "Designator",
@@ -563,7 +563,7 @@
     "channels-edit-title.new": "A new channel: Enter asks.",
     "channels-edit-title.of": "The channel {name}: Enter asks.",
     "channels-edit-use-label": "Use",
-    "channels-hint": "Channels go by designator and label. A channel's frequency and mode are the station controller's channel table of record, shipped and locked: no screen asks for, shows or sends a frequency, and r reloads the table.",
+    "channels-hint": "Channels go by designator and label. The station channel table sets the frequency, mode and antenna ports. The table is shipped and locked. No screen asks for, shows or sends a frequency. To reload the table, press r.",
     "channels-problem.exists": "{name} is in the plan. Press Enter on it to change it",
     "channels-problem.service": "service: pick the service this channel belongs to",
     "channels-problem.service-record": "service: {name} is a channel of the table of record, which gives its service",
@@ -587,6 +587,7 @@
     "channels-source.not-designator": "table of record, not loaded: not a designator the core takes",
     "channels-source.not-loaded": "table of record, not loaded: r reloads",
     "channels-title": "Channels (CHANNELS)",
+    "channels.ant-unknown": "not known",
     "channels.empty": "no channels in the plan",
     "channels.nothing": "nothing to show",
     "edit-panel-title": "{title}: Enter asks.",

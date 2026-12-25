@@ -337,11 +337,12 @@ describe('acts.ts: each change by its gate', () => {
     expect(await api.book_put({ name: 'x', call: 'AAM499' } as never)).toMatchObject({ ok: false, error: 'service: the service of the entry (a table name)' });
     expect(await api.book_remove('X')).toMatchObject({ ok: true });
     expect(await api.sched_remove('X NET')).toMatchObject({ ok: true });
-    expect(await api.channel_put({ name: 'PRAC-X', ant_tx: 2 })).toMatchObject({ ok: false, error: 'channel PRAC-X: give its service; none is never read as any service' });
+    expect(await api.channel_put({ name: 'PRAC-X' })).toMatchObject({ ok: false, error: 'channel PRAC-X: give its service; none is never read as any service' });
     expect(await api.channel_put({ name: 'PRAC-X', service: 'moon' })).toMatchObject({ ok: false, error: 'service: no table for service `moon`' });
-    const cp = await api.channel_put({ name: 'PRAC-X', label: 'prac-hfn-x', ant_tx: 2, service: 'amateur' });
-    expect(cp).toEqual({ ok: true, name: 'PRAC-X', result: 'added', use: '', ant_rx: 1, ant_tx: 2, service: 'amateur', world: 'amateur', label: 'PRAC-HFN-X', store_mode: expect.anything() });
-    expect((await api.channels_list()).channels).toEqual(expect.arrayContaining([{ name: 'PRAC-X', label: 'PRAC-HFN-X', service: 'amateur', world: 'amateur', use: '', source: 'entered by hand', ant_rx: 1, ant_tx: 2, mode: null, in_record: false, held: true }]));
+    const cp = await api.channel_put({ name: 'PRAC-X', label: 'prac-hfn-x', ant_tx: 2, service: 'amateur' } as never);
+    // Only the station's channel table sets the ports: one sent is ignored, and a channel the table lacks has none to give.
+    expect(cp).toEqual({ ok: true, name: 'PRAC-X', result: 'added', use: '', ant_rx: null, ant_tx: null, service: 'amateur', world: 'amateur', label: 'PRAC-HFN-X', ignored: ['ant_tx'], note: "the station's channel table sets the tuner ports: not stored", store_mode: expect.anything() });
+    expect((await api.channels_list()).channels).toEqual(expect.arrayContaining([{ name: 'PRAC-X', label: 'PRAC-HFN-X', service: 'amateur', world: 'amateur', use: '', source: 'entered by hand', ant_rx: null, ant_tx: null, mode: null, in_record: false, held: true }]));
     // Left out, the label is kept; sent empty, it is cleared.
     expect(await api.channel_put({ name: 'PRAC-X', use: 'net' })).toMatchObject({ ok: true, result: 'replaced', label: 'PRAC-HFN-X', use: 'NET', service: 'amateur' });
     expect(await api.channel_put({ name: 'PRAC-X', label: '' })).toMatchObject({ ok: true, result: 'replaced', label: '' });
@@ -349,11 +350,10 @@ describe('acts.ts: each change by its gate', () => {
     // An older client's frequency, unit and mode: ignored, never stored, and the reply says which.
     const old = await core.handle({ cmd: 'channel_put', name: 'PRAC-X', frequency: '5555', unit: 'khz', mode: 'USB' });
     expect(old).toMatchObject({ ok: true, result: 'same', ignored: ['frequency', 'unit', 'mode'], note: "frequency and mode are the station controller's: not stored" });
-    expect(core.settings.channels.find((c) => c.name === 'PRAC-X')).toEqual({ name: 'PRAC-X', label: '', use: 'NET', source: 'entered by hand', ant_rx: 1, ant_tx: 2, service: 'amateur' });
+    expect(core.settings.channels.find((c) => c.name === 'PRAC-X')).toEqual({ name: 'PRAC-X', label: '', use: 'NET', source: 'entered by hand', ant_rx: 1, ant_tx: 1, service: 'amateur' });
     expect(await api.channel_remove('PRAC-X')).toMatchObject({ ok: true });
     // The core's refusals, in its words.
     expect((await api.channel_put({ name: 'PRAC-A', label: '7345.5' })).error).toBe(expectedSheetText('rule.label'));
-    expect((await api.channel_put({ name: 'PRAC-A', ant_rx: 3 })).error).toBe('ant_rx: the tuner port, 1 or 2');
     expect((await api.sched_put({ name: 'Y', days: 'DAILY', time: '0100', channel: '7345.5' })).error).toBe("channel: the channel's designator (CH01, P1), never a frequency");
     expect((await api.sched_put({ name: 'Y', days: 'SOMEDAY', time: '0100' })).error).toBe(t('rule.day-bad', { tok: 'SOMEDAY' }));
     expect((await api.book_put({ name: 'Y', kind: 'collective', service: 'mars' })).error).toBe('members: a collective needs at least one');
@@ -412,11 +412,11 @@ describe('acts.ts: each change by its gate', () => {
     expect(entryOf({ name: 'Q', service: '' }, svc)).toBe(expectedSheetText('book-problem.service'));
     expect(entryOf({ name: 'Q', service: 'other' }, svc)).toBe(t('book-problem.service-table', { service: 'other' }));
   });
-  it('CHANNELS: label, service, use and ports only; a new channel or a new transmit antenna typed first; no frequency or mode asked, sent or said', async () => {
+  it('CHANNELS: label, service and use only, never a port; a new channel typed first; no frequency or mode asked, sent or said', async () => {
     const core = new StubCore();
     const api = makeApi(new StubTransport(core, 0));
     const { asked, ask } = asker();
-    const edit = (o: Record<string, unknown>) => ({ old: null, name: '', label: '', use: '', ant_rx: '1', ant_tx: '1', service: 'mars', ...o });
+    const edit = (o: Record<string, unknown>) => ({ old: null, name: '', label: '', use: '', service: 'mars', ...o });
     const rows = channelRows(await api.channels_list());
     const names = rows.map((r) => r.name);
     const svc = servicesOf(await api.services_list());
@@ -428,29 +428,29 @@ describe('acts.ts: each change by its gate', () => {
     expect(channelOf(edit({ name: 'PRAC-D', label: '5555.5' }), names, svc)).toBe(t('rule.label'));
     expect(channelOf(edit({ name: 'PRAC-D', label: 'a b' }), names, svc)).toBe(t('rule.label'));
     const d = channelOf(edit({ name: 'prac-d', label: 'prac-hfn-d' }), names, svc);
-    expect(d).toEqual({ name: 'PRAC-D', label: 'PRAC-HFN-D', use: '', ant_rx: 1, ant_tx: 1, service: 'mars' });
-    const a = channelOf(edit({ old: rows[0], name: 'PRAC-A', label: 'PRAC-NET-A', use: 'NET', ant_rx: '2' }), names, svc);
-    const b = channelOf(edit({ old: rows[1], name: 'PRAC-B', ant_tx: '1' }), names, svc);
+    expect(d).toEqual({ name: 'PRAC-D', label: 'PRAC-HFN-D', use: '', service: 'mars' });
+    const a = channelOf(edit({ old: rows[0], name: 'PRAC-A', label: 'PRAC-NET-A', use: 'NET' }), names, svc);
+    const b = channelOf(edit({ old: rows[1], name: 'PRAC-B' }), names, svc);
     askChannelPut(ask, api, d as Exclude<typeof d, string>, null, () => {});
     askChannelPut(ask, api, a as Exclude<typeof a, string>, rows[0], () => {});
     askChannelPut(ask, api, b as Exclude<typeof b, string>, rows[1], () => {});
-    // New: typed. A receive port: one y. A transmit antenna moved (PRAC-B was on 2): typed.
-    expect(asked.map((q) => q.typed)).toEqual(['PRAC-D', undefined, 'PRAC-B']);
-    expect(lines(asked[2]).join('\n')).toMatch(/transmit antenna 1 \(was 2\)/);
+    // New: typed. A change of a held channel: one y. No question names a port to set.
+    expect(asked.map((q) => q.typed)).toEqual(['PRAC-D', undefined, undefined]);
+    expect(asked.flatMap(lines).join('\n')).not.toMatch(/(receive|transmit) antenna/);
     const r0 = await yes(asked[0]);
     const r1 = await yes(asked[1]);
     const r2 = await yes(asked[2]);
-    expect([r0, r1, r2]).toEqual([{ text: 'channel PRAC-D added' }, { text: 'channel PRAC-A saved' }, { text: 'channel PRAC-B saved' }]);
-    for (const t of asked.flatMap((q) => [...lines(q), q.question, q.title])) expect(t).not.toMatch(/frequency (?!and mode are)|\bmode\b(?! are)|\d{4,}/i);
+    expect([r0, r1, r2]).toEqual([{ text: 'channel PRAC-D added' }, { text: 'channel PRAC-A unchanged' }, { text: 'channel PRAC-B saved' }]);
+    for (const t of asked.flatMap((q) => [...lines(q), q.question, q.title])) expect(t).not.toMatch(/frequency(?!, mode and)|\bmode\b(?! and antenna)|\d{4,}/i);
     expect(core.settings.channels.find((c) => c.name === 'PRAC-D')).toEqual({ name: 'PRAC-D', label: 'PRAC-HFN-D', use: '', source: 'entered by hand', ant_rx: 1, ant_tx: 1, service: 'mars' });
     // The plan's old column is carried over, never changed from here.
-    expect(core.settings.channels.find((c) => c.name === 'PRAC-A')).toMatchObject({ hz: 1_111_000, label: 'PRAC-NET-A', ant_rx: 2 });
+    expect(core.settings.channels.find((c) => c.name === 'PRAC-A')).toMatchObject({ hz: 1_111_000, label: 'PRAC-NET-A', ant_rx: 1 });
     // The request carries its service, never world, and never a frequency, unit or mode.
     const puts = core.calls.filter((x) => x.cmd === 'channel_put');
     expect(puts).toHaveLength(3);
     for (const c of puts) {
       expect(c).toMatchObject({ service: 'mars' });
-      for (const k of ['world', 'frequency', 'unit', 'mode']) expect(Object.keys(c)).not.toContain(k);
+      for (const k of ['world', 'frequency', 'unit', 'mode', 'ant_rx', 'ant_tx']) expect(Object.keys(c)).not.toContain(k);
     }
   });
   it("KEYS: the key tape in the core's docs/api.md shapes, each typed first; the tape's text never in a question or note", async () => {
@@ -563,7 +563,7 @@ describe("CHANNELS: the table of record and its reload (stage 3; docs/station-co
       t('act.reload.naming', { rows: 1 }),
     ].join('; ') });
   });
-  it('a row of the table keeps the table\'s service and is not removed; its label, use and ports are the core\'s to change', async () => {
+  it('a row of the table keeps the table\'s service and is not removed; its label and use are the core\'s to change', async () => {
     const core = new StubCore();
     const api = makeApi(new StubTransport(core, 0));
     await withYes(() => api.channels_reload());
@@ -571,7 +571,7 @@ describe("CHANNELS: the table of record and its reload (stage 3; docs/station-co
     const rows = channelRows(await api.channels_list());
     const r = rows.find((x) => x.name === 'PRAC-R')!;
     const other = svc.find((x) => x.service !== r.service)!.service;
-    const edit = { old: r, name: 'PRAC-R', label: 'PRAC-HFN-R', use: 'NET', ant_rx: '1', ant_tx: '1', service: other };
+    const edit = { old: r, name: 'PRAC-R', label: 'PRAC-HFN-R', use: 'NET', service: other };
     expect(channelOf(edit, rows.map((x) => x.name), svc)).toBe(expectedSheetText('channels-problem.service-record', { name: 'PRAC-R' }));
     expect(channelOf({ ...edit, service: r.service }, rows.map((x) => x.name), svc)).toMatchObject({ label: 'PRAC-HFN-R', service: r.service });
     // The core holds the same line.
@@ -857,7 +857,7 @@ describe('the screens', () => {
       spy.mockRestore();
     }
   });
-  it('CHANNELS: no frequency, unit or mode box; a label change is one y, a transmit antenna change typed first', async () => {
+  it('CHANNELS: no frequency, unit or mode box; no port box; a label change is one y', async () => {
     const { core } = setup({ screen: 'CHANNELS' });
     await waitFor(() => expect(screen.getByTestId('channels-row-0')).toBeTruthy());
     key('ArrowDown');
@@ -873,13 +873,28 @@ describe('the screens', () => {
     expect(screen.getByTestId('confirm').textContent).toMatch(/label PRAC-HFN-A/);
     expect(screen.getByTestId('confirm').textContent).not.toMatch(/Type PRAC-A/);
     expect(changes(core)).toHaveLength(0);
-    key('Escape');
-    await waitFor(() => expect(screen.queryByTestId('confirm')).toBeNull());
-    fireEvent.change(screen.getByTestId('f-ant_tx'), { target: { value: '2' } });
-    key('Enter', { ctrlKey: true });
-    await waitFor(() => expect(screen.getByTestId('confirm').textContent).toContain(expectedSheetText('act.type.save', { word: 'PRAC-A' })));
-    expect(screen.getByTestId('confirm').textContent).toMatch(/transmit antenna 2 \(was 1\)/);
     expect(changes(core)).toHaveLength(0);
+  });
+  it("CHANNELS shows the channel table's port, not the plan's, and \"not known\" with no table; nothing here sets it", async () => {
+    const core = new StubCore();
+    // The plan holds 1 and 1 for PRAC-A; the table says transmit on 2, and names no receive port (1).
+    const svc = core.settings.record[0].service;
+    core.settings.record = [...core.settings.record, { label: 'PRAC-A', service: svc, mode: 'USB', ant_tx: 2 }];
+    setup({ screen: 'CHANNELS' }, core);
+    await waitFor(() => expect(screen.getByTestId('channels-row-0').textContent).toMatch(/PRAC-A.*USB12table of record/));
+    // PRAC-C holds 2 and 1 in the plan and is not in the table: not known.
+    expect(screen.getByTestId('channels-row-2').textContent).toMatch(/PRAC-C.*not known.*not known/);
+    key('ArrowDown');
+    key('Enter');
+    expect(screen.getByTestId('f-ant_rx').textContent).toBe('1');
+    expect(screen.getByTestId('f-ant_tx').textContent).toBe('2');
+    for (const id of ['f-ant_rx', 'f-ant_tx']) expect(screen.getByTestId(id).tagName, id).toBe('SPAN');
+    expect(screen.getByTestId('channels-edit-ant-note').textContent).toBe(expectedSheetText('channels-edit-ant-note'));
+    cleanup();
+    const silent = new StubCore();
+    silent.settings.controller = false;
+    setup({ screen: 'CHANNELS' }, silent);
+    await waitFor(() => expect(screen.getByTestId('channels-row-0').textContent).toMatch(/PRAC-A.*not known.*not known/));
   });
   it('FORMS CHANNEL (and key open, handout, restore) take the typed gate, as CHANNELS does', () => {
     const { asked, ask } = asker();
@@ -910,8 +925,8 @@ describe('the screens', () => {
   });
   it("CHANNELS: the plan by designator and label and the table of record's rows with their mode and source, never a frequency; Enter prefills every box", async () => {
     setup({ screen: 'CHANNELS' });
-    await waitFor(() => expect(screen.getByTestId('channels-row-0').textContent).toMatch(/PRAC-A.*PRAC-NET-A.*NET.*-.*1.*1.*entered by hand/));
-    expect(screen.getByTestId('channels-row-2').textContent).toMatch(/PRAC-C.*SCAN.*2.*1.*frequency card/);
+    await waitFor(() => expect(screen.getByTestId('channels-row-0').textContent).toMatch(/PRAC-A.*PRAC-NET-A.*NET.*-.*not known.*not known.*entered by hand/));
+    expect(screen.getByTestId('channels-row-2').textContent).toMatch(/PRAC-C.*SCAN.*not known.*not known.*frequency card/);
     expect(screen.getByTestId('channels-row-3').textContent).toMatch(/PRAC-R.*NET.*USB.*table of record, not loaded: r reloads/);
     expect(screen.getByTestId('channels-row-4').textContent).toMatch(/Prac wide.*LSB.*table of record, not loaded: not a designator the core takes/);
     expect(screen.getByTestId('channels-record').textContent).toBe(t('channels-record', {

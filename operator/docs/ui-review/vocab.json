@@ -19,12 +19,12 @@
    "apps/gale-web/src/screens/compose/reference.ts:43",
    "apps/gale-web/src/screens/duty/Duty.tsx:27",
    "apps/gale-web/src/screens/forms/FormEdit.tsx:116",
-   "apps/gale-web/src/screens/forms/FormEdit.tsx:197",
+   "apps/gale-web/src/screens/forms/FormEdit.tsx:203",
    "apps/gale-web/src/screens/forms/Forms.tsx:113",
    "apps/gale-web/src/screens/forms/Forms.tsx:71",
-   "apps/gale-web/src/screens/forms/gates.ts:227",
    "apps/gale-web/src/screens/forms/gates.ts:229",
-   "apps/gale-web/src/screens/forms/gates.ts:297",
+   "apps/gale-web/src/screens/forms/gates.ts:231",
+   "apps/gale-web/src/screens/forms/gates.ts:299",
    "apps/gale-web/src/screens/guide/Guide.tsx:331",
    "apps/gale-web/src/screens/radio/Calls.tsx:114",
    "apps/gale-web/src/screens/radio/Captures.tsx:253",
@@ -83,13 +83,13 @@
   "via hidePaths()": [
    "apps/gale-web/src/frame/read-again.ts:12",
    "apps/gale-web/src/screens/forms/FormEdit.tsx:116",
-   "apps/gale-web/src/screens/forms/FormEdit.tsx:197",
+   "apps/gale-web/src/screens/forms/FormEdit.tsx:203",
    "apps/gale-web/src/screens/forms/Forms.tsx:113",
    "apps/gale-web/src/screens/forms/Forms.tsx:71",
-   "apps/gale-web/src/screens/forms/gates.ts:227",
    "apps/gale-web/src/screens/forms/gates.ts:229",
    "apps/gale-web/src/screens/forms/gates.ts:231",
-   "apps/gale-web/src/screens/forms/gates.ts:297",
+   "apps/gale-web/src/screens/forms/gates.ts:233",
+   "apps/gale-web/src/screens/forms/gates.ts:299",
    "apps/gale-web/src/screens/keys/Keys.tsx:173",
    "apps/gale-web/src/screens/keys/Keys.tsx:175",
    "apps/gale-web/src/screens/keys/Keys.tsx:200",
@@ -127,8 +127,8 @@
    "apps/gale-web/src/core/steps.ts:280",
    "apps/gale-web/src/core/steps.ts:281",
    "apps/gale-web/src/core/steps.ts:291",
-   "apps/gale-web/src/screens/channels/Channels.tsx:130",
-   "apps/gale-web/src/screens/channels/Channels.tsx:73",
+   "apps/gale-web/src/screens/channels/Channels.tsx:135",
+   "apps/gale-web/src/screens/channels/Channels.tsx:78",
    "apps/gale-web/src/screens/chat/Chat.tsx:84",
    "apps/gale-web/src/screens/chat/Chat.tsx:91",
    "apps/gale-web/src/screens/chat/acts.ts:8",
@@ -147,10 +147,10 @@
    "apps/gale-web/src/screens/rxlog/rx.ts:313",
    "apps/gale-web/src/screens/settings/Book.tsx:119",
    "apps/gale-web/src/screens/settings/Book.tsx:312",
-   "apps/gale-web/src/screens/settings/acts.ts:305",
-   "apps/gale-web/src/screens/settings/acts.ts:335",
-   "apps/gale-web/src/screens/settings/acts.ts:369",
-   "apps/gale-web/src/screens/settings/acts.ts:522",
+   "apps/gale-web/src/screens/settings/acts.ts:304",
+   "apps/gale-web/src/screens/settings/acts.ts:334",
+   "apps/gale-web/src/screens/settings/acts.ts:368",
+   "apps/gale-web/src/screens/settings/acts.ts:521",
    "apps/gale-web/src/screens/settings/acts.ts:58",
    "apps/gale-web/src/screens/settings/acts.ts:61",
    "apps/gale-web/src/screens/settings/acts.ts:68",
@@ -171,7 +171,7 @@
    "apps/gale-web/src/frame/radio-state.ts:84",
    "apps/gale-web/src/screens/Station.tsx:100",
    "apps/gale-web/src/screens/compose/reference.ts:44",
-   "apps/gale-web/src/screens/forms/gates.ts:279",
+   "apps/gale-web/src/screens/forms/gates.ts:281",
    "apps/gale-web/src/screens/keys/Keys.tsx:104",
    "apps/gale-web/src/screens/msg/direct.ts:166",
    "apps/gale-web/src/screens/parity/Details.tsx:62",
@@ -223,7 +223,7 @@
   },
   "CHANNELS": {
    "internal": 6,
-   "operator": 56,
+   "operator": 57,
    "standard": 0
   },
   "CHAT": {
@@ -258,7 +258,7 @@
   },
   "FORM-EDIT": {
    "internal": 8,
-   "operator": 41,
+   "operator": 42,
    "standard": 0
   },
   "FORMS": {
@@ -383,7 +383,7 @@
   },
   "SHARED": {
    "internal": 100,
-   "operator": 783,
+   "operator": 782,
    "standard": 63
   },
   "STATION": {
@@ -888,7 +888,7 @@
    "layer": "both"
   }
  },
- "source_digest": "156c0ea584ebf034b84359a22a5b4128848940f7bf6c64c44cf2865699877426",
+ "source_digest": "75b36f81ed934cee7aadbe0b757459def656922944fda2f3a915c2413e942931",
  "standard_terms": [
   {
    "first_uses": [
@@ -1348,5 +1348,5 @@
    "word": "Idle"
   }
  ],
- "strings": 3996
+ "strings": 3997
 }

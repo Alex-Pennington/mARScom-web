@@ -141,7 +141,7 @@ test('SCHEDULE, BOOK, STATION: prefilled edit saved; a book entry in a service t
   await page.screenshot({ path: join(SHOTS, 'station.png') });
 });
 
-test("CHANNELS: the plan by designator and label and the table of record's rows with mode and source, never a frequency; a label is one y, a transmit antenna typed first; r reloads the table with one y", async ({ page }) => {
+test("CHANNELS: the plan by designator and label and the table of record's rows with mode and source, never a frequency; a label is one y, the ports the table's alone; r reloads the table with one y", async ({ page }) => {
   await openStub(page);
   await page.keyboard.press('F8');
   await page.keyboard.press('x');
@@ -180,22 +180,17 @@ test("CHANNELS: the plan by designator and label and the table of record's rows 
   await expectHolds(help(page), 'act.chan.result', { name: 'PRAC-B', what: words('act.chan.result.saved') });
   await expect(page.getByTestId('channels-edit')).toHaveCount(0);
   await expect(page.locator('[data-testid^="channels-row-"]', { hasText: 'PRAC-B' })).toContainText('PRAC-HFN-B');
-  // The transmit antenna: the designator typed first.
+  // The ports are shown, never chosen: PRAC-B is not in the table, so they are not known.
   await pick(page, 'channels', 'PRAC-B');
   await page.keyboard.press('Enter');
-  await page.getByTestId('f-ant_tx').selectOption('1');
-  await page.getByTestId('f-label').press('Enter');
-  await expect(line(page, 'act.chan.line')).toHaveText(pattern('act.chan.line', { tx: 1, was: words('act.chan.was', { was: 2 }) }));
-  await expectEntry(page.getByTestId('confirm-question'), 'act.type.save', { word: 'PRAC-B' });
-  await page.keyboard.type('PRAC-B');
-  await page.keyboard.press('Enter');
-  await yes(page);
-  await expectHolds(help(page), 'act.chan.result', { name: 'PRAC-B', what: words('act.chan.result.saved') });
+  for (const id of ['f-ant_rx', 'f-ant_tx']) await expect(page.getByTestId(id)).toHaveText(words('channels.ant-unknown'));
+  await expectEntry(page.getByTestId('channels-edit-ant-note'), 'channels-edit-ant-note');
+  await page.keyboard.press('Escape');
   await noDial(page, 'CHANNELS after a save');
-  // Nothing sent carried a frequency, a unit or a mode.
+  // Nothing sent carried a port, a frequency, a unit or a mode.
   const puts = await page.evaluate(() => (window as unknown as { __galeStub: { core: { calls: Record<string, unknown>[] } } }).__galeStub.core.calls.filter((c) => c.cmd === 'channel_put'));
-  expect(puts).toHaveLength(2);
-  for (const c of puts) for (const k of ['frequency', 'unit', 'mode']) expect(Object.keys(c)).not.toContain(k);
+  expect(puts).toHaveLength(1);
+  for (const c of puts) for (const k of ['frequency', 'unit', 'mode', 'ant_rx', 'ant_tx']) expect(Object.keys(c)).not.toContain(k);
 
   // r: the reload of the table of record, one y; PRAC-R is then in the plan, from the table.
   await page.keyboard.press('r');

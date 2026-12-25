@@ -153,6 +153,12 @@ export function FormEdit() {
 
   const input = (f: FormField, i: number) => {
     const id = `ff-${f.key}`;
+    // The station's value: shown, never entered.
+    if (f.shown) {
+      return values[f.key]
+        ? <span id={id} data-testid={id} className={css.stationValue} data-text-id="core">{values[f.key]}</span>
+        : <span id={id} data-testid={id} className={css.stationValue} {...tt('ff-shown.not-known')} />;
+    }
     const secret = fieldSecret(f, fields);
     const common = {
       id, 'data-testid': id, onFocus: hover(f), onBlur: () => void check(),
