@@ -156,8 +156,8 @@ export function FormEdit() {
     // The station's value: shown, never entered.
     if (f.shown) {
       return values[f.key]
-        ? <span id={id} data-testid={id} data-text-id="core">{values[f.key]}</span>
-        : <span id={id} data-testid={id} {...tt('ff-shown.not-known')} />;
+        ? <span id={id} data-testid={id} className={css.stationValue} data-text-id="core">{values[f.key]}</span>
+        : <span id={id} data-testid={id} className={css.stationValue} {...tt('ff-shown.not-known')} />;
     }
     const secret = fieldSecret(f, fields);
     const common = {

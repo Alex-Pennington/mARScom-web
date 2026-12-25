@@ -860,3 +860,6 @@ select.input option {
   background: var(--bright);
   border: 1px solid var(--magenta);
 }
+
+/* A form value the station sets: shown under its label, never typed. */
+.stationValue { display: block; }
