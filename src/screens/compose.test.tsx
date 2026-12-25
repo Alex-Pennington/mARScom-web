@@ -550,6 +550,14 @@ describe('MSG-COMPOSE: a required field with no default is asked', () => {
     expect(req).not.toHaveProperty('nope');
   });
 
+  it('askedFields: the classification is asked, starts as the core gives it, and the choice goes in', () => {
+    const cls = { key: 'class', label: 'Classification', kind: 'choice', required: false, default: 'UNCLAS', choices: ['UNCLAS', 'SECRET'] } as unknown as FormField;
+    const fields = [...FREE, cls];
+    expect(askedFields(fields).map((f) => f.key)).toEqual(['class']);
+    expect(buildRequest('FREE_FORM', fields, VALS).class).toBe('UNCLAS');
+    expect(buildRequest('FREE_FORM', fields, VALS, undefined, {}, { class: 'SECRET' }).class).toBe('SECRET');
+  });
+
   it("COMSPOT asks its area below Text, by the core's label and hint; the send is refused until it is filled, then carries it", async () => {
     const c = setup({ draft: { template: 'COMSPOT' } });
     const area = (await screen.findByTestId('f-more-area')) as HTMLInputElement;
