@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-        with: { ref: 0d4c01a }
+        with: { ref: 0d4c01a2de7f82541ab2b4df49c400f5665f341e }
       - name: gale_term tests in the staged station tree
         run: |
           for r in station link; do git clone -q https://github.com/Alex-Pennington/mARScom-$r ../mARScom-$r; done
