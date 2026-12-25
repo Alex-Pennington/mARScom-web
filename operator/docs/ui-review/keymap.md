@@ -64,9 +64,9 @@ Predecessor context only (Message Machine Operator Instruction Manual, GRSS 2020
 | CALLS | station | x | Settings (SETTINGS) | All stations | no | apps/gale-web/src/screens/radio/Calls.tsx:85 |
 | CAPTURES | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/radio/Captures.tsx:222 |
 | CAPTURES | station | t | Practice traffic (TRAINING) | Stop | no | apps/gale-web/src/screens/radio/Captures.tsx:221 |
-| CHANNELS | station | a | What happened (ACTIVITY) | Add | yes | apps/gale-web/src/screens/channels/Channels.tsx:187 |
-| CHANNELS | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/channels/Channels.tsx:191 |
-| CHANNELS | station | r | Reports (REPORTS) | Reload | yes | apps/gale-web/src/screens/channels/Channels.tsx:190 |
+| CHANNELS | station | a | What happened (ACTIVITY) | Add | yes | apps/gale-web/src/screens/channels/Channels.tsx:194 |
+| CHANNELS | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/channels/Channels.tsx:198 |
+| CHANNELS | station | r | Reports (REPORTS) | Reload | yes | apps/gale-web/src/screens/channels/Channels.tsx:197 |
 | CHAT | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/chat/Chat.tsx:67 |
 | DETAILS | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/parity/Details.tsx:44 |
 | DUTY | station | a | What happened (ACTIVITY) | Add log entry | yes | apps/gale-web/src/screens/duty/Duty.tsx:106 |
@@ -331,7 +331,7 @@ Rule: pass: a conventional key name (Enter, Esc, Delete, Tab, arrows, Page keys,
 | BBS-GUARD | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/bbs/BbsGuard.tsx:128 |
 | BBS-ROUTES | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:193 |
 | BBS-SETUP | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/bbs/BbsSetup.tsx:127 |
-| CHANNELS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/channels/Channels.tsx:191 |
+| CHANNELS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/channels/Channels.tsx:198 |
 | CHAT | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/chat/Chat.tsx:67 |
 | DUTY | f | Off duty | weak | 'f' is inside 'Off' | apps/gale-web/src/screens/duty/Duty.tsx:105 |
 | DUTY | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/duty/Duty.tsx:107 |
@@ -628,13 +628,13 @@ Layer: station. File: apps/gale-web/src/screens/channels/Channels.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Esc | Close \| Back |  | action bar: Esc Close \| Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/channels/Channels.tsx:182 |
-| Ctrl+Enter | Save | yes | action bar: Ctrl+Enter Save | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/channels/Channels.tsx:184 |
-| a | Add | yes | action bar: a Add | strong (first letter of 'Add') | no | none found | apps/gale-web/src/screens/channels/Channels.tsx:187 |
-| Enter | Edit | yes | action bar: Enter Edit | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/channels/Channels.tsx:188 |
-| Del | Remove | yes | action bar: Del Remove | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/channels/Channels.tsx:189 |
-| r | Reload | yes | action bar: r Reload; body text apps/gale-web/src/screens/channels/Channels.tsx:10 | strong (first letter of 'Reload') | no | none found | apps/gale-web/src/screens/channels/Channels.tsx:190 |
-| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/channels/Channels.tsx:191 |
+| Esc | Close \| Back |  | action bar: Esc Close \| Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/channels/Channels.tsx:189 |
+| Ctrl+Enter | Save | yes | action bar: Ctrl+Enter Save | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/channels/Channels.tsx:191 |
+| a | Add | yes | action bar: a Add | strong (first letter of 'Add') | no | none found | apps/gale-web/src/screens/channels/Channels.tsx:194 |
+| Enter | Edit | yes | action bar: Enter Edit | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/channels/Channels.tsx:195 |
+| Del | Remove | yes | action bar: Del Remove | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/channels/Channels.tsx:196 |
+| r | Reload | yes | action bar: r Reload; body text apps/gale-web/src/screens/channels/Channels.tsx:14 | strong (first letter of 'Reload') | no | none found | apps/gale-web/src/screens/channels/Channels.tsx:197 |
+| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/channels/Channels.tsx:198 |
 
 ### CHAT (Plain chat (CHAT))
 
@@ -1115,7 +1115,7 @@ Layer: both. File: apps/gale-web/src/screens/guide/Guide.tsx.
 | BBS-GUARD | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/bbs/BbsGuard.tsx:136 |
 | BBS-ROUTES | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:200 |
 | BBS-SETUP | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/bbs/BbsSetup.tsx:135 |
-| CHANNELS | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/channels/Channels.tsx:197 |
+| CHANNELS | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/channels/Channels.tsx:204 |
 | guide | Enter | `if (e.key === 'Enter') return e.preventDefault(), void send(question);` | apps/gale-web/src/screens/guide/Guide.tsx:470 |
 | KEYS | Enter | `onKeyDown={(e) => { if (e.key === 'Enter' && !e.ctrlKey) { e.preventDefault(); tapeGo(); } }} />` | apps/gale-web/src/screens/keys/Keys.tsx:196 |
 | MSG-ACTIVITY | Enter | `onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), search(` | apps/gale-web/src/screens/msg/Activity.tsx:210 |

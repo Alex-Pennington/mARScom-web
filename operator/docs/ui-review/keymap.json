@@ -647,7 +647,7 @@
   {
    "code": "if (e.key === 'Enter' && !e.ctrlKey) {",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/channels/Channels.tsx:197",
+   "loc": "apps/gale-web/src/screens/channels/Channels.tsx:204",
    "screens": [
     "CHANNELS"
    ]
@@ -807,7 +807,7 @@
     "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:181",
     "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:190",
     "apps/gale-web/src/screens/bbs/BbsSetup.tsx:125",
-    "apps/gale-web/src/screens/channels/Channels.tsx:187"
+    "apps/gale-web/src/screens/channels/Channels.tsx:194"
    ],
    "rank": 1,
    "screens": "all screens with a rail",
@@ -2067,7 +2067,7 @@
    "changes": true,
    "key": "a",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/channels/Channels.tsx:187",
+   "loc": "apps/gale-web/src/screens/channels/Channels.tsx:194",
    "rail_label": "What happened (ACTIVITY)",
    "screen": "CHANNELS"
   },
@@ -2077,7 +2077,7 @@
    "changes": false,
    "key": "g",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/channels/Channels.tsx:191",
+   "loc": "apps/gale-web/src/screens/channels/Channels.tsx:198",
    "rail_label": "Calls we deliver for (GUARD LIST)",
    "screen": "CHANNELS"
   },
@@ -2087,7 +2087,7 @@
    "changes": true,
    "key": "r",
    "layer": "station",
-   "loc": "apps/gale-web/src/screens/channels/Channels.tsx:190",
+   "loc": "apps/gale-web/src/screens/channels/Channels.tsx:197",
    "rail_label": "Reports (REPORTS)",
    "screen": "CHANNELS"
   },
