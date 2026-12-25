@@ -26,12 +26,12 @@ const additions = {
 
 // The digests pin the words of the working screens. Since 84f54fba they also hold the dummy-load clear
 // action (#7) and the texts that now take their key from the sheet (#12). Removing the classic profile took out the
-// entries only its switches drew.
+// entries only its switches drew. They also hold the channel table's ports: shown, never set here.
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
-    'sheets/new': '9a4e6fd293df92d9bb0d59c3c666fc8a19293b42defd4d7e73416a0c5ef1b260',
-    'lang/en/new': '75310664d503066c206d8739d809a420f020d916a8165fdc1b772cbe8ff7fb9e',
-    'lang/ste/new': 'b667b7ccd4d210cbe02d933503714a198fcf6810d9628637431cf37143d347c2',
+    'sheets/new': 'c859e7b885785e480b43e1c4c58d73a684436e3af09ca1fea5137c7aec8855a3',
+    'lang/en/new': 'c73c3d43d6cfd0e4cc8228a9fb487a55b9bd622a95f278f97ef3d234e93d1ef9',
+    'lang/ste/new': 'b539831099aa325dca74048271aba5e0838889e0a2a34282f4c3557729217766',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {
