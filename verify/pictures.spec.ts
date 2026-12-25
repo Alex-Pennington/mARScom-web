@@ -42,10 +42,11 @@ for (const row of ['en', 'ste']) {
     await page.getByTestId('ff-ant_tx').waitFor();
     await page.getByTestId('ff-ant_tx').scrollIntoViewIfNeeded();
     await shot(page, `channel-form.${row}`);
-    await page.keyboard.press('F10');
+    await page.goto(`/?stub=1&profile=new&lang=${row}`);
+    await page.getByTestId('screen-MAIN').waitFor();
     await page.keyboard.press('F8');
     await page.keyboard.press('l');
-    await page.getByTestId('screen-TUNER').waitFor();
+    await page.getByTestId('tuner-body').waitFor();
     await shot(page, `tuner.${row}`);
   });
 }
