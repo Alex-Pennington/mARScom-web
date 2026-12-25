@@ -36,8 +36,8 @@ for (const row of ['en', 'ste']) {
     await shot(page, `channels-edit.${row}`);
     await page.keyboard.press('Escape');
     await page.keyboard.press('F10');
-    await page.keyboard.press('f');
-    await page.getByTestId('forms-list-row-0').waitFor();
+    await page.getByTestId('rail-FORMS').click();
+    await page.getByTestId('forms-list-row-0').click();
     await page.keyboard.press('Enter');
     await page.getByTestId('ff-ant_tx').waitFor();
     await page.getByTestId('ff-ant_tx').scrollIntoViewIfNeeded();

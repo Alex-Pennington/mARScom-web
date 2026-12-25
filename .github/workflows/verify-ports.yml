@@ -80,6 +80,7 @@ jobs:
           bad=0
           python3 -I tests/make_test_lang.py --check || bad=1
           cd "$RUNNER_TEMP/stage"
+          cp -n ../../../work/mARScom-web/mARScom-station/tools/*.py tools/ 2>/dev/null || cp -n "$GITHUB_WORKSPACE"/../mARScom-station/tools/*.py tools/ || true
           for t in tests/test_ui_audit_*.py tests/test_ui_keymap.py tests/test_ui_sheet.py tests/test_gale_sheet.py tests/test_gale_term.py tools/ui_audit/test_simplecase.py; do echo "== $t"; python3 -I $t > ../t.log 2>&1 || { bad=1; tail -40 ../t.log; }; tail -3 ../t.log; done
           exit $bad
       - name: new tests on the base (they must fail)
