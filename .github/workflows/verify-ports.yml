@@ -11,7 +11,8 @@ jobs:
       - name: gale_term tests in the staged station tree
         run: |
           for r in station link; do git clone -q https://github.com/Alex-Pennington/mARScom-$r ../mARScom-$r; done
-          s="$RUNNER_TEMP/stage"; bash verify/stage.sh "$s"
+          git fetch -q origin verify/ports-from-table; git show FETCH_HEAD:verify/stage.sh > ../stage.sh
+          s="$RUNNER_TEMP/stage"; bash ../stage.sh "$s"
           cp -n ../mARScom-station/tools/*.py ../mARScom-link/tools/*.py "$s/tools/" || true
           mkdir -p "$s/tests/fixtures"; cp -r ../mARScom-station/integration/tests/fixtures/. "$s/tests/fixtures/"
           cd "$s"; python3 -I tests/test_gale_term.py > t.log 2>&1 || { grep -E -A20 '^(FAIL|ERROR|Traceback)' t.log | head -80; tail -5 t.log; exit 1; }
