@@ -15,7 +15,7 @@
    "apps/gale-web/src/screens/bbs/BbsGuard.tsx:54",
    "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:120",
    "apps/gale-web/src/screens/bbs/BbsSetup.tsx:42",
-   "apps/gale-web/src/screens/chat/Chat.tsx:91",
+   "apps/gale-web/src/screens/chat/Chat.tsx:90",
    "apps/gale-web/src/screens/compose/reference.ts:43",
    "apps/gale-web/src/screens/duty/Duty.tsx:27",
    "apps/gale-web/src/screens/forms/FormEdit.tsx:116",
@@ -36,7 +36,7 @@
    "apps/gale-web/src/screens/radio/audio.ts:58",
    "apps/gale-web/src/screens/radio/radios.ts:122",
    "apps/gale-web/src/screens/resends/Resends.tsx:75",
-   "apps/gale-web/src/screens/rxlog/rx.ts:151",
+   "apps/gale-web/src/screens/rxlog/rx.ts:156",
    "apps/gale-web/src/screens/settings/Book.tsx:312",
    "apps/gale-web/src/screens/settings/rows.ts:234",
    "apps/gale-web/src/screens/settings/rows.ts:75",
@@ -129,8 +129,8 @@
    "apps/gale-web/src/core/steps.ts:291",
    "apps/gale-web/src/screens/channels/Channels.tsx:135",
    "apps/gale-web/src/screens/channels/Channels.tsx:78",
-   "apps/gale-web/src/screens/chat/Chat.tsx:84",
-   "apps/gale-web/src/screens/chat/Chat.tsx:91",
+   "apps/gale-web/src/screens/chat/Chat.tsx:83",
+   "apps/gale-web/src/screens/chat/Chat.tsx:90",
    "apps/gale-web/src/screens/chat/acts.ts:8",
    "apps/gale-web/src/screens/duty/Duty.tsx:114",
    "apps/gale-web/src/screens/duty/Duty.tsx:115",
@@ -142,9 +142,9 @@
    "apps/gale-web/src/screens/rxlog/RxLog.tsx:281",
    "apps/gale-web/src/screens/rxlog/RxLog.tsx:306",
    "apps/gale-web/src/screens/rxlog/RxLog.tsx:320",
-   "apps/gale-web/src/screens/rxlog/rx.ts:151",
-   "apps/gale-web/src/screens/rxlog/rx.ts:152",
-   "apps/gale-web/src/screens/rxlog/rx.ts:313",
+   "apps/gale-web/src/screens/rxlog/rx.ts:156",
+   "apps/gale-web/src/screens/rxlog/rx.ts:157",
+   "apps/gale-web/src/screens/rxlog/rx.ts:318",
    "apps/gale-web/src/screens/settings/Book.tsx:119",
    "apps/gale-web/src/screens/settings/Book.tsx:312",
    "apps/gale-web/src/screens/settings/acts.ts:304",
@@ -180,7 +180,7 @@
    "apps/gale-web/src/screens/radio/Health.tsx:49",
    "apps/gale-web/src/screens/radio/acts.ts:45",
    "apps/gale-web/src/screens/rxlog/RxLog.tsx:320",
-   "apps/gale-web/src/screens/rxlog/rx.ts:152",
+   "apps/gale-web/src/screens/rxlog/rx.ts:157",
    "apps/gale-web/src/screens/settings/rows.ts:76",
    "apps/gale-web/src/screens/steps/Steps.tsx:152"
   ]
@@ -228,7 +228,7 @@
   },
   "CHAT": {
    "internal": 0,
-   "operator": 24,
+   "operator": 23,
    "standard": 0
   },
   "CONFIRM-PANEL": {
@@ -888,7 +888,7 @@
    "layer": "both"
   }
  },
- "source_digest": "75b36f81ed934cee7aadbe0b757459def656922944fda2f3a915c2413e942931",
+ "source_digest": "e8a07408a46b8b31371630c54a73ff2bb6b0eb76d5c4e59f3f95325cdb58d1ad",
  "standard_terms": [
   {
    "first_uses": [
@@ -908,7 +908,7 @@
   {
    "first_uses": [
     "apps/gale-web/src/screens.ts:58",
-    "apps/gale-web/src/screens/Compose.tsx:937",
+    "apps/gale-web/src/screens/Compose.tsx:938",
     "apps/gale-web/src/screens/msg/Inbox.tsx:28",
     "apps/gale-web/src/screens/msg/Outbox.tsx:85",
     "apps/gale-web/src/screens/msg/Pending.tsx:22"
@@ -1348,5 +1348,5 @@
    "word": "Idle"
   }
  ],
- "strings": 3997
+ "strings": 3996
 }

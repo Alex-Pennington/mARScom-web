@@ -165,7 +165,7 @@ Standard basis: ACP 167(I) pdf p59 spells it "Call Sign" (two words), as does AM
 
 | Name | Hits | Surfaces | Examples |
 |---|---|---|---|
-| call sign | 30 | action bar, body text, help line, help line (menu), panel heading, status strip / frame | `core/services.ts:230` [(core adapter)]; `frame/guards.ts:19` [(frame)]; `frame/parts.tsx:119` [(frame)]; `apps/gale-web/lang/en/new/frame.json:429` [first-run]; `screens/Compose.tsx:173` [MSG-COMPOSE]; `screens/Setup.tsx:46` [first-run] (+24 more in the JSON) |
+| call sign | 30 | action bar, body text, help line, help line (menu), panel heading, status strip / frame | `core/services.ts:230` [(core adapter)]; `frame/guards.ts:19` [(frame)]; `frame/parts.tsx:119` [(frame)]; `apps/gale-web/lang/en/new/frame.json:429` [first-run]; `screens/Compose.tsx:174` [MSG-COMPOSE]; `screens/Setup.tsx:46` [first-run] (+24 more in the JSON) |
 | call (alone) | 9 | body text, panel heading | `screens/Main.tsx:115` [MAIN]; `screens/Main.tsx:116` [MAIN]; `screens/Main.tsx:116` [MAIN]; `screens/forms/gates.ts:185` [FORMS/FORM-EDIT]; `screens/net/acts.ts:76` [NET]; `screens/parity/Help.tsx:17` [HELP] (+3 more in the JSON) |
 
 Suggestion: FOR: the station's identity string. Names: "call sign" (5 uses) and bare "call" (34). ACP 167 p59 says "Call Sign". Suggest: "call sign" wherever the identity is meant; "call" remains for an ALE call.
@@ -206,8 +206,8 @@ Standard says: The standard's name is precedence. "Urgency" is a plain-English r
 
 | Name | Hits | Surfaces | Examples |
 |---|---|---|---|
-| Urgency | 9 | action bar, body text, help line | `screens/Compose.tsx:528` [MSG-COMPOSE]; `screens/Compose.tsx:877` [MSG-COMPOSE]; `screens/Compose.tsx:879` [MSG-COMPOSE]; `screens/compose/keys.ts:35` [MSG-COMPOSE]; `screens/msg/Inbox.tsx:29` [MSG-INBOX]; `screens/msg/Outbox.tsx:86` [MSG-OUTBOX] (+3 more in the JSON) |
-| Precedence | 5 | body text, help line | `screens/Compose.tsx:162` [MSG-COMPOSE]; `screens/Compose.tsx:873` [MSG-COMPOSE]; `screens/compose/keys.ts:35` [MSG-COMPOSE]; `screens/msg/rows.ts:278` [(msg shared)]; `screens/msg/rows.ts:282` [(msg shared)] |
+| Urgency | 9 | action bar, body text, help line | `screens/Compose.tsx:529` [MSG-COMPOSE]; `screens/Compose.tsx:878` [MSG-COMPOSE]; `screens/Compose.tsx:880` [MSG-COMPOSE]; `screens/compose/keys.ts:35` [MSG-COMPOSE]; `screens/msg/Inbox.tsx:29` [MSG-INBOX]; `screens/msg/Outbox.tsx:86` [MSG-OUTBOX] (+3 more in the JSON) |
+| Precedence | 5 | body text, help line | `screens/Compose.tsx:163` [MSG-COMPOSE]; `screens/Compose.tsx:874` [MSG-COMPOSE]; `screens/compose/keys.ts:35` [MSG-COMPOSE]; `screens/msg/rows.ts:278` [(msg shared)]; `screens/msg/rows.ts:282` [(msg shared)] |
 
 Suggestion: FOR: the field that tells the receiving operator the order in which to handle a message (ACP 167 p160). Compose labels it "Urgency (PRECEDENCE)" (Compose.tsx:771), INBOX and OUTBOX columns say "Urgency (PREC)" (Inbox.tsx:26, Outbox.tsx:78), MSG-VIEW says "Precedence" (rows.ts:249) and the action label says "Urgency" (keys.ts:76). Suggest: "Precedence" in all five, with the four values Routine, Priority, Immediate, Flash as the standard names them; drop "Urgency".
 
@@ -309,7 +309,7 @@ Standard basis: none found for any on-screen display of a yes/no or on/off value
 | yes / no (SETTINGS bool rows) | 2 | ui | `screens/settings/rows.ts:139` [SETTINGS]; `screens/settings/rows.ts:190` [SETTINGS] |
 | no / - | 1 | ui | `screens/tuner/Tuner.tsx:65` [TUNER] |
 | no / ? | 1 | ui | `screens/Station.tsx:40` [STATION] |
-| yes (Y) / no (N) | 1 | ui | `screens/Compose.tsx:165` [MSG-COMPOSE] |
+| yes (Y) / no (N) | 1 | ui | `screens/Compose.tsx:166` [MSG-COMPOSE] |
 | yes (noted; sent uncompressed) / no | 1 | ui | `screens/bbs/acts.ts:354` [BBS-SETUP/BBS-ROUTES] |
 
 ### on/off (a mode's state)

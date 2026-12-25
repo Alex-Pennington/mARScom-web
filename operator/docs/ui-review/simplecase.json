@@ -1,6 +1,6 @@
 {
  "audit": "4, simple case",
- "source_digest": "f238b8b90fae1739",
+ "source_digest": "d38f0c315b060cd6",
  "definitions": {
   "keys": "buttons that take a key: key-rail entries, action-bar keys, F-key bar keys, question buttons",
   "fields": "labelled values and boxes: inputs, pickers, label-value pairs, table columns, status-strip counters, title-bar items",
@@ -87,7 +87,7 @@
    "backed_by": [
     {
      "call": "compose_form / compose_check / compose_send",
-     "basis": "apps/gale-web/src/screens/Compose.tsx:514"
+     "basis": "apps/gale-web/src/screens/Compose.tsx:515"
     },
     {
      "call": "the send question's y, then the controller keys",
@@ -1280,7 +1280,7 @@
    "finding": "To send, the member fills 3 fields; the screen also shows 4 pickers and a 'Filled in for you' table of 17 rows. 9 of them are elements the standards make part of the message and are not reduction candidates (Addressees (heading line), To (TO lines), Precedence, Your call sign (after DE), From (FM line), Originator in the MSGID line, Classification, Date-time group, Serial); 8 are not (Info copies (INFO lines), Channel letters, Station to send to over the air, Break lines at 69 characters, Exercise name, Route, Service, Key).",
    "there_for": "Section 8: everything not asked is shown, so the member sees what the core will send.",
    "source": [
-    "apps/gale-web/src/screens/Compose.tsx:993",
+    "apps/gale-web/src/screens/Compose.tsx:994",
     "apps/gale-web/src/core/stub.ts:2126"
    ],
    "suggestion": "Keep the 9 standard rows shown. The other 8 could fold under one line ('8 more, filled in') in a mockup, opened by a key; no core change. Annex I's own note that full plaindress is no longer needed supports showing less of the envelope.",

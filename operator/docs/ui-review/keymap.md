@@ -37,7 +37,7 @@ Predecessor context only (Message Machine Operator Instruction Manual, GRSS 2020
 | K5 | high | Two actions differ only in letter case, and the pair is unrelated | guide ; apps/gale-web/src/screens/guide/Guide.tsx:366 | guide: n 'Next step' / N 'New conversation'. With Caps Lock on, one does the other's job. screens.ts says no two start-screen keys differ only in case; MAIN has t (TRAINING) and T (trim the scan). | guide n: <dynamic: `The next first-start step: ${nextTitle}.`> \| guide N: Start a new conversation: forget the answers so far and ask a fresh question. | none found |
 | K3 | medium | 4 F-keys require Station setup | all screens ; apps/gale-web/src/screens.ts:154, apps/gale-web/src/screens.ts:156, apps/gale-web/src/screens.ts:157, apps/gale-web/src/screens.ts:160 | F-keys F4, F6, F7, F9 are drawn only in the Station layer. Pressed in Operate each says 'is under Station setup: press F8 first' (frame/guards.ts fkeyCommand; screens.ts fkeyBar). HELP lists 'On every screen' F-keys by the layer in view. F8 changes its own label by layer, F1 is the guide and Shift+F1 is HELP. | The layers keep Operate to inbox, read, compose, send, outbox and status (screens.ts header; gale-web-screens.md section 8). | none found |
 | K10 | medium | Keys that work but are not drawn on the action bar | BBS-SETUP, MSG-INBOX ; apps/gale-web/src/screens/bbs/BbsSetup.tsx:124, apps/gale-web/src/screens/msg/Inbox.tsx:112, apps/gale-web/src/screens/msg/Inbox.tsx:113, apps/gale-web/src/screens/msg/Inbox.tsx:114 | BBS-SETUP   'Flip'; MSG-INBOX M 'Mine only'; MSG-INBOX D 'Hide confirmed delivery'; MSG-INBOX P 'Show done' | Filters and toggles kept off the bar to keep it short (screens/msg/keys.ts: bar false); the help line shows them on hover only. | none found |
-| K7 | low | Action keys on other screens with no mnemonic | see list ; apps/gale-web/src/screens/Compose.tsx:680, apps/gale-web/src/screens/Compose.tsx:681, apps/gale-web/src/screens/Compose.tsx:685, apps/gale-web/src/screens/DevConfirm.tsx:15 | MSG-COMPOSE y 'Leave, drop it'; MSG-COMPOSE n 'Stay'; MSG-COMPOSE Ctrl+V 'Paste copied'; DEV-CONFIRM X 'Mark all done'; BBS-ROUTES - 'Up'; DUTY o 'On duty'; FORMS R 'Put back'; FORMS j 'Keymasters'; guide R 'Put back as built'; KEYS x 'Refuse'; MSG-INBOX k 'Got it (QSL)'; MSG-INBOX x 'Done (PROCESSED)'; MSG-INBOX P 'Show done'; MONTHLY g 'Read report'; MSG-OUTBOX x 'Cancel'; MSG-PENDING x 'Done'; MSG-VIEW k 'Got it (QSL)'; MSG-VIEW x 'Done'; NET i 'Check in'; NET x 'Close net'; DETAILS k 'Calls'; DETAILS w 'Stations'; SETTINGS n 'Schedule'; CALLS x 'All stations'; RADIO a 'Pick a level'; RADIO ] 'Level up'; RADIO [ 'Level down'; BOOK t 'Address'; BOOK r 'End link'; BOOK t 'Add heard' | Each is an action of its screen; the label says what. | none found for the keys; terms: QSL (ACP 131(F) PDF p.35), Cancel (ACP 127(G) para 424 PDF p.74) |
+| K7 | low | Action keys on other screens with no mnemonic | see list ; apps/gale-web/src/screens/Compose.tsx:681, apps/gale-web/src/screens/Compose.tsx:682, apps/gale-web/src/screens/Compose.tsx:686, apps/gale-web/src/screens/DevConfirm.tsx:15 | MSG-COMPOSE y 'Leave, drop it'; MSG-COMPOSE n 'Stay'; MSG-COMPOSE Ctrl+V 'Paste copied'; DEV-CONFIRM X 'Mark all done'; BBS-ROUTES - 'Up'; DUTY o 'On duty'; FORMS R 'Put back'; FORMS j 'Keymasters'; guide R 'Put back as built'; KEYS x 'Refuse'; MSG-INBOX k 'Got it (QSL)'; MSG-INBOX x 'Done (PROCESSED)'; MSG-INBOX P 'Show done'; MONTHLY g 'Read report'; MSG-OUTBOX x 'Cancel'; MSG-PENDING x 'Done'; MSG-VIEW k 'Got it (QSL)'; MSG-VIEW x 'Done'; NET i 'Check in'; NET x 'Close net'; DETAILS k 'Calls'; DETAILS w 'Stations'; SETTINGS n 'Schedule'; CALLS x 'All stations'; RADIO a 'Pick a level'; RADIO ] 'Level up'; RADIO [ 'Level down'; BOOK t 'Address'; BOOK r 'End link'; BOOK t 'Add heard' | Each is an action of its screen; the label says what. | none found for the keys; terms: QSL (ACP 131(F) PDF p.35), Cancel (ACP 127(G) para 424 PDF p.74) |
 | K9 | low | Esc means Back, Close, Stay or Close, not saved depending on the screen | many | 'back' on 30 screens; 'close' on 11 screens; 'close \| back' on 9 screens | A box closes first, then the screen goes back (gale-web-screens.md:57; keys.ts escClosesBox). | none found |
 | K4 | low | Two letter keys are global, which the rule gives to the screen: q and ? | all screens ; apps/gale-web/src/keys.ts:111, apps/gale-web/src/keys.ts:110 | keys.ts takes q (start screen) and ? (guide) on every screen when the screen's own action list does not bind them. Also y is the only yes in a question (confirm/protected.ts), and it is RX LOG's key on MAIN and 'Copy groups' on MSG-VIEW and 'Leave, drop it' on COMPOSE; keys.ts QUESTION_SETTLE_MS exists because of that clash. | q and ? are the escape routes a new operator needs; y is the keyboard-only yes of the safety rule (gale-web-screens.md section 4). | none found |
 | K11 | low | The same action has different keys on different screens | many | import: Ctrl+Enter on BOOK, I on BOOK; schedule: n on SETTINGS, s on NET; send: Ctrl+Enter on MSG-COMPOSE, s on RESENDS | Each screen's keys were chosen with its own gale-term view (gale-term-mm-bbs-screens.md). | none found |
@@ -67,7 +67,7 @@ Predecessor context only (Message Machine Operator Instruction Manual, GRSS 2020
 | CHANNELS | station | a | What happened (ACTIVITY) | Add | yes | apps/gale-web/src/screens/channels/Channels.tsx:194 |
 | CHANNELS | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/channels/Channels.tsx:198 |
 | CHANNELS | station | r | Reports (REPORTS) | Reload | yes | apps/gale-web/src/screens/channels/Channels.tsx:197 |
-| CHAT | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/chat/Chat.tsx:67 |
+| CHAT | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/chat/Chat.tsx:66 |
 | DETAILS | station | g | Calls we deliver for (GUARD LIST) | Read again | no | apps/gale-web/src/screens/parity/Details.tsx:44 |
 | DUTY | station | a | What happened (ACTIVITY) | Add log entry | yes | apps/gale-web/src/screens/duty/Duty.tsx:106 |
 | DUTY | station | f | Forms (FORMS) | Off duty | yes | apps/gale-web/src/screens/duty/Duty.tsx:105 |
@@ -83,8 +83,8 @@ Predecessor context only (Message Machine Operator Instruction Manual, GRSS 2020
 | KEYS | station | x | Settings (SETTINGS) | Refuse | yes | apps/gale-web/src/screens/keys/Keys.tsx:146 |
 | MONTHLY | station | g | Calls we deliver for (GUARD LIST) | Read report | no | apps/gale-web/src/screens/msg/MonthlyReport.tsx:44 |
 | MSG-ACTIVITY | station | c | New message (COMPOSE) | Clear view | no | apps/gale-web/src/screens/msg/Activity.tsx:176 |
-| MSG-COMPOSE | station+operate | n | Details (DETAILS) | Stay | no | apps/gale-web/src/screens/Compose.tsx:681 |
-| MSG-COMPOSE | station | y | Modem receive log (RX LOG) | Leave, drop it | no | apps/gale-web/src/screens/Compose.tsx:680 |
+| MSG-COMPOSE | station+operate | n | Details (DETAILS) | Stay | no | apps/gale-web/src/screens/Compose.tsx:682 |
+| MSG-COMPOSE | station | y | Modem receive log (RX LOG) | Leave, drop it | no | apps/gale-web/src/screens/Compose.tsx:681 |
 | MSG-INBOX | station | e | Parts asked for again (RESENDS) | Export | yes | apps/gale-web/src/screens/msg/Inbox.tsx:107 |
 | MSG-INBOX | station | k | Calls heard (CALLS) | Got it (QSL) | yes | apps/gale-web/src/screens/msg/Inbox.tsx:102 |
 | MSG-INBOX | station+operate | n | Details (DETAILS) | New | no | apps/gale-web/src/screens/msg/Inbox.tsx:110 |
@@ -289,9 +289,9 @@ Rule: pass: a conventional key name (Enter, Esc, Delete, Tab, arrows, Page keys,
 | MAIN | n | Details | none | no word of the label starts with or holds 'n' | apps/gale-web/src/screens/Main.tsx:127 |
 | MAIN | x | Settings | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/Main.tsx:127 |
 | MAIN | j | Keymasters and cards | none | no word of the label starts with or holds 'j' | apps/gale-web/src/screens/Main.tsx:127 |
-| MSG-COMPOSE | y | Leave, drop it | none | no word of the label starts with or holds 'y' | apps/gale-web/src/screens/Compose.tsx:680 |
-| MSG-COMPOSE | n | Stay | none | no word of the label starts with or holds 'n' | apps/gale-web/src/screens/Compose.tsx:681 |
-| MSG-COMPOSE | Ctrl+Shift+V | Paste copied | none | no word of the label starts with or holds 'V' | apps/gale-web/src/screens/Compose.tsx:685 |
+| MSG-COMPOSE | y | Leave, drop it | none | no word of the label starts with or holds 'y' | apps/gale-web/src/screens/Compose.tsx:681 |
+| MSG-COMPOSE | n | Stay | none | no word of the label starts with or holds 'n' | apps/gale-web/src/screens/Compose.tsx:682 |
+| MSG-COMPOSE | Ctrl+Shift+V | Paste copied | none | no word of the label starts with or holds 'V' | apps/gale-web/src/screens/Compose.tsx:686 |
 | DEV-CONFIRM | X | Mark all done | none | no word of the label starts with or holds 'X' | apps/gale-web/src/screens/DevConfirm.tsx:15 |
 | BBS-ROUTES | - | Up | none | no word of the label starts with or holds '-' | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:184 |
 | DUTY | o | On duty | none | no word of the label starts with or holds 'o' | apps/gale-web/src/screens/duty/Duty.tsx:102 |
@@ -323,7 +323,7 @@ Rule: pass: a conventional key name (Enter, Esc, Delete, Tab, arrows, Page keys,
 | MAIN | u | Pass traffic on | weak | 'u' is inside 'ROUTING' | apps/gale-web/src/screens/Main.tsx:127 |
 | MAIN | e | Parts asked for again | weak | 'e' is inside 'asked' | apps/gale-web/src/screens/Main.tsx:127 |
 | MAIN | d | The scanner | weak | 'd' is inside 'RADIO' | apps/gale-web/src/screens/Main.tsx:127 |
-| MSG-COMPOSE | Alt+R | Procedure | weak | 'r' is inside 'Procedure' | apps/gale-web/src/screens/Compose.tsx:687 |
+| MSG-COMPOSE | Alt+R | Procedure | weak | 'r' is inside 'Procedure' | apps/gale-web/src/screens/Compose.tsx:688 |
 | (unrouted: Placeholder) | q | Start | weak | q is the usual quit key; the label says Start | apps/gale-web/src/screens/Placeholder.tsx:13 |
 | STATION | a | Service call | weak | 'a' is inside 'call' | apps/gale-web/src/screens/Station.tsx:139 |
 | STATION | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/Station.tsx:140 |
@@ -332,7 +332,7 @@ Rule: pass: a conventional key name (Enter, Esc, Delete, Tab, arrows, Page keys,
 | BBS-ROUTES | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:193 |
 | BBS-SETUP | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/bbs/BbsSetup.tsx:127 |
 | CHANNELS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/channels/Channels.tsx:198 |
-| CHAT | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/chat/Chat.tsx:67 |
+| CHAT | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/chat/Chat.tsx:66 |
 | DUTY | f | Off duty | weak | 'f' is inside 'Off' | apps/gale-web/src/screens/duty/Duty.tsx:105 |
 | DUTY | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/duty/Duty.tsx:107 |
 | FORMS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/forms/Forms.tsx:99 |
@@ -642,9 +642,9 @@ Layer: operate. File: apps/gale-web/src/screens/chat/Chat.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Ctrl+Enter | Send chat | yes | action bar: Ctrl+Enter Send chat | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/chat/Chat.tsx:66 |
-| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/chat/Chat.tsx:67 |
-| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/chat/Chat.tsx:68 |
+| Ctrl+Enter | Send chat | yes | action bar: Ctrl+Enter Send chat | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/chat/Chat.tsx:65 |
+| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/chat/Chat.tsx:66 |
+| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/chat/Chat.tsx:67 |
 
 ### DETAILS (Details (DETAILS))
 
@@ -786,16 +786,16 @@ Layer: operate. File: apps/gale-web/src/screens/Compose.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| y | Leave, drop it |  | action bar: y Leave, drop it; body text apps/gale-web/src/screens/Compose.tsx:979 | none (no word of the label starts with or holds 'y') | yes | none found | apps/gale-web/src/screens/Compose.tsx:680 |
-| n | Stay |  | action bar: n Stay; body text apps/gale-web/src/screens/Compose.tsx:979 | none (no word of the label starts with or holds 'n') | no | none found | apps/gale-web/src/screens/Compose.tsx:681 |
-| Esc | Close |  | action bar: Esc Close; body text apps/gale-web/src/screens/Compose.tsx:979 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/Compose.tsx:682 |
-| Ctrl+Enter | Send | yes | action bar: Ctrl+Enter Send; body text apps/gale-web/src/screens/Compose.tsx:481; body text apps/gale-web/src/screens/Compose.tsx:488 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/Compose.tsx:684 |
-| Ctrl+Shift+V | Paste copied |  | action bar: Ctrl+Shift+V Paste copied | none (no word of the label starts with or holds 'V') | no | none found | apps/gale-web/src/screens/Compose.tsx:685 |
-| Alt+T | Template |  | action bar: Alt+T Template | strong (first letter of 'Template') | no | none found | apps/gale-web/src/screens/Compose.tsx:686 |
-| Alt+R | Procedure |  | action bar: Alt+R Procedure | weak ('r' is inside 'Procedure') | no | none found | apps/gale-web/src/screens/Compose.tsx:687 |
-| Alt+P | Urgency (PRECEDENCE) |  | action bar: Alt+P Urgency (PRECEDENCE) | ok (first letter of 'PRECEDENCE') | no | none found | apps/gale-web/src/screens/Compose.tsx:688 |
-| Alt+M | More, filled in |  | action bar: Alt+M More, filled in | strong (first letter of 'More') | no | none found | apps/gale-web/src/screens/Compose.tsx:689 |
-| Esc | Back |  | action bar: Esc Back; body text apps/gale-web/src/screens/Compose.tsx:979 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/Compose.tsx:690 |
+| y | Leave, drop it |  | action bar: y Leave, drop it; body text apps/gale-web/src/screens/Compose.tsx:980 | none (no word of the label starts with or holds 'y') | yes | none found | apps/gale-web/src/screens/Compose.tsx:681 |
+| n | Stay |  | action bar: n Stay; body text apps/gale-web/src/screens/Compose.tsx:980 | none (no word of the label starts with or holds 'n') | no | none found | apps/gale-web/src/screens/Compose.tsx:682 |
+| Esc | Close |  | action bar: Esc Close; body text apps/gale-web/src/screens/Compose.tsx:980 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/Compose.tsx:683 |
+| Ctrl+Enter | Send | yes | action bar: Ctrl+Enter Send; body text apps/gale-web/src/screens/Compose.tsx:482; body text apps/gale-web/src/screens/Compose.tsx:489 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/Compose.tsx:685 |
+| Ctrl+Shift+V | Paste copied |  | action bar: Ctrl+Shift+V Paste copied | none (no word of the label starts with or holds 'V') | no | none found | apps/gale-web/src/screens/Compose.tsx:686 |
+| Alt+T | Template |  | action bar: Alt+T Template | strong (first letter of 'Template') | no | none found | apps/gale-web/src/screens/Compose.tsx:687 |
+| Alt+R | Procedure |  | action bar: Alt+R Procedure | weak ('r' is inside 'Procedure') | no | none found | apps/gale-web/src/screens/Compose.tsx:688 |
+| Alt+P | Urgency (PRECEDENCE) |  | action bar: Alt+P Urgency (PRECEDENCE) | ok (first letter of 'PRECEDENCE') | no | none found | apps/gale-web/src/screens/Compose.tsx:689 |
+| Alt+M | More, filled in |  | action bar: Alt+M More, filled in | strong (first letter of 'More') | no | none found | apps/gale-web/src/screens/Compose.tsx:690 |
+| Esc | Back |  | action bar: Esc Back; body text apps/gale-web/src/screens/Compose.tsx:980 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/Compose.tsx:691 |
 
 ### MSG-INBOX (Received (INBOX))
 
