@@ -16,7 +16,7 @@
 // api_ops.cpp channel_put): no reply carries a frequency or a mode.
 //   channels_list -> {ok, channels: [{name, label, service, world, use, source, ant_rx, ant_tx}]}
 //     (its service: the channel's own, else the practice plan's that holds it, else null)
-//   channel_put {name, label?, service?, use?, ant_rx?, ant_tx?} -> {ok, name, result:
+//   channel_put {name, label?, service?, use?} (ports ignored: the channel table sets them) -> {ok, name, result:
 //     added|replaced|same, use, ant_rx, ant_tx, service, world, label}; an older client's
 //     frequency, unit or mode is ignored (never read or stored) and the reply adds ignored[] and
 //     note. Left out, label, service, use and each port keep the channel's; label sent empty clears it.
@@ -184,7 +184,7 @@ export class StubSettings {
   private channelOut(c: ChannelRec): Record<string, unknown> {
     const service = c.service || serviceOfChannel(c.name) || null;
     const rec = this.controller ? this.recordOf(c.name, service ?? '') : undefined;
-    return { name: c.name, label: c.label, service, world: service, use: c.use, source: c.source, ant_rx: c.ant_rx, ant_tx: c.ant_tx, mode: rec?.mode ?? null, in_record: !!rec, held: true };
+    return { name: c.name, label: c.label, service, world: service, use: c.use, source: c.source, ant_rx: rec ? rec.ant_rx ?? 1 : null, ant_tx: rec ? rec.ant_tx ?? 1 : null, mode: rec?.mode ?? null, in_record: !!rec, held: true };
   }
 
   /** The table of record's row for a designator in a service, or undefined. */
@@ -227,7 +227,7 @@ export class StubSettings {
       // A label the operator gave is kept; a row with none takes the designator.
       const rec: ChannelRec = {
         name, ...(old?.hz ? { hz: old.hz } : {}), label: old?.label || (labelOk(name) ? name : ''), use: r.use ?? old?.use ?? '',
-        source: SOURCE_RECORD, ant_rx: r.ant_rx ?? old?.ant_rx ?? 1, ant_tx: r.ant_tx ?? old?.ant_tx ?? 1, service: r.service,
+        source: SOURCE_RECORD, ant_rx: r.ant_rx ?? 1, ant_tx: r.ant_tx ?? 1, service: r.service,
       };
       if (!old) { added++; this.channels = [...this.channels, rec]; continue; }
       const unchanged = old.source === SOURCE_RECORD && old.label === rec.label && old.use === rec.use && old.ant_rx === rec.ant_rx && old.ant_tx === rec.ant_tx && oldService === rec.service;
@@ -235,6 +235,11 @@ export class StubSettings {
       replaced++;
       this.channels = this.channels.map((c) => (c.name === name ? rec : c));
     }
+    // Every other plan channel takes its row's ports, or 1: a port the table does not give is not kept.
+    this.channels = this.channels.map((c) => {
+      const row = this.recordOf(c.name, c.service || serviceOfChannel(c.name));
+      return { ...c, ant_rx: row?.ant_rx ?? 1, ant_tx: row?.ant_tx ?? 1 };
+    });
     const notInRecord = this.channels.filter((c) => c.source === SOURCE_RECORD && !this.recordOf(c.name, c.service || serviceOfChannel(c.name))).map((c) => c.name);
     this.recordAt = new Date().toISOString();
     const usb = this.record.filter((r) => r.mode === 'USB' && !/\s/.test(r.label)).length;
@@ -298,7 +303,10 @@ export class StubSettings {
       case 'channel_put': {
         // As the core's api_ops.cpp channel_put (34bf6ef): an older client's frequency, unit and
         // mode are ignored, never read or stored, and the reply says which.
-        const ignored = ['frequency', 'unit', 'mode'].filter((k) => req[k] !== undefined);
+        const dial = ['frequency', 'unit', 'mode'].filter((k) => req[k] !== undefined);
+        // Only the station's channel table sets the tuner ports: a port sent is ignored.
+        const ports = ['ant_rx', 'ant_tx'].filter((k) => req[k] !== undefined);
+        const ignored = [...dial, ...ports];
         const name = s('name').toUpperCase();
         const old = this.channels.find((x) => x.name === name);
         let service = '';
@@ -314,15 +322,6 @@ export class StubSettings {
         let use = has('use') ? s('use').toUpperCase() : old?.use ?? '';
         if (freqLike(use)) use = '';
         use = use.slice(0, 40);
-        const port = (k: 'ant_rx' | 'ant_tx'): number | string => {
-          if (!has(k)) return old ? old[k] : 1;
-          const v = s(k);
-          return v === '' || v === '1' ? 1 : v === '2' ? 2 : `${k}: the tuner port, 1 or 2`;
-        };
-        const ant_rx = port('ant_rx');
-        const ant_tx = port('ant_tx');
-        if (typeof ant_rx === 'string') return { ok: false, error: ant_rx };
-        if (typeof ant_tx === 'string') return { ok: false, error: ant_tx };
         if (!service && old) service = old.service || serviceOfChannel(name);
         if (!designatorOk(name)) return { ok: false, error: designatorRule() };
         const held = old ? old.service || serviceOfChannel(name) : '';
@@ -330,13 +329,19 @@ export class StubSettings {
           return { ok: false, error: `channel ${name} is a channel of the table of record, in service ${held}: the table gives its service` };
         }
         if (!service) return { ok: false, error: `channel ${name}: give its service; none is never read as any service` };
+        const row = this.controller ? this.recordOf(name, service) : undefined;
+        const ant_rx = row ? row.ant_rx ?? 1 : old?.ant_rx ?? 1;
+        const ant_tx = row ? row.ant_tx ?? 1 : old?.ant_tx ?? 1;
         // The plan's old frequency column is carried over unchanged; a new channel has none.
         const rec: ChannelRec = { name, ...(old?.hz ? { hz: old.hz } : {}), label, use, source: 'entered by hand', ant_rx, ant_tx, service };
         const same = !!old && old.use === use && old.ant_rx === ant_rx && old.ant_tx === ant_tx && (old.service || serviceOfChannel(name)) === service && old.label === label;
         if (!same) this.channels = old ? this.channels.map((x) => (x.name === name ? rec : x)) : [...this.channels, rec];
         return {
-          ok: true, name, result: same ? 'same' : old ? 'replaced' : 'added', use, ant_rx, ant_tx, service, world: service, label,
-          ...(ignored.length ? { ignored, note: "frequency and mode are the station controller's: not stored" } : {}),
+          ok: true, name, result: same ? 'same' : old ? 'replaced' : 'added', use, ant_rx: row ? ant_rx : null, ant_tx: row ? ant_tx : null, service, world: service, label,
+          ...(ignored.length ? { ignored, note: [
+            ...(dial.length ? ["frequency and mode are the station controller's: not stored"] : []),
+            ...(ports.length ? ["the station's channel table sets the tuner ports: not stored"] : []),
+          ].join('; ') } : {}),
         };
       }
       case 'channel_remove': {

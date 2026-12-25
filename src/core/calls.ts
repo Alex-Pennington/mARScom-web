@@ -340,7 +340,7 @@ export const PARITY_CHANGES = {
 export const SETTINGS_READS = {
   settings_list: "SETTINGS, BOOK, STATION: the settings table's rows (group, label, type, range, unit, class, gate, guide page) with their values; nothing is written",
   sched_list: "SCHEDULE: the core's net schedules, each with its current sitting; nothing is written",
-  channels_list: "CHANNELS: the channel plan by designator (label, service, use, source, antenna ports), never a frequency or a mode; nothing is written",
+  channels_list: "CHANNELS: the channel plan by designator (label, service, use, source, and the channel table's antenna ports), never a frequency or a mode; nothing is written",
   book_list: 'BOOK: the station book, every entry in full; nothing is written',
   cipher_status: "KEYS: what is in the cipher slot (name, version, usable, why); nothing is written",
   identity_get: "MAIN, STATION: a service's own calls and listen_only, from its identity file; nothing is written",
@@ -356,7 +356,7 @@ export const SETTINGS_CHANGES = {
   settings_set: "SETTINGS, BOOK t, STATION: sets one setting, applied live (never appliance.conf): asked, by the row's gate. A row the core says is locked is never sent",
   sched_put: "SCHEDULE a, Enter: adds or changes a net schedule (its channel a designator, never a frequency): asked. Nothing is keyed",
   sched_remove: 'SCHEDULE Del: removes a net schedule: asked',
-  channel_put: "CHANNELS a, Enter: adds or changes a channel's label, service, use and antenna ports, never a frequency or a mode; a new channel or a new transmit antenna has the designator typed first (gate confirm): asked",
+  channel_put: "CHANNELS a, Enter: adds or changes a channel's label, service and use, never a port, a frequency or a mode; a new channel has the designator typed first (gate confirm): asked",
   channel_remove: 'CHANNELS Del: removes a channel from the plan: asked; a channel of the table of record is not removed here',
   channels_reload: "CHANNELS r: the station controller reads the channel table of record again and the core's labels and naming file follow it; the table itself is never written, and no dial is sent: asked",
   book_put: 'BOOK a, Enter: adds or changes a station book entry, with its service: asked; an entry moved between services is typed first (gate confirm)',

@@ -2818,7 +2818,7 @@ def field_secret(f, fields=()):
 CORE_SPACE = " \t\r\n"                     # forms.cpp:27-30 trim
 CORE_CHECKS = ("station", "designator", "frequency", "hhmm", "date", "fingerprint", "passphrase", "number",
                "path", "stations")           # forms.cpp:67-68 kChecks
-CORE_BARE = ("required", "optional", "upper", "secret", "nosend")  # forms.cpp:157
+CORE_BARE = ("required", "optional", "upper", "secret", "nosend", "shown")  # forms.cpp:157
 YES_WORDS = ("Y", "YES", "TRUE", "1")         # any value a call could read as yes
 
 
@@ -2883,7 +2883,7 @@ def core_parse_field(rest):
             pass
         elif k == "secret":
             f["secret"] = True
-        elif k == "nosend":
+        elif k in ("nosend", "shown"):
             f["send"] = False
         elif k == "default":
             f["def"] = v
@@ -3521,6 +3521,9 @@ def form_edit(a, ask, ask_secret):
         return
     fr = a._frm
     fields = form_fields(a)
+    if f.get("shown"):  # the station gives the value: never entered here
+        forms_say(a, f"{field_label(f)}: the station sets it; you cannot change it here", True)
+        return
     ch = form_choices(f)
     if f.get("kind") in ("choice", "yesno"):
         if not ch:

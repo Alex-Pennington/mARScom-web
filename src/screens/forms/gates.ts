@@ -73,7 +73,7 @@ export const TRAFFIC_ACTIONS = ['bundle_send', 'card_send', 'parts_request', 'pa
 export const TEMPLATE_ACTIONS = ['form_template_put', 'form_template_reset'] as const;
 /**
  * Calls a built-in form runs that the settings design gives a confirm gate (2026-11-26 design;
- * v1.9): a channel's transmit antenna, a key tape opened, a handout (which can
+ * v1.9): a channel added, a key tape opened, a handout (which can
  * install a cipher module), a station restore. The form's id is typed before the y, as on the
  * settings screens' own paths (screens/settings/acts.ts), so a form can't get round the gate.
  */
@@ -109,6 +109,8 @@ export interface FormField {
   help?: string;
   value?: string;
   has_value?: boolean;
+  /** The station gives the value: drawn, never entered or sent; '' is not known. */
+  shown?: boolean;
 }
 
 /** form_get's `actions`: each call the form may run, with its WHEN as `key=VALUE` (forms.cpp:796-801). */
@@ -175,7 +177,7 @@ export function valueLines(fields: readonly FormField[], values: Record<string, 
     out.push(t('forms-gates.fixed-line', { label: f ? f.label : k, value: val, typed: f ? t('forms-gates.fixed-typed') : '' }));
   }
   for (const f of fields) {
-    if (Object.hasOwn(fixed, f.key)) continue;
+    if (f.shown || Object.hasOwn(fixed, f.key)) continue;
     const v = coreValue(f, values[f.key] ?? '');
     if (f.again) {
       out.push(t('forms-gates.again-line', { label: f.label, value: fieldSecret(f, fields) ? t('forms-gates.typed-again') : shownValue(f, v, fields), again: f.again }));

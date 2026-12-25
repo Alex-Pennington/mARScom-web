@@ -88,7 +88,7 @@
     },
     "channels": {
       "add": {
-        "help": "Add a channel: its designator, label, use, service and antenna ports.",
+        "help": "Add a channel: its designator, label, use and service.",
         "key": "a",
         "label": "Add"
       },
@@ -126,7 +126,7 @@
         "label": "Read again"
       },
       "save": {
-        "help": "Asks first: a new channel or a new transmit antenna has its designator typed, then y; anything else one y. Enter in a box does the same.",
+        "help": "Asks first: a new channel has its designator typed, then y; anything else one y. Enter in a box does the same.",
         "key": "Ctrl+Enter",
         "label": "Save"
       }

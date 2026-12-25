@@ -1,9 +1,13 @@
 // CHANNELS, the core's channel plan by designator. The core keeps labels only (appliance-core
 // 34bf6ef docs/api.md, "Station files"; #18 section 2): a channel's frequency and mode are the
 // station controller's channel table, so this screen never asks for, shows or sends a frequency,
-// and never sends a mode. It edits each channel's label, service, use and tuner antenna ports. a
-// adds a channel, Enter edits one, Del removes; each asks one question. A new channel, or a change
-// of its transmit antenna, is gate confirm (the designator typed first); any other change is one y.
+// and never sends a mode. It edits each channel's label, service and use. a
+// adds a channel, Enter edits one, Del removes; each asks one question. A new channel is gate
+// confirm (the designator typed first); any other change is one y.
+//
+// The tuner antenna ports are the station's channel table's alone: the screen shows the port of the
+// channel's row (channels_list's ant_rx and ant_tx), and "not known" when the core gives none (the
+// controller not answering, no table, or no row). No screen sets them.
 //
 // The table of record (stage 3; greybeard-ale docs/station-controller.md, "The view and the
 // reload"): every row of the station controller's table shows with its mode and its source (the
@@ -40,8 +44,9 @@ export interface ChannelRow {
   label: string;
   use: string;
   source: string;
-  ant_rx: number;
-  ant_tx: number;
+  /** The table's port for it, or null: not known. */
+  ant_rx: number | null;
+  ant_tx: number | null;
   /** Its service (`service`, `world` for one release); '' when the core gives none. */
   service: string;
   /** The table of record's mode for it (USB, ...), or '' when the table has no such row. */
@@ -77,10 +82,10 @@ export function recordText(r: { ok: boolean; record?: unknown } | null): string 
   return t('channels-record', { n, read: at ? t('channels-record.read', { at }) : '', refused: refused.length ? t('channels-record.refused', { files: refused.join(' ') }) : '' });
 }
 
-const ant = (v: unknown) => (v === 2 || v === '2' ? 2 : 1);
+const ant = (v: unknown) => (v === 2 || v === '2' ? 2 : v === 1 || v === '1' ? 1 : null);
 
-/** The antenna ports a channel can name (ant_rx, ant_tx): data, so each option's value is its text. */
-const ANTENNA_PORTS = ['1', '2'] as const;
+/** A port as the screen writes it. */
+const antText = (v: number | null) => (v === null ? t('channels.ant-unknown') : String(v));
 
 /** channels_list's channels as rows; every text through safeText. */
 export function channelRows(r: { ok: boolean; channels?: unknown } | null): ChannelRow[] {
@@ -107,17 +112,17 @@ const COLS = (): Column<ChannelRow>[] => [
   { head: t('channels-col.use'), cell: (r) => r.use || t('settings.none') },
   { head: t('channels-col.service'), cell: (r) => r.service || '?' },
   { head: t('channels-col.mode'), cell: (r) => r.mode || t('settings.none') },
-  { head: t('channels-col.ant-rx'), cell: (r) => String(r.ant_rx), right: true },
-  { head: t('channels-col.ant-tx'), cell: (r) => String(r.ant_tx), right: true },
+  { head: t('channels-col.ant-rx'), cell: (r) => antText(r.ant_rx), right: true },
+  { head: t('channels-col.ant-tx'), cell: (r) => antText(r.ant_tx), right: true },
   { head: t('channels-col.source'), cell: (r) => sourceText(r) },
 ];
 
-type Edit = { old: Pick<ChannelRow, 'name' | 'service' | 'ant_tx' | 'inRecord'> | null; name: string; label: string; use: string; ant_rx: string; ant_tx: string; service: string };
+type Edit = { old: Pick<ChannelRow, 'name' | 'service' | 'inRecord'> | null; name: string; label: string; use: string; service: string };
 
 type OpenEdit = Edit & { instance: symbol };
 
 const editOf = (r: ChannelRow | null, newService = ''): OpenEdit => ({
-  instance: Symbol(), old: r, name: r?.name ?? '', label: r?.label ?? '', use: r?.use ?? '', ant_rx: String(r?.ant_rx ?? 1), ant_tx: String(r?.ant_tx ?? 1),
+  instance: Symbol(), old: r, name: r?.name ?? '', label: r?.label ?? '', use: r?.use ?? '',
   service: r ? r.service : newService,
 });
 
@@ -134,7 +139,7 @@ export function channelOf(e: Edit, names: string[], services: readonly ServiceRo
   if (label && !labelOk(label)) return labelRule();
   const use = e.use.trim().toUpperCase();
   if (use.length > 40 || !/^[A-Z0-9 ,/-]*$/.test(use)) return t('channels-problem.use');
-  return { name, label, use, ant_rx: Number(e.ant_rx) === 2 ? 2 : 1, ant_tx: Number(e.ant_tx) === 2 ? 2 : 1, service };
+  return { name, label, use, service };
 }
 
 export function Channels() {
@@ -174,11 +179,13 @@ export function Channels() {
         // The previous save can finish while the operator is editing again. For the same
         // channel, use what was saved as the basis for the next confirmation.
         if (current?.instance !== edit.instance || current.name.trim().toUpperCase() !== c.name) return current;
-        return { ...current, old: { name: c.name, service: c.service, ant_tx: c.ant_tx, inRecord: edit.old?.inRecord ?? false } };
+        return { ...current, old: { name: c.name, service: c.service, inRecord: edit.old?.inRecord ?? false } };
       });
       after();
     });
   };
+  // The edited channel's row as the list has it now: its ports follow each read.
+  const shownRow = edit?.old ? rows.find((r) => r.name === edit.old!.name && r.service === edit.old!.service) : undefined;
   const back: Action = act('channels', edit ? 'close' : 'back', () => (edit ? setEdit(null) : dispatch({ type: 'back' })), edit ? { closesBox: true as const } : {});
   const actions: Action[] = edit ? [
     act('channels', 'save', save, { changes: true }),
@@ -224,17 +231,14 @@ export function Channels() {
                 {sv.list.map((x) => <option key={x.service} value={x.service}>{x.name}</option>)}
               </select>
             </label>
-            <label data-text-id="channels-edit-ant-rx-label" data-testid="channels-edit-ant-rx-label" className={css.fieldLabel}>{t('channels-edit-ant-rx-label')}{' '}
-              <select data-testid="f-ant_rx" className={css.input} value={edit.ant_rx} onChange={(e) => setEdit({ ...edit, ant_rx: e.target.value })} onKeyDown={enter}>
-                {ANTENNA_PORTS.map((n) => <option key={n} value={n}>{n}</option>)}
-              </select>
-            </label>
-            <label data-text-id="channels-edit-ant-tx-label" data-testid="channels-edit-ant-tx-label" className={css.fieldLabel}>{t('channels-edit-ant-tx-label')}{' '}
-              <select data-testid="f-ant_tx" className={css.input} value={edit.ant_tx} onChange={(e) => setEdit({ ...edit, ant_tx: e.target.value })} onKeyDown={enter}>
-                {ANTENNA_PORTS.map((n) => <option key={n} value={n}>{n}</option>)}
-              </select>
-            </label>
+            <span data-text-id="channels-edit-ant-rx-label" data-testid="channels-edit-ant-rx-label" className={css.fieldLabel}>{t('channels-edit-ant-rx-label')}{' '}
+              <span data-testid="f-ant_rx">{antText(shownRow?.ant_rx ?? null)}</span>
+            </span>
+            <span data-text-id="channels-edit-ant-tx-label" data-testid="channels-edit-ant-tx-label" className={css.fieldLabel}>{t('channels-edit-ant-tx-label')}{' '}
+              <span data-testid="f-ant_tx">{antText(shownRow?.ant_tx ?? null)}</span>
+            </span>
           </div>
+          <div data-testid="channels-edit-ant-note" className={css.dim} {...tt('channels-edit-ant-note')} />
         </div>
       )}
       {!avail.ok && <p className={avail.missing ? css.dim : css.errorText} data-testid="channels-why">{avail.why}</p>}

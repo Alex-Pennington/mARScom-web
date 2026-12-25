@@ -165,28 +165,27 @@ export function askSchedRemove(ask: Ask, api: Api, name: string, after: () => vo
 // ---- CHANNELS ----------------------------------------------------------------------------------
 
 /** One channel as channel_put takes it (appliance-core 34bf6ef): its label entry, no frequency and no mode. */
-export interface ChannelEdit { name: string; label: string; use: string; ant_rx: number; ant_tx: number; service: string }
+export interface ChannelEdit { name: string; label: string; use: string; service: string }
 
 /**
- * Add or change a channel's label entry. A new channel, or one whose transmit antenna changes, is
- * gate confirm (the settings design's gate on a channel's transmit antenna): the designator typed
- * first. Any other change is one y. Nothing here carries a frequency or a mode: the station
+ * Add or change a channel's label entry. A new channel is gate confirm: the designator typed
+ * first. Any other change is one y. Nothing here carries a port, a frequency or a mode: the station
  * controller's channel table holds them.
  */
-export function askChannelPut(ask: Ask, api: Api, c: ChannelEdit, old: { ant_tx: number } | null, after: () => void): void {
-  const typed = old === null || old.ant_tx !== c.ant_tx ? c.name : undefined;
+export function askChannelPut(ask: Ask, api: Api, c: ChannelEdit, old: { name: string } | null, after: () => void): void {
+  const typed = old === null ? c.name : undefined;
   ask({
     title: t('act.chan.title', { name: c.name }),
     typed,
     lines: () => [
       old === null ? t('act.chan.add', { name: c.name }) : t('act.chan.change', { name: c.name }),
-      t('act.chan.line', { label: c.label || t('act.none'), use: c.use || t('act.none'), rx: c.ant_rx, tx: c.ant_tx, was: old && old.ant_tx !== c.ant_tx ? t('act.chan.was', { was: old.ant_tx }) : '', service: c.service }),
+      t('act.chan.line', { label: c.label || t('act.none'), use: c.use || t('act.none'), service: c.service }),
       t('act.chan.table'),
     ],
     question: typed ? t('act.type.save', { word: c.name }) : t('act.ask.save'),
     refused: t('act.refused.saved'),
     act: async () => {
-      const r = await api.channel_put({ name: c.name, label: c.label, use: c.use, ant_rx: c.ant_rx, ant_tx: c.ant_tx, service: c.service });
+      const r = await api.channel_put({ name: c.name, label: c.label, use: c.use, service: c.service });
       if (!r.ok) return { text: failText(r, t('act.refused.saved'), t('act.what.saved')), error: true };
       after();
       const what = r.result === 'added' ? t('act.chan.result.added') : r.result === 'same' ? t('act.chan.result.same') : t('act.chan.result.saved');

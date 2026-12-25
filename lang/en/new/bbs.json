@@ -275,6 +275,7 @@
     "f-tape-id.placeholder": "stored message id",
     "ff-service.help": "The service this form sends in. A station in the Station book (BOOK) needs no pick: its entry says.",
     "ff-service.pick": "pick the service",
+    "ff-shown.not-known": "not known",
     "form-edit.blob-chars": "{k}: {n} characters, not shown",
     "form-edit.blob-hidden": "{k}: not shown",
     "form-edit.blob-items": "{k}: {n} item(s), not shown",

@@ -424,11 +424,12 @@ export function makeApi(t: Transport) {
     // docs/api.md, "Station files"). No reply carries a frequency: that is the station controller's
     // channel table. channels_list gives each row's `mode`, `in_record` and `held` from the
     // controller's table of record, which the core passes on and never stores, and `record`, the
-    // table's state (stage 3, the core's docs/api.md "channels_list"). channel_put takes the label, service, use and antenna ports; each
-    // left out keeps the channel's, and a label sent empty clears it. This client never sends a
-    // frequency, unit or mode (the core ignores one for a release, naming it in `ignored`).
+    // table's state (stage 3, the core's docs/api.md "channels_list"). channel_put takes the label, service and use; each
+    // left out keeps the channel's, and a label sent empty clears it. The antenna ports are the
+    // station's channel table's: channels_list gives them (null: not known). This client never sends a
+    // port, frequency, unit or mode (the core ignores one for a release, naming it in `ignored`).
     channels_list: () => call('channels_list'),
-    channel_put: (f: { name: string; label?: string; service?: string; use?: string; ant_rx?: number; ant_tx?: number }) =>
+    channel_put: (f: { name: string; label?: string; service?: string; use?: string }) =>
       call('channel_put', f),
     channel_remove: (name: string) => call('channel_remove', { name }),
     // The operator's reload of the channel table of record, through the core to the controller. It
