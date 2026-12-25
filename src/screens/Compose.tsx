@@ -127,11 +127,12 @@ export function buildRequest(template: string, fields: readonly FormField[], val
 /**
  * The fields asked beyond To, Subject and Text (spec section 8's one exception): required, not
  * filled by those three, and with an empty core default, so nothing else would give them a value.
- * In the core's order. The precedence has its own choice and is never one of them.
+ * In the core's order. The classification (`class`), optional with a default, is asked too, so it
+ * can be chosen. The precedence has its own choice and is never one of them.
  */
 export function askedFields(fields: readonly FormField[], map: MemberMap = memberMap(fields)): FormField[] {
   const filled = new Set([...map.to, map.subject, map.text].filter((k): k is string => k !== null));
-  return fields.filter((f) => f.required && String(f.default ?? '') === '' && !filled.has(f.key) && f.key !== 'prec');
+  return fields.filter((f) => (f.key === 'class' || (f.required && String(f.default ?? '') === '')) && !filled.has(f.key) && f.key !== 'prec');
 }
 
 /** The member field a core issue belongs to, or null when it is about a field not asked. */
@@ -382,9 +383,9 @@ export function Compose() {
         formOf.current = '';
       } else {
         const got = (r.fields as FormField[]) ?? [];
-        // The asked fields start from a draft's values (reply_draft), else empty: never a made-up
-        // default. For another service alone, what is typed stays.
-        setMore((was) => Object.fromEntries(askedFields(got).map((f) => [f.key, (!fresh ? was[f.key] : undefined) ?? draft?.values?.[f.key] ?? ''])));
+        // The asked fields start from a draft's values (reply_draft), else the core's default (empty
+        // but for the classification): never a made-up one. For another service alone, what is typed stays.
+        setMore((was) => Object.fromEntries(askedFields(got).map((f) => [f.key, (!fresh ? was[f.key] : undefined) ?? draft?.values?.[f.key] ?? String(f.default ?? '')])));
         setLoadError(null);
         setFields(got);
         setFormFor(service);
