@@ -1,127 +1,17 @@
 # TEMPORARY: verification on a scratch branch. Never part of a pull request.
-name: verify-ports-web
+name: verify-ports-web-operator
 on: { push: { branches: [verify/ports-from-table] } }
 permissions: { contents: read }
 jobs:
-  verify:
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    env:
-      BASE: 0d4c01a
-      ROADMAP_FILE: ${{ github.workspace }}/../ROADMAP.md
+  operator:
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - uses: actions/setup-node@v4
-        with: { node-version: 24, cache: npm }
-      - name: install
+      - name: gale_term tests in the staged station tree
         run: |
-          npm ci
-          npx playwright install --with-deps chromium
-          sudo apt-get install -y -qq libsqlite3-dev libssl-dev libexpat1-dev zlib1g-dev >/dev/null
-          for r in contracts apps station link network; do git clone -q https://github.com/Alex-Pennington/mARScom-$r ../mARScom-$r; done
-          for r in contracts apps network; do git -C ../mARScom-$r checkout -q origin/feat/ports-from-table; done
-          git clone -q https://github.com/Alex-Pennington/phoenix_nest_mars "$HOME/phoenix_nest_mars"
-          git clone -q https://github.com/Alex-Pennington/greybeard-ale-public ../greybeard-ale-public
-          git -C ../greybeard-ale-public show 9e790b613d5d88330b50681082e6b70f83ca57d8:ROADMAP.md > ../ROADMAP.md
-          mkdir -p "$RUNNER_TEMP/out"
-      - name: the Channel form as the built core gives it
-        run: |
-          cd ..
-          python3 -B mARScom-apps/assemble.py mARScom-network mARScom-contracts "$RUNNER_TEMP/src"
-          cmake -S "$RUNNER_TEMP/src" -B "$RUNNER_TEMP/build" -DCMAKE_BUILD_TYPE=Release > "$RUNNER_TEMP/cmake.log"
-          cmake --build "$RUNNER_TEMP/build" -j4 --target appliance-core > "$RUNNER_TEMP/build.log" 2>&1 || { grep -A8 error "$RUNNER_TEMP/build.log" | head -40; exit 1; }
-          cd "$RUNNER_TEMP"
-          build/appliance-core --loopback-pair SIMA1,SIMB1 --loopback-bps 0 --db-dir "$RUNNER_TEMP/db" --gale-dir "$RUNNER_TEMP/gale" --api-port 4110 --web-port 4101 > core.log 2>&1 &
-          for i in $(seq 100); do (exec 3<>/dev/tcp/127.0.0.1/4110) 2>/dev/null && break; sleep 0.2; done
-          python3 - <<'PY'
-          import json, os, socket
-          s = socket.create_connection(("127.0.0.1", 4110)); s.sendall(b'{"cmd":"form_get","form":"CHANNEL"}\n')
-          r = json.loads(s.makefile().readline()); print(json.dumps(r, indent=1))
-          json.dump(r, open(os.environ["RUNNER_TEMP"] + "/out/form_get_channel.json", "w"))
-          PY
-          kill %1
-      - name: core-api check
-        if: always()
-        run: npm run core-api:check -- ../mARScom-contracts
-      - name: core-guide check
-        if: always()
-        run: npm run core-guide:check -- ../mARScom-apps
-      - name: testids check
-        if: always()
-        run: node scripts/gen-testids.mjs check
-      - name: typecheck
-        if: always()
-        run: npm run typecheck
-      - name: build
-        if: always()
-        run: npm run build
-      - name: unit tests
-        if: always()
-        run: npx vitest run --maxWorkers=2
-      - name: stub end-to-end
-        if: always()
-        run: GALE_TASK_WALK_CHECK=1 npm run test:e2e
-      - name: stage the station tree
-        if: always()
-        run: bash verify/stage.sh "$RUNNER_TEMP/stage"
-      - name: guide coverage
-        if: always()
-        run: python3 -I "$RUNNER_TEMP/stage/tests/test_guide_coverage.py"
-      - name: ui audit checks
-        if: always()
-        run: |
-          cd "$RUNNER_TEMP/stage"; bad=0
-          for n in vocab naming editable keymap simplecase; do python3 -I tools/ui_audit/$n.py --check || bad=1; done
-          exit $bad
-      - name: ui audit and operator tests
-        if: always()
-        run: |
-          bad=0
-          python3 -I tests/make_test_lang.py --check || bad=1
-          cd "$RUNNER_TEMP/stage"
-          cp -n ../../../work/mARScom-web/mARScom-station/tools/*.py tools/ 2>/dev/null || cp -n "$GITHUB_WORKSPACE"/../mARScom-station/tools/*.py tools/ || true
-          cp -n "$GITHUB_WORKSPACE"/../mARScom-link/tools/*.py tools/ || true
-          for t in tests/test_ui_audit_*.py tests/test_ui_keymap.py tests/test_ui_sheet.py tests/test_gale_sheet.py tests/test_gale_term.py tools/ui_audit/test_simplecase.py; do echo "== $t"; python3 -I $t > ../t.log 2>&1 || { bad=1; tail -40 ../t.log; }; tail -3 ../t.log; done
-          exit $bad
-      - name: new tests on the base (they must fail)
-        if: always()
-        run: |
-          git worktree add -q "$RUNNER_TEMP/base" $BASE
-          for f in src/screens/settings/settings.test.tsx src/screens/forms/forms.test.tsx; do cp $f "$RUNNER_TEMP/base/$f"; done
-          cd "$RUNNER_TEMP/base" && npm ci >/dev/null
-          npx vitest run src/screens/settings/settings.test.tsx src/screens/forms/forms.test.tsx > ../base.log 2>&1 && { echo UNEXPECTED PASS; exit 1; }
-          sed 's/\x1b\[[0-9;]*m//g' ../base.log | grep -E '✗|×|FAIL|Tests  ' | sort -u | head -40
-      - name: pictures
-        if: always()
-        run: npx playwright test -c verify/pictures.config.ts
-      - name: digests
-        if: always()
-        run: |
-          node -e "
-          const {createHash}=require('node:crypto'),{readdirSync,readFileSync}=require('node:fs');
-          const src=readFileSync('scripts/guide-page.test.mjs','utf8');
-          const add=eval('('+src.split('const additions = ')[1].split('\n};')[0]+'\n})');
-          for (const dir of ['sheets/new','lang/en/new','lang/ste/new']) { const h=createHash('sha256');
-            for (const f of readdirSync(dir,{withFileTypes:true}).filter(f=>f.isFile()).map(f=>f.name).sort()) { const d=JSON.parse(readFileSync(dir+'/'+f,'utf8'));
-              for (const [t,a] of Object.entries(add)) if (d.keys?.[t]) for (const n of Object.keys(a)) delete d.keys[t][n];
-              h.update(JSON.stringify(d,null,2)+'\n'); }
-            console.log('DIGEST',dir,h.digest('hex')); }"
-      - name: generate
-        if: always()
-        run: |
-          git checkout -q -- .
-          node scripts/core-api.mjs gen
-          node scripts/gen-testids.mjs || true
-          GALE_SHEET_RENDER=write npx vitest run src/sheet-render.test.tsx || true
-          npx playwright test e2e/walk.spec.ts || true
-          python3 -I tests/make_test_lang.py || true
-          bash verify/stage.sh "$RUNNER_TEMP/gen"
-          (cd "$RUNNER_TEMP/gen" && for n in vocab naming editable keymap simplecase; do python3 -I tools/ui_audit/$n.py >/dev/null || true; done)
-          for n in vocab naming editable keymap simplecase; do cp "$RUNNER_TEMP/gen/docs/ui-review/$n".{json,md} operator/docs/ui-review/; done
-          git add -A -- src tests docs operator
-          git diff --cached --stat
-          git diff --cached --binary > "$RUNNER_TEMP/out/generated.patch"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: out, path: '${{ runner.temp }}/out' }
+          for r in station link; do git clone -q https://github.com/Alex-Pennington/mARScom-$r ../mARScom-$r; done
+          s="$RUNNER_TEMP/stage"; bash verify/stage.sh "$s"
+          cp -n ../mARScom-station/tools/*.py ../mARScom-link/tools/*.py "$s/tools/" || true
+          mkdir -p "$s/tests/fixtures"; cp -r ../mARScom-station/integration/tests/fixtures/. "$s/tests/fixtures/"
+          cd "$s"; python3 -I tests/test_gale_term.py > t.log 2>&1 || { grep -E -A20 '^(FAIL|ERROR|Traceback)' t.log | head -80; tail -5 t.log; exit 1; }
+          tail -6 t.log
