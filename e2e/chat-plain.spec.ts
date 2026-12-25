@@ -99,3 +99,14 @@ test('hands one chat for an already-plain peer to the y controller in developmen
   expect(r.calls.some(({ cmd }) => cmd === 'key_confirm')).toBe(false);
   expect(r.unexpected).toEqual([]);
 });
+
+test('sends chat text that reads as a frequency unchanged', async ({ page }) => {
+  const r = await openChat(page, true, true);
+  await r.screen.getByTestId('chat-to').fill('STA-B');
+  await expectEntry(r.screen.getByTestId('chat-plain-link'), 'chat-plain-link', { to: 'STA-B' });
+  const text = 'MEET ON 10.000 MHZ OR 12345 KHZ';
+  await r.screen.getByTestId('chat-text').fill(text);
+  await page.getByTestId('action-Ctrl+Enter').click();
+  // The recording holds no reply for this text: the request itself is what is checked.
+  await expect.poll(() => r.calls.filter(({ cmd }) => cmd === 'send_chat').map((request) => request.text)).toEqual([text]);
+});
