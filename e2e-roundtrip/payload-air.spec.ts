@@ -11,15 +11,13 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { createConnection } from 'node:net';
 import { expect, test } from '@playwright/test';
-import amateur from '../plans/services/amateur.json' with { type: 'json' };
-import { FREQ } from '../src/core/paths';
 import { screenDef } from '../src/screens';
 import { SCREEN_KEYS } from '../src/screens/msg/keys';
 import { sendQuestion } from '../src/screens/msg/text';
 import { KioskRelay, RelayUI } from './relay';
 import { COMPOSE_READY_EXPR } from './roundtrip';
 import {
-  ACTIVE_EXPR, body, decodeCheck, decodedId, MARK, optionsExpr, payloadModes, runTag, savePayload, sendInMode, TEMPLATE, valueExpr,
+  ACTIVE_EXPR, body, decodeCheck, decodedId, MARK, optionsExpr, payloadModes, savePayload, sendInMode, TEMPLATE, valueExpr,
 } from './payload-air';
 import { lineApi, type Reply, type Station, type StationAPI, type StationUI } from './station';
 import { words } from './sheet';
@@ -248,23 +246,6 @@ class Pair {
 
 test.describe('payload walk logic', () => {
   test.setTimeout(60_000);
-
-  test('every payload mode clears the frequency guard alone and in table order', () => {
-    // The core also recognizes KC and MC before a digit (tools/core_channels.py FREQ_SHAPE).
-    const unit = /\b\d+\s*(?:MHZ|KHZ|HZ|MC|KC)(?![A-Z])/;
-    const tag = runTag(Date.parse('2026-12-12T11:29:57Z'));
-    expect(tag).toBe('KC1Y4O');
-    // mode-matrix starts a fresh walk at step 1 for each mode and direction.
-    amateur.radio.payload_modes.forEach((mode, i) => {
-      for (const n of [1, i + 1]) {
-        for (const t of [tag, 'MC0ABC', 'HZ1234', '123456']) {
-          const sent = body(mode, n, t);
-          expect(sent).not.toMatch(unit);
-          expect(sent).not.toMatch(FREQ);
-        }
-      }
-    });
-  });
 
   test('every mode keyed as picked and decoded byte for byte by the far core passes, with no rx_log verdict', async () => {
     const p = new Pair();

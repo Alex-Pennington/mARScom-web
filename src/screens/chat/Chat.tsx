@@ -6,7 +6,7 @@ import { readAgain } from '../../frame/read-again';
 import css from '../../frame/frame.module.css';
 import { useActions, useFrame } from '../../state/context';
 import { useBackoffPolled } from '../rxlog/poll';
-import { looksLikeFreq, safeText } from '../rxlog/rx';
+import { looksLikeFreq, messageText, safeText } from '../rxlog/rx';
 import { SETTINGS_POLL_MS } from '../settings/parts';
 import { askChat } from './acts';
 import { sheetKey } from '../compose/keys';
@@ -30,7 +30,7 @@ function chatRows(reply: CoreReply | null) {
     const first = body.indexOf('//');
     const last = body.lastIndexOf('//');
     if (first < 0 || last <= first) return [];
-    return [{ id, station: safeText(incoming ? row.from : row.to), incoming, service: safeText(row.service), text: safeText(body.slice(first + 2, last)) }];
+    return [{ id, station: safeText(incoming ? row.from : row.to), incoming, service: safeText(row.service), text: messageText(body.slice(first + 2, last)) }];
   });
 }
 
@@ -58,7 +58,6 @@ function ChatScreen() {
     if (!goodTo) return say(t('chat-say-to'), true);
     if (!chosen || !stationPattern.test(from) || looksLikeFreq(from)) return say(t('chat-say-service'), true);
     if (!text || !/^[ -~]+$/.test(text)) return say(t('chat-say-text'), true);
-    if (looksLikeFreq(text)) return say(t('chat-say-freq'), true);
     askChat(ask, api, to, from, chosen.service, text, () => void history.load());
   };
 

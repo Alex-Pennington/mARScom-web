@@ -57,6 +57,11 @@ export function looksLikeFreq(v: unknown): boolean {
 export const freqNotShown = (): string => t('rxlog.freq-not-shown');
 /** freqNotShown as it read when this file loaded: for callers that compare against a constant (the sheet may change the words per profile; use freqNotShown). */
 
+/** Message text as one line: as written (a frequency in it is the message's own), with paths taken out. */
+export function messageText(v: unknown): string {
+  return hidePaths(String(v ?? '').replace(/\s+/g, ' ').trim());
+}
+
 /** A core value as one line of text, with paths and anything like a frequency taken out. */
 export function safeText(v: unknown): string {
   const s = hidePaths(String(v ?? '').replace(/\s+/g, ' ').trim());

@@ -1,7 +1,7 @@
 import type { Api } from '../../core/api';
 import { sendNote } from '../../confirm/controller';
 import type { Ask } from '../msg/acts';
-import { safeText } from '../rxlog/rx';
+import { messageText, safeText } from '../rxlog/rx';
 import { t } from '../../sheet';
 
 export function askChat(ask: Ask, api: Api, to: string, from: string, service: string, text: string, after: () => void) {
@@ -15,7 +15,7 @@ export function askChat(ask: Ask, api: Api, to: string, from: string, service: s
     title: t('chat-ask.title', { to: safeText(to) }),
     gate: 'traffic',
     service: { items: [service], what: t('chat-ask.what', { to }), text: () => `${to} ${from} ${text}` },
-    lines: [safeText(text)],
+    lines: [messageText(text)],
     question: t('chat-ask.question'),
     refused: t('chat-ask.refused'),
     check: async () => (await isPlain() ? { ok: true } : { ok: false, text: notPlain }),
