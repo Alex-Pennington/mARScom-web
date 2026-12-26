@@ -16,6 +16,7 @@ Use Node 24, npm 11 and Python 3. Place mARScom-contracts, mARScom-apps, mARScom
 
 ```sh
 npm ci
+npm run harness:files   # the round trip specs, from mARScom-harness at a named commit
 npm run core-api:check -- ../mARScom-contracts
 npm run core-guide:check -- ../mARScom-apps
 node scripts/gen-testids.mjs check
