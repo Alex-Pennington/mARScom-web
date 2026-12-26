@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { yes } from './helpers';
+import { expectFrame, yes } from './helpers';
 import { expectEntry, expectEntryLike, shows } from './sheet';
 import { matchingReplies, recording } from '../tests/net-replay';
 import type { CoreRequest } from '../src/core/types';
@@ -84,6 +84,11 @@ test('open by hand, check stations in and out, then close the net', async ({ pag
   // The recording has manual check-ins only.
   await expect(shows(page.getByTestId('net-checkins'), 'net-checkins-cell.radio')).toHaveCount(0);
 
+  // j and k are on the bottom row, and the row still fits the screen.
+  await expect(page.getByTestId('action-j')).toContainText('j/k');
+  await expectFrame(page);
+  const last = (await page.getByTestId('fkey-bar').boundingBox())!;
+  expect(last.y + last.height).toBeLessThanOrEqual(page.viewportSize()!.height);
   await page.keyboard.press('j');
   await page.keyboard.press('o');
   await yes(page, { id: 'net-checkout.question', slots: { station: 'STA-C' } });

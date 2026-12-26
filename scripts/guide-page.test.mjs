@@ -28,9 +28,10 @@ const additions = {
 // action (#7) and the texts that now take their key from the sheet (#12). Removing the classic profile took out the
 // entries only its switches drew. They also hold the channel table's ports: shown, never set here. Chat no
 // longer refuses a line for its contents, so the text of that refusal left the language sheets.
+// NET's j is drawn on the bar as j/k, so that k is shown too.
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
-    'sheets/new': 'c859e7b885785e480b43e1c4c58d73a684436e3af09ca1fea5137c7aec8855a3',
+    'sheets/new': '16674a060e738c827be9480b145ef67ce10a152d15dae6e83d4ed7bd956c68b7',
     'lang/en/new': '0f90a204fd0cede1641190da48d747085cfb02b5bb44ec1ce6a6f5206cdaec9e',
     'lang/ste/new': '290127df3639886acd9a2b7fe733aec98246de9a119ab146838ebe8fbdd92276',
   })) {

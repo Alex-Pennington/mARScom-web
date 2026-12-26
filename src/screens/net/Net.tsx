@@ -155,6 +155,7 @@ function NetDetail({ current, rows, setPicked, list }: {
   const netIndex = rows.findIndex((row) => row.id === current);
   const slotIndex = slotList.findIndex((row) => row.id === pickedSlot);
   const stationIndex = stations.findIndex((row) => row.id === pickedStation);
+  const stepStation = (by: 1 | -1) => pickStation(Math.max(0, Math.min(stations.length - 1, stationIndex < 0 ? 0 : stationIndex + by)));
   const back: Action = {
     ...sheetKey('net', edit || schedule ? 'back-to-nets' : 'back', edit ? { closesBox: true } : {}),
     run: () => { if (edit) setEdit(null); else if (schedule) setSchedule(false); else dispatch({ type: 'back' }); },
@@ -216,10 +217,9 @@ function NetDetail({ current, rows, setPicked, list }: {
     { ...sheetKey('net', 'read-again'), run: () => void readAgain(say, t('net-read-again.nets'), [list.load(), detail.load()]) },
     back,
     ...moveActions(netIndex, rows.length, pick),
-    ...['pick-station-prev', 'pick-station-next'].map((name, i): Action => ({
-      ...sheetKey('net', name, { bar: false }),
-      run: () => pickStation(Math.max(0, Math.min(stations.length - 1, stationIndex < 0 ? 0 : stationIndex + (i ? 1 : -1)))),
-    })),
+    // j is drawn as j/k and stands for both, as Down stands for Up/Down on a list.
+    { ...sheetKey('net', 'pick-station-prev', { bar: false }), run: () => stepStation(-1) },
+    { ...sheetKey('net', 'pick-station-next'), run: () => stepStation(1) },
   ];
   useActions(actions);
 

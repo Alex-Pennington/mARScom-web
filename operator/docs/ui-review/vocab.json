@@ -233,7 +233,7 @@
   },
   "CONFIRM-PANEL": {
    "internal": 47,
-   "operator": 100,
+   "operator": 98,
    "standard": 6
   },
   "CORE-TEXT": {
@@ -348,7 +348,7 @@
   },
   "NET": {
    "internal": 2,
-   "operator": 73,
+   "operator": 78,
    "standard": 22
   },
   "NO-DATA": {
@@ -888,7 +888,7 @@
    "layer": "both"
   }
  },
- "source_digest": "e8a07408a46b8b31371630c54a73ff2bb6b0eb76d5c4e59f3f95325cdb58d1ad",
+ "source_digest": "95fa6708d25e67f06d2e2df1dd562b1af010228a73c4f7a89b9eccc861128291",
  "standard_terms": [
   {
    "first_uses": [
@@ -1348,5 +1348,5 @@
    "word": "Idle"
   }
  ],
- "strings": 3996
+ "strings": 3999
 }

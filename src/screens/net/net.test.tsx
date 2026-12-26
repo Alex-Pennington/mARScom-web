@@ -3,6 +3,7 @@ import { afterEach, expect, it } from 'vitest';
 import { App } from '../../App';
 import type { CoreReply, CoreRequest, Transport } from '../../core/types';
 import capture from '../../../tests/fixtures/core-fdf8b9b4db77/handoff.jsonl?raw';
+import netCapture from '../../../tests/fixtures/core-fdf8b9b4db77/net.jsonl?raw';
 import { matchingReplies, recording } from '../../../tests/net-replay';
 
 afterEach(cleanup);
@@ -45,4 +46,29 @@ it('hands the recorded call-up id to the existing y controller and stops at key_
   expect(calls.filter((request) => request.cmd === 'net_callup')).toEqual([callup.request]);
   expect(callup.request).not.toHaveProperty('channel');
   expect(calls.some((request) => request.cmd === 'key_confirm')).toBe(false);
+});
+
+it('draws j and k as one j/k button on the bottom row, and both move the check-out pick', async () => {
+  const pairs = recording(netCapture);
+  const transport: Transport = {
+    state: 'up', onState: () => () => undefined, close: () => undefined,
+    async request({ expect_store, ...request }) {
+      // The recording's third state has the net open with two stations checked in.
+      const index = request.cmd === 'net_list' || request.cmd === 'net_status' ? 2 : 0;
+      return matchingReplies(pairs, request)[index] ?? { ok: false, error: 'not in this recording' };
+    },
+  };
+  render(<App transport={transport} initial={{ screen: 'NET', layer: 'operate' }} />);
+  const table = await screen.findByTestId('net-checkins');
+  await waitFor(() => expect(table.textContent).toContain('STA-Z'));
+  expect(screen.getByTestId('action-j').textContent).toBe('j/k Pick station');
+  expect(screen.queryByTestId('action-k')).toBeNull();
+  const picked = () => table.querySelector('[aria-selected="true"]')?.textContent;
+  fireEvent.keyDown(window, { key: 'j' });
+  const first = picked();
+  expect(first).toBeTruthy();
+  fireEvent.keyDown(window, { key: 'j' });
+  expect(picked()).not.toBe(first);
+  fireEvent.keyDown(window, { key: 'k' });
+  expect(picked()).toBe(first);
 });
