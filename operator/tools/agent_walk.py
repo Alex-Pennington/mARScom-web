@@ -1545,6 +1545,22 @@ def run_view(stations=None):
     return 0
 
 
+def view_args(relay, station):
+    """The relay's --view for the run's view: none without one, and none for a relay that has no --view (an older one
+    beside this runner), which would refuse the option and leave the walk with no browser."""
+    path = os.environ.get(VIEW_ENV)
+    if not path:
+        return ()
+    try:
+        with open(relay, encoding='utf-8') as f:
+            if "'--view'" in f.read():
+                return ('--view', path, station)
+    except OSError:
+        pass
+    print(f'the view does not show {station}: its walk relay is older than the view', file=sys.stderr, flush=True)
+    return ()
+
+
 def start_screen(station, port, sock, profile, log):
     """An installed station's screen: this computer's Chromium, under its copy of gale-kiosk-walk-relay so walks and
     specs reach it on sock as they reach a kiosk. The page keeps the core's own address, 127.0.0.1:4101; only where
@@ -1556,9 +1572,9 @@ def start_screen(station, port, sock, profile, log):
     if not chrome:
         raise DriverError('no Chromium: name one with GALE_CHROME, or have T1\'s in .t/pw; this run installs none')
     check_sock_path(sock)
-    argv = [sys.executable, '-I', os.path.join(GALE_WEB, 'kiosk', 'gale-kiosk-walk-relay'), '--socket', sock,
-            '--allow-user', pwd.getpwuid(os.getuid()).pw_name,
-            *(('--view', os.environ[VIEW_ENV], station) if os.environ.get(VIEW_ENV) else ()), '--', chrome, *HEADLESS,
+    relay = os.path.join(GALE_WEB, 'kiosk', 'gale-kiosk-walk-relay')
+    argv = [sys.executable, '-I', relay, '--socket', sock, '--allow-user', pwd.getpwuid(os.getuid()).pw_name,
+            *view_args(relay, station), '--', chrome, *HEADLESS,
             f'--host-resolver-rules=MAP 127.0.0.1:{WEB_PORT} 127.0.0.1:{port}', f'--user-data-dir={profile}', KIOSK_ORIGIN]
     env = dict(os.environ, TMPDIR=os.path.dirname(profile), GALE_KIOSK_DRM_GLOB=os.path.join(profile, 'no-drm'))
     with open(log, 'wb') as out:
@@ -1595,13 +1611,15 @@ class StationIO:
                 raise DriverError(str(e)) from e
             self.keepers.append(remove_with_runner(scratch))
             view_step(Path(sys.argv[0]).stem, self.station)     # until a check or a walk names its step
-            self.screen = start_screen(self.station, self.screen_port, sock, os.path.join(scratch, 'profile'),
-                                       os.path.join(self.logdir or scratch, f'{self.station}-screen.log'))
+            log = os.path.join(self.logdir or scratch, f'{self.station}-screen.log')
+            self.screen = start_screen(self.station, self.screen_port, sock, os.path.join(scratch, 'profile'), log)
             try:
                 end = time.time() + SCREEN_UP_S
                 while not os.path.exists(sock):
                     if self.screen.poll() is not None or time.time() > end:
-                        raise DriverError(f'{self.station}: the browser for its screen did not start')
+                        with open(log, errors='replace') as f:
+                            why = f.read().strip().splitlines()[-1:] or ['no reason given']
+                        raise DriverError(f'{self.station}: the browser for its screen did not start: {mask(why[0])[:200]}')
                     time.sleep(0.1)
                 prove_screen(self.station, sock, call)
             except BaseException:       # a screen that is not this station's, or not up, is not left running

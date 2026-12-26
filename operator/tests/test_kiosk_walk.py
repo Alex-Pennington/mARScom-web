@@ -9,6 +9,7 @@ The relay runs here against a fake browser that speaks the DevTools pipe on fds 
 what reached it. No chromium, no cage, no host, no real value.
 """
 import getpass
+import io
 import json
 import os
 import pwd
@@ -22,6 +23,7 @@ import threading
 import time
 import types
 import unittest
+from contextlib import redirect_stderr
 from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -832,6 +834,29 @@ class Installed(unittest.TestCase):
             argv = start.call_args.args[0]
             self.assertEqual(argv[argv.index("--view"):argv.index("--")] if "--view" in argv else [], want)
 
+    def test_a_relay_older_than_the_view_still_starts_the_screen(self):
+        os.makedirs(os.path.join(self.dir, "web", "kiosk"))
+        with open(os.path.join(self.dir, "web", "kiosk", "gale-kiosk-walk-relay"), "w") as f:
+            f.write("# a relay with --socket and --allow-user alone\n")
+        os.environ["GALE_VIEW"] = os.path.join(self.dir, "v.sock")
+        said = io.StringIO()
+        with mock.patch.object(aw, "GALE_WEB", os.path.join(self.dir, "web")), redirect_stderr(said), \
+                mock.patch.object(aw.test_slot, "start_command") as start:
+            aw.start_screen("har", 1, os.path.join(self.dir, "s"), os.path.join(self.dir, "p"), self.log + ".screen")
+        self.assertNotIn("--view", start.call_args.args[0])
+        self.assertIn("the view does not show har", said.getvalue())
+
+    def test_a_screen_that_does_not_start_says_why(self):
+        os.makedirs(os.path.join(self.dir, "web", "kiosk"))
+        with open(os.path.join(self.dir, "web", "kiosk", "gale-kiosk-walk-relay"), "w") as f:
+            f.write("import sys\nsys.exit('made-up relay fault')\n")
+        io_ = aw.StationIO("gangleri", logdir=self.dir, install={"installed": True, "ok": True})
+        io_.open()
+        self.addCleanup(io_.close)
+        with mock.patch.object(aw, "GALE_WEB", os.path.join(self.dir, "web")), self.assertRaises(aw.DriverError) as e:
+            io_.kiosk
+        self.assertIn("gangleri: the browser for its screen did not start: made-up relay fault", str(e.exception))
+
     def test_no_chromium_is_said_and_none_is_installed(self):
         import t1_inputs
         os.environ.pop("GALE_CHROME")
@@ -903,11 +928,15 @@ class LiveView(unittest.TestCase):
         self.sock = os.path.join(self.dir, "w.sock")
 
     def relay(self, view, **env):
-        p = subprocess.Popen([sys.executable, "-I", RELAY, "--socket", self.sock, "--allow-user", getpass.getuser(),
-                              "--view", view, "har", "--", sys.executable, "-I", self.fake, self.log],
-                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=dict(os.environ, **env))
+        said = os.path.join(self.dir, "relay.log")
+        with open(said, "w") as err:
+            p = subprocess.Popen([sys.executable, "-I", RELAY, "--socket", self.sock, "--allow-user", getpass.getuser(),
+                                  "--view", view, "har", "--", sys.executable, "-I", self.fake, self.log],
+                                 stdout=subprocess.DEVNULL, stderr=err, env=dict(os.environ, **env))
         self.addCleanup(lambda: (p.kill(), p.wait(5)))
-        self.assertTrue(wait_for(lambda: os.path.exists(self.sock)))
+        if not wait_for(lambda: os.path.exists(self.sock) or p.poll() is not None) or p.poll() is not None:
+            with open(said) as f:
+                self.fail(f"the relay made no socket (exit {p.poll()}, socket path {len(self.sock)} bytes): {f.read()}")
         return p
 
     def view_socket(self):
