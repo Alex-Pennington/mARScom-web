@@ -22,6 +22,7 @@ import threading
 import time
 import types
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -673,6 +674,169 @@ class KioskCheckOpen(unittest.TestCase):
             aw.kiosk_check_open(r.path, tries=4, backoff_s=0.05, sleep=waits.append)
         self.assertNotIsInstance(cm.exception, (aw.RelayBusy, aw.RelayRefused))
         self.assertEqual(waits, [])
+
+
+# An installed station: the runner's own ssh and browser, both faked. FAKE_SSH records its arguments, listens on every
+# forwarded port and answers the core's API with a made-up call; FAKE_CHROME records its arguments and answers the
+# DevTools pipe as a page that is linked and shows FAKE_CALL.
+FAKE_SSH = textwrap.dedent("""
+    import json, os, socket, sys, threading, time
+    with open(os.environ["FAKE_LOG"], "a") as f:
+        f.write(json.dumps({"who": "ssh", "pid": os.getpid(), "argv": sys.argv[1:]}) + "\\n")
+    def serve(s):
+        while True:
+            c, _ = s.accept()
+            if c.recv(4096):
+                c.sendall(json.dumps({"ok": True, "station": "QQ9GANG"}).encode() + b"\\n")
+            c.close()
+    for a, v in zip(sys.argv, sys.argv[1:]):
+        if a == "-L":
+            host, port = v.split(":")[:2]
+            s = socket.socket()
+            if host == "127.0.0.1":
+                s.bind((host, int(port)))
+                s.listen()
+                threading.Thread(target=serve, args=(s,), daemon=True).start()
+    time.sleep(600)
+""")
+FAKE_CHROME = textwrap.dedent("""
+    import json, os, sys
+    with open(os.environ["FAKE_LOG"], "a") as f:
+        f.write(json.dumps({"who": "chrome", "pid": os.getpid(), "argv": sys.argv[1:]}) + "\\n")
+    buf = b""
+    while True:
+        chunk = os.read(3, 65536)
+        if not chunk:
+            break
+        buf += chunk
+        while b"\\0" in buf:
+            raw, buf = buf.split(b"\\0", 1)
+            m = json.loads(raw)
+            res = {}
+            if m["method"] == "Target.getTargets":
+                res = {"targetInfos": [{"targetId": "T1", "type": "page", "url": "http://127.0.0.1:4101/"}]}
+            elif m["method"] == "Target.attachToTarget":
+                res = {"sessionId": "S1"}
+            elif m["method"] == "Runtime.evaluate":
+                e = m["params"]["expression"]
+                res = {"result": {"value": os.environ["FAKE_CALL"] if '"station"' in e else "up"}}
+            os.write(4, json.dumps({"id": m["id"], "result": res}).encode() + b"\\0")
+""")
+
+
+def alive(pid):
+    try:
+        with open(f"/proc/{pid}/stat") as f:
+            return f.read().rsplit(")", 1)[1].split()[0] != "Z"
+    except OSError:
+        return False
+
+
+class Installed(unittest.TestCase):
+    def setUp(self):
+        import shutil
+        self.dir = tmpdir()
+        self.addCleanup(shutil.rmtree, self.dir, True)
+        for name, src in (("ssh", FAKE_SSH), ("chrome", FAKE_CHROME)):
+            p = os.path.join(self.dir, name)
+            with open(p, "w") as f:
+                f.write(f"#!{sys.executable} -I\n{src}")
+            os.chmod(p, 0o700)
+        self.chrome = os.path.join(self.dir, "chrome")
+        self.log = os.path.join(self.dir, "log")
+        env = mock.patch.dict(os.environ, {"PATH": self.dir + os.pathsep + os.environ["PATH"], "FAKE_LOG": self.log,
+                                           "FAKE_CALL": "QQ9GANG", "GALE_CHROME": self.chrome})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def logged(self):
+        with open(self.log) as f:
+            return {d["who"]: d for d in map(json.loads, f)}
+
+    def gone(self, pids, dirs):
+        end = time.time() + 15
+        while time.time() < end and (any(map(alive, pids)) or any(map(os.path.exists, dirs))):
+            time.sleep(0.1)
+        self.assertEqual([p for p in pids if alive(p)], [], "a process outlived the run")
+        self.assertEqual([d for d in dirs if os.path.exists(d)], [], "a directory outlived the run")
+
+    def scratch_of(self, argv):
+        return os.path.dirname(next(a for a in argv if a.startswith("--user-data-dir=")).split("=", 1)[1])
+
+    def test_the_arguments_are_loopback_only_and_close_ends_everything(self):
+        io_ = aw.StationIO("gangleri", logdir=self.dir, install={"installed": True, "ok": True})
+        io_.open()
+        sock = io_.kiosk
+        self.assertEqual(os.stat(os.path.dirname(sock)).st_mode & 0o777, 0o700)
+        ssh, chrome = self.logged()["ssh"], self.logged()["chrome"]
+        forwards = [v for a, v in zip(ssh["argv"], ssh["argv"][1:]) if a == "-L" and not v.startswith("/")]
+        self.assertEqual(len(forwards), 2)
+        self.assertTrue(all(v.startswith("127.0.0.1:") for v in forwards), forwards)
+        self.assertEqual(sorted(v.rsplit(":", 1)[1] for v in forwards), ["4100", "4101"])
+        self.assertIn("ControlPath=none", ssh["argv"])
+        self.assertFalse([a for a in ssh["argv"] if a in ("-D", "-R", "-g") or "walk.sock" in a])
+        self.assertEqual(ssh["argv"][-1], "gangleri")
+        argv = chrome["argv"]
+        screen = next(v.split(":")[1] for v in forwards if v.endswith(":4101"))
+        self.assertIn(f"--host-resolver-rules=MAP 127.0.0.1:4101 127.0.0.1:{screen}", argv)
+        self.assertIn("--remote-debugging-pipe", argv)
+        self.assertFalse([a for a in argv if a.startswith(("--remote-debugging-port", "--remote-debugging-address"))])
+        self.assertIn("http://127.0.0.1:4101/", argv)
+        dirs = [io_.sockdir, self.scratch_of(argv)]
+        self.assertFalse(dirs[1].startswith(("/tmp/", "/var/tmp/", "/dev/shm/")))
+        io_.close()
+        self.gone([ssh["pid"], chrome["pid"]], dirs)
+
+    def test_a_screen_showing_another_call_is_refused_and_stopped(self):
+        os.environ["FAKE_CALL"] = "QQ9HARR"
+        io_ = aw.StationIO("gangleri", logdir=self.dir, install={"installed": True, "ok": True})
+        io_.open()
+        self.addCleanup(io_.close)
+        with mock.patch.object(aw.InstalledScreen.__init__, "__defaults__", (None, 2)), \
+                self.assertRaises(aw.DriverError) as e:
+            io_.kiosk
+        self.assertIn("did not show the call its core reports", str(e.exception))
+        self.assertNotIn("QQ9", str(e.exception))
+        self.gone([self.logged()["chrome"]["pid"]], [self.scratch_of(self.logged()["chrome"]["argv"])])
+
+    def test_a_killed_runner_leaves_nothing(self):
+        runner = textwrap.dedent("""
+            import sys, time
+            sys.path.insert(0, sys.argv[1])
+            import agent_walk as aw
+            io_ = aw.StationIO("gangleri", logdir=sys.argv[2], install={"installed": True, "ok": True})
+            io_.open()
+            io_.kiosk
+            print(io_.sockdir, flush=True)
+            time.sleep(600)
+        """)
+        p = subprocess.Popen([sys.executable, "-I", "-c", runner, os.path.join(ROOT, "tools"), self.dir],
+                             stdout=subprocess.PIPE, text=True)
+        self.addCleanup(p.wait)
+        self.addCleanup(p.kill)
+        sockdir = p.stdout.readline().strip()
+        got = self.logged()
+        pids = [got["ssh"]["pid"], got["chrome"]["pid"]]
+        self.assertTrue(all(map(alive, pids)))
+        p.send_signal(signal.SIGKILL)
+        p.stdout.close()
+        self.gone(pids, [sockdir, self.scratch_of(got["chrome"]["argv"])])
+
+    def test_no_chromium_is_said_and_none_is_installed(self):
+        none = lambda _n: None
+        env = {"HOME": self.dir, "PLAYWRIGHT_BROWSERS_PATH": self.dir}
+        with mock.patch.object(aw, "REPO", self.dir), self.assertRaises(aw.DriverError) as e:
+            aw.walk_chrome(env, which=none)
+        self.assertIn("name one with GALE_CHROME; this run installs none", str(e.exception))
+        with self.assertRaises(aw.DriverError) as e:
+            aw.walk_chrome(dict(env, GALE_CHROME=os.path.join(self.dir, "absent")), which=none)
+        self.assertIn("GALE_CHROME is not an executable file", str(e.exception))
+        for rev in (999, 1000):
+            d = os.path.join(self.dir, f"chromium-{rev}", "chrome-linux64")
+            os.makedirs(d)
+            os.symlink(self.chrome, os.path.join(d, "chrome"))
+        with mock.patch.object(aw, "REPO", self.dir):
+            self.assertIn("chromium-1000", aw.walk_chrome(env, which=none))
 
 
 if __name__ == "__main__":
