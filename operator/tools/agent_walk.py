@@ -964,7 +964,7 @@ def stop_supervised(proc):
         proc.wait(SUPERVISOR_STOP_S)
     except subprocess.TimeoutExpired:
         proc.kill()
-        proc.wait()
+        proc.wait(5)
 
 
 def open_tunnel(host, web, api_port, ctl_path, logdir, kiosk_path=None, screen_port=None, dirs=None):
@@ -1095,26 +1095,9 @@ import fresh_station as fresh
 fresh.restart_controller(fresh.Sys(), {CORE_PORT}, print)
 PYTHON
 """,
-    'drm': "cat /sys/class/drm/card*-*/status 2>/dev/null",
-    # An installed station's kiosk (install.sh KIOSK_UNIT), and its recorded-decode switch alone: that station's tree
-    # need not hold recorded_decode.py, which 'recorded' imports.
-    'kiosk-unit': "systemctl show -p LoadState -p ActiveState gale-kiosk.service",
-    'recorded-switch': r'''set -u
-P=$(systemctl show -p MainPID --value gale-rx.service 2>/dev/null)
-if [ -z "$P" ] || [ "$P" = 0 ]; then echo "unit none"; exit 0; fi
-U=$(ps -o user= -p "$P" | tr -d ' ')
-G=$(tr '\0' '\n' < /proc/$P/cmdline | grep -m1 "/gale_rx\.py$")
-V=$(tr '\0' '\n' < /proc/$P/cmdline | awk 'f {print; exit} $0 == "--private" {f=1} /^--private=/ {sub(/^--private=/, ""); print; exit}')
-if [ -z "$U" ] || [ -z "$G" ]; then echo "unit none"; exit 0; fi
-sudo -n -u "$U" true 2>/dev/null || { echo "sudo no"; exit 0; }
-E=$(sudo -n cat /proc/$P/environ 2>/dev/null | tr '\0' '\n' | grep -E '^(GALE_RX_|GREYBEARD_SERVICES_)[A-Z_]*=' | tr '\n' ' ')
-sudo -n -u "$U" -H env $E python3 -I -c '
-import sys
-sys.path.insert(0, sys.argv[1])
-import gale_rx as g
-print("worker", g.load_conf(g.private_dir(sys.argv[2] or None)).get("recorded-decode-worker", "no"))
-' "$(dirname "$G")" "$V" 2>/dev/null || echo "conf unknown"
-''',
+    # The kiosk check's read: the display connectors (an older station), and the kiosk's unit (an installed one, where
+    # install.sh puts it; its two lines carry a '=', no connector state does).
+    'drm': "cat /sys/class/drm/card*-*/status 2>/dev/null; systemctl show -p LoadState -p ActiveState gale-kiosk.service",
     # The station's time (timesync_verdict): chrony's state, the server its bare file prefers (the Pi), tracking and
     # sources as CSV, and what the preferred server says of itself (ntpdata needs chronyc's root socket: sudo -n).
     'timesync': r'''set -u
@@ -1187,9 +1170,9 @@ sudo -n -u "$U" -H env $E python3 -I -c '
 import json, os, sys, time
 sys.path.insert(0, sys.argv[1])
 import gale_rx as g
-import recorded_decode as r
 c = g.load_conf(g.private_dir(sys.argv[2] or None))
-print("worker", c.get("recorded-decode-worker", "no"))
+print("worker", c.get("recorded-decode-worker", "no"), flush=True)
+import recorded_decode as r   # after the switch: an installed station with the worker off need not hold it
 base, now = g.recordings_dir(c), time.time()
 t = dict(pending=0, done=0, stuck=0, mismatch=0, local=0)
 rec = os.path.join(base, "rec")
@@ -1695,15 +1678,15 @@ def timesync_check(io, wait=TIMESYNC_WAIT_S, poll=TIMESYNC_POLL_S, sleep=time.sl
 
 
 def worker_off(text):
-    """True only when 'recorded-switch' read the station's conf and the recorded-decode worker is off in it."""
-    return text.split('\n')[0].strip() == 'worker no'
+    """True only when HOST_SCRIPTS['recorded'] read the station's conf and the recorded-decode worker is off in it."""
+    return 'worker no' in text.split('\n')
 
 
 def installed_kiosk_check(io):
     """An installed station's screen: its kiosk unit active where one is installed, and the screen answering through
     the tunnel, linked to its core and showing that core's call (InstalledScreen), on every station."""
-    rc, outp = io.host('kiosk-unit')
-    unit = dict(ln.partition('=')[::2] for ln in outp.split())
+    rc, outp = io.host('drm')
+    unit = dict(t.partition('=')[::2] for t in outp.split() if '=' in t)
     load, active = unit.get('LoadState'), unit.get('ActiveState')
     if rc != 0 or not load:
         return 'fail', ['the kiosk unit could not be read']
@@ -1739,7 +1722,7 @@ def run_check(io, name, arg):
                       f'{install.get("reason") or "no reason given"}')]
         if name == 'kiosk':
             return installed_kiosk_check(io)
-        if name in ('recorded', 'munin-decode') and worker_off(io.host('recorded-switch')[1]):
+        if name in ('recorded', 'munin-decode') and worker_off(io.host('recorded')[1]):
             return NOT_APPLICABLE, [f'NOT APPLICABLE: recorded-decode-worker is no in {io.station}\'s gale-rx.conf '
                                     '(offline decode is switched off), so there is no worker to check']
     if name == 'timesync':
@@ -1906,7 +1889,7 @@ def run_check(io, name, arg):
         return ('pass' if ok else 'fail'), [f'the core\'s ptt_line {core}, the PTT gate\'s {gk}']
     if name == 'kiosk':
         rc, outp = io.host('drm')
-        states = outp.split()
+        states = [t for t in outp.split() if '=' not in t]
         if 'connected' not in states:
             return 'fail', [f'no display output is connected ({len(states)} connectors read {", ".join(sorted(set(states))) or "nothing"})']
         io.open()

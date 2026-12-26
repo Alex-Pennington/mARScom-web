@@ -457,12 +457,12 @@ class Pair(unittest.TestCase):
     def test_recorded_checks_are_not_applicable_only_with_the_worker_off(self):
         check = self.keep["run_check"]
         for name in ("recorded", "munin-decode"):
-            res, ev = check(self.installed_io(recorded_switch="worker no\n"), name, "")
+            res, ev = check(self.installed_io(recorded="worker no\nfolder unknown\n"), name, "")
             self.assertEqual(res, aw.NOT_APPLICABLE)
             self.assertIn("recorded-decode-worker is no", ev[0])
             # on, or not read: the check runs as before, and nothing read is a failure
-            for switch in ("worker yes\n", "unit none\n", "conf unknown\n", ""):
-                x = self.installed_io(recorded_switch=switch, munin_decode="")
+            for switch in ("worker yes\n", "unit none\n", "folder unknown\n", ""):
+                x = self.installed_io(recorded=switch, munin_decode="")
                 self.assertEqual(check(x, name, "")[0], "fail", (name, switch))
         older = self.installed_io(recorded="worker no\npending 0\ndone 0\nstuck 0\nmismatch 0\nlocal 0\n")
         older.install = None
@@ -488,7 +488,7 @@ class Pair(unittest.TestCase):
                                        ("LoadState=loaded\nActiveState=failed\n", "fail", "installed and not active"),
                                        ("LoadState=masked\nActiveState=inactive\n", "fail", "installed and not active"),
                                        ("", "fail", "could not be read")):
-                res, ev = check(self.installed_io(kiosk_unit=unit), "kiosk", "")
+                res, ev = check(self.installed_io(drm=unit), "kiosk", "")
                 self.assertEqual(res, result, unit)
                 self.assertIn(said, ev[0])
             self.assertEqual(len(opened), 2, "the screen is asked for whenever the unit passes")
@@ -496,7 +496,7 @@ class Pair(unittest.TestCase):
         def refused(path):
             raise aw.DriverError("the screen did not answer through the tunnel")
         with mock.patch.object(aw, "kiosk_check_open", refused):
-            res, ev = check(self.installed_io(kiosk_unit="LoadState=not-found\n"), "kiosk", "")
+            res, ev = check(self.installed_io(drm="LoadState=not-found\n"), "kiosk", "")
         self.assertEqual(res, "fail")
         self.assertIn("did not answer through the tunnel", ev[0])
 
