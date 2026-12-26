@@ -11,7 +11,7 @@ jobs:
         with: { ref: feat/walk-from-saga-1226, fetch-depth: 0 }
       - name: agent_walk tests in the assembled tree, base against head
         run: |
-          set -u
+          set +e; set -u
           head=$(git rev-parse HEAD)
           src="$RUNNER_TEMP/src"; mkdir -p "$src"
           git clone -q --depth 1 https://github.com/Alex-Pennington/mARScom "$src/index"
