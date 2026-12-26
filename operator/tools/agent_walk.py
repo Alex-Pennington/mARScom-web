@@ -5516,6 +5516,7 @@ def run_t1(core_bin=None, services_from=None, use_running=False, build=True, sum
                 return _tier_end(summary, summary_dir, started, out)
             if aqc:
                 run_aqc_phase(summary, rundir, core_bin, modem_bin, out, pw_env)
+                return _tier_end(summary, summary_dir, started, out)
             if lqa:
                 run_stand_phase(summary, rundir, core_bin, modem_bin, out, pw_env, lqa_only=True)
                 return _tier_end(summary, summary_dir, started, out)
