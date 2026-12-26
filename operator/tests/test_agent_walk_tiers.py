@@ -483,7 +483,9 @@ class Pair(unittest.TestCase):
                 pass
         with mock.patch.object(aw, "kiosk_check_open", lambda path: opened.append(path) or (Page(), 0.1, 1)), \
                 mock.patch.object(aw, "kiosk_ready", lambda c: None):
-            for unit, result, said in (("LoadState=loaded\nActiveState=active\n", "pass", "gale-kiosk.service is active"),
+            for unit, result, said in (("connected\nLoadState=loaded\nActiveState=active\n", "pass", "1 display output"),
+                                       ("disconnected\nLoadState=loaded\nActiveState=active\n", "fail", "no display output"),
+                                       ("LoadState=loaded\nActiveState=active\n", "fail", "read nothing"),
                                        ("LoadState=not-found\nActiveState=inactive\n", "pass", "no kiosk is installed"),
                                        ("LoadState=loaded\nActiveState=failed\n", "fail", "installed and not active"),
                                        ("LoadState=masked\nActiveState=inactive\n", "fail", "installed and not active"),
