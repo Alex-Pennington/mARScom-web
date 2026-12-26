@@ -5475,8 +5475,8 @@ def run_t1(core_bin=None, services_from=None, use_running=False, build=True, sum
     interrupted = None
     with interrupts_raise(), contextlib.ExitStack() as hold:
         try:
-            if not (standing_routing or emcon or frontend or idle_cpu or aqc or lqa or wwv_clock or groundzero
-                    or pair or stand):
+            if not (payload_modes or standing_routing or emcon or frontend or idle_cpu or aqc or lqa or wwv_clock
+                    or groundzero or pair or stand):
                 run_appa_tx_phase(summary, rundir, modem_bin, out)
                 run_m110d_wid0_phase(summary, rundir, modem_bin, out)
                 if modem_bin:
@@ -5516,6 +5516,7 @@ def run_t1(core_bin=None, services_from=None, use_running=False, build=True, sum
                 return _tier_end(summary, summary_dir, started, out)
             if aqc:
                 run_aqc_phase(summary, rundir, core_bin, modem_bin, out, pw_env)
+                return _tier_end(summary, summary_dir, started, out)
             if lqa:
                 run_stand_phase(summary, rundir, core_bin, modem_bin, out, pw_env, lqa_only=True)
                 return _tier_end(summary, summary_dir, started, out)
