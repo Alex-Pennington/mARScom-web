@@ -8,6 +8,14 @@ prints, logs or writes is masked: frequencies, calls and serials. Before T2 or T
 reads each station's own call and every address its core holds, with read-only calls, and masks those
 exact strings too. If it cannot read them, it stops.
 
+A station installed by mARScom-station's scripts/install.sh (station_read.install_state) has its install verified
+in place of the deploy manifest, and its screen driven by a headless Chromium here through ssh (start_screen);
+nothing is put on it. t3 --from-saga runs the round trip on two such stations from saga.
+
+    agent_walk.py view                the live view of those screens, until its stdin ends; prints the socket to export
+                                      as GALE_VIEW to the run's walks
+    agent_walk.py view --step TEXT    name the run's step on that view
+
 The tiers (ROADMAP 4.1 rule 9, the appliance test protocol). The round trip is apps/gale-web/e2e-roundtrip:
 
     agent_walk.py t0 [--only ID[,ID...] | --list] [--summary-dir DIR] [--slot gate|worker]
@@ -64,7 +72,7 @@ The tiers (ROADMAP 4.1 rule 9, the appliance test protocol). The round trip is a
         Among the checks, "identity conforms to the core" (ROADMAP 4.1 rule 11), through each core's
         API only: every worked service resolves an address by the core's rule, no two to one address,
         and the run's address is its service's
-    agent_walk.py t3 [--set NAME=VALUE]... [--summary-dir DIR]
+    agent_walk.py t3 [--from-saga] [--set NAME=VALUE]... [--summary-dir DIR]
         on the air, into the dummy loads, only as gale-roundtrip.service: the preflight, the
         dummy-load check on each station (read only; exit 2 "dummy load not confirmed"), both kiosks
         home, then the round trip's T3 test through both kiosks' relays (GALE_A_RELAY, GALE_B_RELAY
@@ -82,8 +90,11 @@ import calendar
 import contextlib
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
+import http.server
 import json
 import os
+import pwd
+import secrets
 import re
 import shutil
 import signal
@@ -906,18 +917,25 @@ def check_sock_path(path):
     return path
 
 
-def open_tunnel(host, web, api_port, ctl_path, logdir, kiosk_path=None):
+def open_tunnel(host, web, api_port, ctl_path, logdir, kiosk_path=None, own=False):
     """ssh -L to the station's loopback: 4101 (gale-web), the core's 4100 on api_port, gale-rx's
     control socket on ctl_path, the kiosk's walk socket on kiosk_path. Owned by the caller. A local socket path over
-    SOCKET_PATH_MAX bytes is refused (DriverError) before ssh is called."""
+    SOCKET_PATH_MAX bytes is refused (DriverError) before ssh is called.
+    web: True forwards local 4101; a number, that local port to the station's 4101 (two stations at once, when the
+    core accepts only 127.0.0.1:4101). own (an installed station): ssh ends when the runner does, however it ends
+    (test_slot.start_command), and uses no multiplexing master, which would keep the forwards after it."""
     for p in (ctl_path, kiosk_path):
         p and check_sock_path(p)
     args = ['ssh', '-N', '-o', 'BatchMode=yes', '-o', 'ExitOnForwardFailure=yes', '-o', 'ConnectTimeout=10',
             '-o', 'ServerAliveInterval=15']
+    web_port = WEB_PORT if web is True else web
+    bind = '127.0.0.1:' if own else ''
+    if own:
+        args += ['-o', 'ControlMaster=no', '-o', 'ControlPath=none']
     if web:
-        args += ['-L', f'{WEB_PORT}:127.0.0.1:{WEB_PORT}']
+        args += ['-L', f'{bind}{web_port}:127.0.0.1:{WEB_PORT}']
     if api_port:
-        args += ['-L', f'{api_port}:127.0.0.1:{CORE_PORT}']
+        args += ['-L', f'{bind}{api_port}:127.0.0.1:{CORE_PORT}']
     if ctl_path or kiosk_path:
         args += ['-o', 'StreamLocalBindUnlink=yes']
     if ctl_path:
@@ -925,8 +943,9 @@ def open_tunnel(host, web, api_port, ctl_path, logdir, kiosk_path=None):
     if kiosk_path:
         args += ['-L', f'{kiosk_path}:{KIOSK_SOCK}']
     with open(os.path.join(logdir, 'ssh.log'), 'wb') as err:
-        proc = subprocess.Popen(args + [host], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=err)
-    probe = WEB_PORT if web else api_port
+        start = test_slot.start_command if own else subprocess.Popen
+        proc = start(args + [host], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=err)
+    probe = WEB_PORT if web is True else api_port
     if probe:
         up = _wait_connect(probe, proc, 20, f'the ssh tunnel to {host}')
     else:
@@ -1020,7 +1039,9 @@ import fresh_station as fresh
 fresh.restart_controller(fresh.Sys(), {CORE_PORT}, print)
 PYTHON
 """,
-    'drm': "cat /sys/class/drm/card*-*/status 2>/dev/null",
+    # The kiosk check's read: the display connectors (an older station), and the kiosk's unit (an installed one, where
+    # install.sh puts it; its two lines carry a '=', no connector state does).
+    'drm': "cat /sys/class/drm/card*-*/status 2>/dev/null; systemctl show -p LoadState -p ActiveState gale-kiosk.service",
     # The station's time (timesync_verdict): chrony's state, the server its bare file prefers (the Pi), tracking and
     # sources as CSV, and what the preferred server says of itself (ntpdata needs chronyc's root socket: sudo -n).
     'timesync': r'''set -u
@@ -1093,9 +1114,9 @@ sudo -n -u "$U" -H env $E python3 -I -c '
 import json, os, sys, time
 sys.path.insert(0, sys.argv[1])
 import gale_rx as g
-import recorded_decode as r
 c = g.load_conf(g.private_dir(sys.argv[2] or None))
-print("worker", c.get("recorded-decode-worker", "no"))
+print("worker", c.get("recorded-decode-worker", "no"), flush=True)
+import recorded_decode as r   # after the switch: an installed station with the worker off need not hold it
 base, now = g.recordings_dir(c), time.time()
 t = dict(pending=0, done=0, stuck=0, mismatch=0, local=0)
 rec = os.path.join(base, "rec")
@@ -1266,18 +1287,351 @@ def munin_verdict(text):
 MELPE_ABSENT = 'MELPe streaming library not found or unreadable'
 
 
+# ---- installed stations (mARScom-station scripts/install.sh) -----------------------------------------------------
+# An installed station has no deploy manifest and no walk relay, and one may have no display. Nothing is put on it: a
+# walk drives a headless Chromium of this computer's own, one per station, on that station's screen as its core serves
+# it, through an ssh forward. The core accepts only Host and Origin 127.0.0.1:4101, for every station, so each browser
+# keeps that address and maps it to its own forward's port. The browser runs under this computer's copy of
+# gale-kiosk-walk-relay, so a walk and a spec reach it as they reach a station's kiosk; its DevTools is a pipe, and the
+# relay's socket is in a private (0700) directory. No port of it is opened.
+INSTALL_ABSENT = ("station_read.install_state is not in the assembled tools/ folder: whether a station was installed "
+                  "by scripts/install.sh cannot be told; assemble with a mARScom-station that has it")
+CANNOT_BE_ASKED = 'cannot be asked'
+SCREEN_UP_S = 20
+NOT_APPLICABLE = 'not applicable'   # a check's result when what it checks is switched off: never a pass
+
+
+def installed_stations(stations):
+    """{station: install_state} of those of stations that scripts/install.sh installed (ok or not). A station that is
+    not among them is an older deployed one. DriverError when station_read cannot say, or a station cannot be asked:
+    such a station is never taken for an older one."""
+    try:
+        import station_read
+        install_state = station_read.install_state
+    except (ImportError, AttributeError):
+        raise DriverError(INSTALL_ABSENT) from None
+    got = {}
+    for st in stations:
+        state = install_state(st, station_read.on)
+        if not isinstance(state, dict) or not all(isinstance(state.get(k), bool) for k in ('installed', 'ok')):
+            raise DriverError(f'{st}: install_state answered no verdict')
+        reason = str(state.get('reason') or '')
+        if reason.startswith(CANNOT_BE_ASKED):
+            raise DriverError(mask(f'{st}: {reason}'))
+        if state['installed']:
+            got[st] = state
+    return got
+
+
+def remove_with_runner(path):
+    """Remove path when the runner ends, however it ends: a shell holding a pipe from it. drop() removes it now."""
+    return subprocess.Popen(['sh', '-c', 'cat >/dev/null; sleep 1; rm -rf -- "$1"', 'sh', path], stdin=subprocess.PIPE,
+                            start_new_session=True)
+
+
+def drop(keeper):
+    keeper.stdin.close()
+    keeper.wait(10)
+
+
+def prove_screen(station, sock, call):
+    """The screen on sock shows its core linked and the call that core reports, or DriverError: a browser whose address
+    mapping did nothing would read whatever listens on this computer's own 4101, or the other station."""
+    if not call:
+        raise DriverError(f'{station}: its core reports no call, so its screen cannot be told from another')
+    c = kiosk_connect(sock)
+    try:
+        kiosk_ready(c, SCREEN_UP_S)
+        end = time.time() + SCREEN_UP_S
+        while call not in (first_text(KioskHome(c).text(), 'station') or ''):
+            if time.time() > end:
+                raise DriverError(f'{station}: the screen through the tunnel did not show the call its core reports')
+            time.sleep(0.25)
+    finally:
+        c.close()
+
+
+# ---- the live view (Alex, 2026-12-26: he watches each walk from his own computer) --------------------------------------
+# agent_walk.py view serves, on 127.0.0.1 of this computer alone and under a path made for the run, a page per station
+# and one with both: the picture of the walk's own browser, sent by its relay (--view) on each change, and the walk's
+# step. It only shows: it serves GET, and nothing passes from it to a browser. The picture is not masked (it is his
+# station), is held in memory only and is never written to a file or a log. A run without GALE_VIEW has no view.
+VIEW_ENV = 'GALE_VIEW'       # the view's socket, for the walks of the run
+VIEW_PORT = 4190
+VIEW_POLL_S = 20.0
+VIEW_STEP_S = 0.2
+VIEW_PICTURE_MAX = 8 * 1024 * 1024
+VIEW_PAGE = """<!doctype html><meta charset=utf-8><title>walk: %NAMES%</title>
+<style>body{margin:0;background:#111;color:#eee;font:16px sans-serif;display:flex;flex-wrap:wrap}
+section{flex:1;min-width:640px;padding:4px}img{width:100%}h2{margin:4px 0;font-size:16px}</style>
+<body><script>for (const st of "%NAMES%".split(" ")) {
+  const box = document.body.appendChild(document.createElement("section"));
+  const h = box.appendChild(document.createElement("h2")), img = box.appendChild(document.createElement("img"));
+  (async () => { let after = -1; for (;;) {
+    try {
+      const r = await (await fetch("state/" + st + "?after=" + after, {cache: "no-store"})).json();
+      after = r.seq;
+      h.textContent = st + ": " + (r.walking ? r.step || "walk in progress" : "no walk in progress");
+      img.hidden = !(r.walking && r.picture);
+      if (!img.hidden && img.dataset.n != r.picture) { img.dataset.n = r.picture; img.src = "frame/" + st + "?n=" + r.picture; }
+    } catch (e) { h.textContent = st + ": the view has ended"; await new Promise(ok => setTimeout(ok, 2000)); }
+  } })();
+}</script>"""
+
+
+def view_step(text, station=None):
+    """Tell the run's view, when it has one, what the walk is at (station None: every station). Never fails."""
+    path = os.environ.get(VIEW_ENV)
+    if not path:
+        return
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+            s.settimeout(VIEW_STEP_S)
+            s.connect(path)
+            s.sendall(json.dumps({'step': mask(str(text))[:120], 'station': station}).encode() + b'\n')
+    except OSError:
+        pass
+
+
+class Viewed:
+    """What the view shows of each station. walking counts the station's browsers that are up."""
+
+    def __init__(self, stations):
+        self.news = threading.Condition()
+        self.seq = 0
+        self.at = {st: {'walking': 0, 'step': '', 'picture': 0, 'jpeg': b''} for st in stations}
+
+    def change(self, station, **kw):
+        with self.news:
+            for st, x in self.at.items():
+                if station in (None, st):
+                    x.update(kw)
+                    if 'jpeg' in kw:
+                        x['picture'] += 1
+            self.seq += 1
+            self.news.notify_all()
+
+    def feed(self, conn):
+        """One connection on the view socket: a step, or a browser's pictures until it goes."""
+        with conn, conn.makefile('rb') as f:
+            try:
+                head = json.loads(f.readline(4096))
+                st = head.get('frames')
+                if st is None:
+                    return self.change(head.get('station'), step=str(head.get('step') or ''))
+                if st not in self.at:
+                    return
+                self.change(st, walking=self.at[st]['walking'] + 1)
+            except (OSError, ValueError, AttributeError):
+                return
+            try:
+                while True:
+                    n = int.from_bytes(f.read(4), 'big')
+                    if not 0 < n <= VIEW_PICTURE_MAX:
+                        break
+                    self.change(st, jpeg=f.read(n))
+            except OSError:
+                pass
+            finally:
+                left = self.at[st]['walking'] - 1
+                self.change(st, walking=left, **({} if left else {'jpeg': b''}))
+
+    def state(self, station, after):
+        """The station's state, once something changed after `after` (or after VIEW_POLL_S)."""
+        with self.news:
+            self.news.wait_for(lambda: self.seq != after, VIEW_POLL_S)
+            x = self.at[station]
+            return {'seq': self.seq, 'walking': x['walking'] > 0, 'step': x['step'],
+                    'picture': x['picture'] if x['jpeg'] else 0}
+
+
+def view_server(viewed, token, port):
+    """The view's HTTP server on 127.0.0.1:port (a free one when that is taken): GET under /token/ alone."""
+    class Handler(http.server.BaseHTTPRequestHandler):
+        timeout = 30          # a viewer that stops reading holds its own thread no longer than this
+
+        def log_message(self, *a):
+            pass
+
+        def do_GET(self):
+            path, _, query = self.path.partition('?')
+            parts = path.split('/')[1:]
+            if len(parts) < 2 or not secrets.compare_digest(parts[0].encode(), token.encode()):
+                return self.send_error(404)
+            what = '/'.join(parts[1:])
+            kind, _, st = what.partition('/')
+            if what == '' or what in viewed.at:
+                body, mime = VIEW_PAGE.replace('%NAMES%', what or ' '.join(viewed.at)).encode(), 'text/html; charset=utf-8'
+            elif kind == 'state' and st in viewed.at:
+                after = re.search(r'after=(-?\d+)', query)
+                body, mime = json.dumps(viewed.state(st, int(after.group(1)) if after else -1)).encode(), 'application/json'
+            elif kind == 'frame' and viewed.at.get(st, {}).get('jpeg'):
+                body, mime = viewed.at[st]['jpeg'], 'image/jpeg'
+            else:
+                return self.send_error(404)
+            self.send_response(200)
+            for k, v in (('Content-Type', mime), ('Content-Length', str(len(body))), ('Cache-Control', 'no-store')):
+                self.send_header(k, v)
+            self.end_headers()
+            self.wfile.write(body)
+
+    class Server(http.server.ThreadingHTTPServer):
+        daemon_threads = True
+
+        def handle_error(self, request, client_address):
+            pass              # a viewer that went away is not the run's business
+    try:
+        return Server(('127.0.0.1', port), Handler)
+    except OSError:
+        return Server(('127.0.0.1', 0), Handler)
+
+
+def view_told(port, token, stations, host, user):
+    """What the operator is told at the start: the command for his computer, and the pages."""
+    base = f'http://127.0.0.1:{port}/{token}/'
+    return '\n'.join([f'Watch the walks: on your computer run   ssh -N -L {port}:127.0.0.1:{port} {user}@{host}',
+                      'and open:'] + [f'  {st}: {base}{st}' for st in stations] + [f'  both: {base}'])
+
+
+def run_view(stations=None):
+    """The run's view, until stdin ends (the caller closed it, exited or was killed), SIGTERM or SIGHUP. Prints the
+    socket to export as GALE_VIEW on stdout; the command and pages go to the terminal, so that a run's log does not
+    hold the path. SIGINT is left to the walks."""
+    stations = stations or RT_PAIR
+    home = tunnel_dir()
+    keeper = remove_with_runner(home)
+    sock = os.path.join(home, 'view.sock')
+    check_sock_path(sock)
+    viewed, token = Viewed(stations), secrets.token_urlsafe(24)
+    srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    srv.bind(sock)
+    srv.listen(16)
+    web = view_server(viewed, token, int(os.environ.get('GALE_VIEW_PORT') or VIEW_PORT))
+
+    def accept():
+        while True:
+            try:
+                conn, _ = srv.accept()
+            except OSError:
+                return
+            threading.Thread(target=viewed.feed, args=(conn,), daemon=True).start()
+    for target in (accept, web.serve_forever):
+        threading.Thread(target=target, daemon=True).start()
+
+    def stop(*_):
+        raise _Stop
+    for sig in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(sig, stop)
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+    try:
+        told = view_told(web.server_address[1], token, stations, socket.gethostname().split('.')[0],
+                         pwd.getpwuid(os.getuid()).pw_name)
+        try:
+            with open('/dev/tty', 'w', encoding='utf-8') as tty:
+                print(told, file=tty)
+        except OSError:
+            print(told, file=sys.stderr, flush=True)
+        print(sock, flush=True)
+        while os.read(0, 4096):
+            pass
+    except _Stop:
+        pass
+    finally:
+        web.shutdown()
+        web.server_close()
+        srv.close()
+        shutil.rmtree(home, ignore_errors=True)
+        drop(keeper)
+    return 0
+
+
+def view_args(relay, station):
+    """The relay's --view for the run's view: none without one, and none for a relay that has no --view (an older one
+    beside this runner), which would refuse the option and leave the walk with no browser."""
+    path = os.environ.get(VIEW_ENV)
+    if not path:
+        return ()
+    try:
+        with open(relay, encoding='utf-8') as f:
+            if "'--view'" in f.read():
+                return ('--view', path, station)
+    except OSError:
+        pass
+    print(f'the view does not show {station}: its walk relay is older than the view', file=sys.stderr, flush=True)
+    return ()
+
+
+def start_screen(station, port, sock, profile, log):
+    """An installed station's screen: this computer's Chromium, under its copy of gale-kiosk-walk-relay so walks and
+    specs reach it on sock as they reach a kiosk. The page keeps the core's own address, 127.0.0.1:4101; only where
+    its connections go is this station's forward on port. Not BrowserCDP: it holds the DevTools pipe itself and serves
+    no socket, so the relay starts the browser. Returns the process, which ends when the runner does."""
+    import t1_inputs
+    chrome = stand_chrome(os.environ) or t1_inputs.browser_exe(
+        [os.environ.get('PLAYWRIGHT_BROWSERS_PATH') or t1_inputs.PW_DEFAULT])
+    if not chrome:
+        raise DriverError('no Chromium: name one with GALE_CHROME, or have T1\'s in .t/pw; this run installs none')
+    check_sock_path(sock)
+    relay = os.path.join(GALE_WEB, 'kiosk', 'gale-kiosk-walk-relay')
+    argv = [sys.executable, '-I', relay, '--socket', sock, '--allow-user', pwd.getpwuid(os.getuid()).pw_name,
+            *view_args(relay, station), '--', chrome, *HEADLESS,
+            f'--host-resolver-rules=MAP 127.0.0.1:{WEB_PORT} 127.0.0.1:{port}', f'--user-data-dir={profile}', KIOSK_ORIGIN]
+    env = dict(os.environ, TMPDIR=os.path.dirname(profile), GALE_KIOSK_DRM_GLOB=os.path.join(profile, 'no-drm'))
+    with open(log, 'wb') as out:
+        return test_slot.start_command(argv, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=out)
+
+
 class StationIO:
     """A station's links for the named checks: the core's API, gale-rx's control socket, the
     kiosk's walk socket, over one ssh tunnel of the runner's own."""
 
-    def __init__(self, station, logdir=None, ctl=True):
-        self.station, self.logdir = station, logdir
+    screen = screen_port = _kiosk = None
+    keepers = ()            # remove_with_runner's, for an installed station's directories
+    install = None          # install_state's answer for a station scripts/install.sh installed
+
+    def __init__(self, station, logdir=None, ctl=True, install=None):
+        self.station, self.logdir, self.install = station, logdir, install
         self.tunnel = self.sockdir = None
         # ctl=False: no forward of gale-rx's control socket, only the core's API and the kiosk (tools/ale_leg.py:
         # a walk keys the kiosk and reads the core's API only to confirm a screen, ROADMAP 4.1 rule 7)
         self.with_ctl = ctl
         # On the station itself (the unit on Gangleri): its own sockets, no ssh to itself.
-        self.local = socket.gethostname().split('.')[0] == station
+        self.local = install is None and socket.gethostname().split('.')[0] == station
+
+    @property
+    def kiosk(self):
+        """The walk relay's socket for this station: its kiosk's, or, installed, that of a browser of this
+        computer's own, started at the first use."""
+        if self._kiosk is None and self.install is not None and self.screen_port:
+            sock = os.path.join(self.sockdir, f'{self.station}-kiosk.sock')
+            call = str(self.api({'cmd': 'status'}).get('station') or '')
+            try:
+                scratch = short_scratch()
+            except RuntimeError as e:
+                raise DriverError(f'{self.station}: {e}') from e
+            self.keepers.append(remove_with_runner(scratch))
+            view_step(Path(sys.argv[0]).stem, self.station)     # until a check or a walk names its step
+            log = os.path.join(self.logdir or scratch, f'{self.station}-screen.log')
+            self.screen = start_screen(self.station, self.screen_port, sock, os.path.join(scratch, 'profile'), log)
+            try:
+                end = time.time() + SCREEN_UP_S
+                while not os.path.exists(sock):
+                    if self.screen.poll() is not None or time.time() > end:
+                        with open(log, errors='replace') as f:
+                            why = f.read().strip().splitlines()[-1:] or ['no reason given']
+                        raise DriverError(f'{self.station}: the browser for its screen did not start: {mask(why[0])[:200]}')
+                    time.sleep(0.1)
+                prove_screen(self.station, sock, call)
+            except BaseException:       # a screen that is not this station's, or not up, is not left running
+                _stop(self.screen)
+                self.screen = None
+                raise
+            self._kiosk = sock
+        return self._kiosk
+
+    @kiosk.setter
+    def kiosk(self, path):
+        self._kiosk = path
 
     def open(self):
         if self.tunnel or getattr(self, 'port', None):
@@ -1290,6 +1644,11 @@ class StationIO:
         # the forwarded sockets in a short private directory of their own (tunnel_dir); ssh.log stays in logdir
         self.sockdir = tunnel_dir()
         self.ctl = os.path.join(self.sockdir, f'{self.station}-ctl.sock') if self.with_ctl else None
+        if self.install is not None:     # no socket of the station's kiosk is forwarded: there is none
+            self.screen_port = _free_port()
+            self.keepers = [remove_with_runner(self.sockdir)]
+            self.tunnel = open_tunnel(self.station, self.screen_port, self.port, self.ctl, self.logdir, own=True)
+            return
         self.kiosk = os.path.join(self.sockdir, f'{self.station}-kiosk.sock')
         self.tunnel = open_tunnel(self.station, False, self.port, self.ctl, self.logdir, self.kiosk)
 
@@ -1339,12 +1698,17 @@ class StationIO:
         return p.returncode, p.stdout + p.stderr
 
     def close(self):
+        _stop(self.screen)
+        self.screen = self.screen_port = self._kiosk = None
         _stop(self.tunnel)
         self.tunnel = None
         self.port = None   # open() looks at the port: a closed station opens again (the LQA step closes it across a restart)
         if self.sockdir:
             shutil.rmtree(self.sockdir, ignore_errors=True)
             self.sockdir = None
+        for k in self.keepers:
+            drop(k)
+        self.keepers = ()
 
 
 # The station's time (Alex, 2026-12-01: "The station Pi should be disciplined by gpsd with PPS, and both stations should
@@ -1428,8 +1792,51 @@ def timesync_check(io, wait=TIMESYNC_WAIT_S, poll=TIMESYNC_POLL_S, sleep=time.sl
         sleep(poll)
 
 
+def installed_kiosk_check(io):
+    """An installed station's screen: its kiosk unit active where one is installed, and the screen answering through
+    the tunnel, linked to its core and showing that core's call (prove_screen), on every station."""
+    rc, outp = io.host('drm')
+    unit = dict(t.partition('=')[::2] for t in outp.split() if '=' in t)
+    load, active = unit.get('LoadState'), unit.get('ActiveState')
+    if rc != 0 or not load:
+        return 'fail', ['the kiosk unit could not be read']
+    if load == 'not-found':
+        kiosk = 'no kiosk is installed here'
+    elif load == 'loaded' and active == 'active':
+        kiosk = 'gale-kiosk.service is active'
+    else:
+        return 'fail', [f'gale-kiosk.service is installed and not active (load {load}, {active})']
+    c = None
+    try:
+        io.open()
+        c, took, _tries = kiosk_check_open(io.kiosk)
+        kiosk_ready(c)
+    except DriverError as e:
+        return 'fail', [f'{kiosk}; {mask(str(e))[:250]}']
+    finally:
+        if c is not None:
+            c.close()
+    if took > 8:
+        return 'fail', [f'{kiosk}; the screen answered through the tunnel in {took:.1f} s, over 8 s']
+    return 'pass', [f'{kiosk}; the screen answered through the tunnel in {took:.1f} s']
+
+
 def run_check(io, name, arg):
-    """(result, evidence): result 'pass', 'fail' or 'skip'. Every value read is masked."""
+    """(result, evidence): result 'pass', 'fail', 'skip' or NOT_APPLICABLE. Every value read is masked."""
+    view_step(f'check {name}', io.station)
+    install = getattr(io, 'install', None)
+    if install is not None:
+        if name == 'manifest':       # install_state is this station's deploy verify
+            io.manifest_id = str(install.get('commit') or '')
+            return ('pass' if install['ok'] else 'fail'), \
+                [mask(f'installed by scripts/install.sh, commit {io.manifest_id[:12] or "unknown"}: '
+                      f'{install.get("reason") or "no reason given"}')]
+        if name == 'kiosk':
+            return installed_kiosk_check(io)
+        # the switch as 'recorded' prints it: no other line of it, and no unread conf, turns a check off
+        if name in ('recorded', 'munin-decode') and 'worker no' in io.host('recorded')[1].split('\n'):
+            return NOT_APPLICABLE, [f'NOT APPLICABLE: recorded-decode-worker is no in {io.station}\'s gale-rx.conf '
+                                    '(offline decode is switched off), so there is no worker to check']
     if name == 'timesync':
         return timesync_check(io)
     if name == 'store':
@@ -1594,7 +2001,7 @@ def run_check(io, name, arg):
         return ('pass' if ok else 'fail'), [f'the core\'s ptt_line {core}, the PTT gate\'s {gk}']
     if name == 'kiosk':
         rc, outp = io.host('drm')
-        states = outp.split()
+        states = [t for t in outp.split() if '=' not in t]
         if 'connected' not in states:
             return 'fail', [f'no display output is connected ({len(states)} connectors read {", ".join(sorted(set(states))) or "nothing"})']
         io.open()
@@ -1659,6 +2066,11 @@ def summary_text(s):
     if s.get('link_quality_reason'):
         keep.add(len(lines))
         lines.append(f'  reason: {s["link_quality_reason"]}')
+    for p in s['phases']:       # what was not checked, and why, however long the summary
+        for st in p['steps']:
+            if st.get('result') == NOT_APPLICABLE:
+                keep.add(len(lines))
+                lines.append(f'{st.get("station", "")} {st.get("label") or ""}: {st["evidence"][0]}')
     ff = s.get('first_failure')
     if ff:
         lines.append(f'first failure: {ff.get("phase")} / {ff.get("walk")}: {ff.get("step") or ""}')
@@ -5310,6 +5722,7 @@ def on_kiosk(io, fn):
     this one's going: close waits for the relay to let it go, and kiosk_connect tries a walk turned away again."""
     io.open()
     c = kiosk_connect(io.kiosk)
+    view_step(f'walk {getattr(fn, "__name__", "step")}', getattr(io, 'station', None))
     try:
         kiosk_ready(c)
         return fn(KioskHome(c))
@@ -6458,6 +6871,13 @@ def main_link_check(io, drv, state, peer, role, cap_s=MAIN_LINK_S):
 
 
 # ---- T1's stand: a page of the station's own gale-web, driven as the kiosk is -----------------------------------
+# The flags of a headless browser here, the stand's (BrowserCDP) and an installed station's screen (start_screen).
+# --no-sandbox: as Playwright launches it for T1's other tests (chromiumSandbox false): this host gives the sandbox no
+# user namespace, and the page is a station's own gale-web. The window is the kiosk's 1280x1024.
+HEADLESS = ('--headless=new', '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--no-sandbox',
+            '--window-size=1280,1024')
+
+
 class BrowserCDP(DevTools):
     """A headless chromium of the T1 stand's own (--remote-debugging-pipe, \0-framed as the walk relay frames it),
     with one page on a station's gale-web, served by its core. The walks above drive it through KioskHome with the
@@ -6480,12 +6900,8 @@ class BrowserCDP(DevTools):
             hi.append(fcntl.fcntl(fd, fcntl.F_DUPFD_CLOEXEC, 10))
             os.close(fd)
         r_in, w_out = hi
-        argv = ['bash', '-c', f'exec "$0" "$@" 3<&{r_in} 4>&{w_out} {r_in}<&- {w_out}>&-', chrome, '--headless=new',
-                '--remote-debugging-pipe', f'--user-data-dir={profile}', '--no-first-run', '--no-default-browser-check',
-                '--disable-gpu', '--window-size=1280,1024',
-                # As Playwright launches it for T1's other tests (chromiumSandbox false): this host gives the
-                # sandbox no user namespace, and the page is the stand's own gale-web on 127.0.0.1.
-                '--no-sandbox', 'about:blank']
+        argv = ['bash', '-c', f'exec "$0" "$@" 3<&{r_in} 4>&{w_out} {r_in}<&- {w_out}>&-', chrome, *HEADLESS,
+                '--remote-debugging-pipe', f'--user-data-dir={profile}', 'about:blank']
         try:
             self.proc = subprocess.Popen(argv, pass_fds=(r_in, w_out), stdin=subprocess.DEVNULL, stdout=log,
                                          stderr=subprocess.STDOUT, start_new_session=True,
@@ -6605,6 +7021,7 @@ def _step(label, result, seconds, evidence, station=None, kind='check'):
 
 def _rt_phase(summary, name, out):
     p = {'name': name, 'result': 'pass', 'seconds': 0, 'steps': [], 't0': time.time()}
+    view_step(name)
     summary['phases'].append(p)
     out(f'==== {name}')
     return p
@@ -6694,7 +7111,22 @@ def _learn_all(ios, out, stations=RT_PAIR):
         learn_or_fail(ios[st].api, out=out)
 
 
+def rt_installs(stations, summary, summary_dir, stem):
+    """installed_stations, its failure a refusal of the run."""
+    try:
+        return installed_stations(stations)
+    except DriverError as e:
+        _rt_refuse(summary, summary_dir, stem, f'REFUSED: {summary["tier"]}: {e}')
+
+
+def rt_ios(stations, logdir, installs):
+    return {st: StationIO(st, logdir=logdir, **({'install': installs[st]} if st in installs else {}))
+            for st in stations}
+
+
 def station_preflight(tier, stations, summary, summary_dir, stem):
+    """stations: those deployed the older way, whose deployment station_read verifies (an installed station's is the
+    preflight's 'manifest' check, from install_state)."""
     import station_read
     lines = []
     if station_read.deploy_check([], lines.append, tier, stations):
@@ -6730,11 +7162,12 @@ def run_t2(variables=None, summary_dir=None, stem='last', out=print, station=Non
     if missing:
         _rt_refuse(summary, summary_dir, stem, f'refused before the first step: {", ".join(missing)} not given '
                                                f'(--set NAME=..., or {SUITE_ENV_PREFIX}NAME in the environment)')
-    station_preflight('T2', stations, summary, summary_dir, stem)
+    installs = rt_installs(stations, summary, summary_dir, stem)
+    station_preflight('T2', tuple(st for st in stations if st not in installs), summary, summary_dir, stem)
     # the addresses the checks name: masked even when the station holding one is not read
     learn_values(v[n] for n in RT_NEEDS)
     started, logdir = time.time(), _rt_logdir()
-    ios = {st: StationIO(st, logdir=logdir) for st in stations}
+    ios = rt_ios(stations, logdir, installs)
     driver_error = refused = False
     lines = []
     try:
@@ -7074,26 +7507,38 @@ def record_order_to_air(summary, io, before, since, out=print):
     return p
 
 
-def run_t3(variables=None, summary_dir=None, out=print):
-    """T3: on the air, into the dummy loads, only as gale-roundtrip.service. RESTORE always runs once
-    past the refusals. 0 pass, 1 fail, 2 refused (outside the unit, a value missing, dummy load not
-    confirmed), 3 driver error or interrupted."""
+def run_t3(variables=None, summary_dir=None, out=print, from_saga=False):
+    """T3: on the air, into the dummy loads, as gale-roundtrip.service on older deployed stations, or, with from_saga,
+    from another computer on two installed stations through its own browsers (start_screen). RESTORE always runs
+    once past the refusals. 0 pass, 1 fail, 2 refused (outside the unit, a value missing, dummy load not confirmed,
+    with from_saga a station that is not installed and verified), 3 driver error or interrupted."""
     summary_dir = summary_dir or (STATE_DIR if under_unit() else os.path.join(REPO, 'local', 'test-results', 'T3'))
     summary, rundir = _rt_start('T3', 'T3 round trip on the air (e2e-roundtrip)', summary_dir)
-    if not under_unit():
+    if from_saga and socket.gethostname().split('.')[0] in RT_PAIR:
+        _rt_refuse(summary, summary_dir, 'last', 'refused before the first step: t3 --from-saga runs from saga, '
+                                                 'not on a station')
+    if not from_saga and not under_unit():
         _rt_refuse(summary, summary_dir, 'last',
                    f'refused before the first step: an on-air run starts only as {SUITE_UNIT} (systemctl start, or the '
-                   f'kiosk Run test entry); run t2 --preflight-only here for the read-only preflight (ROADMAP 4.1 rule 9)')
+                   f'kiosk Run test entry), or from saga as t3 --from-saga on installed stations; run t2 '
+                   f'--preflight-only here for the read-only preflight (ROADMAP 4.1 rule 9)')
     v = rt_values(variables)
     missing = [n for n in RT_NEEDS if n not in v]
     if missing:
         _rt_refuse(summary, summary_dir, 'last', f'refused before the first step: {", ".join(missing)} not given '
                                                  f'({SUITE_ENV_PREFIX}NAME in the unit\'s env file)')
-    station_preflight('T3', RT_PAIR, summary, summary_dir, 'last')
+    installs = rt_installs(RT_PAIR, summary, summary_dir, 'last') if from_saga else {}
+    bad = [st for st in RT_PAIR if from_saga and not (st in installs and installs[st]['ok'])]
+    if bad:
+        _rt_refuse(summary, summary_dir, 'last', mask(
+            'refused before the first step: t3 --from-saga needs both stations installed by scripts/install.sh and '
+            'verified: ' + '; '.join(f'{st}: {installs[st].get("reason") if st in installs else "not installed"}'
+                                     for st in bad)))
+    station_preflight('T3', tuple(st for st in RT_PAIR if st not in installs), summary, summary_dir, 'last')
     lines = []
     report, out = out, lines.append
     started, logdir = time.time(), _rt_logdir()
-    ios = {st: StationIO(st, logdir=logdir) for st in RT_PAIR}
+    ios = rt_ios(RT_PAIR, logdir, installs)
     before, refused, interrupted, driver_error = {}, [], [], False
 
     def on_signal(signum, _frame):
@@ -7334,7 +7779,7 @@ def _fold_roundtrip(summary, rt_out, names, pw, prefix=''):
 def main_tier(tier, rest):
     core_bin, services_from, use_running, build, summary_dir, stem, variables = None, None, False, True, None, 'last', {}
     station = None
-    preflight_only = False
+    preflight_only = from_saga = False
     slot_kind = 'worker'
     modem_bin = None
     payload_modes = standing_routing = emcon = frontend = idle_cpu = aqc = lqa = power = wwv_clock = groundzero = tuner = False
@@ -7409,6 +7854,8 @@ def main_tier(tier, rest):
                 station = rest.pop(0)
                 if station not in RT_PAIR:
                     raise WalkError(f'--station is one of {", ".join(RT_PAIR)}')
+            elif a == '--from-saga' and tier == 't3':
+                from_saga = True
             elif a == '--preflight-only' and tier == 't2':
                 preflight_only = True
             elif a == '--stem' and tier == 't2':
@@ -7425,7 +7872,7 @@ def main_tier(tier, rest):
     if tier == 't2':
         return run_t2(variables, summary_dir, stem, station=station, preflight_only=preflight_only)
     if tier == 't3':
-        return run_t3(variables, summary_dir)
+        return run_t3(variables, summary_dir, from_saga=from_saga)
     if slot_kind == 'choice6' and not station_tables:
         raise WalkError('choice6 slot mode requires --station-tables')
     if tier == 't0':
@@ -7454,6 +7901,12 @@ def main_tier(tier, rest):
 
 
 def main(argv):
+    if argv[:1] == ['view']:
+        if argv[1:2] == ['--step'] and len(argv) == 3:     # the menu names its step
+            view_step(argv[2])
+            return 0
+        if len(argv) == 1:
+            return run_view()
     if not argv or argv[0] not in ('t0', 't1', 't2', 't3'):
         print(__doc__)
         return 2

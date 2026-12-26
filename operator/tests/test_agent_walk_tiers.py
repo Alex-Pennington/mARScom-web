@@ -19,6 +19,7 @@ import sys
 import tempfile
 import threading
 import time
+import types
 import unittest
 from unittest import mock
 from contextlib import redirect_stderr, redirect_stdout
@@ -141,7 +142,8 @@ class Pair(unittest.TestCase):
         lq.Probe = FakeProbe
         FakeProbe.read, FakeProbe.windows = None, {}
         self.t3_steps = None
-        self.keep = {k: getattr(aw, k) for k in ("StationIO", "run_check", "under_unit", "learn_or_fail", "kiosk_home",
+        self.installs = {}     # install_state's answer per station scripts/install.sh installed; none: older stations
+        self.keep = {k: getattr(aw, k) for k in ("installed_stations", "StationIO", "run_check", "under_unit", "learn_or_fail", "kiosk_home",
                                                  "kiosk_pick", "_check", "open_tunnel", "_rt_logdir")}
         self.keep_env = {k: os.environ.pop(k) for k in list(os.environ) if k.startswith(aw.SUITE_ENV_PREFIX)}
         # Made-up services: the run's service comes from the env file, as on the station.
@@ -162,12 +164,15 @@ class Pair(unittest.TestCase):
         self.ctl = {"gangleri": {}, "har": {}}      # each controller's status; har_after: Har's after the trip
         self.har_after = None
 
-        def station_io(station, served=None, logdir=None):
+        aw.installed_stations = lambda stations: {st: self.installs[st] for st in stations if st in self.installs}
+
+        def station_io(station, served=None, logdir=None, install=None):
             x = FakeIO(station, ctl=self.ctl[station], api={"status": lambda _r: {"ok": True, "station": self.names[station]},
                                      "identity_get": lambda _r: {"ok": True, "identities": self.identities[station]},
                                      "services_list": lambda _r: {"ok": True, "services": [
                                          {"service": n, "worked": w, "transmit": True} for n, w in self.tables[station]]},
                                      "settings_list": lambda _r: {"ok": True, "settings": [{"key": "services", "value": self.svc[station]}]}})
+            x.install = install
             self.ios[station] = x
             return x
         aw.StationIO = station_io
@@ -359,6 +364,141 @@ class Pair(unittest.TestCase):
         # What the ALE walks type is ALE ANSWER alone: never the dummy load's answer.
         self.assertEqual(aw.ALE_ANSWER_TYPED, "ALE ANSWER")
         self.assertEqual(re.findall(r"press\(f?'text:([^']*)'\)", src), ["{ALE_ANSWER_TYPED}"])
+
+    # ---- installed stations (scripts/install.sh) ----
+    INSTALLED = {"installed": True, "ok": True, "commit": "0123456789abcdef", "reason": "as recorded"}
+
+    def test_t3_from_saga_drives_two_installed_stations_outside_any_unit(self):
+        aw.under_unit = lambda: False
+        self.installs = {st: self.INSTALLED for st in NAMES}
+        with mock.patch.object(aw.socket, "gethostname", return_value="saga"):
+            rc = aw.run_t3(summary_dir=self.tmp.name, out=lambda *a: None, from_saga=True)
+        self.assertEqual(rc, 0, self.summary("last"))
+        self.assertEqual([x.install for x in self.ios.values()], [self.INSTALLED] * 2)
+        env = self.pw[0][1]
+        self.assertEqual((env["GALE_A_RELAY"], env["GALE_B_RELAY"]), (self.ios["gangleri"].kiosk, self.ios["har"].kiosk))
+        self.assertEqual(aw.station_preflight.call_args.args[1], (), "no deploy manifest is asked of an installed station")
+
+    def test_t3_from_saga_is_refused_unless_both_are_installed_and_verified(self):
+        aw.under_unit = lambda: False
+        for installs, said in (({}, "gangleri: not installed; har: not installed"),
+                               ({"gangleri": self.INSTALLED}, "har: not installed"),
+                               ({"gangleri": self.INSTALLED, "har": dict(self.INSTALLED, ok=False, reason="a unit differs")},
+                                "har: a unit differs")):
+            self.installs, self.ios = installs, {}
+            with mock.patch.object(aw.socket, "gethostname", return_value="saga"), self.assertRaises(aw.WalkError) as e:
+                aw.run_t3(summary_dir=self.tmp.name, out=lambda *a: None, from_saga=True)
+            self.assertIn("needs both stations installed by scripts/install.sh and verified", str(e.exception))
+            self.assertIn(said, str(e.exception))
+            self.assertEqual(self.ios, {}, "no link is opened")
+
+    def test_t3_from_saga_is_refused_on_a_station(self):
+        for st in NAMES:
+            with mock.patch.object(aw.socket, "gethostname", return_value=st), self.assertRaises(aw.WalkError) as e:
+                aw.run_t3(summary_dir=self.tmp.name, out=lambda *a: None, from_saga=True)
+            self.assertIn("not on a station", str(e.exception))
+
+    def test_from_saga_is_an_option_of_t3_alone(self):
+        seen = []
+        with mock.patch.object(aw, "run_t3", lambda v, d, from_saga=False: seen.append(from_saga) or 0):
+            aw.main(["t3", "--from-saga"])
+            aw.main(["t3"])
+        self.assertEqual(seen, [True, False])
+        with redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(aw.main(["t2", "--from-saga"]), 2)
+        self.assertIn("unknown option --from-saga", err.getvalue())
+
+    def test_t2_on_an_installed_station_asks_no_deploy_manifest(self):
+        aw.under_unit = lambda: False
+        self.installs = {"har": self.INSTALLED}
+        rc, s = self.t2()
+        self.assertEqual(rc, 0, s)
+        self.assertEqual(aw.station_preflight.call_args.args[1], ("gangleri",))
+        self.assertEqual((self.ios["gangleri"].install, self.ios["har"].install), (None, self.INSTALLED))
+
+    def test_a_station_whose_install_cannot_be_told_refuses_the_run(self):
+        real = self.keep["installed_stations"]
+        station_read = types.ModuleType("station_read")
+        station_read.on = lambda st, cmd: (0, "")
+        aw.installed_stations = real
+        with mock.patch.dict(sys.modules, {"station_read": station_read}):
+            with self.assertRaises(aw.WalkError) as e:             # no install_state there
+                self.t2()
+            self.assertIn("REFUSED: T2: station_read.install_state is not in the assembled tools/ folder", str(e.exception))
+            station_read.install_state = lambda st, run: {"installed": False, "ok": False, "commit": "",
+                                                          "reason": "cannot be asked: no answer"}
+            with self.assertRaises(aw.WalkError) as e:             # never taken for an older station
+                self.t2()
+            self.assertIn("REFUSED: T2: gangleri: cannot be asked", str(e.exception))
+            station_read.install_state = lambda st, run: {"installed": "yes"}
+            with self.assertRaises(aw.DriverError):
+                real(("har",))
+            asked = []
+            station_read.install_state = lambda st, run: asked.append(run) or {
+                "installed": st == "har", "ok": st == "har", "commit": "", "reason": ""}
+            self.assertEqual(list(real(("gangleri", "har"))), ["har"])
+            self.assertEqual(asked, [station_read.on] * 2)
+        self.assertEqual(self.ios, {})
+
+    def installed_io(self, station="har", install=None, **host):
+        x = FakeIO(station, host={k.replace("_", "-"): v for k, v in host.items()})
+        x.install = install or self.INSTALLED
+        return x
+
+    def test_an_installed_station_s_install_state_is_its_manifest_check(self):
+        check = self.keep["run_check"]
+        x = self.installed_io()
+        self.assertEqual(check(x, "manifest", "")[0], "pass")
+        self.assertEqual(x.manifest_id, self.INSTALLED["commit"])
+        res, ev = check(self.installed_io(install=dict(self.INSTALLED, ok=False, reason="a file differs")), "manifest", "")
+        self.assertEqual(res, "fail")
+        self.assertIn("a file differs", ev[0])
+
+    def test_recorded_checks_are_not_applicable_only_with_the_worker_off(self):
+        check = self.keep["run_check"]
+        for name in ("recorded", "munin-decode"):
+            res, ev = check(self.installed_io(recorded="worker no\nfolder unknown\n"), name, "")
+            self.assertEqual(res, aw.NOT_APPLICABLE)
+            self.assertIn("recorded-decode-worker is no", ev[0])
+            # on, or not read: the check runs as before, and nothing read is a failure
+            for switch in ("worker yes\n", "unit none\n", "folder unknown\n", ""):
+                x = self.installed_io(recorded=switch, munin_decode="")
+                self.assertEqual(check(x, name, "")[0], "fail", (name, switch))
+        older = self.installed_io(recorded="worker no\npending 0\ndone 0\nstuck 0\nmismatch 0\nlocal 0\n")
+        older.install = None
+        self.assertEqual(check(older, "recorded", "")[0], "fail", "an older station with the worker off still fails")
+
+    def test_a_not_applicable_check_is_never_a_pass_and_stays_in_the_summary(self):
+        s = {"result": "pass", "suite": "x", "tier": "T2", "run_id": "r", "phases": [{"name": "PREFLIGHT", "result": "pass",
+             "seconds": 0, "steps": [aw._step("ok", "pass", 0, [], "har")] * 60 +
+             [aw._step("recorded", aw.NOT_APPLICABLE, 0, ["NOT APPLICABLE: switched off"], "har")]}]}
+        self.assertIn("har recorded: NOT APPLICABLE: switched off", aw.summary_text(s))
+
+    def test_the_installed_kiosk_check(self):
+        check = self.keep["run_check"]
+        opened = []
+
+        class Page:
+            def close(self):
+                pass
+        with mock.patch.object(aw, "kiosk_check_open", lambda path: opened.append(path) or (Page(), 0.1, 1)), \
+                mock.patch.object(aw, "kiosk_ready", lambda c: None):
+            for unit, result, said in (("LoadState=loaded\nActiveState=active\n", "pass", "gale-kiosk.service is active"),
+                                       ("LoadState=not-found\nActiveState=inactive\n", "pass", "no kiosk is installed"),
+                                       ("LoadState=loaded\nActiveState=failed\n", "fail", "installed and not active"),
+                                       ("LoadState=masked\nActiveState=inactive\n", "fail", "installed and not active"),
+                                       ("", "fail", "could not be read")):
+                res, ev = check(self.installed_io(drm=unit), "kiosk", "")
+                self.assertEqual(res, result, unit)
+                self.assertIn(said, ev[0])
+            self.assertEqual(len(opened), 2, "the screen is asked for whenever the unit passes")
+
+        def refused(path):
+            raise aw.DriverError("the screen did not answer through the tunnel")
+        with mock.patch.object(aw, "kiosk_check_open", refused):
+            res, ev = check(self.installed_io(drm="LoadState=not-found\n"), "kiosk", "")
+        self.assertEqual(res, "fail")
+        self.assertIn("did not answer through the tunnel", ev[0])
 
     # ---- the named preflight checks ----
     def test_t2_runs_the_named_checks_in_order_read_only(self):

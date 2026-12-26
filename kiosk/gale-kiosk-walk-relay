@@ -4,7 +4,7 @@
 Unix socket to the walk (tools/agent_walk.py t2 and t3, e2e-roundtrip/relay.ts), so a walk drives the kiosk screen
 the operator sees (ROADMAP.md, 2026-11-29 21:56Z). No TCP port is opened.
 
-    gale-kiosk-walk-relay --socket PATH --allow-user NAME [--allow-user NAME]... -- BROWSER ARGS...
+    gale-kiosk-walk-relay --socket PATH --allow-user NAME [--allow-user NAME]... [--view PATH NAME] -- BROWSER ARGS...
 
 cage runs this in chromium's place (gale-kiosk-launch, when GALE_KIOSK_WALK_USER is set). It starts
 BROWSER with --remote-debugging-pipe added, its pipe on fds 3 and 4, and exits with chromium's
@@ -15,7 +15,13 @@ mode 0750, group gale-kiosk). A client is served only when its uid (SO_PEERCRED)
 the --allow-user accounts, one client at a time. A client may call only the methods a walk needs
 (METHODS). When a client goes, the relay releases any key it left down and detaches every session
 it attached, so a dropped walk leaves the kiosk as an operator can use it. Messages are not logged.
+
+--view PATH NAME (a browser of the runner's own, never a station's kiosk): while it runs, the relay sends the page's
+picture, on each change, to the Unix socket at PATH under NAME (tools/agent_walk.py view), on a DevTools session of its
+own (Page.startScreencast). It reads nothing from that socket, so it is no input path, and the walk's client may still
+call only METHODS. A view that is absent, slow or gone never holds up or ends a walk.
 """
+import base64
 import glob
 import json
 import os
@@ -36,6 +42,8 @@ METHODS = frozenset((
     'Page.enable', 'Page.navigate', 'Runtime.enable', 'Runtime.evaluate', 'Network.enable',
     'Input.dispatchKeyEvent', 'Page.captureScreenshot'))
 OWN_ID = 1 << 30      # ids at and above this are the relay's own
+VIEW_GAP_S = 0.2      # --view: at most one picture in this long (the screencast waits for each one's ack)
+VIEW_SEND_S = 5.0     # a view that takes no picture for this long is dropped
 # A walk's call chromium does not answer within this is answered by the relay, with why, so a walk never
 # hangs on a browser that is not reading its pipe (on Gangleri, 2026-11-30: no display connected, so
 # cage and chromium spun and chromium drew no window and read nothing).
@@ -63,7 +71,7 @@ def log(msg):
 
 
 def args(argv):
-    sock, users, rest = None, [], None
+    sock, users, rest, view = None, [], None, None
     i = 0
     while i < len(argv):
         a = argv[i]
@@ -76,6 +84,9 @@ def args(argv):
         elif a == '--allow-user' and i + 1 < len(argv):
             users.append(argv[i + 1])
             i += 2
+        elif a == '--view' and i + 2 < len(argv):
+            view = (argv[i + 1], argv[i + 2])
+            i += 3
         else:
             raise SystemExit(f'gale-kiosk-walk-relay: unknown argument {a!r}')
     if not sock or not users or not rest:
@@ -83,7 +94,71 @@ def args(argv):
     for w in rest:
         if 'remote-debugging' in w:
             raise SystemExit(f'gale-kiosk-walk-relay: refusing {w}: the relay adds the pipe, and no port is opened')
-    return sock, users, rest
+    return sock, users, rest, view
+
+
+class View:
+    """The page's picture to the view socket. Its DevTools session is its own: the walk never sees its events."""
+
+    def __init__(self, relay, path, name):
+        self.relay, self.path, self.name = relay, path, name
+        self.session = None
+        self.answers = {}             # own request id -> the answer
+        self.frame, self.acks = None, []
+        self.news = threading.Condition()
+
+    def ask(self, method, params, session=None):
+        with self.news:
+            mid = self.relay.own_call(method, params, session, self.answers)
+            self.news.wait_for(lambda: self.answers[mid] is not None, VIEW_SEND_S)
+            return (self.answers.pop(mid) or {}).get('result') or {}
+
+    def answered(self, mid, msg):
+        with self.news:
+            if mid in self.answers:
+                self.answers[mid] = msg
+                self.news.notify_all()
+
+    def event(self, msg):
+        if msg.get('method') == 'Page.screencastFrame':
+            p = msg.get('params') or {}
+            with self.news:
+                self.frame = p.get('data')
+                self.acks.append(p.get('sessionId'))
+                self.news.notify_all()
+
+    def run(self):
+        try:
+            out = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            out.settimeout(VIEW_SEND_S)
+            out.connect(self.path)
+            out.sendall(json.dumps({'frames': self.name}).encode() + b'\n')
+            page = None
+            while page is None:
+                page = next((t['targetId'] for t in self.ask('Target.getTargets', {}).get('targetInfos') or []
+                             if t.get('type') == 'page' and str(t.get('url', '')).startswith('http')), None)
+                if page is None:
+                    time.sleep(VIEW_GAP_S)
+            self.session = self.ask('Target.attachToTarget', {'targetId': page, 'flatten': True})['sessionId']
+            self.ask('Page.startScreencast', {'format': 'jpeg', 'quality': 60}, self.session)
+            while True:
+                with self.news:
+                    self.news.wait_for(lambda: self.acks, 1.0)
+                    frame, self.frame = self.frame, None
+                    acks, self.acks = self.acks, []
+                if frame:
+                    data = base64.b64decode(frame)
+                    out.sendall(len(data).to_bytes(4, 'big') + data)
+                time.sleep(VIEW_GAP_S)
+                for n in acks:
+                    self.relay.own_call('Page.screencastFrameAck', {'sessionId': n}, self.session)
+        except (OSError, ValueError, KeyError) as e:
+            log(f'the view ended ({type(e).__name__}); the walk goes on')
+            if self.session:
+                try:
+                    self.relay.own_call('Page.stopScreencast', {}, self.session)
+                except OSError:
+                    pass
 
 
 def peer_uid(conn):
@@ -103,6 +178,7 @@ class Relay:
         self.attach_ids = set()           # the client's Target.attachToTarget request ids
         self.waiting = {}                 # the client's request ids not answered yet: their deadline
         self.own = OWN_ID
+        self.view = None
 
     # -- to chromium
     def send_b(self, msg):
@@ -110,12 +186,17 @@ class Relay:
         with self.lock:
             os.write(self.to_b, data)
 
-    def own_call(self, method, params, session=None):
-        self.own += 1
-        m = {'id': self.own, 'method': method, 'params': params}
+    def own_call(self, method, params, session=None, answers=None):
+        with self.lock:
+            self.own += 1
+            mid = self.own
+        if answers is not None:
+            answers[mid] = None
+        m = {'id': mid, 'method': method, 'params': params}
         if session:
             m['sessionId'] = session
         self.send_b(m)
+        return mid
 
     # -- from chromium
     def browser_loop(self):
@@ -136,7 +217,12 @@ class Relay:
             return
         mid = msg.get('id')
         if isinstance(mid, int) and mid > OWN_ID:
-            return                        # the answer to a cleanup call of the relay's
+            if self.view:
+                self.view.answered(mid, msg)
+            return                        # the answer to a call of the relay's own
+        if self.view and self.view.session and msg.get('sessionId') == self.view.session:
+            self.view.event(msg)
+            return                        # the view's session is not the walk's
         with self.lock:
             if mid is not None and mid not in self.waiting and 'method' not in msg:
                 return                    # an answer the relay already gave the walk (unanswered)
@@ -267,7 +353,7 @@ class Relay:
 
 
 def main(argv):
-    path, users, browser = args(argv)
+    path, users, browser, view = args(argv)
     allowed = set()
     for u in users:
         try:
@@ -304,6 +390,9 @@ def main(argv):
     threading.Thread(target=relay.accept_loop, args=(srv,), daemon=True).start()
     threading.Thread(target=relay.browser_loop, daemon=True).start()
     threading.Thread(target=relay.watch, daemon=True).start()
+    if view:
+        relay.view = View(relay, *view)
+        threading.Thread(target=relay.view.run, daemon=True).start()
     rc = proc.wait()
     try:
         os.unlink(path)
