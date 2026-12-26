@@ -12,6 +12,10 @@ A station installed by mARScom-station's scripts/install.sh (station_read.instal
 in place of the deploy manifest, and its screen driven by a headless Chromium here through ssh (start_screen);
 nothing is put on it. t3 --from-saga runs the round trip on two such stations from saga.
 
+    agent_walk.py view                the live view of those screens, until its stdin ends; prints the socket to export
+                                      as GALE_VIEW to the run's walks
+    agent_walk.py view --step TEXT    name the run's step on that view
+
 The tiers (ROADMAP 4.1 rule 9, the appliance test protocol). The round trip is apps/gale-web/e2e-roundtrip:
 
     agent_walk.py t0 [--only ID[,ID...] | --list] [--summary-dir DIR] [--slot gate|worker]
@@ -86,9 +90,11 @@ import calendar
 import contextlib
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
+import http.server
 import json
 import os
 import pwd
+import secrets
 import re
 import shutil
 import signal
@@ -1344,6 +1350,200 @@ def prove_screen(station, sock, call):
         c.close()
 
 
+# ---- the live view (Alex, 2026-12-26: he watches each walk from his own computer) --------------------------------------
+# agent_walk.py view serves, on 127.0.0.1 of this computer alone and under a path made for the run, a page per station
+# and one with both: the picture of the walk's own browser, sent by its relay (--view) on each change, and the walk's
+# step. It only shows: it serves GET, and nothing passes from it to a browser. The picture is not masked (it is his
+# station), is held in memory only and is never written to a file or a log. A run without GALE_VIEW has no view.
+VIEW_ENV = 'GALE_VIEW'       # the view's socket, for the walks of the run
+VIEW_PORT = 4190
+VIEW_POLL_S = 20.0
+VIEW_STEP_S = 0.2
+VIEW_PICTURE_MAX = 8 * 1024 * 1024
+VIEW_PAGE = """<!doctype html><meta charset=utf-8><title>walk: %NAMES%</title>
+<style>body{margin:0;background:#111;color:#eee;font:16px sans-serif;display:flex;flex-wrap:wrap}
+section{flex:1;min-width:640px;padding:4px}img{width:100%}h2{margin:4px 0;font-size:16px}</style>
+<body><script>for (const st of "%NAMES%".split(" ")) {
+  const box = document.body.appendChild(document.createElement("section"));
+  const h = box.appendChild(document.createElement("h2")), img = box.appendChild(document.createElement("img"));
+  (async () => { let after = -1; for (;;) {
+    try {
+      const r = await (await fetch("state/" + st + "?after=" + after, {cache: "no-store"})).json();
+      after = r.seq;
+      h.textContent = st + ": " + (r.walking ? r.step || "walk in progress" : "no walk in progress");
+      img.hidden = !(r.walking && r.picture);
+      if (!img.hidden && img.dataset.n != r.picture) { img.dataset.n = r.picture; img.src = "frame/" + st + "?n=" + r.picture; }
+    } catch (e) { h.textContent = st + ": the view has ended"; await new Promise(ok => setTimeout(ok, 2000)); }
+  } })();
+}</script>"""
+
+
+def view_step(text, station=None):
+    """Tell the run's view, when it has one, what the walk is at (station None: every station). Never fails."""
+    path = os.environ.get(VIEW_ENV)
+    if not path:
+        return
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+            s.settimeout(VIEW_STEP_S)
+            s.connect(path)
+            s.sendall(json.dumps({'step': mask(str(text))[:120], 'station': station}).encode() + b'\n')
+    except OSError:
+        pass
+
+
+class Viewed:
+    """What the view shows of each station. walking counts the station's browsers that are up."""
+
+    def __init__(self, stations):
+        self.news = threading.Condition()
+        self.seq = 0
+        self.at = {st: {'walking': 0, 'step': '', 'picture': 0, 'jpeg': b''} for st in stations}
+
+    def change(self, station, **kw):
+        with self.news:
+            for st, x in self.at.items():
+                if station in (None, st):
+                    x.update(kw)
+                    if 'jpeg' in kw:
+                        x['picture'] += 1
+            self.seq += 1
+            self.news.notify_all()
+
+    def feed(self, conn):
+        """One connection on the view socket: a step, or a browser's pictures until it goes."""
+        with conn, conn.makefile('rb') as f:
+            try:
+                head = json.loads(f.readline(4096))
+                st = head.get('frames')
+                if st is None:
+                    return self.change(head.get('station'), step=str(head.get('step') or ''))
+                if st not in self.at:
+                    return
+                self.change(st, walking=self.at[st]['walking'] + 1)
+            except (OSError, ValueError, AttributeError):
+                return
+            try:
+                while True:
+                    n = int.from_bytes(f.read(4), 'big')
+                    if not 0 < n <= VIEW_PICTURE_MAX:
+                        break
+                    self.change(st, jpeg=f.read(n))
+            except OSError:
+                pass
+            finally:
+                left = self.at[st]['walking'] - 1
+                self.change(st, walking=left, **({} if left else {'jpeg': b''}))
+
+    def state(self, station, after):
+        """The station's state, once something changed after `after` (or after VIEW_POLL_S)."""
+        with self.news:
+            self.news.wait_for(lambda: self.seq != after, VIEW_POLL_S)
+            x = self.at[station]
+            return {'seq': self.seq, 'walking': x['walking'] > 0, 'step': x['step'],
+                    'picture': x['picture'] if x['jpeg'] else 0}
+
+
+def view_server(viewed, token, port):
+    """The view's HTTP server on 127.0.0.1:port (a free one when that is taken): GET under /token/ alone."""
+    class Handler(http.server.BaseHTTPRequestHandler):
+        timeout = 30          # a viewer that stops reading holds its own thread no longer than this
+
+        def log_message(self, *a):
+            pass
+
+        def do_GET(self):
+            path, _, query = self.path.partition('?')
+            parts = path.split('/')[1:]
+            if len(parts) < 2 or not secrets.compare_digest(parts[0].encode(), token.encode()):
+                return self.send_error(404)
+            what = '/'.join(parts[1:])
+            kind, _, st = what.partition('/')
+            if what == '' or what in viewed.at:
+                body, mime = VIEW_PAGE.replace('%NAMES%', what or ' '.join(viewed.at)).encode(), 'text/html; charset=utf-8'
+            elif kind == 'state' and st in viewed.at:
+                after = re.search(r'after=(-?\d+)', query)
+                body, mime = json.dumps(viewed.state(st, int(after.group(1)) if after else -1)).encode(), 'application/json'
+            elif kind == 'frame' and viewed.at.get(st, {}).get('jpeg'):
+                body, mime = viewed.at[st]['jpeg'], 'image/jpeg'
+            else:
+                return self.send_error(404)
+            self.send_response(200)
+            for k, v in (('Content-Type', mime), ('Content-Length', str(len(body))), ('Cache-Control', 'no-store')):
+                self.send_header(k, v)
+            self.end_headers()
+            self.wfile.write(body)
+
+    class Server(http.server.ThreadingHTTPServer):
+        daemon_threads = True
+
+        def handle_error(self, request, client_address):
+            pass              # a viewer that went away is not the run's business
+    try:
+        return Server(('127.0.0.1', port), Handler)
+    except OSError:
+        return Server(('127.0.0.1', 0), Handler)
+
+
+def view_told(port, token, stations, host, user):
+    """What the operator is told at the start: the command for his computer, and the pages."""
+    base = f'http://127.0.0.1:{port}/{token}/'
+    return '\n'.join([f'Watch the walks: on your computer run   ssh -N -L {port}:127.0.0.1:{port} {user}@{host}',
+                      'and open:'] + [f'  {st}: {base}{st}' for st in stations] + [f'  both: {base}'])
+
+
+def run_view(stations=None):
+    """The run's view, until stdin ends (the caller closed it, exited or was killed), SIGTERM or SIGHUP. Prints the
+    socket to export as GALE_VIEW on stdout; the command and pages go to the terminal, so that a run's log does not
+    hold the path. SIGINT is left to the walks."""
+    stations = stations or RT_PAIR
+    home = tunnel_dir()
+    keeper = remove_with_runner(home)
+    sock = os.path.join(home, 'view.sock')
+    check_sock_path(sock)
+    viewed, token = Viewed(stations), secrets.token_urlsafe(24)
+    srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    srv.bind(sock)
+    srv.listen(16)
+    web = view_server(viewed, token, int(os.environ.get('GALE_VIEW_PORT') or VIEW_PORT))
+
+    def accept():
+        while True:
+            try:
+                conn, _ = srv.accept()
+            except OSError:
+                return
+            threading.Thread(target=viewed.feed, args=(conn,), daemon=True).start()
+    for target in (accept, web.serve_forever):
+        threading.Thread(target=target, daemon=True).start()
+
+    def stop(*_):
+        raise _Stop
+    for sig in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(sig, stop)
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+    try:
+        told = view_told(web.server_address[1], token, stations, socket.gethostname().split('.')[0],
+                         pwd.getpwuid(os.getuid()).pw_name)
+        try:
+            with open('/dev/tty', 'w', encoding='utf-8') as tty:
+                print(told, file=tty)
+        except OSError:
+            print(told, file=sys.stderr, flush=True)
+        print(sock, flush=True)
+        while os.read(0, 4096):
+            pass
+    except _Stop:
+        pass
+    finally:
+        web.shutdown()
+        web.server_close()
+        srv.close()
+        shutil.rmtree(home, ignore_errors=True)
+        drop(keeper)
+    return 0
+
+
 def start_screen(station, port, sock, profile, log):
     """An installed station's screen: this computer's Chromium, under its copy of gale-kiosk-walk-relay so walks and
     specs reach it on sock as they reach a kiosk. The page keeps the core's own address, 127.0.0.1:4101; only where
@@ -1356,7 +1556,8 @@ def start_screen(station, port, sock, profile, log):
         raise DriverError('no Chromium: name one with GALE_CHROME, or have T1\'s in .t/pw; this run installs none')
     check_sock_path(sock)
     argv = [sys.executable, '-I', os.path.join(GALE_WEB, 'kiosk', 'gale-kiosk-walk-relay'), '--socket', sock,
-            '--allow-user', pwd.getpwuid(os.getuid()).pw_name, '--', chrome, *HEADLESS,
+            '--allow-user', pwd.getpwuid(os.getuid()).pw_name,
+            *(('--view', os.environ[VIEW_ENV], station) if os.environ.get(VIEW_ENV) else ()), '--', chrome, *HEADLESS,
             f'--host-resolver-rules=MAP 127.0.0.1:{WEB_PORT} 127.0.0.1:{port}', f'--user-data-dir={profile}', KIOSK_ORIGIN]
     env = dict(os.environ, TMPDIR=os.path.dirname(profile), GALE_KIOSK_DRM_GLOB=os.path.join(profile, 'no-drm'))
     with open(log, 'wb') as out:
@@ -1392,6 +1593,7 @@ class StationIO:
             except RuntimeError as e:
                 raise DriverError(str(e)) from e
             self.keepers.append(remove_with_runner(scratch))
+            view_step(Path(sys.argv[0]).stem, self.station)     # until a check or a walk names its step
             self.screen = start_screen(self.station, self.screen_port, sock, os.path.join(scratch, 'profile'),
                                        os.path.join(self.logdir or scratch, f'{self.station}-screen.log'))
             try:
@@ -1602,6 +1804,7 @@ def installed_kiosk_check(io):
 
 def run_check(io, name, arg):
     """(result, evidence): result 'pass', 'fail', 'skip' or NOT_APPLICABLE. Every value read is masked."""
+    view_step(f'check {name}', io.station)
     install = getattr(io, 'install', None)
     if install is not None:
         if name == 'manifest':       # install_state is this station's deploy verify
@@ -5500,6 +5703,7 @@ def on_kiosk(io, fn):
     this one's going: close waits for the relay to let it go, and kiosk_connect tries a walk turned away again."""
     io.open()
     c = kiosk_connect(io.kiosk)
+    view_step(f'walk {getattr(fn, "__name__", "step")}', io.station)
     try:
         kiosk_ready(c)
         return fn(KioskHome(c))
@@ -6798,6 +7002,7 @@ def _step(label, result, seconds, evidence, station=None, kind='check'):
 
 def _rt_phase(summary, name, out):
     p = {'name': name, 'result': 'pass', 'seconds': 0, 'steps': [], 't0': time.time()}
+    view_step(name)
     summary['phases'].append(p)
     out(f'==== {name}')
     return p
@@ -7677,6 +7882,12 @@ def main_tier(tier, rest):
 
 
 def main(argv):
+    if argv[:1] == ['view']:
+        if argv[1:2] == ['--step'] and len(argv) == 3:     # the menu names its step
+            view_step(argv[2])
+            return 0
+        if len(argv) == 1:
+            return run_view()
     if not argv or argv[0] not in ('t0', 't1', 't2', 't3'):
         print(__doc__)
         return 2

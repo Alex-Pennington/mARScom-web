@@ -824,6 +824,14 @@ class Installed(unittest.TestCase):
         p.stdout.close()
         self.gone(pids, [sockdir, self.scratch_of(got["chrome"]["argv"])])
 
+    def test_the_screen_s_relay_sends_its_picture_only_to_a_run_s_view(self):
+        for view, want in (("", []), (os.path.join(self.dir, "v.sock"), ["--view", os.path.join(self.dir, "v.sock"), "har"])):
+            os.environ["GALE_VIEW"] = view
+            with mock.patch.object(aw.test_slot, "start_command") as start:
+                aw.start_screen("har", 1, os.path.join(self.dir, "s"), os.path.join(self.dir, "p"), self.log + ".screen")
+            argv = start.call_args.args[0]
+            self.assertEqual(argv[argv.index("--view"):argv.index("--")] if "--view" in argv else [], want)
+
     def test_no_chromium_is_said_and_none_is_installed(self):
         import t1_inputs
         os.environ.pop("GALE_CHROME")
@@ -833,6 +841,191 @@ class Installed(unittest.TestCase):
             aw.start_screen("har", 1, os.path.join(self.dir, "s"), os.path.join(self.dir, "p"), self.log)
         self.assertIn("name one with GALE_CHROME", str(e.exception))
         self.assertIn("this run installs none", str(e.exception))
+
+
+# The live view. PICTURES answers as a page does, gives each attach a session of its own, and sends one screencast
+# picture when asked for a screencast and one more after its ack.
+PICTURES = textwrap.dedent("""
+    import base64, json, os, sys
+    log = open(sys.argv[1], "a")
+    buf, attached, sent = b"", 0, 0
+    def say(m):
+        data = json.dumps(m).encode() + b"\\0"
+        while data:
+            data = data[os.write(4, data):]
+    def picture():
+        global sent
+        sent += 1
+        say({"method": "Page.screencastFrame", "sessionId": cast,
+             "params": {"sessionId": sent, "data": base64.b64encode(b"picture%d" % sent + bytes(SIZE)).decode()}})
+    SIZE = int(os.environ.get("FAKE_PICTURE_BYTES", "0"))
+    while True:
+        chunk = os.read(3, 65536)
+        if not chunk:
+            break
+        buf += chunk
+        while b"\\0" in buf:
+            raw, buf = buf.split(b"\\0", 1)
+            m = json.loads(raw)
+            log.write(m["method"] + "\\n")
+            log.flush()
+            res = {}
+            if m["method"] == "Target.getTargets":
+                res = {"targetInfos": [{"targetId": "T1", "type": "page", "url": "http://127.0.0.1:4101/"}]}
+            elif m["method"] == "Target.attachToTarget":
+                attached += 1
+                res = {"sessionId": "S%d" % attached}
+            say({"id": m["id"], "result": res})
+            if m["method"] == "Page.startScreencast":
+                cast = m["sessionId"]
+                picture()
+            elif m["method"] == "Page.screencastFrameAck" and sent < 2:
+                picture()
+""")
+
+
+def wait_for(ok, seconds=10):
+    end = time.time() + seconds
+    while not ok() and time.time() < end:
+        time.sleep(0.05)
+    return ok()
+
+
+class LiveView(unittest.TestCase):
+    def setUp(self):
+        import shutil
+        self.dir = tmpdir()
+        self.addCleanup(shutil.rmtree, self.dir, True)
+        self.fake = os.path.join(self.dir, "pictures.py")
+        with open(self.fake, "w") as f:
+            f.write(PICTURES)
+        self.log = os.path.join(self.dir, "log")
+        self.sock = os.path.join(self.dir, "w.sock")
+
+    def relay(self, view, **env):
+        p = subprocess.Popen([sys.executable, "-I", RELAY, "--socket", self.sock, "--allow-user", getpass.getuser(),
+                              "--view", view, "har", "--", sys.executable, "-I", self.fake, self.log],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=dict(os.environ, **env))
+        self.addCleanup(lambda: (p.kill(), p.wait(5)))
+        self.assertTrue(wait_for(lambda: os.path.exists(self.sock)))
+        return p
+
+    def view_socket(self):
+        path = os.path.join(self.dir, "v.sock")
+        srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        srv.bind(path)
+        srv.listen(4)
+        self.addCleanup(srv.close)
+        return path, srv
+
+    def walk(self):
+        """One walk on the relay: every message it was sent, up to its last answer."""
+        c = Client(self.sock)
+        self.addCleanup(c.close)
+        got = [c.call("Target.getTargets")]
+        s = c.call("Target.attachToTarget", {"targetId": "T1", "flatten": True})["result"]["sessionId"]
+        got.append(c.call("Runtime.evaluate", {"expression": "1"}, s))
+        self.assertTrue(all("result" in r for r in got), got)
+        return c
+
+    def test_the_picture_reaches_the_view_and_the_walk_sees_none_of_it(self):
+        path, srv = self.view_socket()
+        viewed = aw.Viewed(("har",))
+        threading.Thread(target=lambda: viewed.feed(srv.accept()[0]), daemon=True).start()
+        relay = self.relay(path)
+        self.assertTrue(wait_for(lambda: viewed.at["har"]["picture"] == 2))
+        self.assertTrue(viewed.at["har"]["jpeg"].startswith(b"picture2"))
+        self.assertEqual(viewed.state("har", -1)["walking"], True)
+        c = self.walk()
+        c.s.settimeout(0.5)
+        with self.assertRaises(socket.timeout):
+            c.buf += c.s.recv(65536)
+            raise AssertionError(c.buf)
+        with open(self.log) as f:
+            self.assertFalse([m for m in f.read().split() if m.startswith("Input.")], "the view presses nothing")
+        r = c.call("Page.startScreencast")
+        self.assertIn("not allowed", r["error"]["message"], "a walk may still call only what it may")
+        relay.send_signal(signal.SIGTERM)
+        self.assertTrue(wait_for(lambda: not viewed.state("har", -1)["walking"]), "no walk once its browser is gone")
+        self.assertEqual(viewed.state("har", -1)["picture"], 0)
+
+    def test_an_absent_view_leaves_the_walk_alone(self):
+        self.relay(os.path.join(self.dir, "nothing.sock"))
+        self.walk()
+
+    def test_a_view_that_reads_nothing_never_holds_the_walk_up(self):
+        path, _srv = self.view_socket()           # listens, never accepts or reads
+        self.relay(path, FAKE_PICTURE_BYTES=str(4 * 1024 * 1024))
+        t0 = time.monotonic()
+        for _ in range(3):
+            self.walk().close()
+            time.sleep(0.2)
+        self.assertLess(time.monotonic() - t0, 4)
+
+    def test_the_server_is_loopback_only_get_only_and_under_the_run_s_path(self):
+        import urllib.error
+        import urllib.request
+        viewed = aw.Viewed(("gangleri", "har"))
+        web = aw.view_server(viewed, "made-up-token", 0)
+        threading.Thread(target=web.serve_forever, daemon=True).start()
+        self.addCleanup(web.server_close)
+        self.addCleanup(web.shutdown)
+        self.assertEqual(web.server_address[0], "127.0.0.1")
+        base = f"http://127.0.0.1:{web.server_address[1]}"
+        stalled = socket.create_connection(web.server_address)   # a viewer that sends and reads nothing
+        self.addCleanup(stalled.close)
+
+        def get(path, method="GET"):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(base + path, method=method), timeout=5) as r:
+                    return r.status, r.read(), r.headers
+            except urllib.error.HTTPError as e:
+                return e.code, b"", e.headers
+        viewed.change("har", walking=1, step="check kiosk")
+        viewed.change("har", jpeg=b"a picture")
+        for path, names in (("/", b'"gangleri har"'), ("/har", b'"har"'), ("/gangleri", b'"gangleri"')):
+            code, body, head = get("/made-up-token" + path)
+            self.assertEqual((code, names in body, head["Cache-Control"]), (200, True, "no-store"), path)
+        for _viewer in range(3):      # several at once, and each reload starts over
+            code, body, _ = get("/made-up-token/state/har?after=-1")
+            self.assertEqual({k: v for k, v in json.loads(body).items() if k != "seq"},
+                             {"walking": True, "step": "check kiosk", "picture": 1})
+        self.assertEqual(get("/made-up-token/frame/har")[1], b"a picture")
+        self.assertFalse(json.loads(get("/made-up-token/state/gangleri?after=-1")[1])["walking"])
+        for path in ("/", "/har", "/made-up-toke/har", "/made-up-token", "/made-up-token/frame/gangleri",
+                     "/made-up-token/state/other"):
+            self.assertEqual(get(path)[0], 404, path)
+        self.assertEqual(get("/made-up-token/har", "POST")[0], 501, "nothing is taken in")
+
+    def run_view(self):
+        p = subprocess.Popen([sys.executable, "-I", os.path.join(ROOT, "tools", "agent_walk.py"), "view"],
+                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                             start_new_session=True,      # no terminal: what it tells goes to stderr
+                             env=dict(os.environ, GALE_VIEW_PORT="0"))
+        self.addCleanup(lambda: (p.kill(), p.wait(5), p.stdout.close(), p.stderr.close()))
+        return p, p.stdout.readline().strip()
+
+    def test_the_view_ends_with_its_caller_and_leaves_nothing(self):
+        for end in ("close", "sigterm"):
+            p, sock = self.run_view()
+            self.assertTrue(os.path.exists(sock))
+            self.assertEqual(os.stat(os.path.dirname(sock)).st_mode & 0o777, 0o700)
+            with mock.patch.dict(os.environ, {"GALE_VIEW": sock}):
+                aw.view_step("T2 check", "har")
+            p.stdin.close() if end == "close" else p.send_signal(signal.SIGTERM)
+            self.assertEqual(p.wait(10), 0, end)
+            self.assertTrue(wait_for(lambda: not os.path.exists(os.path.dirname(sock))), end)
+
+    def test_a_step_with_no_view_or_a_dead_one_never_fails(self):
+        with mock.patch.dict(os.environ, {"GALE_VIEW": os.path.join(self.dir, "gone.sock")}):
+            aw.view_step("x")
+        aw.view_step("x")
+
+    def test_what_is_told_names_the_command_and_every_page(self):
+        told = aw.view_told(4190, "TOKEN", ("gangleri", "har"), "saga", "operator")
+        for line in ("ssh -N -L 4190:127.0.0.1:4190 operator@saga", "http://127.0.0.1:4190/TOKEN/gangleri",
+                     "http://127.0.0.1:4190/TOKEN/har", "both: http://127.0.0.1:4190/TOKEN/"):
+            self.assertIn(line, told)
 
 
 if __name__ == "__main__":
