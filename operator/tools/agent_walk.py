@@ -1793,8 +1793,9 @@ def timesync_check(io, wait=TIMESYNC_WAIT_S, poll=TIMESYNC_POLL_S, sleep=time.sl
 
 
 def installed_kiosk_check(io):
-    """An installed station's screen: its kiosk unit active where one is installed, and the screen answering through
-    the tunnel, linked to its core and showing that core's call (prove_screen), on every station."""
+    """An installed station's screen: where a kiosk is installed, its unit active and a display connected, as the
+    kiosk check of an older deployed station demands a display; and the screen answering through the tunnel, linked
+    to its core and showing that core's call (prove_screen), on every station."""
     rc, outp = io.host('drm')
     unit = dict(t.partition('=')[::2] for t in outp.split() if '=' in t)
     load, active = unit.get('LoadState'), unit.get('ActiveState')
@@ -1803,7 +1804,11 @@ def installed_kiosk_check(io):
     if load == 'not-found':
         kiosk = 'no kiosk is installed here'
     elif load == 'loaded' and active == 'active':
-        kiosk = 'gale-kiosk.service is active'
+        states = [t for t in outp.split() if '=' not in t]
+        if 'connected' not in states:
+            return 'fail', [f'gale-kiosk.service is active and no display output is connected ({len(states)} '
+                            f'connectors read {", ".join(sorted(set(states))) or "nothing"})']
+        kiosk = f'gale-kiosk.service is active, {states.count("connected")} display output(s) connected'
     else:
         return 'fail', [f'gale-kiosk.service is installed and not active (load {load}, {active})']
     c = None
