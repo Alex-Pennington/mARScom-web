@@ -411,7 +411,7 @@
     "shown-more-label": "{n} more, filled in",
     "shown-more-opens": "{key} opens",
     "shown-none": "none",
-    "shown-prec": "{word} (PRECEDENCE {value})",
+    "shown-precedence": "{word} (PRECEDENCE {value})",
     "shown-prec-word.O": "Immediate",
     "shown-prec-word.P": "Priority",
     "shown-prec-word.R": "Routine",
