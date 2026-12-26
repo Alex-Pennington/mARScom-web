@@ -1608,7 +1608,7 @@ class StationIO:
             try:
                 scratch = short_scratch()
             except RuntimeError as e:
-                raise DriverError(str(e)) from e
+                raise DriverError(f'{self.station}: {e}') from e
             self.keepers.append(remove_with_runner(scratch))
             view_step(Path(sys.argv[0]).stem, self.station)     # until a check or a walk names its step
             log = os.path.join(self.logdir or scratch, f'{self.station}-screen.log')

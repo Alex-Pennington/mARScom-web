@@ -34,6 +34,7 @@ LAUNCH = os.path.join(KIOSK, "gale-kiosk-launch")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 import agent_walk as aw  # noqa: E402
+SHORT_SCRATCH = aw.short_scratch
 
 # A browser on the pipe: answers each call, and logs the method, session and params of each.
 FAKE_BROWSER = textwrap.dedent('''
@@ -751,6 +752,11 @@ class Installed(unittest.TestCase):
                                            "FAKE_CALL": "QQ9GANG", "GALE_CHROME": self.chrome})
         env.start()
         self.addCleanup(env.stop)
+        # The fake browser makes no singleton socket, so its scratch directory does not depend on how deep this
+        # computer's HOME is. What a HOME too deep for a real one says has a test of its own.
+        short = mock.patch.object(aw, "short_scratch", lambda: tempfile.mkdtemp(prefix="gw-", dir=self.dir))
+        short.start()
+        self.addCleanup(short.stop)
 
     def logged(self):
         with open(self.log) as f:
@@ -805,9 +811,10 @@ class Installed(unittest.TestCase):
 
     def test_a_killed_runner_leaves_nothing(self):
         runner = textwrap.dedent("""
-            import sys, time
+            import sys, tempfile, time
             sys.path.insert(0, sys.argv[1])
             import agent_walk as aw
+            aw.short_scratch = lambda: tempfile.mkdtemp(prefix="gw-", dir=sys.argv[2])
             io_ = aw.StationIO("gangleri", logdir=sys.argv[2], install={"installed": True, "ok": True})
             io_.open()
             io_.kiosk
@@ -856,6 +863,19 @@ class Installed(unittest.TestCase):
         with mock.patch.object(aw, "GALE_WEB", os.path.join(self.dir, "web")), self.assertRaises(aw.DriverError) as e:
             io_.kiosk
         self.assertIn("gangleri: the browser for its screen did not start: made-up relay fault", str(e.exception))
+
+    def test_a_home_too_deep_for_chromium_is_said(self):
+        deep = os.path.join(self.dir, "d" * 100)
+        os.mkdir(deep)
+        io_ = aw.StationIO("gangleri", logdir=self.dir, install={"installed": True, "ok": True})
+        io_.open()
+        self.addCleanup(io_.close)
+        with mock.patch.object(aw, "short_scratch", SHORT_SCRATCH), \
+                mock.patch.dict(os.environ, {"HOME": deep, "XDG_RUNTIME_DIR": deep}), \
+                self.assertRaises(aw.DriverError) as e:
+            io_.kiosk
+        self.assertIn("gangleri: no short scratch directory", str(e.exception))
+        self.assertIn("107 bytes", str(e.exception))
 
     def test_no_chromium_is_said_and_none_is_installed(self):
         import t1_inputs
