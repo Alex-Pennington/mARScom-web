@@ -719,7 +719,8 @@ FAKE_CHROME = textwrap.dedent("""
                 res = {"sessionId": "S1"}
             elif m["method"] == "Runtime.evaluate":
                 e = m["params"]["expression"]
-                res = {"result": {"value": os.environ["FAKE_CALL"] if '"station"' in e else "up"}}
+                tag = json.dumps({"t": "station", "s": os.environ["FAKE_CALL"]})
+                res = {"result": {"value": "up" if "data-link" in e else "[tags]\\n  " + tag}}
             os.write(4, json.dumps({"id": m["id"], "result": res}).encode() + b"\\0")
 """)
 
@@ -792,12 +793,13 @@ class Installed(unittest.TestCase):
         io_ = aw.StationIO("gangleri", logdir=self.dir, install={"installed": True, "ok": True})
         io_.open()
         self.addCleanup(io_.close)
-        with mock.patch.object(aw.InstalledScreen.__init__, "__defaults__", (None, 2)), \
-                self.assertRaises(aw.DriverError) as e:
+        with mock.patch.object(aw, "SCREEN_UP_S", 2), self.assertRaises(aw.DriverError) as e:
             io_.kiosk
         self.assertIn("did not show the call its core reports", str(e.exception))
         self.assertNotIn("QQ9", str(e.exception))
-        self.gone([self.logged()["chrome"]["pid"]], [self.scratch_of(self.logged()["chrome"]["argv"])])
+        self.gone([self.logged()["chrome"]["pid"]], [])   # the refused browser is stopped at once
+        io_.close()
+        self.gone([], [self.scratch_of(self.logged()["chrome"]["argv"])])
 
     def test_a_killed_runner_leaves_nothing(self):
         runner = textwrap.dedent("""
@@ -823,20 +825,14 @@ class Installed(unittest.TestCase):
         self.gone(pids, [sockdir, self.scratch_of(got["chrome"]["argv"])])
 
     def test_no_chromium_is_said_and_none_is_installed(self):
-        none = lambda _n: None
-        env = {"HOME": self.dir, "PLAYWRIGHT_BROWSERS_PATH": self.dir}
-        with mock.patch.object(aw, "REPO", self.dir), self.assertRaises(aw.DriverError) as e:
-            aw.walk_chrome(env, which=none)
-        self.assertIn("name one with GALE_CHROME; this run installs none", str(e.exception))
+        import t1_inputs
+        os.environ.pop("GALE_CHROME")
+        os.environ.pop(t1_inputs.T1_BROWSER_ENV, None)
+        os.environ["PLAYWRIGHT_BROWSERS_PATH"] = os.path.join(self.dir, "none")
         with self.assertRaises(aw.DriverError) as e:
-            aw.walk_chrome(dict(env, GALE_CHROME=os.path.join(self.dir, "absent")), which=none)
-        self.assertIn("GALE_CHROME is not an executable file", str(e.exception))
-        for rev in (999, 1000):
-            d = os.path.join(self.dir, f"chromium-{rev}", "chrome-linux64")
-            os.makedirs(d)
-            os.symlink(self.chrome, os.path.join(d, "chrome"))
-        with mock.patch.object(aw, "REPO", self.dir):
-            self.assertIn("chromium-1000", aw.walk_chrome(env, which=none))
+            aw.start_screen("har", 1, os.path.join(self.dir, "s"), os.path.join(self.dir, "p"), self.log)
+        self.assertIn("name one with GALE_CHROME", str(e.exception))
+        self.assertIn("this run installs none", str(e.exception))
 
 
 if __name__ == "__main__":
