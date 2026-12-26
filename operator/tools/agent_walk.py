@@ -929,12 +929,13 @@ def open_tunnel(host, web, api_port, ctl_path, logdir, kiosk_path=None, own=Fals
     args = ['ssh', '-N', '-o', 'BatchMode=yes', '-o', 'ExitOnForwardFailure=yes', '-o', 'ConnectTimeout=10',
             '-o', 'ServerAliveInterval=15']
     web_port = WEB_PORT if web is True else web
+    bind = '127.0.0.1:' if own else ''
     if own:
         args += ['-o', 'ControlMaster=no', '-o', 'ControlPath=none']
     if web:
-        args += ['-L', f'127.0.0.1:{web_port}:127.0.0.1:{WEB_PORT}']
+        args += ['-L', f'{bind}{web_port}:127.0.0.1:{WEB_PORT}']
     if api_port:
-        args += ['-L', f'127.0.0.1:{api_port}:127.0.0.1:{CORE_PORT}']
+        args += ['-L', f'{bind}{api_port}:127.0.0.1:{CORE_PORT}']
     if ctl_path or kiosk_path:
         args += ['-o', 'StreamLocalBindUnlink=yes']
     if ctl_path:
@@ -5703,7 +5704,7 @@ def on_kiosk(io, fn):
     this one's going: close waits for the relay to let it go, and kiosk_connect tries a walk turned away again."""
     io.open()
     c = kiosk_connect(io.kiosk)
-    view_step(f'walk {getattr(fn, "__name__", "step")}', io.station)
+    view_step(f'walk {getattr(fn, "__name__", "step")}', getattr(io, 'station', None))
     try:
         kiosk_ready(c)
         return fn(KioskHome(c))
