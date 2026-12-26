@@ -1,0 +1,49 @@
+# TEMPORARY: verification on a scratch branch. Never part of a pull request.
+name: verify-walk-from-saga
+on: { push: { branches: [verify/walk-from-saga-1226] } }
+permissions: { contents: read }
+jobs:
+  operator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: feat/walk-from-saga-1226, fetch-depth: 0 }
+      - name: agent_walk tests in the assembled tree, base against head
+        run: |
+          set -u
+          head=$(git rev-parse HEAD)
+          src="$RUNNER_TEMP/src"; mkdir -p "$src"
+          git clone -q --depth 1 https://github.com/Alex-Pennington/mARScom "$src/index"
+          for r in station link modem apps audit; do git clone -q --depth 1 "https://github.com/Alex-Pennington/mARScom-$r" "$src/$r"; done
+          stage() {  # $1 the web commit, $2 the stage
+            web="$src/web-$1"; mkdir -p "$web" "$2"; git archive "$1" | tar -x -C "$web"
+            (cd "$src/station" && git archive HEAD) | tar -x -C "$2"
+            while read -r o name target; do
+              [ "$o" = web ] || [ ! -f "$src/$o/$name" ] && continue
+              mkdir -p "$2/$(dirname "$target")"; cp "$src/$o/$name" "$2/$target"
+            done < "$src/index/station-files.txt"
+            mkdir -p "$2/apps/gale-web"; cp -r "$web/operator/." "$2/"
+            (cd "$web" && find . -type f ! -path './operator/*' -exec cp --parents {} "$2/apps/gale-web/" \;)
+            git -C "$2" init -q; git -C "$2" add -A
+          }
+          export TMPDIR="$RUNNER_TEMP/t"; mkdir -p "$TMPDIR"
+          for which in base head; do
+            [ $which = base ] && ref=428c4cb4aa20d1ca77fd88983e2e331fa128674a || ref=$head
+            stage "$ref" "$RUNNER_TEMP/$which"
+            cd "$RUNNER_TEMP/$which"; : > "$RUNNER_TEMP/$which.bad"
+            for t in $(grep -l agent_walk tests/test_*.py | sort); do
+              timeout 600 python3 -I "$t" -v > "$RUNNER_TEMP/$which-$(basename "$t").log" 2>&1; rc=$?
+              echo "$which $t exit $rc: $(grep -E '^Ran |^OK|^FAILED' "$RUNNER_TEMP/$which-$(basename "$t").log" | tr '\n' ' ')"
+              grep -E '^(FAIL|ERROR):' "$RUNNER_TEMP/$which-$(basename "$t").log" | sed "s|^|$t |" >> "$RUNNER_TEMP/$which.bad"
+              [ $rc = 0 ] || grep -q -E '^(FAIL|ERROR):' "$RUNNER_TEMP/$which-$(basename "$t").log" || echo "$t did not finish (exit $rc)" >> "$RUNNER_TEMP/$which.bad"
+            done
+            cd "$GITHUB_WORKSPACE"
+          done
+          sort -o "$RUNNER_TEMP/base.bad" "$RUNNER_TEMP/base.bad"; sort -o "$RUNNER_TEMP/head.bad" "$RUNNER_TEMP/head.bad"
+          echo "== failing on base: $(wc -l < "$RUNNER_TEMP/base.bad")"; cat "$RUNNER_TEMP/base.bad"
+          new=$(comm -13 "$RUNNER_TEMP/base.bad" "$RUNNER_TEMP/head.bad")
+          echo "== new on head:"; echo "$new"
+          [ -z "$new" ] && exit 0
+          for t in $(echo "$new" | awk '{print $1}' | sort -u); do grep -A25 -E '^(FAIL|ERROR):' "$RUNNER_TEMP/head-$(basename "$t").log" | head -150; done
+          exit 1
