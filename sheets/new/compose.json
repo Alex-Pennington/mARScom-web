@@ -54,11 +54,6 @@
         "label": "Procedure",
         "show": "Alt+R"
       },
-      "send": {
-        "help": "Send the message (asks first; press y on the keyboard).",
-        "key": "Ctrl+Enter",
-        "label": "Send"
-      },
       "stay": {
         "help": "Stay here, with the message as it is.",
         "key": "n",
