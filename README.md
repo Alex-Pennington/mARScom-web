@@ -31,3 +31,7 @@ For a reviewed contract change use the corresponding core-api:sync or core-guide
 Use the [main index](https://github.com/Alex-Pennington/mARScom/blob/main/PHASE7.md) for pinned assembly and integration commands. The [original development notes](docs/upstream.md) describe historical paths and host configurations. Never aim the mutating browser tests at a working station.
 
 Derived from the Phase 6 assembled Greybeard web tree and the reconciled API and guide fixtures. [GPLv3](LICENSE). See the font and field manual notices in their respective directories.
+
+## Checks on a pull request
+
+Every pull request and push to main starts the `suite` workflow. It assembles the suite from the index pins with your commit in place of this repository's pin, and runs what `tools/harness.py select` picks for the changed paths. Web changes always run the API copy, testid, type, build, vitest, guide, UI audit, STE, stub browser and tutorial checks, and the real-core browser runs. A check that fails runs again on the base commit: only a failure the base does not have turns the run red, and the others are listed by name as KNOWN. A change that needs a second repository names it in the pull request body, for example `Suite-With: mARScom-contracts@pull/12`. To run one part by hand, see [Pull requests in the harness guide](https://github.com/Alex-Pennington/mARScom-station/blob/main/docs/harness.md#pull-requests).
