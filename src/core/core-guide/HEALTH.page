@@ -4,7 +4,7 @@ KIND screen
 SCREENS HEALTH
 SEE RADIO START
 BEGIN_TEXT
-How the radio side of the box is doing, in one place.
+How the radio side of the box is doing, on one page.
 
 Clock: what set the time. WWV is best: the box listens to WWV and sets
 its clock from it; a reading older than 8 hours is shown as stale. GPS is
