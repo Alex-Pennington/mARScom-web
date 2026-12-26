@@ -2,15 +2,17 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Key map audit of the gale-web operator interface (MARSCOMAP review, audit 2).
 
-Reads apps/gale-web/src (read only) and writes docs/ui-review/keymap.md and keymap.json: every key
+Reads the web source (read only: apps/gale-web/src in an assembled tree, ../src in the mARScom-web repository,
+where this tool stands under operator/) and writes docs/ui-review/keymap.md and keymap.json: every key
 binding per screen (key, action, where the screen shows it as a hint, file:line), and the checks on
 them: breaks of the rule "function keys are global, letter keys belong to the screen", letters whose
 meaning changes between screens, keys with no mnemonic, and one command shown in several places on
-one screen. Python 3 standard library only. The output holds no date and no host path, so the same
+one screen. It fails when a key with a specific action is shown nowhere on its screen (THE OWNER'S RULE,
+below). Python 3 standard library only. The output holds no date and no host path, so the same
 source gives byte-identical files.
 
   python3 -I tools/ui_audit/keymap.py            write both files
-  python3 -I tools/ui_audit/keymap.py --check    write nothing; exit 1 if the files on disk differ
+  python3 -I tools/ui_audit/keymap.py --check    write nothing; exit 1 if the files on disk differ, or a key is hidden
   python3 -I tools/ui_audit/keymap.py --src DIR --out DIR --core-ref SHA --core-repo DIR ...
 
 THE SHEET AND THE CORE
@@ -41,8 +43,15 @@ HOW IT FINDS BINDINGS
    8. Field handlers: `onKeyDown` code that tests `e.key === '...'` (Enter in a box and the like),
       listed apart, because they are not on the action bar.
   "Where shown" is: the action bar (an Action with bar not false), the key rail (SCREENS entries
-  with rail true, per layer), the F-key bar (fkeyBar), a hint in the body text of the screen's own
-  file (`<b>k</b>` or `press k`), or a mention in another help string (`(P shows`, `; u puts`).
+  with rail true, on the screens the sheet's rail-screens names), the F-key bar (fkeyBar), a hint in the
+  body text of the screen's own file (`<b>k</b>`, `press k` or a chip(..., 'k')), or a mention in another
+  help string (`(P shows`, `; u puts`).
+
+THE OWNER'S RULE (checked by unshown_keys)
+  Each key that does a specific action is shown on the screen where it works: the action bar (also as
+  one half of a pair, `j/k`), the left column, the F-key bar, or page text. A help string shown on
+  hover does not count. Navigation keys need no entry (NAVIGATION). A key that breaks the rule and is
+  not yet fixed stands in OPEN_CASES; --check fails on any other, and on an open case that no longer is one.
 
 WHAT IT CANNOT SEE
   Keys built from data at run time (the dynamic key in Main.tsx is handled by reading SCREENS;
@@ -77,7 +86,9 @@ import sheet as sheetmod  # noqa: E402  (the screen style sheet, put back where 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
-DEFAULT_SRC = os.path.join(REPO, "apps", "gale-web", "src")
+DEFAULT_SRC = os.path.join(REPO, "apps", "gale-web", "src")  # an assembled tree
+if not os.path.isdir(DEFAULT_SRC):
+    DEFAULT_SRC = os.path.abspath(os.path.join(REPO, "..", "src"))  # the mARScom-web repository (REPO is operator/)
 DEFAULT_OUT = os.path.join(REPO, "docs", "ui-review")
 
 NAMED_KEY = re.compile(
@@ -129,6 +140,29 @@ MANUAL_NOTE = (
     "Export (p.22), but none of the keys.")
 
 SEVERITY_ORDER = {"high": 0, "medium": 1, "low": 2, "info": 3}
+
+# The owner, 2026-12-26: "I don't feel like we need to put tab and arrow keys. You don't need to put the
+# enter key on there, or the spacebar. You know, people know that they can like navigate the screen."
+# By the same reason PgUp, PgDn, Home and End need none.
+NAVIGATION = {"Tab", "Shift+Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", " ", "PageUp", "PageDown", "Home", "End"}
+
+# Keys that break the rule today and are left as they are: (screen, key) -> where the key is named. Do not
+# add to this list to pass the check; show the key.
+OPEN_CASES = {
+    ("(every screen)", "Ctrl+= / Ctrl++"): "text bigger: named on the key help page only",
+    ("(every screen)", "Ctrl+-"): "text smaller: named on the key help page only",
+    ("(every screen)", "Ctrl+0"): "text size as it was: named on the key help page only",
+    ("(every screen)", "?"): "the guide page for this screen: on MAIN's bar, elsewhere on the key help page only",
+}
+
+# Keys built at run time, which the scanner cannot read, and where each one's screen shows them.
+DYNAMIC_SHOWN = {
+    ("screens/Main.tsx", "s.key!"): "MAIN's letters, read from SCREENS: the rail and the bar",
+    ("screens/forms/FormEdit.tsx", "String(i + 1)"): "the next forms' digits, on the action bar",
+    ("screens/guide/Guide.tsx", "String(c.n)"): "the choices' digits, drawn with each choice",
+    ("screens/guide/Guide.tsx", "String(i + 1)"): "the See digits, drawn on each See button",
+    ("screens/msg/Reports.tsx", "k.key"): "the report kinds, on the action bar",
+}
 
 
 # ----------------------------------------------------------------------------------------------
@@ -609,7 +643,8 @@ def scan_actions(files, screen_file, tables, screen_table, warn, sheet=None):
         for name, (hf, ho, hc, hs) in helpers.items():
             if hf == f:
                 continue
-            for m in re.finditer(r"(?<![\w.])%s\(" % re.escape(name), s.masked):
+            # A call, or a spread of one (...moveActions(..)); not a method of the same name (x.moveActions(..)).
+            for m in re.finditer(r"(?:(?<![\w.])|(?<=\.\.\.))%s\(" % re.escape(name), s.masked):
                 for sid in ids:
                     for h in hs:
                         b = dict(h)
@@ -779,7 +814,7 @@ def spec_term_loc(core):
     return out
 
 
-def analyse(screens, fb, bindings, mains, frame, spec, warn):
+def analyse(screens, fb, bindings, mains, frame, spec, warn, rail_screens):
     sid_def = {s["id"]: s for s in screens}
     all_b = mains + bindings
     by_screen = {}
@@ -807,11 +842,14 @@ def analyse(screens, fb, bindings, mains, frame, spec, warn):
 
     rail = {l: [s for s in screens if s["rail"] and in_layer(s, l)] for l in ("operate", "station")}
 
+    def draws_rail(sid):
+        return "*" in rail_screens or sid in rail_screens
+
     # R1 rail letters against screen actions
     coll, dead = [], []
     rail_keys = {}
     for sid, bl in sorted(by_screen.items()):
-        if sid == "MAIN" or sid not in sid_def:
+        if sid == "MAIN" or sid not in sid_def or not draws_rail(sid):
             continue
         for l in ("operate", "station"):
             if not in_layer(sid_def[sid], l):
@@ -843,22 +881,25 @@ def analyse(screens, fb, bindings, mains, frame, spec, warn):
     coll_u.sort(key=lambda c: (c["screen"], c["key"], c["action"]))
     hi = [c for c in coll_u if c["changes"]]
     screens_hit = sorted({c["screen"] for c in coll_u})
-    add("K1", "high", "A letter drawn on the key rail does something else on the screen you are on",
-        "all screens with a rail", sorted({c["loc"] for c in hi})[:6],
-        "The rail draws each start-screen letter beside its screen on every screen, but a letter opens a screen only on MAIN "
-        "(keys.ts frameKey, MAIN only). On %d screens, %d rail letter and layer pairings are also a different action there; %d of them change "
-        "state at once (examples: %s)." % (len(screens_hit), len(coll_u), len(hi),
-                                         "; ".join("%s: rail '%s' = %s, here '%s'" % (c["screen"], c["rail_label"], c["key"], c["action"]) for c in hi[:4])),
-        "The rail is the click-and-learn map of the start screen (gale-web-screens.md:40 section 2 item 2: the key map is always visible); "
-        "its letters are the gale-term start-screen keys (gale-term-mm-bbs-screens.md section 2).",
-        "none found", 1)
-    add("K2", "high", "Rail letters that do nothing off the start screen",
-        "all screens with a rail", ["apps/gale-web/src/keys.ts:%s" % (frame_loc(frame, "screen letters (MAIN only)") or "?")],
-        "Across %d screen and layer pairs the rail draws %d letters that are bound to nothing on that screen (on average %d per screen of the %d-%d letters drawn); "
-        "pressed there the key does nothing and says nothing (frameKey returns none). Press q first, then the letter." % (
-            n_pairs, len(dead), round(len(dead) / max(n_pairs, 1)), min(len(letters_l) for letters_l in rail_letters.values()),
-            max(len(letters_l) for letters_l in rail_letters.values())),
-        "Same as K1.", "none found", 2)
+    # K1 and K2 arise only where a screen other than MAIN draws the rail (rail-screens).
+    if coll_u:
+        add("K1", "high", "A letter drawn on the key rail does something else on the screen you are on",
+            "all screens with a rail", sorted({c["loc"] for c in hi})[:6],
+            "The rail draws each start-screen letter beside its screen on every screen, but a letter opens a screen only on MAIN "
+            "(keys.ts frameKey, MAIN only). On %d screens, %d rail letter and layer pairings are also a different action there; %d of them change "
+            "state at once (examples: %s)." % (len(screens_hit), len(coll_u), len(hi),
+                                             "; ".join("%s: rail '%s' = %s, here '%s'" % (c["screen"], c["rail_label"], c["key"], c["action"]) for c in hi[:4])),
+            "The rail is the click-and-learn map of the start screen (gale-web-screens.md:40 section 2 item 2: the key map is always visible); "
+            "its letters are the gale-term start-screen keys (gale-term-mm-bbs-screens.md section 2).",
+            "none found", 1)
+    if dead:
+        add("K2", "high", "Rail letters that do nothing off the start screen",
+            "all screens with a rail", ["apps/gale-web/src/keys.ts:%s" % (frame_loc(frame, "screen letters (MAIN only)") or "?")],
+            "Across %d screen and layer pairs the rail draws %d letters that are bound to nothing on that screen (on average %d per screen of the %d-%d letters drawn); "
+            "pressed there the key does nothing and says nothing (frameKey returns none). Press q first, then the letter." % (
+                n_pairs, len(dead), round(len(dead) / max(n_pairs, 1)), min(len(letters_l) for letters_l in rail_letters.values()),
+                max(len(letters_l) for letters_l in rail_letters.values())),
+            "Same as K1.", "none found", 2)
     # F-keys
     st_only = [f for f in fb if f["layer"] == "station"]
     add("K3", "medium", f"{len(st_only)} F-keys require Station setup",
@@ -926,7 +967,7 @@ def analyse(screens, fb, bindings, mains, frame, spec, warn):
             if not in_layer(sid_def[sid], l):
                 continue
             tgt = {}
-            for r in rail[l]:
+            for r in (rail[l] if draws_rail(sid) else []):
                 if r["id"] != sid:
                     tgt.setdefault(r["id"], []).append("rail %s" % (r["key"] or r["fkey"]))
             for f in fbar(fb, l):
@@ -972,7 +1013,7 @@ def analyse(screens, fb, bindings, mains, frame, spec, warn):
         meaning.setdefault(b["key"], {}).setdefault("MAIN opens " + norm_label(b["label"]), set()).add("MAIN")
     changing = {k: v for k, v in meaning.items() if len(v) > 1}
     # hidden keys
-    hidden = [b for b in all_b if not b["bar"] and len(b["key"]) == 1]
+    hidden = [b for b in all_b if not b["bar"] and len(b["key"]) == 1 and not paired(b, by_screen[b["screen"]])]
     nohint = []
     for b in hidden:
         nohint.append(b)
@@ -1011,6 +1052,62 @@ def frame_loc_full(frame, key):
     return "keys.ts"
 
 
+def paired(b, siblings):
+    """Another action of the same bar draws this key as one half of its pair (show "j/k")."""
+    name = b["show"] or b["key"]
+    return any(x is not b and x["bar"] and x["group"] == b["group"] and name in (x["show"] or "").split("/") for x in siblings)
+
+
+def unshown_keys(res, frame, fb, handlers, dynamic, files, S):
+    """[{screen, key, what, loc}]: every key with a specific action that its screen shows nowhere."""
+    out = []
+
+    def add(screen, key, what, loc):
+        out.append({"screen": screen, "key": key, "what": what, "loc": loc})
+
+    def shown(b, bl):
+        return b["bar"] or paired(b, bl) or any(w.startswith("body text") for w in b["shown"])
+
+    for sid, bl in sorted(res["by_screen"].items()):
+        for b in bl:
+            if b["key"] not in NAVIGATION and not shown(b, bl):
+                add(sid, b["key"], b["label"], b["loc"])
+    for h in handlers:
+        if h["key"] in NAVIGATION or h["key"] == "Escape":  # Esc leaves a box: the bar's Back or Close says so
+            continue
+        for sid in h["screens"]:
+            bl = res["by_screen"].get(sid, [])
+            if not any(b["key"] == h["key"] and shown(b, bl) for b in bl):
+                add(sid, h["key"], "a box's own key", h["loc"])
+    for d in dynamic:
+        rel = d["loc"].rsplit(":", 1)[0].split("/src/", 1)[-1]
+        if (rel, d["key_expr"]) not in DYNAMIC_SHOWN:
+            add("(unread)", d["key_expr"], "a key built at run time that DYNAMIC_SHOWN does not account for", d["loc"])
+    for f, s in sorted(files.items()):
+        if f.startswith("screens/"):
+            for m in re.finditer(r"\.\.\.(?:sheetKey|keyDef|keyed|keyWords)\('[^']+',\s*[a-z]\w*\s*[,)]", S.raw(f)):
+                add("(unread)", m.group(0), "a key named by a variable: write each name out", "%s:%d" % (s.rel, S.raw(f).count("\n", 0, m.start()) + 1))
+    # The frame's own keys, on every screen. True: the frame shows it (or it does nothing of its own).
+    sheet = S.sheet
+    frame_shown = {
+        "F1..F12": bool(fb),  # the F-key bar
+        "Shift+F1": bool(sheet and "Shift+F1" in sheet.text.get("head-keys", "")),  # the title bar
+        "q": bool(sheet and "main" in (sheet.layout("bar-end") or [])),  # the end of every bar off MAIN
+        "Esc": True,  # the bar's Back or Close
+        "Ctrl+R/W/L/P/S/F": True,  # swallowed: no action
+        "screen letters (MAIN only)": True,  # the rail and MAIN's bar
+    }
+    for row in frame:
+        if not frame_shown.get(row["key"], False):
+            add("(every screen)", row["key"], row["does"], row["loc"])
+    # A key keys.ts takes that frame_keys does not list would pass unseen.
+    body = raw_body(files["keys.ts"], "frameKey")
+    listed = {"=", "+", "-", "_", "0", "F1", "BrowserBack", "BrowserForward", "ArrowLeft", "ArrowRight", "Home", "Escape", "?", "q"}
+    for k in sorted(set(re.findall(r"e\.key === '([^']+)'", body)) - listed):
+        add("(every screen)", k, "a frame key this tool does not list", "apps/gale-web/src/keys.ts")
+    return out
+
+
 def hints(b, files, screen_file, all_by_screen):
     """Where a binding is shown, as text. Heuristic: see the docstring."""
     where = []
@@ -1025,7 +1122,8 @@ def hints(b, files, screen_file, all_by_screen):
         s = files[f]
         extra = files.get("screens/msg/keys.ts") if b["via"] else None
         k = re.escape(b["show"] or b["key"])
-        rx = [r"<b>%s</b>" % k, r"[Pp]ress(?: <b>)? ?%s\b" % k]
+        # chip('mine', 'M') draws <b>M</b> and its words (MSG-INBOX).
+        rx = [r"<b>%s</b>" % k, r"[Pp]ress(?: <b>)? ?%s\b" % k, r"\bchip\('\w+', '%s'\)" % k]
         if len(b["key"]) == 1:
             rx.append(r"[(;.,] ?%s (?:shows|puts|brings|releases|reloads|stops|opens|adds|goes|plays|undoes)" % k)
         seen = set()
@@ -1049,7 +1147,7 @@ def hints(b, files, screen_file, all_by_screen):
             for ex in extras:
                 ex_t = ex.text
                 hits = set()
-                for r in rx[2:]:
+                for r in rx[3:]:
                     for m in re.finditer(r, ex_t):
                         if span and ex.rel == files[span[0]].rel and span[1] <= m.start() <= span[2]:
                             continue
@@ -1078,10 +1176,12 @@ def build(src, core, profile=None):
     spec = spec_lists(core)
     frame = frame_keys(files, spec, warn)
     handlers = field_handlers(files, screen_file)
-    res = analyse(screens, fb, bindings, mains, frame, spec, warn)
+    rail_screens = (S.sheet.layout("rail-screens") if S.sheet else None) or ["*"]
+    res = analyse(screens, fb, bindings, mains, frame, spec, warn, rail_screens)
     for sid, bl in res["by_screen"].items():
         for b in bl:
             b["shown"] = hints(b, files, screen_file, res["by_screen"])
+    unshown = unshown_keys(res, frame, fb, handlers, dynamic, files, S)
     # key tables whose screen has no spread of an entry
     ctrlk = any("'k'" in files[f].text and "ctrlKey" in files[f].text and f == "keys.ts" and re.search(r"ctrlKey[^\n]*'k'", files[f].text)
                 for f in files)
@@ -1102,7 +1202,7 @@ def build(src, core, profile=None):
     return {"warnings": warn, "files": files, "screens": screens, "fb": fb, "tables": tables, "bindings": bindings, "mains": mains,
             "dynamic": dynamic, "unused": unused, "helpers": {k: v[3] for k, v in helpers.items()}, "frame": frame,
             "handlers": handlers, "res": res, "rule": rule, "spec": spec, "screen_file": screen_file,
-            "core_ref": core.sha if core else None}
+            "core_ref": core.sha if core else None, "unshown": unshown, "rail_screens": rail_screens}
 
 
 def esc_md(s):
@@ -1132,6 +1232,7 @@ def to_json(r):
         "same_action_different_key": {k: {kk: sorted(vv) for kk, vv in sorted(v.items())} for k, v in sorted(res["samelab"].items())},
         "screens": {sid: [{k: v for k, v in b.items() if k != "table_span"} for b in bl] for sid, bl in sorted(res["by_screen"].items())},
         "field_handlers": r["handlers"],
+        "keys_shown_nowhere": [dict(u, open_case=OPEN_CASES.get((u["screen"], u["key"]))) for u in r["unshown"]],
         "blind_spots": {"dynamic_keys": r["dynamic"], "key_table_entries_never_spread": r["unused"]},
     }
     return json.dumps(out, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
@@ -1165,7 +1266,7 @@ def to_md(r):
         w("| %s | %s | %s | %s | %s | %s | %s |" % (f["id"], f["severity"], esc_md(f["title"]), esc_md(f["screens"] + (" ; " + ", ".join(f["loc"][:4]) if f["loc"] else "")),
                                                    esc_md(f["detail"]), esc_md(f["there_for"]), esc_md(f["standard_basis"])))
     w("")
-    w("### 3.1 Rail letters against screen actions that change state (K1)\n")
+    w("### 3.1 Rail letters against screen actions that change state (K1: only where a screen besides MAIN draws the rail)\n")
     w("| Screen | Layer | Key | Rail says | The screen's own action | Changes state | file:line |")
     w("|---|---|---|---|---|---|---|")
     for c in res["rail_collisions"]:
@@ -1210,7 +1311,7 @@ def to_md(r):
             w("| %s | %s | %s |" % (f["fkey"], esc_md(f["label"]), f["loc"]))
         w("")
     for l in ("operate", "station"):
-        w("### Key rail, %s layer (drawn on every screen; a letter opens its screen on MAIN only)\n" % l)
+        w("### Key rail, %s layer (drawn on %s; a letter opens its screen on MAIN only)\n" % (l, ", ".join(r["rail_screens"]).replace("*", "every screen")))
         w("| Rail key | Screen | Label |")
         w("|---|---|---|")
         for s in r["screens"]:
@@ -1244,7 +1345,15 @@ def to_md(r):
     for h in r["handlers"]:
         w("| %s | %s | `%s` | %s |" % (esc_md(", ".join(h["screens"])), h["key"], esc_md(h["code"]), h["loc"]))
     w("")
-    w("## 7. Blind spots\n")
+    w("## 7. Keys shown nowhere on their screen\n")
+    w("The owner's rule, 2026-12-26: each key with a specific action is shown on the screen where it works. Navigation keys need no entry. "
+      "An open case is left as it is; any other row fails `--check`.\n")
+    w("| Screen | Key | What it does | Open case | file:line |")
+    w("|---|---|---|---|---|")
+    for u in r["unshown"]:
+        w("| %s | %s | %s | %s | %s |" % (u["screen"], esc_md(u["key"]), esc_md(u["what"]), esc_md(OPEN_CASES.get((u["screen"], u["key"]), "NO: show it")), u["loc"]))
+    w("")
+    w("## 8. Blind spots\n")
     w("- Dynamic keys the script cannot read: %s." % ("; ".join("%s (key = `%s`)" % (d["loc"], d["key_expr"]) for d in r["dynamic"]) or "none"))
     w("- Key table entries no screen spreads: %s." % ("; ".join(r["unused"]) or "none"))
     w("- Conditional actions are listed whether or not they are on offer; a screen with several modes lists all modes' keys.")
@@ -1272,26 +1381,34 @@ def main(argv=None):
     core = coreref.open_core(a.core_repo, ref, a.no_core)
     names = sheetmod.profiles(a.src)
     results = {}
+    unshown = []
     for p in names:
         r = build(a.src, core, p)
         results[p] = (to_md(r), json.loads(to_json(r)))
+        unshown += [u for u in r["unshown"] if u not in unshown]
     md, data = sheetmod.combine(names, results, insert_after=3)
     tracked, full = sheetmod.split_full(data, DETAIL)
     js = json.dumps(tracked, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
 
     paths = {os.path.join(a.out, "keymap.md"): md, os.path.join(a.out, "keymap.json"): js}
+    hidden = ["hidden key: %s %s '%s' is shown nowhere on the screen (%s)" % (u["screen"], u["key"], u["what"], u["loc"])
+              for u in unshown if (u["screen"], u["key"]) not in OPEN_CASES]
+    found = {(u["screen"], u["key"]) for u in unshown}
+    hidden += ["open case is shown now, take it out of OPEN_CASES: %s %s" % k for k in sorted(OPEN_CASES) if k not in found]
     if a.check:
         bad = [p for p, t in paths.items() if not os.path.exists(p) or open(p, encoding="utf-8").read() != t]
         for p in bad:
             print("differs: %s" % p)
-        return 1 if bad else 0
+        for line in hidden:
+            print(line)
+        return 1 if bad or hidden else 0
     os.makedirs(a.out, exist_ok=True)
     for p, t in paths.items():
         with open(p, "w", encoding="utf-8", newline="\n") as f:
             f.write(t)
         print("wrote %s" % os.path.relpath(p, REPO))
     print("wrote %s" % sheetmod.write_full(sheetmod.full_dir(a.full_out, a.out, DEFAULT_OUT), "keymap", full, indent=1, sort_keys=True))
-    for wmsg in r["warnings"]:
+    for wmsg in r["warnings"] + hidden:
         print("warning: %s" % wmsg, file=sys.stderr)
     return 0
 

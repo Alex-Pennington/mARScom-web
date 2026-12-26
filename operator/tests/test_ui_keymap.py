@@ -6,6 +6,7 @@
 """
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -37,10 +38,15 @@ class KeymapTest(unittest.TestCase):
         self.assertEqual(d["warnings"], [])
         keys = {(s, b["key"]) for s, bl in d["screens"].items() for b in bl}
         for want in [("MSG-INBOX", "k"), ("MSG-INBOX", "Enter"), ("MSG-OUTBOX", "x"), ("MSG-COMPOSE", "Ctrl+Enter"),
-                     ("MAIN", "m"), ("MAIN", "Alt+t"), ("MAIN", "t"), ("MSG-VIEW", "a"), ("MSG-VIEW", "t")]:
+                     ("MAIN", "m"), ("MAIN", "Alt+t"), ("MAIN", "t"), ("MSG-VIEW", "a"), ("MSG-VIEW", "t"),
+                     ("NET", "j"), ("NET", "k"), ("NET", "ArrowDown"), ("MSG-INBOX", "ArrowDown")]:
             self.assertIn(want, keys)
         self.assertEqual([f["fkey"] for f in d["fkey_bar"]["operate"]], ["F1", "F2", "F3", "F5", "F8", "F10", "F11", "F12"])
-        self.assertTrue(d["findings"] and d["findings"][0]["id"] == "K1")
+        ids = [f["id"] for f in d["findings"]]
+        self.assertTrue(ids)
+        self.assertNotIn("K1", ids)   # the rail is drawn on MAIN only, where its letters work
+        self.assertNotIn("K2", ids)
+        self.assertEqual([u for u in d["keys_shown_nowhere"] if not u["open_case"]], [])
         self.assertFalse(d["rule"]["sentence_found"])
 
     def test_check_flags_a_stale_file(self):
@@ -51,6 +57,42 @@ class KeymapTest(unittest.TestCase):
                 f.write("x\n")
             r = subprocess.run([sys.executable, "-I", SCRIPT, "--out", a, "--check"], capture_output=True, text=True)
             self.assertEqual(r.returncode, 1)
+
+
+class KeymapHiddenKey(unittest.TestCase):
+    """--check names the screen and the key when a key with a specific action is shown nowhere."""
+
+    def test_check_fails_on_a_hidden_key(self):
+        os.makedirs(TMP, exist_ok=True)
+        web = os.path.join(REPO, "apps", "gale-web")
+        if not os.path.isdir(web):
+            web = os.path.join(REPO, "..")
+        with tempfile.TemporaryDirectory(dir=TMP) as a:
+            for n in ("src", "sheets", "lang"):
+                shutil.copytree(os.path.join(web, n), os.path.join(a, n))
+            out = os.path.join(a, "out")
+
+            def keymap(*more):
+                return subprocess.run([sys.executable, "-I", SCRIPT, "--src", os.path.join(a, "src"), "--out", out, *more],
+                                      capture_output=True, text=True)
+
+            net = os.path.join(a, "src", "screens", "net", "Net.tsx")
+            with open(net, encoding="utf-8") as f:
+                good = f.read()
+            shown = "sheetKey('net', 'pick-station-next')"
+            self.assertIn(shown, good)
+            with open(net, "w", encoding="utf-8") as f:
+                f.write(good.replace(shown, "sheetKey('net', 'pick-station-next', { bar: false })"))
+            keymap()
+            red = keymap("--check")
+            self.assertEqual(red.returncode, 1, red.stdout)
+            self.assertIn("hidden key: NET j ", red.stdout)
+            self.assertIn("hidden key: NET k ", red.stdout)
+            with open(net, "w", encoding="utf-8") as f:
+                f.write(good)
+            keymap()
+            green = keymap("--check")
+            self.assertEqual(green.returncode, 0, green.stdout + green.stderr)
 
 
 @unittest.skipUnless(os.path.isdir(os.path.join(os.path.expanduser("~"), "phoenix_nest_mars", ".git")),

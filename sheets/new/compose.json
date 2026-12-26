@@ -214,7 +214,8 @@
       "pick-station-next": {
         "help": "Move through the check-in list.",
         "key": "j",
-        "label": "Pick station"
+        "label": "Pick station",
+        "show": "j/k"
       },
       "pick-station-prev": {
         "help": "Move through the check-in list.",
