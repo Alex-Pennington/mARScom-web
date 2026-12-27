@@ -29,11 +29,12 @@ const additions = {
 // entries only its switches drew. They also hold the channel table's ports: shown, never set here. Chat no
 // longer refuses a line for its contents, so the text of that refusal left the language sheets.
 // NET's j is drawn on the bar as j/k, so that k is shown too.
+// The TX indicator added its words (tx.on, tx.off, tx.unread and their help); no other entry changed.
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
     'sheets/new': '16674a060e738c827be9480b145ef67ce10a152d15dae6e83d4ed7bd956c68b7',
-    'lang/en/new': '0f90a204fd0cede1641190da48d747085cfb02b5bb44ec1ce6a6f5206cdaec9e',
-    'lang/ste/new': '290127df3639886acd9a2b7fe733aec98246de9a119ab146838ebe8fbdd92276',
+    'lang/en/new': 'b4e9559c2ff5e36c29f4853efa9290e4b4ddf3a7e8df2136b36dcb959da23298',
+    'lang/ste/new': 'c5a5c491e9a59f544d850020e7d064fbbfb992f114b0e7245473a31c0dd90281',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {
