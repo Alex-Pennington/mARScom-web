@@ -583,6 +583,13 @@
     "strip.waiting.help": "Mésságés wáítíng tó sénd: qúéúéd, ór réádý ánd wáítíng fór ýóúr ý. Ópéns Wáítíng tó sénd (ÓÚTBÓX).",
     "strip.wwv-sync": "WWV sýnc {min} mín",
     "strip.wwvsync.help": "Á WWV clóck réádíng ís rúnníng nów. Ópéns Détáíls (DÉTÁÍLS).",
-    "training": "TRÁÍNÍNG"
+    "training": "TRÁÍNÍNG",
+    "tx.off": "TX ÓRDÉR ÓFF",
+    "tx.off.help": "Tránsmíttér: nó órdér tó kéý ís áctívé. Thé hánd mícróphóné ánd thé rádíó's ówn cóntróls áré nót shówn héré.",
+    "tx.on": "TX ÓRDÉR ÓN",
+    "tx.on.help": "Tránsmíttér: thé státíón's órdér tó kéý ís áctívé. Ít cán stárt béfóré PTT ón. Thé hánd mícróphóné ánd thé rádíó's ówn cóntróls áré nót shówn héré.",
+    "tx.unread": "TX ÓRDÉR ?",
+    "tx.unread.help": "Tránsmíttér: thé státé ís nót knówn ({why}). Dó nót táké ít ás óff.",
+    "tx.unread.screen": "nó frésh réádíng"
   }
 }

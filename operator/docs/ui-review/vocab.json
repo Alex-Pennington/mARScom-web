@@ -166,7 +166,7 @@
    "apps/gale-web/src/core/steps.ts:290",
    "apps/gale-web/src/core/steps.ts:292",
    "apps/gale-web/src/core/steps.ts:293",
-   "apps/gale-web/src/frame/parts.tsx:345",
+   "apps/gale-web/src/frame/parts.tsx:358",
    "apps/gale-web/src/frame/radio-state.ts:159",
    "apps/gale-web/src/frame/radio-state.ts:84",
    "apps/gale-web/src/screens/Station.tsx:100",
@@ -268,7 +268,7 @@
   },
   "FRAME": {
    "internal": 3,
-   "operator": 85,
+   "operator": 92,
    "standard": 5
   },
   "HEALTH": {
@@ -888,7 +888,7 @@
    "layer": "both"
   }
  },
- "source_digest": "356f55a433e35133f09f2408a0b54090aa847bdcfe25846340123588cfc1a506",
+ "source_digest": "5e1571265ab0695a0305e59eb961895196f94166a3fa109ab24ce5d153b37da4",
  "standard_terms": [
   {
    "first_uses": [
@@ -936,11 +936,11 @@
   },
   {
    "first_uses": [
-    "apps/gale-web/src/App.tsx:435",
+    "apps/gale-web/src/App.tsx:471",
     "apps/gale-web/src/confirm/gate.ts:55",
     "apps/gale-web/src/confirm/gate.ts:67",
     "apps/gale-web/src/core/services.ts:297",
-    "apps/gale-web/src/frame/parts.tsx:372"
+    "apps/gale-web/src/frame/parts.tsx:385"
    ],
    "id": "emcon",
    "note": "ACP 167 defines EMCON as selective control of emissions and 'Radio Silence' (PDF p.170) as all or certain radio equipment kept inoperative; the status strip says both, 'radio silence ON (EMCON)'.",
@@ -951,11 +951,11 @@
   },
   {
    "first_uses": [
-    "apps/gale-web/src/App.tsx:435",
+    "apps/gale-web/src/App.tsx:471",
     "apps/gale-web/src/confirm/gate.ts:55",
     "apps/gale-web/src/confirm/gate.ts:67",
     "apps/gale-web/src/core/services.ts:297",
-    "apps/gale-web/src/frame/parts.tsx:372"
+    "apps/gale-web/src/frame/parts.tsx:385"
    ],
    "id": "radio-silence",
    "note": "",
@@ -1047,7 +1047,7 @@
    "first_uses": [
     "apps/gale-web/src/screens/radio/Calls.tsx:106",
     "apps/gale-web/src/screens/radio/Calls.tsx:136",
-    "apps/gale-web/src/screens/Main.tsx:211"
+    "apps/gale-web/src/screens/Main.tsx:213"
    ],
    "id": "amd",
    "note": "",
@@ -1167,7 +1167,7 @@
   {
    "first_uses": [
     "apps/gale-web/src/core/services.ts:209",
-    "apps/gale-web/src/frame/parts.tsx:372",
+    "apps/gale-web/src/frame/parts.tsx:385",
     "apps/gale-web/src/screens.ts:159",
     "apps/gale-web/src/frame/guards.ts:52",
     "apps/gale-web/src/screens.ts:61"
@@ -1348,5 +1348,5 @@
    "word": "Idle"
   }
  ],
- "strings": 3999
+ "strings": 4006
 }

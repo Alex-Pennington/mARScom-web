@@ -18,6 +18,8 @@ test('take duty, keep the station log, and leave a turnover', async ({ page }) =
       const { rid, expect_store, ...request } = JSON.parse(String(message));
       // The screen-profile row is read by the app, not by this recording: the core has none to give (#166).
       if (request.cmd === 'settings_list') return void socket.send(JSON.stringify({ ok: false, error: 'not in this recording', rid }));
+      // The TX indicator's read (tx_state) is the app's too, on every screen: not in this recording.
+      if (request.cmd === 'tx_state') return void socket.send(JSON.stringify({ ok: true, state: 'off', rid }));
       const fields = Object.keys(request);
       const matches = pairs.filter(({ request: sample }) => Object.keys(sample).length === fields.length
         && fields.every((field) => request[field] === sample[field]));

@@ -3,7 +3,7 @@
   "dynamic_keys": [
    {
     "key_expr": "s.key!",
-    "loc": "apps/gale-web/src/screens/Main.tsx:128"
+    "loc": "apps/gale-web/src/screens/Main.tsx:129"
    },
    {
     "key_expr": "String(i + 1)",
@@ -761,7 +761,7 @@
    "detail": "14 of MAIN's 28 letters pass no mnemonic test: m (Received), z (Run a net), 0 (Duty and station log), 1 (Monthly station report), 2 (Plain chat), b (Answer by itself), l (Antenna tuner), k (Calls heard), w (Stations heard), v (Recordings), y (Modem receive log), n (Details), x (Settings), j (Keymasters and cards). Weak: i (This station), u (Pass traffic on), e (Parts asked for again), d (The scanner).",
    "id": "K6",
    "loc": [
-    "apps/gale-web/src/screens/Main.tsx:127"
+    "apps/gale-web/src/screens/Main.tsx:128"
    ],
    "rank": 4,
    "screens": "MAIN (and the rail)",

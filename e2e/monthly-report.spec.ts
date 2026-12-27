@@ -16,6 +16,8 @@ test('read the current month, request another month, and show a core refusal', a
       const { rid, ...request } = JSON.parse(String(message)) as CoreRequest;
       // The screen-profile row is read by the app, not by this recording: the core has none to give (#166).
       if (request.cmd === 'settings_list') return void socket.send(JSON.stringify({ ok: false, error: 'not in this recording', rid }));
+      // The TX indicator's read (tx_state) is the app's too, on every screen: not in this recording.
+      if (request.cmd === 'tx_state') return void socket.send(JSON.stringify({ ok: true, state: 'off', rid }));
       calls.push(request);
       const fields = Object.keys(request);
       const match = pairs.find(({ request: sample }) => Object.keys(sample).length === fields.length

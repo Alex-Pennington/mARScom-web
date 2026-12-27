@@ -81,7 +81,7 @@ describe('the core contract', () => {
     ask({ cmd: 'queue' });
     const k = ins.find((m) => m.takes_receipt);
     if (k) ask({ cmd: 'qsl', id: k.id, send: 'Y', confirm: 'Y' });
-    for (const cmd of ['status', 'services_list', 'roundtrip_status']) ask({ cmd });
+    for (const cmd of ['status', 'services_list', 'roundtrip_status', 'tx_state']) ask({ cmd });
     // The key replies, each with its CNSA 2.0 label: a plain tape loaded by hand, a sealed tape
     // opened, a handout, then the keys held and the keys now.
     ask({ cmd: 'key_import', text: 'TAPE PRAT\n# COMPLIANCE:CNSA 2.0 COMPLIANT' });
