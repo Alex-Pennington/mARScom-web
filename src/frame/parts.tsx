@@ -1,7 +1,8 @@
 // The frame on every screen (spec section 2), top to bottom: title bar; key-map rail and the
 // screen; action bar; help line; status strip; F-key bar. Nothing covers them.
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
+import { TxContext, type TxState } from './tx';
 import { useFrame, type Action } from '../state/context';
 import { fkeyBar, inLayer, screenDef } from '../screens';
 import { trainingOn } from '../state/frame';
@@ -43,6 +44,17 @@ function useHelp(help: string) {
 /** A screen's label without its code in parentheses: "Received (INBOX)" is "Received". */
 export const plainName = (label: string): string => label.replace(/\s*\(.*\)$/, '');
 
+const TX_CLASS: Record<TxState, string> = { on: css.txOn, off: css.stIdle, unread: css.stBad };
+
+/** The TX indicator, beside the INCOMING display: the order to key is active, is not, or is not known. */
+export function TxIndicator({ testid, className = '' }: { testid: string; className?: string }) {
+  const tx = useContext(TxContext);
+  const words = tx.state === 'on' ? tt('tx.on') : tx.state === 'off' ? tt('tx.off') : tt('tx.unread');
+  const help = tx.state === 'on' ? t('tx.on.help') : tx.state === 'off' ? t('tx.off.help') : t('tx.unread.help', { why: tx.why || t('tx.unread.screen') });
+  const hover = useHelp(help);
+  return <span className={`${css.stateWord} ${TX_CLASS[tx.state]} ${className}`} data-testid={testid} data-state={tx.state} title={help} {...hover} {...words} />;
+}
+
 export function TitleBar() {
   const { state } = useFrame();
   const [now, setNow] = useState(() => new Date());
@@ -69,6 +81,7 @@ export function TitleBar() {
         <button type="button" className={`${css.stateWord} ${STATE_CLASS[rs.word]}`} data-testid="state-word" data-state={rs.word} title={rs.why}
           disabled={questionOpen} onClick={() => dispatch({ type: 'open', screen: 'DETAILS' })} {...stateHover} {...tt('state-word', { word: stateWordText(rs.word).toUpperCase() })} />
       )}
+      {!state.setup && <TxIndicator testid="tx-indicator" />}
       {!state.setup && (
         <button type="button" className={css.headKey} data-testid="head-keys" disabled={questionOpen}
           onClick={() => dispatch({ type: 'keys', keysFor: { screen: state.screen === 'HELP' ? (state.keysFor?.screen ?? 'MAIN') : state.screen, actions: state.screen === 'HELP' ? (state.keysFor?.actions ?? []) : [] } })} {...keysHover} {...tt('head-keys')} />

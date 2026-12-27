@@ -335,6 +335,8 @@ function parseExpr(text: string): { ok: true; terms: [string, string, string][] 
 export class StubCore {
   station = STUB_STATION;
   modem = STUB_ROUTE;
+  /** tx_state's answer (frame/tx.ts): tests set it. */
+  tx: { state: 'on' | 'off' | 'unread'; why?: string; instance?: string; orders?: number } = { state: 'off', instance: 'stub', orders: 0 };
   /**
    * Training is on: every reply but the two training calls carries "training": true. A test may
    * set it directly (one store, the flag only); the `training` call (W4) also gives the stub a
@@ -1499,6 +1501,8 @@ export class StubCore {
       case 'tuner_tune':
       case 'tuner_store':
         return this.tunerAnswer(req);
+      case 'tx_state':
+        return { ok: true, ...this.tx };
       case 'scanner_status': case 'scanner_hold': case 'scanner_release': case 'scanner_record': case 'scanner_plan':
       case 'word_feed': case 'heard_stations': case 'station_health': case 'captures_list':
         // station_health's radio_table is the controller's rows, the same ones receivers_status gives.

@@ -28,6 +28,7 @@
 import { useStationServices } from './radio/engineering';
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useFrame, useActions, type Action } from '../state/context';
+import { TxIndicator } from '../frame/parts';
 import { inLayer, SCREENS } from '../screens';
 import { radioState } from '../frame/radio-state';
 import { usePolled, clockText, agoText } from './radio/common';
@@ -201,6 +202,7 @@ export function Main() {
   const panels: Record<string, ReactNode> = {
     incoming: (
       <div className={css.panel} data-testid="main-incoming" data-title={panel.title}>
+        <TxIndicator testid="main-tx-indicator" className={css.panelTx} />
         <div data-testid="main-incoming-title" className={css.panelTitle} data-text-id={textIdOf(panel.title)}>{panel.title}</div>
         {panel.rows.map((r, i) => <div key={i} className={r.tone ? TONE[r.tone] : undefined} data-testid={r.testid} data-text-id={textIdOf(r.text)} title={r.title}>{r.text}</div>)}
       </div>

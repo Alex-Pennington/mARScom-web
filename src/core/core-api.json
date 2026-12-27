@@ -216,6 +216,7 @@
   "tuner_status": {"class": "read"},
   "tuner_store": {"class": "change"},
   "tuner_tune": {"class": "change"},
+  "tx_state": {"class": "read", "reply": {"fields": {"ok": "bool", "state": "string", "why": "string", "instance": "string", "orders": "number", "training": "bool"}, "optional": ["why", "instance", "orders", "training"]}},
   "word_feed": {"class": "read", "reply": {"open": true, "fields": {"transmissions": "AleTransmission[]", "last_word": "AleLastWord|null"}}}
  }
 }
