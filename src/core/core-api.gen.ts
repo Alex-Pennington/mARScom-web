@@ -187,6 +187,7 @@ export const CONTRACT_COMMANDS = [
   'tuner_status',
   'tuner_store',
   'tuner_tune',
+  'tx_state',
   'voice_audio',
   'word_feed',
 ] as const;
@@ -379,6 +380,7 @@ export const CONTRACT: Record<ContractCommand, CommandClass> = {
   tuner_status: { class: 'read' },
   tuner_store: { class: 'change' },
   tuner_tune: { class: 'change' },
+  tx_state: { class: 'read' },
   voice_audio: { class: 'read' },
   word_feed: { class: 'read' },
 };
@@ -963,6 +965,17 @@ export interface StatusReply {
   tuner?: Object;
 }
 
+/** The reply to tx_state, when ok. */
+export interface TxStateReply {
+  ok: boolean;
+  state: string;
+  why?: string;
+  instance?: string;
+  orders?: number;
+  training?: boolean;
+  store_mode?: string;
+}
+
 /** The reply to word_feed, when ok. */
 export interface WordFeedReply {
   transmissions: AleTransmission[];
@@ -996,5 +1009,6 @@ export interface Replies {
   roundtrip_status: RoundtripStatusReply;
   services_list: ServicesListReply;
   status: StatusReply;
+  tx_state: TxStateReply;
   word_feed: WordFeedReply;
 }

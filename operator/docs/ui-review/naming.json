@@ -1,7 +1,7 @@
 {
  "counts": {
-  "files": 157,
-  "operator_strings": 6935
+  "files": 158,
+  "operator_strings": 6958
  },
  "features": [
   {
@@ -886,7 +886,7 @@
   },
   {
    "found": "Start|Start",
-   "found_at": "apps/gale-web/src/screens/Main.tsx:261",
+   "found_at": "apps/gale-web/src/screens/Main.tsx:263",
    "kind": "heading differs from menu/title-bar label",
    "menu_at": "apps/gale-web/lang/en/new/frame.json:386",
    "menu_label": "Start (MAIN)",

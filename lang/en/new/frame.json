@@ -609,6 +609,13 @@
     "strip.waiting.help": "Messages waiting to send: queued, or ready and waiting for your y. Opens Waiting to send (OUTBOX).",
     "strip.wwv-sync": "WWV sync {min} min",
     "strip.wwvsync.help": "A WWV clock reading is running now. Opens Details (DETAILS).",
-    "training": "TRAINING"
+    "training": "TRAINING",
+    "tx.off": "TX ORDER OFF",
+    "tx.off.help": "Transmitter: no order to key is active. The hand microphone and the radio's own controls are not shown here.",
+    "tx.on": "TX ORDER ON",
+    "tx.on.help": "Transmitter: the station's order to key is active. It can start before PTT on. The hand microphone and the radio's own controls are not shown here.",
+    "tx.unread": "TX ORDER ?",
+    "tx.unread.help": "Transmitter: the state is not known ({why}). Do not take it as off.",
+    "tx.unread.screen": "no fresh reading"
   }
 }

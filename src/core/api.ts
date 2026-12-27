@@ -111,6 +111,8 @@ export const CORE_CALLS = [
   // Services (the core's docs/api.md, "Services"; greybeard-ale roadmap #18): the service tables'
   // columns that carry no frequency. The kiosk shows the list and never edits it.
   'services_list',
+  // The TX indicator (the core's docs/api.md, "tx_state"): is the order to key active. Read only.
+  'tx_state',
 ] as const satisfies readonly ContractCommand[];
 
 export type CoreCall = (typeof CORE_CALLS)[number];
@@ -367,6 +369,7 @@ export function makeApi(t: Transport) {
     // by name, never by frequency. Each order is forwarded to the scanner's control socket and
     // returns the scanner's own reply; none of them transmits.
     scanner_status: () => call('scanner_status'),
+    tx_state: () => call('tx_state'),
     scanner_hold: (f: { window: number; seconds?: number }) => call('scanner_hold', f),
     audio_status: () => call('audio_status'),
     audio_set: (f: { radio: string; direction: 'capture' | 'playback'; percent: number; control?: string }) => call('audio_set', f),

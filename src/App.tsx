@@ -22,7 +22,8 @@ import { radioState } from './frame/radio-state';
 import { unknownCmd } from './screens/rxlog/rx';
 import { RX_BACKOFF_MS } from './screens/rxlog/poll';
 
-import { HEALTH_POLL_MS, SCANNER_POLL_MS, SERVICES_POLL_MS, STATUS_POLL_MS } from './frame/polls';
+import { HEALTH_POLL_MS, SCANNER_POLL_MS, SERVICES_POLL_MS, STATUS_POLL_MS, TX_POLL_MS } from './frame/polls';
+import { TxContext, TxWatch, TX_UNREAD, type TxView } from './frame/tx';
 import { applyLook, applyScreenRow, lang, SCREEN_PROFILE_KEY, t, tt } from './sheet';
 import { settingValue } from './core/scanner';
 
@@ -145,6 +146,40 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
       live = false;
       clearInterval(t);
       clearInterval(ups);
+    };
+  }, [api, transport, state.link]);
+
+  // The TX indicator, on every screen: tx_state, a read. One in flight at a time; the view is read again on
+  // every tick, so that a core that stops answering turns "unread", never stays on "off".
+  const [tx, setTx] = useState<TxView>(TX_UNREAD);
+  useEffect(() => {
+    const watch = new TxWatch();
+    let live = true;
+    let busy = false;
+    const show = () => {
+      const next = transport.state === 'up' ? watch.view(Date.now()) : TX_UNREAD;
+      if (live) setTx((old) => (old.state === next.state && old.why === next.why ? old : next));
+    };
+    const tick = async () => {
+      show();
+      if (busy || transport.state !== 'up') return;
+      busy = true;
+      try {
+        const sent = Date.now();
+        const r = await api.tx_state();
+        watch.take(r, sent, Date.now());
+        show();
+      } catch {
+        // No reading: the last one goes stale and the view turns unread.
+      } finally {
+        busy = false;
+      }
+    };
+    void tick();
+    const id = setInterval(() => void tick(), TX_POLL_MS);
+    return () => {
+      live = false;
+      clearInterval(id);
     };
   }, [api, transport, state.link]);
 
@@ -424,6 +459,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
 
   return (
     <FrameContext.Provider value={ctx}>
+      <TxContext.Provider value={tx}>
       <div key={sheetKey} className={css.frame} data-testid="frame" data-link={state.link}>
         {state.link === 'down' && (
           // The counter on the strip can sit off the right edge at 1280 px; this band cannot.
@@ -458,6 +494,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
         <StatusStrip />
         <FKeyBar onFKey={onFKey} />
       </div>
+      </TxContext.Provider>
     </FrameContext.Provider>
   );
 }
