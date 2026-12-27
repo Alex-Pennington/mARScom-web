@@ -7,6 +7,7 @@ import { hideFreqs } from '../../core/paths';
 import { dash, heardHead, unknown } from './text';
 import { fmt, t } from '../../sheet';
 import { decodeBytesNote, NO_CHECK_WHY, noCheckLine } from '../check';
+import { shownService } from '../../core/services';
 
 export interface MsgRow {
   record?: number;
@@ -306,7 +307,7 @@ export function receptionLines(r: unknown): string[] {
   return [
     heardHead(),
     row('reported-by', who),
-    row('service', v(b.service)),
+    row('service', v(typeof b.service === 'string' ? shownService(b.service) : b.service)),
     row('channel', v(b.channel)),
     row('radio', v(b.radio)),
     row('waveform', v(b.waveform)),

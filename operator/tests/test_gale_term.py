@@ -6760,7 +6760,7 @@ class ServicesFile(ScreenBase):
                           ("FAKE-CHAN", "channel name FAKE-CHAN"), ("FAKE-MCH up", "channel name FAKE-MCH")):
             asked = []
             gale_term.send_start(a, lambda: text, lambda q: asked.append(q) or "n")
-            self.assertEqual(asked, [f"Amateur send names this station's Test service {hit}: send anyway? y/N: "],
+            self.assertEqual(asked, [f"ARS send names this station's Test service {hit}: send anyway? y/N: "],
                              text)
             self.assertIsNone(a._send_job)
             self.assertIn("not written: it names this station's Test service " + hit, a._send_msg)

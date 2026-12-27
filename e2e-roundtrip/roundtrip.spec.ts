@@ -21,6 +21,7 @@ import { standInRelay } from './standin';
 import { arqTrip, bothWays, capWait, composeTo, keepLink, resultText, roundTrip, STEPS, waitOut, wentOut, type RoundTripOptions, type RoundTripResult } from './roundtrip';
 import { goTo, lineApi, railEntry, PlaywrightUI, until, yes, type CallLog, type Station, type StationAPI } from './station';
 import { lead, pattern, words } from './sheet';
+import { shownName } from '../src/core/services';
 
 const env = (k: string, d: string) => process.env[k] || d;
 const A0 = env('GALE_A', 'AAM491');
@@ -68,8 +69,15 @@ test('T1: the round trip both ways, both stations driven by Playwright', async (
   expect(r.ok).toBe(true);
 });
 
+/** The word the screens show for a service id: its table's name, as services_list gives it. */
+async function shownIn(api: StationAPI, service: string): Promise<string> {
+  const rows = ((await api.call('services_list')).services ?? []) as { service?: string; display_name?: string }[];
+  return shownName(service, rows.find((r) => r.service === service)?.display_name);
+}
+
 async function grantAle(ui: PlaywrightUI, api: StationAPI, service: string): Promise<void> {
   const page = ui.page;
+  const shown = await shownIn(api, service);
   await (await railEntry(page, 'SETTINGS')).click();
   await expect(page.getByTestId('screen-id')).toHaveText('SETTINGS');
   await page.keyboard.press('p');
@@ -89,7 +97,7 @@ async function grantAle(ui: PlaywrightUI, api: StationAPI, service: string): Pro
   await expect(typed).toHaveAttribute('data-done', 'true');
   // The step's question is the core's (step_prepare), as it words it.
   await yes(ui, "Answer ALE calls to this station's own address");
-  await expect(ale).toContainText(words('step.granted-in', { services: service }));
+  await expect(ale).toContainText(words('step.granted-in', { services: shown }));
 }
 
 test('T1: a kiosk standing grant names its service until EMCON revokes it', async ({ browser }) => {
@@ -99,13 +107,14 @@ test('T1: a kiosk standing grant names its service until EMCON revokes it', asyn
   const { page } = ui;
   const api = lineApi(A.name, A.api);
   await expect(page.getByTestId('st-core')).toHaveText(words('strip.core-up'));
+  const shown = await shownIn(api, service!);
   await grantAle(ui, api, service!);
 
   await page.keyboard.press('F9');
   await expect(page.getByTestId('screen-id')).toHaveText('BBS-ROUTES');
   const grants = page.getByTestId('routes-standing');
   await expect(grants).toContainText(words('mode.ale'));
-  await expect(grants).toContainText(new RegExp(service!, 'i'));
+  await expect(grants).toContainText(new RegExp(shown, 'i'));
 
   expect((await api.call('emcon', { on: 'Y' })).ok).toBe(true);
   try {
@@ -133,6 +142,7 @@ test('T1: standing routing delivers a message from B through A to C over the sim
     })).ok).toBe(true);
   }
   const page = a.ui.page;
+  const shown = await shownIn(a.api, service);
   const pendingAnswers = async () => {
     const status = await a.api.call('status');
     const keying = status.keying as { answers_written?: number } | undefined;
@@ -189,7 +199,7 @@ test('T1: standing routing delivers a message from B through A to C over the sim
 
   await turnRoutingOn();
   await expect(page.getByTestId('routes-routing')).toHaveText(words('bbs-value.on'));
-  await expect(page.getByTestId('routes-standing')).toContainText(words('keying.grant', { mode: words('mode.routing'), service }));
+  await expect(page.getByTestId('routes-standing')).toContainText(words('keying.grant', { mode: words('mode.routing'), service: shown }));
 
   // Grant routing before Machine mode can start the ACKs left by the receipt walk.
   await (await railEntry(page, 'BBS-SETUP')).click();
@@ -201,7 +211,7 @@ test('T1: standing routing delivers a message from B through A to C over the sim
   await page.keyboard.press('s');
   await yes(a.ui, words('bbs-acts.mm-question'));
   const grants = page.getByTestId('bbs-standing');
-  await expect(grants).toContainText(words('keying.grant', { mode: words('mode.machine'), service }));
+  await expect(grants).toContainText(words('keying.grant', { mode: words('mode.machine'), service: shown }));
   await goTo(a.ui, 'BBS-ROUTES');
 
   const wait = 60_000;
@@ -230,8 +240,8 @@ test('T1: standing routing delivers a message from B through A to C over the sim
   await page.getByTestId('bbs-row-ack').dblclick();
   await page.getByTestId('action-s').click();
   await yes(a.ui, words('bbs-acts.save-question'));
-  await expect(grants).toContainText(words('keying.grant', { mode: words('mode.auto_qsl'), service }));
-  await expect(grants).toContainText(words('keying.grant', { mode: words('mode.routing'), service }));
+  await expect(grants).toContainText(words('keying.grant', { mode: words('mode.auto_qsl'), service: shown }));
+  await expect(grants).toContainText(words('keying.grant', { mode: words('mode.routing'), service: shown }));
 
   await goTo(a.ui, 'BBS-ROUTES');
   await expect(page.getByTestId('routes-routing')).toHaveText(words('bbs-value.on'));
@@ -296,7 +306,7 @@ test('T1: standing routing delivers a message from B through A to C over the sim
   await goTo(a.ui, 'BBS-ROUTES');
   const remaining = page.getByTestId('routes-standing');
   for (const mode of ['ale', 'machine', 'routing', 'auto_qsl'])
-    await expect(remaining).toContainText(words('keying.grant', { mode: words(`mode.${mode}`), service }));
+    await expect(remaining).toContainText(words('keying.grant', { mode: words(`mode.${mode}`), service: shown }));
   expect((await a.api.call('emcon', { on: 'Y' })).ok).toBe(true);
   try {
     await expect(remaining).toContainText(words('keying.none'));

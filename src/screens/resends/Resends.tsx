@@ -26,6 +26,7 @@ import { choiceText, sendable, serviceChoice } from '../compose/service';
 import { listsRead, useServiceLists } from '../compose/lists';
 import { keyDef } from '../bbs/keydef';
 import { fmt, layoutOf, t, tt } from '../../sheet';
+import { shownService } from '../../core/services';
 
 /** Row states, plain words first and the core's word second. */
 const RESEND_STATES = ['WAIT', 'HELD-EMCON', 'FLAGGED', 'HELD-NET', 'SENT', 'DROPPED'];
@@ -117,7 +118,7 @@ export function Resends() {
     if (!listsRead(lists)) return { why: t('resends.loading') };
     const c = serviceChoice(station, picked, lists.book, lists.services);
     const notHeld = lists.book === null ? t('resends.book-unread') : t('resends.not-held', { station: station || t('resends.unknown') });
-    if (c.kind === 'mixed') return { why: t('resends.mixed', { station, services: c.services.join(', ') }) };
+    if (c.kind === 'mixed') return { why: t('resends.mixed', { station, services: c.services.map(shownService).join(', ') }) };
     if (c.kind === 'none') return { why: t(c.canPick ? 'resends.none-pick' : 'resends.none-no-service', { notHeld }) };
     return { service: c.service, text: choiceText(c, lists.services, notHeld) };
   };

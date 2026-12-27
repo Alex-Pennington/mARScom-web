@@ -29,6 +29,7 @@ import { askBroadcast, askRerun, askRouteDel, askRouteSet, askRoutingOn, type Ru
 import { keyDef } from './keydef';
 import { layoutOf, t, tt } from '../../sheet';
 import { bookAddrs, choiceText, sendable, serviceChoice, servicesOf, type BookAddr, type ServiceRow } from '../compose/service';
+import { shownService } from '../../core/services';
 
 type Shown = Rule & { id: string };
 /** `service`: the operator's pick, or the service of the rule being changed; '' when none is picked. */
@@ -67,7 +68,7 @@ function ruleOf(x: Record<string, unknown>): Shown {
 export function ruleService(ale: string, picked: string, book: readonly BookAddr[] | null, services: readonly ServiceRow[]):
   { ok: true; service: string; text: string; from: 'book' | 'pick' | 'only' } | { ok: false; why: string; pick: boolean } {
   const c = serviceChoice(ale, picked, book, services);
-  if (c.kind === 'mixed') return { ok: false, why: t('bbs-routes.mixed', { services: c.services.join(', ') }), pick: false };
+  if (c.kind === 'mixed') return { ok: false, why: t('bbs-routes.mixed', { services: c.services.map(shownService).join(', ') }), pick: false };
   const notHeld = t(book === null ? 'bbs-routes.book-unread' : 'bbs-routes.not-held');
   if (c.kind === 'none') return { ok: false, why: t(c.canPick ? 'bbs-routes.none-pick' : 'bbs-routes.none-no-service', { notHeld }), pick: c.canPick };
   return { ok: true, service: c.service, text: choiceText(c, services, notHeld), from: c.kind };

@@ -43,7 +43,7 @@ function setup(initial: Partial<FrameState> = {}, core = new StubCore()) {
 const key = (k: string, extra: Partial<KeyboardEventInit> = {}) => fireEvent.keyDown(window, { key: k, ...extra });
 const help = () => screen.getByTestId('help-line').textContent ?? '';
 const amateurCallError = (value: string) => t('rule.not-rule', {
-  what: t('act.ident.what', { name: 'Amateur' }), value, rule: t('rule.call'),
+  what: t('act.ident.what', { name: 'ARS' }), value, rule: t('rule.call'),
 });
 const body = () => document.body.textContent ?? '';
 const changes = (core: StubCore) => core.calls.filter((c) => (CHANGING as readonly string[]).includes(c.cmd));
@@ -173,11 +173,11 @@ describe('acts.ts: each change by its gate', () => {
     expect(asked[0].typed).toBeUndefined();
     expect(asked[0].question).toBe(t('act.set.ask'));
     expect(lines(asked[0])).toEqual([
-      t('act.svc.turned-on', { names: 'Amateur' }),
-      t('act.svc.works', { names: 'MARS, Amateur' }),
+      t('act.svc.turned-on', { names: 'ARS' }),
+      t('act.svc.works', { names: 'MARS, ARS' }),
     ]);
     expect(core.calls.filter((c) => c.cmd === 'settings_set')).toEqual([]);
-    expect(await yes(asked[0])).toEqual({ text: [t('act.svc.worked', { names: 'MARS, Amateur' }), t('act.svc.on', { names: 'Amateur' }), t('act.svc.told')].join('; '), error: false });
+    expect(await yes(asked[0])).toEqual({ text: [t('act.svc.worked', { names: 'MARS, ARS' }), t('act.svc.on', { names: 'ARS' }), t('act.svc.told')].join('; '), error: false });
     expect(core.calls.filter((c) => c.cmd === 'settings_set').at(-1)).toEqual({ cmd: 'settings_set', key: 'services', value: 'mars amateur' });
     askServices(ask, api, servicesOf(await api.services_list()), new Set(['amateur']), () => {}, say);
     expect(lines(asked[1])[0]).toBe(t('act.svc.turned-off', { names: 'MARS' }));
@@ -188,7 +188,7 @@ describe('acts.ts: each change by its gate', () => {
     // A table that keeps a service off: never picked on.
     const kept = list.map((x) => (x.service === 'amateur' ? { ...x, canTurnOn: false } : x));
     askServices(ask, api, kept, new Set(['mars', 'amateur']), () => {}, say);
-    expect(out.at(-1)).toBe(t('act.svc.cant-on', { names: 'Amateur' }));
+    expect(out.at(-1)).toBe(t('act.svc.cant-on', { names: 'ARS' }));
   });
   it("a gated change sent without confirm: the core's confirm_needed and warning are said, and nothing is set", async () => {
     const core = new StubCore();
@@ -398,7 +398,7 @@ describe('acts.ts: each change by its gate', () => {
     expect(core.calls.at(-1)).toEqual({ cmd: 'book_put', name: 'PRAC THREE', kind: 'station', call: 'PRAC-3', ri: 'PRAC3', ale: 'PRAC3@', note: '', service: 'mars' });
     askBookPut(ask, api, { ...e, service: 'amateur' }, e, name, () => {});
     expect(asked[1].typed).toBe('PRAC THREE');
-    expect(lines(asked[1])).toContain(t('act.book.service', { service: 'Amateur', was: t('act.book.was', { was: 'MARS' }) }));
+    expect(lines(asked[1])).toContain(t('act.book.service', { service: 'ARS', was: t('act.book.was', { was: 'MARS' }) }));
     expect(lines(asked[1]).join('\n')).not.toMatch(/never sends/);
     await yes(asked[1]);
     expect(entryRows(await api.book_list()).find((r) => r.name === 'PRAC THREE')!.service).toBe('amateur');
@@ -499,19 +499,19 @@ describe('acts.ts: each change by its gate', () => {
     const core = new StubCore();
     const api = makeApi(new StubTransport(core, 0));
     expect(callsOf('n0call')).toEqual(['N0CALL']);
-    expect(callsOf('A'.repeat(16), 'Amateur')).toBe(amateurCallError('A'.repeat(16)));
-    expect(callsOf('', 'Amateur')).toBe(t('act.ident.type', { what: t('act.ident.what', { name: 'Amateur' }) }));
-    const svc = { service: 'amateur', name: 'Amateur', listenOnlyWithoutCall: true };
+    expect(callsOf('A'.repeat(16), 'ARS')).toBe(amateurCallError('A'.repeat(16)));
+    expect(callsOf('', 'ARS')).toBe(t('act.ident.type', { what: t('act.ident.what', { name: 'ARS' }) }));
+    const svc = { service: 'amateur', name: 'ARS', listenOnlyWithoutCall: true };
     const { asked, ask } = asker();
     askIdentitySet(ask, api, svc, ['N0CALL', 'N0CALL@'], () => {});
     expect(asked[0].typed).toBe('N0CALL');
-    expect(lines(asked[0])).toContain(t('act.ident.listen-only', { name: 'Amateur' }));
-    expect(await yes(asked[0])).toEqual({ text: t('act.ident.set', { name: 'Amateur', got: 'N0CALL, N0CALL@', scanner: t('act.ident.scanner-has'), err: '' }), error: false });
+    expect(lines(asked[0])).toContain(t('act.ident.listen-only', { name: 'ARS' }));
+    expect(await yes(asked[0])).toEqual({ text: t('act.ident.set', { name: 'ARS', got: 'N0CALL, N0CALL@', scanner: t('act.ident.scanner-has'), err: '' }), error: false });
     expect(core.calls.find((c) => c.cmd === 'identity_set')).toMatchObject({ service: 'amateur', addresses: 'N0CALL N0CALL@' });
     core.reloadIdentityOk = false;
     askIdentitySet(ask, api, svc, ['N0CALL'], () => {});
     expect(await yes(asked[1])).toEqual({ text: t('act.ident.set', {
-      name: 'Amateur', got: 'N0CALL', err: '',
+      name: 'ARS', got: 'N0CALL', err: '',
       scanner: t('act.ident.scanner-not-told', {
         note: t('act.note', { note: 'the scanner could not be told: it reads the file at its next start' }),
       }),
@@ -751,13 +751,13 @@ describe('the screens', () => {
     core.radio.ownError.amateur = 'own_address.txt: line 1 is not a call';
     setup({ screen: 'STATION' }, core);
     await waitFor(() => expect(screen.getByTestId('station-service-call').textContent).toBe(expectedSheetText('station-service-call.listen-only')));
-    expect(screen.getByTestId('own-error').textContent).toBe(t('own-error', { name: 'Amateur', error: 'own_address.txt: line 1 is not a call' }));
+    expect(screen.getByTestId('own-error').textContent).toBe(t('own-error', { name: 'ARS', error: 'own_address.txt: line 1 is not a call' }));
     key('a');
     const box = screen.getByTestId('f-service-call') as HTMLInputElement;
     expect(document.activeElement).toBe(box);
     fireEvent.change(box, { target: { value: 'n0call' } });
     fireEvent.keyDown(box, { key: 'Enter' });
-    await waitFor(() => expect(screen.getByTestId('confirm').textContent).toMatch(/Amateur call becomes N0CALL/));
+    await waitFor(() => expect(screen.getByTestId('confirm').textContent).toMatch(/ARS call becomes N0CALL/));
     expect(core.calls.filter((c) => c.cmd === 'identity_set')).toEqual([]);
   });
   it('STATION g says what it read (walk defect 14)', async () => {
@@ -779,7 +779,7 @@ describe('the screens', () => {
     const box = screen.getByTestId('f-service-call') as HTMLInputElement;
     await waitFor(() => expect(box.value).toBe('N0CALL'));
     fireEvent.keyDown(box, { key: 'Enter' });
-    expect(help()).toBe(t('call-prompt.already', { name: 'Amateur', call: 'N0CALL' }));
+    expect(help()).toBe(t('call-prompt.already', { name: 'ARS', call: 'N0CALL' }));
     expect(screen.queryByTestId('confirm')).toBeNull();
     expect(core.calls.filter((c) => c.cmd === 'identity_set')).toHaveLength(0);
   });
@@ -790,7 +790,7 @@ describe('the screens', () => {
     await waitFor(() => expect(rows()).toHaveLength(2));
     expect(rows().map((r) => r.getAttribute('data-id'))).toEqual(['mars', 'amateur']);
     expect(rows()[0].textContent).toMatch(/^MARSon/);
-    expect(rows()[1].textContent).toMatch(/^Amateuroff/);
+    expect(rows()[1].textContent).toMatch(/^ARSoff/);
     // The core's `services` row opens the same pick, never the plain editor.
     expect(screen.getByTestId('settings-rows').textContent).toContain(core.settings.op.table.find((row) => row.key === 'services')!.label);
     key('s');
@@ -800,7 +800,7 @@ describe('the screens', () => {
     key(' ');
     expect(screen.getAllByTestId('service-pick').map((x) => x.textContent)).toEqual([expectedSheetText('service-pick.work'), expectedSheetText('service-pick.work')]);
     key('Enter', { ctrlKey: true });
-    await waitFor(() => expect(screen.getByTestId('confirm').textContent).toContain(expectedSheetText('act.svc.turned-on', { names: 'Amateur' })));
+    await waitFor(() => expect(screen.getByTestId('confirm').textContent).toContain(expectedSheetText('act.svc.turned-on', { names: 'ARS' })));
     expect(screen.getByTestId('confirm').textContent).toContain(expectedSheetText('act.set.ask'));
     expect(core.calls.filter((c) => c.cmd === 'settings_set')).toHaveLength(0);
   });
@@ -818,7 +818,7 @@ describe('the screens', () => {
     key('ArrowDown');
     key('ArrowDown');
     key(' ');
-    expect(help()).toBe(t('settings.cant-turn-on', { name: 'Amateur' }));
+    expect(help()).toBe(t('settings.cant-turn-on', { name: 'ARS' }));
     expect(screen.getAllByTestId('service-pick')[1].textContent).toBe('-');
   });
   it('SETTINGS: a host-plumbing row the core calls operator is locked in the kiosk, and nothing is sent (review 2)', async () => {

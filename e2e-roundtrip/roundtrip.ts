@@ -16,6 +16,7 @@ import { WRITTEN_WAIT_MS } from '../src/confirm/controller';
 import { rowState, SCREEN_KEYS, VIEW_TABS } from '../src/screens/msg/keys';
 import { goTo, row, screenId, sel, text, until, yes, type CallLog, type Station, type StationUI } from './station';
 import { literal, pattern, words } from './sheet';
+import { shownName } from '../src/core/services';
 
 export interface RoundTripOptions {
   /** T3 only: snapshot the sender before queuing and once its row went out. */
@@ -286,8 +287,11 @@ export async function questionNames(a: Station, id: string, asked: AskedLine[]):
   const msg = ((await a.api.call('get', { id })).messages as Msg[] | undefined)?.[0];
   const service = typeof msg?.service === 'string' ? msg.service : '';
   if (!service) throw new Error(`${a.name}: the core's get gives no service for ${id}`);
-  if (s.service !== service.toUpperCase()) {
-    throw new Error(`${a.name}: the y question names service ${s.service}, and the core has ${id} in ${service.toUpperCase()}`);
+  const row = ((await a.api.call('services_list')).services as Record<string, unknown>[] | undefined)?.find((r) => r.service === service);
+  if (!row) throw new Error(`${a.name}: the core's services_list has no ${service} row`);
+  const named = shownName(service, typeof row.display_name === 'string' ? row.display_name : undefined).toUpperCase();
+  if (s.service !== named) {
+    throw new Error(`${a.name}: the y question names service ${s.service}, and the core has ${id} in ${named}`);
   }
   const chans = ((await a.api.call('channels_list')).channels as { name?: string; label?: string; service?: string | null }[] | undefined) ?? [];
   const ch = chans.find((c) => c.label === s.channel || c.name === s.channel);
@@ -295,8 +299,6 @@ export async function questionNames(a: Station, id: string, asked: AskedLine[]):
   if (ch.service !== service) {
     throw new Error(`${a.name}: the y question names channel ${s.channel}, a ${String(ch.service).toUpperCase()} channel, for a ${service.toUpperCase()} message`);
   }
-  const row = ((await a.api.call('services_list')).services as Record<string, unknown>[] | undefined)?.find((r) => r.service === service);
-  if (!row) throw new Error(`${a.name}: the core's services_list has no ${service} row`);
   const idWords = words(row.station_id === true ? 'confirm.id-goes' : 'confirm.id-none');
   const idLines = asked.filter((l) => l.tag === 'confirm.station-id');
   const idPattern = new RegExp(`^${pattern('confirm.station-id', { id: idWords }).source}$`);

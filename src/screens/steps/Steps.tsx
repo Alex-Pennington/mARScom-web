@@ -56,7 +56,7 @@ import css from '../../frame/frame.module.css';
 import { moveActions } from '../msg/common';
 import { MsgList, useRemembered, type Column } from '../msg/MsgList';
 import { useBackoffPolled } from '../rxlog/poll';
-import { sendable, stationServices } from '../../core/services';
+import { sendable, stationServices, shownService } from '../../core/services';
 import { ageText, BENCH_ONLY, dummyHolds, FOR_SERVICE, GRANTS, KEYING, onAir, OPERATOR_STEPS, STEP_LABEL, STEP_NAMES, stateText, stepNamed, stepsView, type StepName, type StepRow } from '../../core/steps';
 
 /** How often STEPS reads the steps (the ages count up, and a confirmation can be voided). */
@@ -80,8 +80,8 @@ const COLS = (): Column<Row>[] => [
 export function stepSpec(step: StepName, service: string, done: () => void, head = false): ConfirmSpec {
   return {
     title: t('steps-spec.title', { label: STEP_LABEL[step] }),
-    lines: KEYING.includes(step) ? [t('steps-spec.keys', { service })]
-      : step === 'ale_answer' ? [t('steps-spec.ale', { service })]
+    lines: KEYING.includes(step) ? [t('steps-spec.keys', { service: shownService(service) })]
+      : step === 'ale_answer' ? [t('steps-spec.ale', { service: shownService(service) })]
         : step === 'dummy_load_clear' ? [t(head ? 'steps-spec.clear-head' : 'steps-spec.clear')]
           : [t('steps-spec.records')],
     question: '',
@@ -216,11 +216,11 @@ export function Steps() {
           {air && t('steps-next.air')}
           {next ? t('steps-next.next', { step: stepNamed(next) }) : allDone ? t('steps-next.all-done') : notDone ? t('steps-next.not-done', { steps: notDone }) : t('steps-next.holds')}
           {benchOnly && t('steps-next.bench', { steps: benchOnly })} {t('steps-next.ptt', { ptt: view.ptt || t('settings.none') })}
-          {' '}{t('steps-next.service', { service: service ? (sv.find((x) => x.service === service)?.name ?? service) : t('steps-next.no-service') })}
+          {' '}{t('steps-next.service', { service: service ? (sv.find((x) => x.service === service)?.name ?? shownService(service)) : t('steps-next.no-service') })}
         </p>
       )}
       {view.held && (
-        <p className={css.dim} data-testid="steps-held" {...tt('steps-held', { step: view.held.step, channel: view.held.channel || '?', service: view.held.service || '?', state: view.held.state, left: ageText(view.held.left_s) })} />
+        <p className={css.dim} data-testid="steps-held" {...tt('steps-held', { step: view.held.step, channel: view.held.channel || '?', service: shownService(view.held.service) || '?', state: view.held.state, left: ageText(view.held.left_s) })} />
       )}
       <MsgList testid="steps" rows={rows} columns={COLS()} sel={sel} onSelect={(i) => setSelId(rows[i]?.id ?? null)}
         onOpen={(i) => { setSelId(rows[i]?.id ?? null); go(rows[i]); }} empty={t('steps.empty')} />

@@ -14,6 +14,7 @@ import { hideFreqs } from '../../core/paths';
 import { decodeSource } from '../check';
 import { heardOf, type Heard } from '../decode';
 import { t } from '../../sheet';
+import { shownService } from '../../core/services';
 
 const unk = (): string => t('compose-unknown');
 
@@ -134,7 +135,7 @@ export function ownAddresses(feed: CoreReply | null): OwnAddresses[] | null {
 
 /** The addresses as one line: "station AAM491; <service> AAM491, AAM492"; a source whose file is not there says so. */
 export function ownAddressesText(list: OwnAddresses[]): string {
-  const parts = list.map((x) => t('main-own-entry', { service: x.service ?? t('main-own-station'), addresses: x.addresses.length ? x.addresses.join(', ') : t(x.file ? 'main-own-none-listed' : 'main-own-no-file') }));
+  const parts = list.map((x) => t('main-own-entry', { service: x.service === null ? t('main-own-station') : shownService(x.service), addresses: x.addresses.length ? x.addresses.join(', ') : t(x.file ? 'main-own-none-listed' : 'main-own-no-file') }));
   return parts.length ? parts.join(t('main-own-sep')) : t('main-own-none');
 }
 

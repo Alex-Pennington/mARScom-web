@@ -228,7 +228,7 @@ describe('MSG-COMPOSE: the service comes from the address typed', () => {
     c.radio.worked = new Set(['mars', 'amateur']);
     expect(servicesOf(c.handle({ cmd: 'services_list' }))).toMatchObject([
       { service: 'mars', name: 'MARS', worked: true, transmit: true, keys: true, listenOnly: false, stationId: false, identity: false, namesPrivate: true, referenceOldS: 259200, trim: null },
-      { service: 'amateur', name: 'Amateur', worked: true, transmit: true, keys: true, listenOnly: false, stationId: true, identity: true, addresses: ['N0CALL'], namesPrivate: false, trim: 'auto_only' },
+      { service: 'amateur', name: 'ARS', worked: true, transmit: true, keys: true, listenOnly: false, stationId: true, identity: true, addresses: ['N0CALL'], namesPrivate: false, trim: 'auto_only' },
     ]);
     // Turned off: still listed, worked false, and no send can key.
     c.radio.worked = new Set(['mars']);
@@ -241,7 +241,7 @@ describe('MSG-COMPOSE: the service comes from the address typed', () => {
     await openMore();
     await screen.findByTestId('shown-service');
     type('f-to_station', 'PRAC-HAM');
-    await waitFor(() => expect(screen.getByTestId('shown-service').textContent).toBe(sheetT('shown-service-label') + sheetT('compose-service-book', { name: 'Amateur' })));
+    await waitFor(() => expect(screen.getByTestId('shown-service').textContent).toBe(sheetT('shown-service-label') + sheetT('compose-service-book', { name: 'ARS' })));
     expect(screen.queryByTestId('f-service')).toBeNull();
     // Core ee0b898 (ROADMAP 2026-11-29 22:28Z): no table's format list gates a form, so the usual one
     // stays; the operator picks the plain one here.
@@ -277,7 +277,7 @@ describe('MSG-COMPOSE: the service comes from the address typed', () => {
     type('f-text', 'ALL WELL HERE');
     await waitFor(() => expect(screen.getByTestId('shown-service').textContent).toBe(sheetT('shown-service-label') + sheetT('compose-service-unknown', { why: sheetT('compose-not-held', { to: 'AAM492' }) })));
     const pick = (await screen.findByTestId('f-service')) as HTMLSelectElement;
-    expect([...pick.options].map((o) => o.textContent)).toEqual([sheetT('f-service-pick'), 'MARS', 'Amateur']);
+    expect([...pick.options].map((o) => o.textContent)).toEqual([sheetT('f-service-pick'), 'MARS', 'ARS']);
     sendIt();
     await waitFor(() => expect(screen.getByTestId('help-line').textContent).toBe(sheetT('compose-say-pick-service', { why: sheetT('compose-not-held', { to: 'AAM492' }) })));
     expect(screen.queryByTestId('confirm')).toBeNull();
@@ -332,7 +332,7 @@ describe('MSG-COMPOSE: the service comes from the address typed', () => {
     await openMore();
     type('f-to_station', 'AAM492');
     fireEvent.change(await screen.findByTestId('f-service'), { target: { value: 'amateur' } });
-    expect(screen.getByTestId('shown-service').textContent).toBe(sheetT('shown-service-label') + sheetT('compose-service-picked', { name: 'Amateur', why: sheetT('compose-not-held', { to: 'AAM492' }) }));
+    expect(screen.getByTestId('shown-service').textContent).toBe(sheetT('shown-service-label') + sheetT('compose-service-picked', { name: 'ARS', why: sheetT('compose-not-held', { to: 'AAM492' }) }));
     type('f-to_station', 'AAM493');
     expect(screen.getByTestId('shown-service').textContent).toBe(sheetT('shown-service-label') + sheetT('compose-service-unknown', { why: sheetT('compose-not-held', { to: 'AAM493' }) }));
     expect((screen.getByTestId('f-service') as HTMLSelectElement).value).toBe('');
@@ -407,9 +407,9 @@ describe('MSG-COMPOSE: the service comes from the address typed', () => {
     type('f-to_station', 'PRAC-TWO PRAC-HAM');
     type('f-subject', 'S');
     type('f-text', 'T');
-    await waitFor(() => expect(screen.getByTestId('shown-service').textContent).toBe(sheetT('shown-service-label') + sheetT('compose-service-mixed', { services: 'amateur, mars' })));
+    await waitFor(() => expect(screen.getByTestId('shown-service').textContent).toBe(sheetT('shown-service-label') + sheetT('compose-service-mixed', { services: 'ARS, mars' })));
     sendIt();
-    await waitFor(() => expect(screen.getByTestId('help-line').textContent).toBe(sheetT('compose-say-mixed', { services: "amateur, mars" })));
+    await waitFor(() => expect(screen.getByTestId('help-line').textContent).toBe(sheetT('compose-say-mixed', { services: "ARS, mars" })));
     expect(screen.queryByTestId('confirm')).toBeNull();
     expect(sends(c)).toEqual([]);
   });

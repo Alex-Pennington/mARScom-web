@@ -14,6 +14,7 @@
 import type { CoreReply } from './types';
 import { safeText } from '../screens/rxlog/rx';
 import { t } from '../sheet';
+import { shownService } from './services';
 
 type O = Record<string, unknown>;
 const obj = (v: unknown): O | null => (v && typeof v === 'object' && !Array.isArray(v) ? (v as O) : null);
@@ -164,11 +165,11 @@ export function stepsView(r: CoreReply | null): StepsView {
     if (step === 'bench' && o.at) {
       const ks = num(o.keyed_s);
       const q = t('step.unknown');
-      detail = t(ks !== null ? 'step.bench-detail-keyed' : 'step.bench-detail', { result: safeText(o.result) || q, ks: ks ?? '', unkey: safeText(o.unkey) || q, ptt: safeText(o.ptt) || q, channel: safeText(o.channel) || q, service: safeText(o.service) || q });
+      detail = t(ks !== null ? 'step.bench-detail-keyed' : 'step.bench-detail', { result: safeText(o.result) || q, ks: ks ?? '', unkey: safeText(o.unkey) || q, ptt: safeText(o.ptt) || q, channel: safeText(o.channel) || q, service: shownService(safeText(o.service)) || q });
     }
     if (step === 'ptt_line' && o.ptt) detail = t('step.ptt-detail', { ptt: safeText(o.ptt) });
     const granted = names(o.granted);
-    if (step === 'ale_answer' && granted.length) detail = t('step.granted-in', { services: granted.join(', ') });
+    if (step === 'ale_answer' && granted.length) detail = t('step.granted-in', { services: granted.map(shownService).join(', ') });
     rows.push({
       step, label: STEP_LABEL[step], ok: o.ok === true, why: safeText(o.why),
       when: whenText(step === 'bench' ? o.at : o.written), age_s: age, left_s: num(o.left_s),
@@ -256,7 +257,7 @@ export function prepared(step: StepName, p: CoreReply): Prepared | null {
   const phrase = typeof p.phrase === 'string' ? p.phrase : typeof c.phrase === 'string' ? c.phrase : '';
   if (!id.startsWith(STEP_ID_PREFIX) || !question || !phrase || (c.step !== undefined && c.step !== step)) return null;
   const lines: string[] = [];
-  const where = [c.service ? t('step.where-service', { service: safeText(c.service) }) : '', c.channel ? t('step.where-channel', { channel: safeText(c.channel) }) : '', c.ptt ? t('step.where-ptt', { ptt: safeText(c.ptt) }) : '']
+  const where = [c.service ? t('step.where-service', { service: shownService(safeText(c.service)) }) : '', c.channel ? t('step.where-channel', { channel: safeText(c.channel) }) : '', c.ptt ? t('step.where-ptt', { ptt: safeText(c.ptt) }) : '']
     .filter(Boolean).join(', ');
   // tone_hz never arrives: the client drops every reply key naming hz (core/secrets.ts). The tone is
   // in the question's own words.

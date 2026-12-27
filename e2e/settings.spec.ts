@@ -105,7 +105,7 @@ test('SCHEDULE, BOOK, STATION: prefilled edit saved; a book entry in a service t
   await page.keyboard.press('a');
   await page.getByTestId('f-name').fill('prac four');
   await page.getByTestId('f-call').fill('prac-4');
-  await expect(page.getByTestId('f-service').locator('option')).toHaveText([words('book-field.service.pick'), 'MARS', 'Amateur']);
+  await expect(page.getByTestId('f-service').locator('option')).toHaveText([words('book-field.service.pick'), 'MARS', 'ARS']);
   await page.getByTestId('f-service').selectOption('mars');
   await page.getByTestId('f-call').press('Enter');
   await yes(page, { id: 'act.ask.add' });
@@ -117,12 +117,12 @@ test('SCHEDULE, BOOK, STATION: prefilled edit saved; a book entry in a service t
   await page.getByTestId('f-service').selectOption('amateur');
   await page.getByTestId('f-call').press('Enter');
   await expectEntry(page.getByTestId('confirm-question'), 'act.type.save', { word: 'PRAC FOUR' });
-  await expect(line(page, 'act.book.service')).toHaveText(pattern('act.book.service', { service: 'Amateur', was: words('act.book.was', { was: 'MARS' }) }));
+  await expect(line(page, 'act.book.service')).toHaveText(pattern('act.book.service', { service: 'ARS', was: words('act.book.was', { was: 'MARS' }) }));
   await page.keyboard.type('PRAC FOUR');
   await page.keyboard.press('Enter');
   await yes(page);
   await expectHolds(help(page), 'act.book.saved', { name: 'PRAC FOUR' });
-  await expect(page.locator('[data-testid^="book-row-"]', { hasText: 'PRAC FOUR' })).toContainText('amateur');
+  await expect(page.locator('[data-testid^="book-row-"]', { hasText: 'PRAC FOUR' })).toContainText('ARS');
   await expectFrame(page);
   await noDial(page, 'BOOK');
   await page.screenshot({ path: join(SHOTS, 'book.png') });
@@ -221,7 +221,7 @@ test("LISTEN ONLY at startup: MAIN asks for the service's call, typed again on t
   await page.keyboard.type('N0CALL');
   await page.keyboard.press('Enter');
   await yes(page);
-  await expectHolds(help(page), 'act.ident.set', { name: 'Amateur', got: 'N0CALL', scanner: '', err: '' });
+  await expectHolds(help(page), 'act.ident.set', { name: 'ARS', got: 'N0CALL', scanner: '', err: '' });
   expect(await page.evaluate(() => (window as unknown as Stub).__galeStub.core.radio.calls.amateur)).toEqual(['N0CALL']);
   await expect(page.getByTestId('call-prompt')).toHaveCount(0, { timeout: 15_000 });
   // MAIN's letters work again, once the question's settle window is past: the first MAIN letter

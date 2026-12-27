@@ -55,6 +55,7 @@ import type { CoreReply } from '../../core/types';
 import { fingerprintProblem } from '../keys/fingerprint';
 import { hidePaths } from '../../core/paths';
 import { t } from '../../sheet';
+import { shownService } from '../../core/services';
 
 export type Ask = (spec: ConfirmSpec) => void;
 
@@ -292,7 +293,7 @@ export function askSubmit(ask: Ask, api: Api, p: {
   // send (the core passes it to the form's call, unless a field of the form names one itself).
   const req = formRequest(p.form, p.values);
   const sent = traffic && !('service' in req) && !('world' in req) ? { ...req, service: p.service! } : req;
-  const serviceLine = t('forms-gates.service-line', { service: p.serviceText || p.service || '' });
+  const serviceLine = t('forms-gates.service-line', { service: p.serviceText || shownService(p.service || '') });
   const values = valueLines(p.fields, p.values, p.fixed, whenKey(p.actions ?? []) ?? (p.form === 'KEYMASTER' ? 'answer' : null));
   const check = async () => {
     const r = await api.form_check(req);

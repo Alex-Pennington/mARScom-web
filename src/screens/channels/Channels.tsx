@@ -35,7 +35,7 @@ import { designatorOk, designatorRule, labelRule, labelOk } from '../../core/rec
 import { askChannelPut, askChannelRemove, askChannelsReload, type ChannelEdit } from '../settings/acts';
 import { SETTINGS_POLL_MS } from '../settings/parts';
 import { availability } from '../settings/rows';
-import { itemService, sendable, serviceKey, stationServices, type ServiceRow } from '../../core/services';
+import { itemService, sendable, serviceKey, stationServices, type ServiceRow, shownService } from '../../core/services';
 
 export interface ChannelRow {
   id: string;
@@ -110,7 +110,7 @@ const COLS = (): Column<ChannelRow>[] => [
   { head: t('channels-col.designator'), cell: (r) => r.name },
   { head: t('channels-col.label'), cell: (r) => r.label || t('settings.none') },
   { head: t('channels-col.use'), cell: (r) => r.use || t('settings.none') },
-  { head: t('channels-col.service'), cell: (r) => r.service || '?' },
+  { head: t('channels-col.service'), cell: (r) => shownService(r.service) || '?' },
   { head: t('channels-col.mode'), cell: (r) => r.mode || t('settings.none') },
   { head: t('channels-col.ant-rx'), cell: (r) => antText(r.ant_rx), right: true },
   { head: t('channels-col.ant-tx'), cell: (r) => antText(r.ant_tx), right: true },

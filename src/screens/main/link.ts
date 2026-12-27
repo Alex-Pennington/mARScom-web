@@ -14,6 +14,7 @@
 
 import { clockText, type AleView } from '../../core/ale';
 import { t } from '../../sheet';
+import { shownService } from '../../core/services';
 
 export type LinkTone = 'up' | 'calling' | 'ended' | 'none';
 
@@ -32,7 +33,7 @@ export const LINK_WORDS = {
 /** Who placed the call, as BOOK says it: a call placed here (caller), or a call to this station it answered (called). */
 export const roleWords = (role: string): string => t(role === 'called' ? 'main-ale-role.called' : 'main-ale-role.caller');
 
-const where = (channel: string, service: string): string => t('main-ale-where', { channel: channel || t('compose-unknown'), service: service || t('compose-unknown') });
+const where = (channel: string, service: string): string => t('main-ale-where', { channel: channel || t('compose-unknown'), service: shownService(service) || t('compose-unknown') });
 
 /**
  * The live lines, from ale_calls: each link now ("ALE link up: <peer> (this station called) on <channel>

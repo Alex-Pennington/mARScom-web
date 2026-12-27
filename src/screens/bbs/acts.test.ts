@@ -262,9 +262,9 @@ describe('BBS-ROUTES: the rules', () => {
   });
   it('the question names the service as the screen shows it', async () => {
     const r = rig();
-    askRouteSet(r.ask, r.api, { ...rule, service: 'amateur' }, noop, 'Amateur (picked: none of its ALE addresses is in the address book)');
+    askRouteSet(r.ask, r.api, { ...rule, service: 'amateur' }, noop, 'ARS (picked: none of its ALE addresses is in the address book)');
     await r.asked();
-    expect(r.c.open!.lines).toContain(t('bbs-acts.rule-service', { service: 'Amateur (picked: none of its ALE addresses is in the address book)' }));
+    expect(r.c.open!.lines).toContain(t('bbs-acts.rule-service', { service: 'ARS (picked: none of its ALE addresses is in the address book)' }));
     await r.c.yes(r.c.open!);
     expect(r.core.rules.at(-1)).toMatchObject({ service: 'amateur', match: 'AAM49*' });
   });

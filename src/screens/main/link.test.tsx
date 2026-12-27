@@ -19,6 +19,10 @@ import { StubCore, StubTransport } from '../../core/stub';
 import { forgetRemembered } from '../msg/MsgList';
 import { LINK_WORDS, linkRows } from './link';
 import { MAIN_ALE_MS } from '../Main';
+import { servicesOf } from '../../core/services';
+
+// The frame has read the station's services before any of these lines is drawn: the lines take each name from it.
+servicesOf({ ok: true, services: [{ service: 'amateur', display_name: 'ARS' }] });
 
 afterEach(() => {
   cleanup();
@@ -32,7 +36,7 @@ const texts = (r: Parameters<typeof aleView>[0]) => linkRows(aleView(r)).map((x)
 const linkPlace = (peer: string, role: 'caller' | 'called', channel: string) => ({
   peer,
   role: expectedSheetText(`main-ale-role.${role}`),
-  where: expectedSheetText('main-ale-where', { channel, service: 'amateur' }),
+  where: expectedSheetText('main-ale-where', { channel, service: 'ARS' }),
 });
 const linkUp = (peer: string, role: 'caller' | 'called', channel: string, time: string) =>
   expectedSheetText('main-ale-up', {

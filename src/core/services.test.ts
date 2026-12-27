@@ -5,7 +5,7 @@
 import { t as expectedSheetText } from '../sheet';
 import { describe, expect, it } from 'vitest';
 import {
-  autoServices, itemService, sendService, serviceName, serviceRefusal, serviceStrip, servicesOf, standingLine, stationServices, worked,
+  autoServices, itemService, sendService, serviceName, serviceRefusal, serviceStrip, shownService, servicesOf, standingLine, stationServices, worked,
   type StationServices,
 } from './services';
 import type { CoreReply } from './types';
@@ -102,5 +102,15 @@ describe('the status strip', () => {
     expect(serviceStrip(stationServices(list(entry('alpha'), entry('bravo', { listen_only: true }), entry('charlie', { worked: false }))))).toEqual({ text: 'ALPHA + ' + t('services.strip-listen-only', { name: 'BRAVO' }), bad: true });
     expect(serviceStrip(stationServices(list(entry('alpha', { worked: false }))))).toEqual({ text: expectedSheetText('services.none-worked'), bad: true });
     expect(serviceStrip(stationServices(null))).toBeNull();
+  });
+});
+
+describe('the shown name of a service', () => {
+  it('is the table name where it is another word than the id, else the id as it is', () => {
+    servicesOf({ ok: true, services: [{ service: 'alpha', display_name: 'XYZ' }, { service: 'bravo', display_name: 'BRAVO' }] });
+    expect(shownService('alpha')).toBe('XYZ');
+    expect(shownService('bravo')).toBe('bravo');
+    expect(shownService('charlie')).toBe('charlie');
+    expect(shownService('')).toBe('');
   });
 });

@@ -63,7 +63,7 @@
     },
     {
       "service": "amateur",
-      "display_name": "Amateur",
+      "display_name": "ARS",
       "can_turn_on": true,
       "transmit": true,
       "listen_only_without_call": true,

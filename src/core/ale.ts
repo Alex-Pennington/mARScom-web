@@ -11,6 +11,7 @@ import { aleKind } from './ale-address';
 import type { CoreReply } from './types';
 import { coreText } from './scanner';
 import { fmt, t as say } from '../sheet';
+import { shownService } from './services';
 
 type O = Record<string, unknown>;
 const obj = (v: unknown): O | null => (v && typeof v === 'object' && !Array.isArray(v) ? (v as O) : null);
@@ -63,7 +64,7 @@ export function aleAddress(e: Callable): { to: string } | { why: string } {
 /** The y's summary lines, from the prepare's `confirm`: where the call goes and how it keys. */
 export function aleLines(p: CoreReply): string[] {
   const c = obj(p.confirm) ?? {};
-  const lines = [say('ale.confirm-line', { channel: t(c.channel) || say('ale.unknown'), service: t(c.service) || say('ale.unknown'), control: t(c.control) || say('ale.local') })];
+  const lines = [say('ale.confirm-line', { channel: t(c.channel) || say('ale.unknown'), service: shownService(t(c.service)) || say('ale.unknown'), control: t(c.control) || say('ale.local') })];
   if (c.call === 'group' || c.call === 'allcall' || c.call === 'anycall') lines.push(say('ale.' + c.call));
   if (isFollowOnRole(c.follow_on)) lines.push(followOnWords(c.follow_on));
   if (c.lqa_poll === true) lines.push(say('ale.confirm-poll'));
@@ -77,7 +78,7 @@ export function aleLines(p: CoreReply): string[] {
 export function aleResult(to: string, r: CoreReply): { ok: boolean; text: string } {
   if (r.ok !== true) return { ok: false, text: say('ale.not-placed', { to, why: t(r.error ?? say('ale.no-reply')) || say('ale.no-reason') }) };
   if (r.granted === false) return { ok: true, text: say('ale.placed-waiting', { to, waiting: t(r.waiting) || say('ale.in-line') }) };
-  return { ok: true, text: say('ale.placed-calling', { to, channel: t(r.channel) || say('ale.unknown'), service: t(r.service) || say('ale.unknown') }) };
+  return { ok: true, text: say('ale.placed-calling', { to, channel: t(r.channel) || say('ale.unknown'), service: shownService(t(r.service)) || say('ale.unknown') }) };
 }
 
 /**
@@ -287,7 +288,7 @@ export function lqaText(to: string, q: AleLqa | null): string {
  */
 export function callLine(c: AleCall): string {
   const head = c.placed ? say('ale.call-head-placed', { to: c.to, at: clockText(c.placed) }) : say('ale.call-head', { to: c.to });
-  const where = c.channel ? say('ale.call-where', { channel: c.channel, service: c.service || say('ale.unknown') }) : '';
+  const where = c.channel ? say('ale.call-where', { channel: c.channel, service: shownService(c.service) || say('ale.unknown') }) : '';
   const reply = replyText(c);
   const tail = reply ? `; ${reply}` : '';
   if (c.state === 'linked') return say('ale.call-linked', { head, where, since: c.since ? say('ale.call-since', { at: clockText(c.since) }) : '', reply: reply || noReplyStart() });
@@ -335,12 +336,12 @@ export function answerTiming(x: AleAnswerRow): string {
 export function answerLine(x: AleAnswerRow): string {
   if (x.result === 'refused') return say('ale.answer-refused', { from: x.from, why: x.why || say('ale.no-reason') });
   if (x.result === 'polled') {
-    const where = x.channel ? say('ale.call-where', { channel: x.channel, service: x.service || say('ale.unknown') }) : '';
+    const where = x.channel ? say('ale.call-where', { channel: x.channel, service: shownService(x.service) || say('ale.unknown') }) : '';
     return say('ale.answer-polled', { from: x.from, where, lqa: lqaText(x.from, x.lqa) });
   }
   const timing = answerTiming(x);
   const tail = timing ? `; ${timing}` : '';
-  if (x.result === 'linked') return say('ale.answer-linked', { from: x.from, service: x.service || say('ale.unknown'), tail });
+  if (x.result === 'linked') return say('ale.answer-linked', { from: x.from, service: shownService(x.service) || say('ale.unknown'), tail });
   if (x.result === 'failed') return say('ale.answer-failed', { from: x.from, why: x.why || say('ale.no-reason'), tail });
   return x.why ? say('ale.answer-ended-why', { from: x.from, why: x.why, tail }) : say('ale.answer-ended', { from: x.from, tail });
 }

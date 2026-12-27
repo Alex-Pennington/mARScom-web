@@ -15,6 +15,10 @@ import { ALE_ANSWER_QUESTION, ANTENNA_CHANGED, CLEAR_QUESTION, HEAD_DRY_NOTE, HE
 import { ENGINEERING_STEPS, OPERATOR_STEPS, stepResult, stepsView, stepText, type StepName } from '../../core/steps';
 import { forgetRemembered } from '../msg/MsgList';
 import { aleService, rtLines, rtQuestion, rtTitle, rtNote, stepSpec } from './Steps';
+import { servicesOf } from '../../core/services';
+
+// The frame has read the station's services before any of these lines is drawn: the lines take each name from it.
+servicesOf({ ok: true, services: [{ service: 'amateur', display_name: 'ARS' }] });
 
 afterEach(() => {
   cleanup();
@@ -589,14 +593,14 @@ describe('STEPS: ALE ANSWER, granted as DUMMY LOAD is confirmed', () => {
     expect(r.ops()).toEqual([{ cmd: 'step_prepare', step: 'ale_answer', service: 'amateur' }]);
     expect(q.spec.question).toBe(ALE_ANSWER_QUESTION);
     expect(q.spec.typed).toBe('ALE ANSWER');
-    expect(q.lines[0]).toBe(expectedSheetText('steps-spec.ale', { service: 'amateur' }));
+    expect(q.lines[0]).toBe(expectedSheetText('steps-spec.ale', { service: 'ARS' }));
     expect(q.lines.join('\n')).toContain(expectedSheetText('step.attest.ale_answer'));
     await r.c.yes(q);
     expect(r.ops().at(-1)).toEqual({ cmd: 'step_confirm', prepare_id: q.prepareIds[0], answer: 'ALE ANSWER', confirm: 'Y' });
     expect(r.notes.at(-1)).toBe(t('step.done', { name: stepLabel('ale_answer') }));
     expect(r.core.standing.has('ale')).toBe(true);
     const now = (await r.steps()).rows.find((x) => x.step === 'ale_answer')!;
-    expect(now).toMatchObject({ ok: true, granted: ['amateur'], detail: 'granted in amateur' });
+    expect(now).toMatchObject({ ok: true, granted: ['amateur'], detail: 'granted in ARS' });
   });
 
   it('the service: the one picked with v when the row names it, else the first not granted', () => {

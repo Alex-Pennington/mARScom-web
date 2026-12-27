@@ -15,7 +15,7 @@ import type { Api } from '../../core/api';
 import type { ConfirmSpec } from '../../confirm/controller';
 import { safeText } from '../rxlog/rx';
 import { callList } from '../../core/addresses';
-import { servicesOf } from '../../core/services';
+import { servicesOf, shownService } from '../../core/services';
 import { failText, gateWords, settingsOf, valueProblem, valueText, type Setting } from './rows';
 import { t } from '../../sheet';
 import { realEmconOf } from './practice';
@@ -179,7 +179,7 @@ export function askChannelPut(ask: Ask, api: Api, c: ChannelEdit, old: { name: s
     typed,
     lines: () => [
       old === null ? t('act.chan.add', { name: c.name }) : t('act.chan.change', { name: c.name }),
-      t('act.chan.line', { label: c.label || t('act.none'), use: c.use || t('act.none'), service: c.service }),
+      t('act.chan.line', { label: c.label || t('act.none'), use: c.use || t('act.none'), service: shownService(c.service) }),
       t('act.chan.table'),
     ],
     question: typed ? t('act.type.save', { word: c.name }) : t('act.ask.save'),

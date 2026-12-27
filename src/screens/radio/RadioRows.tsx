@@ -10,9 +10,10 @@ import { agoText } from './common';
 import { radioStateWord, radiosView, type RadioClaim, type RadioRow } from './radios';
 import type { CoreReply } from '../../core/types';
 import { t, tt } from '../../sheet';
+import { shownService } from '../../core/services';
 
 const claimText = (c: RadioClaim, now: number): string =>
-  [c.owner || '?', c.kind || '-', c.priority === null ? '' : t('radio.claim.priority', { n: c.priority }), c.service, c.since === null ? '' : t('radio.claim.since', { ago: agoText(now - c.since) })]
+  [c.owner || '?', c.kind || '-', c.priority === null ? '' : t('radio.claim.priority', { n: c.priority }), shownService(c.service), c.since === null ? '' : t('radio.claim.since', { ago: agoText(now - c.since) })]
     .filter(Boolean).join(', ');
 
 const sinceText = (r: RadioRow, now: number): string => (r.since !== null ? agoText(now - r.since) : r.sinceText || '-');
@@ -34,7 +35,7 @@ export function RadioRows({ reply, now }: { reply: CoreReply | null; now: number
             <tr key={r.radio} data-testid={`radio-radio-${r.radio}`} className={stale ? css.dim : undefined} data-stale={stale ? 'true' : undefined}>
               <td data-testid={`radio-radio-${r.radio}-name`} title={[r.driver ? t('radio.row.driven-by', { driver: r.driver }) : '', r.rolesWhy].filter(Boolean).join('; ') || undefined}><b>{r.radio.toUpperCase()}</b> ({r.role}{r.scans ? t('radio.row.scans') : ''}{r.ptt ? t('radio.row.keyed-by', { ptt: r.ptt }) : ''})</td>
               <td data-testid={`radio-radio-${r.radio}-channel`}>{r.channel || '-'}</td>
-              <td data-testid={`radio-radio-${r.radio}-service`}>{r.service || '-'}</td>
+              <td data-testid={`radio-radio-${r.radio}-service`}>{shownService(r.service) || '-'}</td>
               <td data-testid={`radio-radio-${r.radio}-mode`}>{r.mode || r.modeWhy}</td>
               <td data-testid={`radio-radio-${r.radio}-state`}>{r.state ? radioStateWord(r.state) ?? r.state.toUpperCase() : '-'}</td>
               <td data-testid={`radio-radio-${r.radio}-since`}>{sinceText(r, now)}</td>
