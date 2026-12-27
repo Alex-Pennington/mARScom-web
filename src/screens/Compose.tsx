@@ -188,6 +188,8 @@ export interface TemplateChoice {
   procedures?: string[];
   /** The services it may go in (compose_templates `services`); left off by a core that names none. */
   services?: string[];
+  /** Each service's own procedures for it (compose_templates `service_procedures`), by its message rules. */
+  own?: Record<string, string[]>;
 }
 
 export function templateChoices(r: Record<string, unknown> | null): TemplateChoice[] {
@@ -201,6 +203,9 @@ export function templateChoices(r: Record<string, unknown> | null): TemplateChoi
       procedure: String(row.procedure ?? ''),
       ...(Array.isArray(row.procedures) ? { procedures: (row.procedures as unknown[]).map(String) } : {}),
       ...(Array.isArray(row.services) ? { services: (row.services as unknown[]).map(String) } : {}),
+      ...(Array.isArray(row.service_procedures) ? { own: Object.fromEntries((row.service_procedures as Record<string, unknown>[])
+        .filter((o) => o && o.service && Array.isArray(o.procedures))
+        .map((o) => [String(o.service), (o.procedures as unknown[]).map(String)])) } : {}),
     };
   });
 }
@@ -223,15 +228,15 @@ export function procedureChoices(r: Record<string, unknown> | null): ProcedureCh
 }
 
 /**
- * The procedures COMPOSE offers for a template in a service: the template's own list, in the
- * core's order, less any the service's formats (services_list `formats`, which the core works out)
+ * The procedures COMPOSE offers for a template in a service: the service's own where the core
+ * names them, else the template's list, in the core's order, less any the service's formats (services_list `formats`, which the core works out)
  * leave out. With no service settled yet, or a service whose formats the core does not name, the
  * template's list is offered and the core's check is the guard. A template with no list offers its
  * usual procedure alone.
  */
-export function offeredProcedures(t: TemplateChoice | undefined, formats: readonly string[] | null): string[] {
+export function offeredProcedures(t: TemplateChoice | undefined, formats: readonly string[] | null, service = ''): string[] {
   if (!t) return [];
-  const list = t.procedures?.length ? t.procedures : t.procedure ? [t.procedure] : [];
+  const list = t.own?.[service] ?? (t.procedures?.length ? t.procedures : t.procedure ? [t.procedure] : []);
   return formats && formats.length ? list.filter((p) => formats.includes(p)) : list;
 }
 
@@ -415,7 +420,7 @@ export function Compose() {
   const clip = voice && voiceFile?.service === service && voiceFile.profile === voiceId ? voiceFile.file : undefined;
   const payloadMode = modePick?.service === service && payloadModes.includes(modePick.mode)
     ? modePick.mode : payloadModes[0] ?? '';
-  const procOffered = offeredProcedures(tpl, formats);
+  const procOffered = offeredProcedures(tpl, formats, service);
   const procedure = draft?.procedure || tpl?.procedure || formProc;
   const procOf = (id: string) => procs.find((p) => p.id === id);
   const procName = (id: string) => (procOf(id) ? t('compose-proc-name', { title: procOf(id)!.title, id }) : id);
