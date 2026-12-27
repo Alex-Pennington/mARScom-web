@@ -126,7 +126,7 @@ describe('every send path refuses an item of a service the station does not work
       await p.run(r, 'amateur');
       await r.asked();
       expect(r.c.open).toBeNull();
-      expect(r.notes.at(-1)).toMatch(serviceOffPattern('Amateur'));
+      expect(r.notes.at(-1)).toMatch(serviceOffPattern('ARS'));
       expect(r.calls(p.call).filter((x) => p.call !== 'qsl' || x.send === 'Y')).toEqual([]);
     });
     it(`${p.name}: either way round`, async () => {
@@ -236,7 +236,7 @@ describe('every send path refuses an item of a service the station does not work
     const opened: unknown[] = [];
     const marsOnly = stationServices(await r.api.services_list());
     await openReply(r.api, (a) => opened.push(a), (x) => said.push(x), { ...IN, service: 'amateur' }, marsOnly);
-    expect(said[0]).toBe(sheetT('reply.service-off', { id: IN.id, name: 'Amateur' }));
+    expect(said[0]).toBe(sheetT('reply.service-off', { id: IN.id, name: 'ARS' }));
     expect(opened).toEqual([]);
     expect(r.calls('reply_draft')).toEqual([]);
     await openReply(r.api, (a) => opened.push(a), (x) => said.push(x), { ...IN, service: 'mars' }, marsOnly);
@@ -258,7 +258,7 @@ describe('every send path refuses an item of a service the station does not work
     askQslReceipt(r.ask, r.api, { ...IN, service: 'amateur' }, noop);
     await r.asked();
     expect(r.c.open).toBeNull();
-    expect(r.notes.at(-1)).toBe(sentRefusal(listenOnlyWhy('Amateur')));
+    expect(r.notes.at(-1)).toBe(sentRefusal(listenOnlyWhy('ARS')));
   });
   it('every traffic ask in the screens names its service (a source check)', () => {
     const SRC = join(__dirname, '..');
@@ -319,7 +319,7 @@ describe('MSG-COMPOSE: the send names its service', () => {
     fill('PRAC-TWO', 'RE', 'PRACTICE');
     const what = sheetT('compose-ask-what-reply', { to: 'PRAC-TWO', replyTo: 'HAM-1' });
     await waitFor(() => expect(screen.getByTestId('help-line').textContent).toBe(sentRefusal(sheetT('services.refuse-crossing', {
-      what, a: 'Amateur', b: 'MARS', note: sheetT('services.no-crossing'),
+      what, a: 'ARS', b: 'MARS', note: sheetT('services.no-crossing'),
     }))));
     expect(core.calls.filter((x) => x.cmd === 'compose_send')).toEqual([]);
   });
@@ -339,7 +339,7 @@ describe("a send in one service: the check for another service's private names (
     const names = [
       ['AAM491', 'call'], ['PRAC-A', 'channel'], ['PRAC-NCS', 'call'], ['PRACTICE NET', 'net'],
     ].map(([name, kind]) => sheetT('others.found-name', { name, service: 'MARS', kind: sheetT(`others.kind-${kind}`) })).join(', ');
-    expect(r.c.open!.lines[0]).toBe(sheetT('others.found', { send: 'AMATEUR', names }));
+    expect(r.c.open!.lines[0]).toBe(sheetT('others.found', { send: 'ARS', names }));
   });
   it('none in it: a plain question', async () => {
     const r = rig('amateur');
@@ -352,7 +352,7 @@ describe("a send in one service: the check for another service's private names (
     r.core.radio.calls.amateur = [];
     amateurSend(r, 'HELLO');
     await r.asked();
-    expect(r.notes.at(-1)).toBe(sentRefusal(listenOnlyWhy('Amateur')));
+    expect(r.notes.at(-1)).toBe(sentRefusal(listenOnlyWhy('ARS')));
   });
 });
 
@@ -415,9 +415,9 @@ describe('the 15 s trim', () => {
     await r.asked();
     const q = r.c.open!;
     expect(q.lines.join('\n')).toContain('PRAC-HFL-2, PRAC-HFL-3');
-    expect(q.lines.join('\n')).toContain(sheetT('radio.trim.on.l1', { cycle: 21, names: 'Amateur', rules: sheetT('radio.trim.rule-item', { name: 'Amateur', rule: sheetT('radio.trim.rule.auto_only') }) }));
+    expect(q.lines.join('\n')).toContain(sheetT('radio.trim.on.l1', { cycle: 21, names: 'ARS', rules: sheetT('radio.trim.rule-item', { name: 'ARS', rule: sheetT('radio.trim.rule.auto_only') }) }));
     expect(q.lines.join('\n')).toContain(sheetT('radio.trim.left', { others: 'MARS' }));
-    expect(q.lines.at(-1)).toBe(sheetT('radio.trim.on.l4', { names: "Amateur" }));
+    expect(q.lines.at(-1)).toBe(sheetT('radio.trim.on.l4', { names: "ARS" }));
     expect(r.calls('scanner_trim')).toEqual([]);
     await r.c.yes(q);
     expect(r.calls('scanner_trim')).toEqual([{ cmd: 'scanner_trim', on: 'Y', service: 'amateur' }]);
@@ -449,7 +449,7 @@ describe('the 15 s trim', () => {
     core.radio.worked = new Set(['mars', 'amateur']);
     core.radio.dwellS = 3;
     render(<App transport={new StubTransport(core, 0)} />);
-    await waitFor(() => expect(screen.getByTestId('main-trim').textContent).toBe(sheetT('radio.trim.line.offer', { cycle: 21, names: 'Amateur' })));
+    await waitFor(() => expect(screen.getByTestId('main-trim').textContent).toBe(sheetT('radio.trim.line.offer', { cycle: 21, names: 'ARS' })));
     expect(screen.queryByTestId('confirm')).toBeNull();
     fireEvent.keyDown(window, { key: 't', altKey: true });
     expect((await screen.findByTestId('confirm')).textContent).toContain(sheetT('radio.trim.title.on'));
@@ -463,17 +463,17 @@ describe('the services and LISTEN ONLY on the status line and MAIN', () => {
     core.radio.worked = new Set(['amateur']);
     core.radio.calls.amateur = [];
     render(<App transport={new StubTransport(core, 0)} />);
-    await waitFor(() => expect(screen.getByTestId('st-services').textContent).toBe(sheetT('services.strip-listen-only', { name: 'AMATEUR' })));
-    expect(screen.getByTestId('main-services').textContent).toBe(sheetT('main-services') + 'Amateur');
+    await waitFor(() => expect(screen.getByTestId('st-services').textContent).toBe(sheetT('services.strip-listen-only', { name: 'ARS' })));
+    expect(screen.getByTestId('main-services').textContent).toBe(sheetT('main-services') + 'ARS');
     // LISTEN ONLY itself is the CallPrompt's, once per service.
     expect(screen.getAllByTestId('listen-only')).toHaveLength(1);
   });
-  it('MARS + AMATEUR, with no transmit service named: a send carries its own; a third table shows with no kiosk change', async () => {
+  it('MARS + ARS, with no transmit service named: a send carries its own; a third table shows with no kiosk change', async () => {
     const core = new StubCore();
     core.radio.worked = new Set(['mars', 'amateur']);
     render(<App transport={new StubTransport(core, 0)} />);
-    await waitFor(() => expect(screen.getByTestId('st-services').textContent).toBe('MARS + AMATEUR'));
-    expect(screen.getByTestId('main-services').textContent).toBe(sheetT('main-services') + 'MARS, Amateur');
+    await waitFor(() => expect(screen.getByTestId('st-services').textContent).toBe('MARS + ARS'));
+    expect(screen.getByTestId('main-services').textContent).toBe(sheetT('main-services') + 'MARS, ARS');
     expect(screen.queryByTestId('main-world')).toBeNull();
   });
 });

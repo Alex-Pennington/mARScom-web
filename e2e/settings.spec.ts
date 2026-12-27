@@ -122,7 +122,7 @@ test('SCHEDULE, BOOK, STATION: prefilled edit saved; a book entry in a service t
   await page.keyboard.press('Enter');
   await yes(page);
   await expectHolds(help(page), 'act.book.saved', { name: 'PRAC FOUR' });
-  await expect(page.locator('[data-testid^="book-row-"]', { hasText: 'PRAC FOUR' })).toContainText('amateur');
+  await expect(page.locator('[data-testid^="book-row-"]', { hasText: 'PRAC FOUR' })).toContainText('ARS');
   await expectFrame(page);
   await noDial(page, 'BOOK');
   await page.screenshot({ path: join(SHOTS, 'book.png') });

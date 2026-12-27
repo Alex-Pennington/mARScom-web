@@ -102,11 +102,11 @@ describe('MAIN B: the link on the strip only, from ale_calls', () => {
     expect(up.map((r) => r[0])).toEqual(['main-ale-up', 'main-last-call']);
     expect(up[0][1].includes(station)).toBe(true);
     expect(up[1][1]).toBe(t('main-last-call', {
-      peer: 'STAB1', role: t('main-ale-role.caller'), where: t('main-ale-where', { channel: 'PRAC-A', service: 'amateur' }), at: t('main-ale-end.at', { time: '14:59:58Z' }), why: '',
+      peer: 'STAB1', role: t('main-ale-role.caller'), where: t('main-ale-where', { channel: 'PRAC-A', service: 'ARS' }), at: t('main-ale-end.at', { time: '14:59:58Z' }), why: '',
     }));
     const ended = rows({ calls: [{ ...placed, state: 'ended', why: 'released', at: '2099-12-31T15:02:10Z' }], linked: [] });
     expect(ended[0][1]).toBe(t('main-last-call', {
-      peer: 'STAB1', role: t('main-ale-role.caller'), where: t('main-ale-where', { channel: 'PRAC-A', service: 'amateur' }), at: t('main-ale-end.at', { time: '15:02:10Z' }), why: t('main-ale-why', { why: 'released' }),
+      peer: 'STAB1', role: t('main-ale-role.caller'), where: t('main-ale-where', { channel: 'PRAC-A', service: 'ARS' }), at: t('main-ale-end.at', { time: '15:02:10Z' }), why: t('main-ale-why', { why: 'released' }),
     }));
     expect(rows({ ok: false, error: 'unknown cmd' })).toEqual([['main-last-call', t('main-last-call.why', { why: 'unknown cmd' })]]);
     expect(rows({ ale: { radio: null, why: 'no ale-link is set' } })).toEqual([['main-last-call', t('main-last-call.no-control', { why: 'no ale-link is set' })]]);

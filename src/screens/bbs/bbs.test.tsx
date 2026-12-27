@@ -297,18 +297,18 @@ describe('BBS-ROUTES', () => {
     open(core);
     await screen.findByTestId('routes-row-1');
     expect(screen.getByTestId('routes-row-0').textContent).toMatch(/MARS$/);
-    expect(screen.getByTestId('routes-row-1').textContent).toMatch(/Amateur$/);
+    expect(screen.getByTestId('routes-row-1').textContent).toMatch(/ARS$/);
     key('a');
     fireEvent.change(await screen.findByTestId('f-rule-match'), { target: { value: 'PRAC*' } });
     fireEvent.change(screen.getByTestId('f-rule-route'), { target: { value: 'PRACTICE' } });
     // An ALE address the book holds: its entry's service, and no pick.
     fireEvent.change(screen.getByTestId('f-rule-ale'), { target: { value: 'prach' } });
-    await waitFor(() => expect(screen.getByTestId('rule-service').textContent).toBe(sheetT('rule-service', { text: sheetT('compose-service-book', { name: 'Amateur' }) })));
+    await waitFor(() => expect(screen.getByTestId('rule-service').textContent).toBe(sheetT('rule-service', { text: sheetT('compose-service-book', { name: 'ARS' }) })));
     expect(screen.queryByTestId('f-rule-service')).toBeNull();
     // ALE addresses of two services: refused before any question.
     fireEvent.change(screen.getByTestId('f-rule-ale'), { target: { value: 'prach, prac2' } });
     fireEvent.keyDown(screen.getByTestId('f-rule-ale'), { key: 'Enter' });
-    expect(help()).toBe(sheetT('bbs-routes.not-saved', { why: sheetT('bbs-routes.mixed', { services: 'amateur, mars' }) }));
+    expect(help()).toBe(sheetT('bbs-routes.not-saved', { why: sheetT('bbs-routes.mixed', { services: 'ARS, mars' }) }));
     // None in the book: the operator picks, from the services the core lists.
     fireEvent.change(screen.getByTestId('f-rule-ale'), { target: { value: 'aam493' } });
     fireEvent.keyDown(screen.getByTestId('f-rule-ale'), { key: 'Enter' });
@@ -316,7 +316,7 @@ describe('BBS-ROUTES', () => {
     expect(screen.queryByTestId('confirm')).toBeNull();
     fireEvent.change(screen.getByTestId('f-rule-service'), { target: { value: 'amateur' } });
     fireEvent.keyDown(screen.getByTestId('f-rule-ale'), { key: 'Enter' });
-    await waitFor(() => expect(confirmText()).toContain(sheetT('bbs-acts.rule-service', { service: sheetT('compose-service-picked', { name: 'Amateur', why: sheetT('bbs-routes.not-held') }) })));
+    await waitFor(() => expect(confirmText()).toContain(sheetT('bbs-acts.rule-service', { service: sheetT('compose-service-picked', { name: 'ARS', why: sheetT('bbs-routes.not-held') }) })));
     expect(changes(core)).toEqual([]);
   });
 
@@ -328,7 +328,7 @@ describe('BBS-ROUTES', () => {
     fireEvent.click(screen.getByTestId('routes-row-1'));
     key('Enter');
     await waitFor(() => expect((screen.getByTestId('f-rule-service') as HTMLSelectElement).value).toBe('amateur'));
-    expect(screen.getByTestId('rule-service').textContent).toBe(sheetT('rule-service', { text: sheetT('compose-service-picked', { name: 'Amateur', why: sheetT('bbs-routes.not-held') }) }));
+    expect(screen.getByTestId('rule-service').textContent).toBe(sheetT('rule-service', { text: sheetT('compose-service-picked', { name: 'ARS', why: sheetT('bbs-routes.not-held') }) }));
   });
 
   it('Enter before the address book and the services list answer says they are still loading: no question', async () => {

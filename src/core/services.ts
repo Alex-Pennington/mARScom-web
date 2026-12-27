@@ -83,7 +83,9 @@ export interface ServiceRow {
 /** services_list's services, in the core's order; none when the reply can't be read. */
 export function servicesOf(r: CoreReply | null): ServiceRow[] {
   if (!r?.ok) return [];
-  return rows(r.services).filter((o) => serviceKey(o.service) !== '').map((o) => ({
+  const read = rows(r.services).filter((o) => serviceKey(o.service) !== '');
+  for (const o of read) names.set(serviceKey(o.service), safeText(o.display_name));
+  return read.map((o) => ({
     service: serviceKey(o.service),
     name: safeText(o.display_name) || safeText(o.service),
     worked: o.worked === true,

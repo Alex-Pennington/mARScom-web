@@ -38,8 +38,8 @@ describe('whose names a send is checked against', () => {
     const found = namesIn('hello prac-ncs see you at the  practice   net', names);
     expect(found.map((x) => x.name)).toEqual(['PRAC-NCS', 'PRACTICE NET']);
     expect(namesIn('PRAC-NCSX XPRAC-NCS', names)).toEqual([]);
-    const l = otherLines(found, ['the net schedule'], 'Amateur', () => 'MARS');
-    expect(l[0]).toBe(expectedSheetText('others.found', { send: 'AMATEUR', names: [
+    const l = otherLines(found, ['the net schedule'], 'ARS', () => 'MARS');
+    expect(l[0]).toBe(expectedSheetText('others.found', { send: 'ARS', names: [
       expectedSheetText('others.found-name', { name: 'PRAC-NCS', service: 'MARS', kind: expectedSheetText('others.kind-call') }),
       expectedSheetText('others.found-name', { name: 'PRACTICE NET', service: 'MARS', kind: expectedSheetText('others.kind-net') }),
     ].join(', ') }));

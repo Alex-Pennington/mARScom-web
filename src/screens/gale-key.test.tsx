@@ -501,7 +501,7 @@ describe('the y question: the service, the channel the controller chose, and the
     const q = r.c.open!;
     const out = q.written[0];
     expect(q.lines.slice(-2)).toEqual([
-      keySummary(out, 'AMATEUR', 'PRAC-HFL-2'),
+      keySummary(out, 'ARS', 'PRAC-HFL-2'),
       stationIdSummary(true),
     ]);
     expect(q.lines.join('\n')).not.toMatch(/transmit world|tx.world|transmits|kHz|MHz|\d{4}\.\d/i);

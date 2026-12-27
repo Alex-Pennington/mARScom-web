@@ -218,11 +218,11 @@ describe('RESENDS: a resend carries its service (the core\'s docs/api.md, "Servi
   it('A: requests of two services are refused as one send (one send is one service)', async () => {
     const r = rig();
     r.core.radio.worked = new Set(['mars', 'amateur']);
-    askResendAll(r.ask, r.api, NOW, noop, (st) => (st === 'AAM493' ? { service: 'amateur', text: 'Amateur (from the address book)' } : { service: 'mars', text: 'MARS (from the address book)' }));
+    askResendAll(r.ask, r.api, NOW, noop, (st) => (st === 'AAM493' ? { service: 'amateur', text: 'ARS (from the address book)' } : { service: 'mars', text: 'MARS (from the address book)' }));
     await r.asked();
     expect(r.c.open).toBeNull();
     expect(r.notes.at(-1)).toBe(t('resends-acts.send-refused') + ': ' + t('services.refuse-crossing', {
-      what: t('resends-acts.all-what'), a: 'Amateur', b: 'MARS', note: t('services.no-crossing'),
+      what: t('resends-acts.all-what'), a: 'ARS', b: 'MARS', note: t('services.no-crossing'),
     }));
     expect(r.calls('parts_queue_send')).toHaveLength(0);
   });
