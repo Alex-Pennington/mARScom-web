@@ -7,7 +7,7 @@
    },
    {
     "key_expr": "String(i + 1)",
-    "loc": "apps/gale-web/src/screens/forms/FormEdit.tsx:145"
+    "loc": "apps/gale-web/src/screens/forms/FormEdit.tsx:146"
    },
    {
     "key_expr": "String(c.n)",
@@ -577,7 +577,7 @@
   {
    "code": "if (e.key === 'Enter' && !e.ctrlKey) {",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:200",
+   "loc": "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:201",
    "screens": [
     "BBS-ROUTES"
    ]
@@ -705,7 +705,7 @@
   {
    "code": "onChange={(e) => setWhen({ when: 'NET', net: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && (e.prev",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/resends/Resends.tsx:187",
+   "loc": "apps/gale-web/src/screens/resends/Resends.tsx:188",
    "screens": [
     "RESENDS"
    ]
@@ -823,7 +823,7 @@
     "apps/gale-web/src/screens/Compose.tsx:682",
     "apps/gale-web/src/screens/Compose.tsx:686",
     "apps/gale-web/src/screens/DevConfirm.tsx:15",
-    "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:184",
+    "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:185",
     "apps/gale-web/src/screens/duty/Duty.tsx:102",
     "apps/gale-web/src/screens/forms/Forms.tsx:97",
     "apps/gale-web/src/screens/forms/Forms.tsx:98",

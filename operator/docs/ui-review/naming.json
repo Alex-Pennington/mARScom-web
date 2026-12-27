@@ -1,7 +1,7 @@
 {
  "counts": {
   "files": 157,
-  "operator_strings": 6934
+  "operator_strings": 6935
  },
  "features": [
   {
@@ -878,7 +878,7 @@
   },
   {
    "found": "~ (~)",
-   "found_at": "apps/gale-web/src/screens/forms/FormEdit.tsx:201",
+   "found_at": "apps/gale-web/src/screens/forms/FormEdit.tsx:202",
    "kind": "heading differs from menu/title-bar label",
    "menu_at": "apps/gale-web/lang/en/new/frame.json:374",
    "menu_label": "Fill in a form (FORM)",

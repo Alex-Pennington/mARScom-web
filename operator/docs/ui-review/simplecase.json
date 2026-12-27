@@ -1,6 +1,6 @@
 {
  "audit": "4, simple case",
- "source_digest": "7b8bfc290b93effd",
+ "source_digest": "af35bc29ef013714",
  "definitions": {
   "keys": "buttons that take a key: key-rail entries, action-bar keys, F-key bar keys, question buttons",
   "fields": "labelled values and boxes: inputs, pickers, label-value pairs, table columns, status-strip counters, title-bar items",
@@ -155,7 +155,7 @@
    "backed_by": [
     {
      "call": "ale_calls.linked (MAIN's link line)",
-     "basis": "apps/gale-web/src/screens/main/link.ts:41"
+     "basis": "apps/gale-web/src/screens/main/link.ts:42"
     },
     {
      "call": "ale_calls.linked (status strip)",
@@ -166,7 +166,7 @@
     "what": "Answer and Decline on an incoming call",
     "why": "MAIN says 'Answer and Decline: not available' (panels.ts). The core's command list has ale_call_prepare/confirm/cancel/release and no answer or decline command; answering is the standing 'ale' grant (SETTINGS a). ROADMAP.md names no Answer/Decline item as not built: NOT DETERMINABLE from the roadmap which stage owns them.",
     "basis": [
-     "apps/gale-web/src/screens/main/panels.ts:166",
+     "apps/gale-web/src/screens/main/panels.ts:167",
      "apps/gale-web/src/core/core-api.json:39",
      "ROADMAP.md: \"The standing mode `ale` is ruled\""
     ]
@@ -1266,7 +1266,7 @@
    "finding": "Arrival is shown in three terms in one row: the link's state ('Frame ACK received (ACKED)', 'Delivered by 5066 ARQ'), a delivery state ('Delivered', 'Next hop receipted', 'Queued for forwarding') and the 'Station receipt (QSL)' mark. Only the last is the far station's receipt. A new operator has to know which one answers 'did it arrive'.",
    "there_for": "Each is a different layer's fact the core reports (frame ACK, 5066 ARQ confirm, ACP receipt). ROADMAP RC-06/RC-07: 'Delivered' shows for queued forwarding and for a next-hop receipt; fix the wording and the state (core).",
    "source": [
-    "apps/gale-web/src/screens/msg/rows.ts:141",
+    "apps/gale-web/src/screens/msg/rows.ts:142",
     "apps/gale-web/src/screens/msg/Outbox.tsx:95",
     "ROADMAP.md: \"*Core, RC-06 and RC-07:*\""
    ],
