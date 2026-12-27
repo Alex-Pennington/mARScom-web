@@ -52,7 +52,7 @@ import { getClip } from './msg/clip';
 import css from '../frame/frame.module.css';
 import { ReferenceLogPane } from './compose/ReferenceLog';
 import { referenceServices } from './compose/reference';
-import { worked } from '../core/services';
+import { worked, shownService } from '../core/services';
 import { addressService, bookAddrs, sendable, servicesOf, type BookAddr, type ServiceRow } from './compose/service';
 
 export const TEMPLATE = 'GENADMIN_SIMPLE';
@@ -353,7 +353,7 @@ export function Compose() {
   const notHeld = book === null ? t('compose-not-held-unreadable') : t('compose-not-held', { to: toTyped });
   const serviceText = !listsRead ? t('compose-service-loading')
     : addr.kind === 'empty' ? t('compose-service-empty')
-    : addr.kind === 'mixed' ? t('compose-service-mixed', { services: addr.services.join(', ') })
+    : addr.kind === 'mixed' ? t('compose-service-mixed', { services: addr.services.map(shownService).join(', ') })
     : addr.kind === 'book' ? t('compose-service-book', { name: serviceName(service) })
     : picked ? t('compose-service-picked', { name: serviceName(picked), why: notHeld })
     : only ? t('compose-service-only', { name: serviceName(only), why: notHeld })
@@ -487,7 +487,7 @@ export function Compose() {
     if (typeof toBad === 'string') return say(t('compose-say-not-sent', { why: toBad }), true);
     // The service, before any question: one send is one service, and none is ever assumed.
     if (!listsRead) return say(t('compose-say-lists-loading'), true);
-    if (addr.kind === 'mixed') return say(t('compose-say-mixed', { services: addr.services.join(', ') }), true);
+    if (addr.kind === 'mixed') return say(t('compose-say-mixed', { services: addr.services.map(shownService).join(', ') }), true);
     if (addr.kind === 'unlisted' && !service) {
       return say(canSend.length ? t('compose-say-pick-service', { why: notHeld }) : t('compose-say-no-service', { why: notHeld }), true);
     }

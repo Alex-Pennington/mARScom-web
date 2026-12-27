@@ -31,7 +31,7 @@ async function compose(page: Page, to: string, subject: string, text: string) {
 
 test('a message to an address of a service that is off is refused before any question; nothing is sent', async ({ page }) => {
   await openStub(page, '&services=amateur');
-  await expect(page.getByTestId('st-services')).toHaveText('AMATEUR');
+  await expect(page.getByTestId('st-services')).toHaveText('ARS');
   await page.keyboard.press('c');
   await page.getByTestId('f-to_station').fill('PRAC-TWO');
   await shownService(page, 'MARS');
@@ -49,11 +49,11 @@ test('a plain message to an amateur address: the y question names the service, t
     const book = (window as unknown as { __galeStub: { core: { settings: { book: Record<string, unknown>[] } } } }).__galeStub.core.settings.book;
     book.push({ name: 'PRACTICE HAM', kind: 'station', call: 'PRAC-HAM', ri: '', ale: '', members: [], note: '', source: 'local', service: 'amateur' });
   });
-  await expect(page.getByTestId('st-services')).toHaveText('MARS + AMATEUR');
+  await expect(page.getByTestId('st-services')).toHaveText('MARS + ARS');
   await page.keyboard.press('c');
   await page.getByTestId('f-to_station').fill('PRAC-HAM');
   // The service comes from the address, with no station-wide switch; the form follows it.
-  await shownService(page, 'Amateur');
+  await shownService(page, 'ARS');
   await expect(page.getByTestId('f-service')).toHaveCount(0);
   // No per-service gate on formats (ROADMAP 2026-11-29 22:28Z, core ee0b898): the amateur
   // service takes the usual template too, so the form stays on it. The member picks PLAIN (Alt+T).
@@ -65,7 +65,7 @@ test('a plain message to an amateur address: the y question names the service, t
   await expect(page.getByTestId('shown-to_station')).toBeVisible();
   await compose(page, 'PRAC-HAM', 'HELLO', 'PRACTICE');
   const q = page.getByTestId('confirm');
-  await expect(line(page, 'confirm.keys-line')).toHaveText(pattern('confirm.keys-line', { service: 'AMATEUR', channel: 'PRAC-HFL-2' }));
+  await expect(line(page, 'confirm.keys-line')).toHaveText(pattern('confirm.keys-line', { service: 'ARS', channel: 'PRAC-HFL-2' }));
   await expect(q).toContainText(pattern('confirm.station-id', { id: words('confirm.id-goes') }));
   await expect(q).not.toContainText(/transmit world|transmits|tx.world|kHz|MHz/i);
   await yes(page);
@@ -123,7 +123,7 @@ test('the radio moved since the question: the kiosk asks the y again by itself w
 
 test("a station working two services shows the other service's log beside COMPOSE, read only, with the old mark", async ({ page }) => {
   await openStub(page, '&services=mars,amateur');
-  await expect(page.getByTestId('st-services')).toHaveText('MARS + AMATEUR');
+  await expect(page.getByTestId('st-services')).toHaveText('MARS + ARS');
   await page.keyboard.press('c');
   const ham = page.locator('[data-testid="reference-log"][data-service="amateur"]');
   await expect(ham).toBeVisible();
@@ -139,24 +139,24 @@ test('SETTINGS: the services listed; one turned off with one y leaves the scan a
     return (c.handle({ cmd: 'scanner_status' }).scanner as { services: string[] }).services;
   });
   await openStub(page, '&services=mars,amateur');
-  await expect(page.getByTestId('st-services')).toHaveText('MARS + AMATEUR');
+  await expect(page.getByTestId('st-services')).toHaveText('MARS + ARS');
   expect(await scan()).toEqual(['mars', 'amateur']);
   await page.keyboard.press('F8');
   await page.keyboard.press('x');
   await expect(page.getByTestId('screen-id')).toHaveText('SETTINGS');
   await expect(page.getByTestId('services-rows-row-0')).toContainText('MARS');
-  await expect(page.getByTestId('services-rows-row-1')).toContainText('Amateur');
-  // Off: s, down to Amateur, Space, Ctrl+Enter, one y.
+  await expect(page.getByTestId('services-rows-row-1')).toContainText('ARS');
+  // Off: s, down to ARS, Space, Ctrl+Enter, one y.
   await page.keyboard.press('s');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press(' ');
   await expectEntry(page.getByTestId('services-rows-row-1').getByTestId('service-pick'), 'service-pick.off');
   await page.keyboard.press('Control+Enter');
-  await expect(line(page, 'act.svc.turned-off')).toHaveText(words('act.svc.turned-off', { names: 'Amateur' }));
+  await expect(line(page, 'act.svc.turned-off')).toHaveText(words('act.svc.turned-off', { names: 'ARS' }));
   // "Set it?" is the words of more than one entry, so the panel names none: the words are checked.
   await yes(page, words('act.set.ask'));
-  await expect(page.getByTestId('help-line')).toContainText([words('act.svc.worked', { names: 'MARS' }), words('act.svc.off', { names: 'Amateur' }), words('act.svc.told')].join('; '));
+  await expect(page.getByTestId('help-line')).toContainText([words('act.svc.worked', { names: 'MARS' }), words('act.svc.off', { names: 'ARS' }), words('act.svc.told')].join('; '));
   await expect(page.getByTestId('st-services')).toHaveText('MARS');
   // "off" is the words of more than one entry, so the cell names none: the words are checked.
   await expect(page.getByTestId('services-rows-row-1').getByTestId('service-state')).toHaveText(words('service-state.off'));
@@ -167,9 +167,9 @@ test('SETTINGS: the services listed; one turned off with one y leaves the scan a
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press(' ');
   await page.keyboard.press('Control+Enter');
-  await expect(line(page, 'act.svc.turned-on')).toHaveText(words('act.svc.turned-on', { names: 'Amateur' }));
+  await expect(line(page, 'act.svc.turned-on')).toHaveText(words('act.svc.turned-on', { names: 'ARS' }));
   await yes(page, words('act.set.ask'));
-  await expect(page.getByTestId('st-services')).toHaveText('MARS + AMATEUR');
+  await expect(page.getByTestId('st-services')).toHaveText('MARS + ARS');
   expect(await scan()).toEqual(['mars', 'amateur']);
   const sets = await page.evaluate(() => (window as unknown as { __galeStub: { core: Core } }).__galeStub.core.calls.filter((c) => c.cmd === 'settings_set'));
   expect(sets.map((c) => [c.key, c.value])).toEqual([['services', 'mars'], ['services', 'mars amateur']]);

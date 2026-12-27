@@ -40,7 +40,7 @@ import { bookCallOk, bookKey, charsOk, freqLike, nameOk } from '../../core/recor
 import { askBookImport, askBookPut, askBookRemove, askSet, type Entry } from './acts';
 import { RecordPanel, SETTINGS_POLL_MS, useSettingsList, type FieldDef } from './parts';
 import { availability, canonKey, lockedWhy, otherChoice, settingsOf, valueText } from './rows';
-import { itemService, sendable, serviceKey, serviceName, stationServices, type ServiceRow } from '../../core/services';
+import { itemService, sendable, serviceKey, serviceName, shownService, stationServices, type ServiceRow } from '../../core/services';
 import { aleKind } from '../../core/ale-address';
 import { aleAddress, aleView, answerLine, callLine, clockText, followOnWords, liveCall, lqaText, type AleCall, type AleLqaStored, type FollowOnChoice, type FollowOnRole } from '../../core/ale';
 import type { Api } from '../../core/api';
@@ -87,7 +87,7 @@ const COLS = (): Column<Row>[] => [
   { head: t('book-col.ri'), cell: (r) => r.ri || t('settings.none') },
   { head: t('book-col.ale'), cell: (r) => r.ale || t('settings.none') },
   { head: t('book-col.members'), cell: (r) => r.members.split(';').filter(Boolean).join(', ') || t('settings.none') },
-  { head: t('book-col.service'), cell: (r) => r.service || '?' },
+  { head: t('book-col.service'), cell: (r) => shownService(r.service) || '?' },
   { head: t('book-col.note'), cell: (r) => r.note || t('settings.none') },
   { head: t('book-col.from'), cell: (r) => r.source || t('settings.none') },
 ];
@@ -395,9 +395,9 @@ export function Book() {
         {!ale.ok ? <p className={css.dim} data-testid="book-ale-why" {...tt('book-ale-why', { why: ale.why })} />
           : (
             <>
-              <p className={ale.none ? css.dim : undefined} data-testid="book-ale-control" {...(ale.none ? tt('book-ale-control.none', { why: ale.none }) : tt('book-ale-control', { radio: ale.radio, service: ale.service ? t('book-ale-control.service', { service: ale.service }) : '' }))} />
+              <p className={ale.none ? css.dim : undefined} data-testid="book-ale-control" {...(ale.none ? tt('book-ale-control.none', { why: ale.none }) : tt('book-ale-control', { radio: ale.radio, service: ale.service ? t('book-ale-control.service', { service: shownService(ale.service) }) : '' }))} />
               {ale.calls.map((c) => { const line = callLine(c); return <p key={`c-${c.claim}`} className={c.state === 'failed' ? css.errorText : undefined} data-testid="book-ale-call" data-text-id={textIdOf(line)}>{line}</p>; })}
-              {ale.linked.map((l) => <p key={`l-${l.to}-${l.role}`} data-testid="book-ale-link" {...tt('book-ale-link', { to: l.to, role: l.role === 'called' ? t('book-ale-link.called') : t('book-ale-link.placed'), channel: l.channel || '?', service: l.service || '?', since: l.since ? t('book-ale-link.since', { time: clockText(l.since) }) : '' })} />)}
+              {ale.linked.map((l) => <p key={`l-${l.to}-${l.role}`} data-testid="book-ale-link" {...tt('book-ale-link', { to: l.to, role: l.role === 'called' ? t('book-ale-link.called') : t('book-ale-link.placed'), channel: l.channel || '?', service: shownService(l.service) || '?', since: l.since ? t('book-ale-link.since', { time: clockText(l.since) }) : '' })} />)}
               {ale.answers.map((x, i) => { const line = answerLine(x); return <p key={`a-${i}`} className={x.result === 'refused' ? css.errorText : undefined} data-testid="book-ale-answer" data-text-id={textIdOf(line)}>{line}</p>; })}
               {!ale.calls.length && !ale.linked.length && !ale.answers.length && <p data-testid="book-ale-none" className={css.dim} {...tt('book-ale-none')} />}
             </>

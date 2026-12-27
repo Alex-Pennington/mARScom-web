@@ -144,11 +144,27 @@ export function worked(s: StationServices): ServiceRow[] {
   return s.list.filter((x) => x.worked);
 }
 
+/**
+ * A service's id as a person reads it, given its table's display_name: the name where it is another
+ * word than the id, else the id as it is. The id itself (the API, files, records) never changes.
+ */
+export function shownName(id: string, name: string | undefined): string {
+  return name && name.toLowerCase() !== serviceKey(id) ? name : id;
+}
+
+/** Each service's name from the last services list read, for a line that has an id and no list. */
+const names = new Map<string, string>();
+
+/** shownName by the tables last read; the id as it is for a service none of them holds, and '' for ''. */
+export function shownService(id: string): string {
+  return shownName(id, names.get(serviceKey(id)));
+}
+
 /** A service's display name: the table's, else its key; '?' for none. */
 export function serviceName(s: StationServices | readonly ServiceRow[], service: string): string {
   const list = Array.isArray(s) ? (s as readonly ServiceRow[]) : (s as StationServices).list;
   const k = serviceKey(service);
-  return list.find((x) => x.service === k)?.name ?? (k ? safeText(k) : t('services.unknown'));
+  return list.find((x) => x.service === k)?.name ?? (k ? shownService(safeText(k)) : t('services.unknown'));
 }
 
 /**

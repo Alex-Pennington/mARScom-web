@@ -6636,9 +6636,20 @@ def book_line(el):
     return None
 
 
+def service_id(io, shown):
+    """The service id of a service as this station's screens name it. A screen names a service by its table's
+    display_name where that is another word than the id (src/core/services.ts shownName), and every reply names it
+    by the id. An id is in lower case, so a shown word in lower case is one already."""
+    if not shown or shown == shown.lower():
+        return shown
+    return next((x['service'] for x in io.api({'cmd': 'services_list'}).get('services') or []
+                 if isinstance(x, dict) and x.get('display_name') == shown and x.get('service') != shown.lower()), shown)
+
+
 def link_peer(io, peer, label, service):
     """Live rows use the peer map's book label. Calls and answers keep the wire address."""
-    addresses = getattr(io, 'peer_addresses', {}).get(service, ())
+    known = getattr(io, 'peer_addresses', {})
+    addresses = known.get(service_id(io, service), ()) if known else ()
     return label == peer or (peer in addresses and label in addresses)
 
 
@@ -6843,6 +6854,8 @@ def main_link_confirmed(io, shown):
     Up: a link to the peer in that role, on the channel and service MAIN showed. Ended or failed: the newest end of a
     call placed here (calls) or answered (answers) to the peer, with that channel, service and outcome, and no link to
     it now."""
+    if shown.get('service'):
+        shown = dict(shown, service=service_id(io, shown['service']))
     r = ale_calls_read(io)
     role = 'caller' if shown['role'] == 'this station called' else 'called'
     linked = [x for x in r.get('linked') or [] if link_peer(io, shown['peer'], x.get('to'), x.get('service')) and x.get('role') == role]

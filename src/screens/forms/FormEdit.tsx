@@ -26,6 +26,7 @@ import { listsRead, useServiceLists } from '../compose/lists';
 import { hidePaths } from '../../core/paths';
 import { keyDef } from '../bbs/keydef';
 import { t, tt } from '../../sheet';
+import { shownService } from '../../core/services';
 
 /** form_submit's result, scalars only: a block of text (bundle, backup, card) by its size. */
 export const BLOB_KEYS = ['text', 'backup', 'card', 'message', 'sealed', 'handouts'];
@@ -99,7 +100,7 @@ export function FormEdit() {
   const notHeld = lists.book === null ? t('form-edit.book-unread') : dest ? t(dest.includes(' ') ? 'form-edit.not-held-pl' : 'form-edit.not-held', { dest }) : t('form-edit.names-none');
   const serviceText = !read ? t('form-edit.service-reading')
     : !choice ? ''
-    : choice.kind === 'mixed' ? t('form-edit.service-mixed', { services: choice.services.join(', ') })
+    : choice.kind === 'mixed' ? t('form-edit.service-mixed', { services: choice.services.map(shownService).join(', ') })
     : choice.kind === 'none' ? t('form-edit.service-none', { notHeld, rest: t(choice.canPick ? 'form-edit.service-pick' : 'form-edit.service-no-list') })
     : choiceText(choice, lists.services ?? [], notHeld);
   const canSend = sendable(lists.services ?? []);
@@ -117,7 +118,7 @@ export function FormEdit() {
     // The service, before any question: one send is one service, and none is ever assumed.
     if (traffic) {
       if (!read) return say(t('form-edit.loading'), true);
-      if (choice?.kind === 'mixed') return say(t('form-edit.mixed', { services: choice.services.join(', ') }), true);
+      if (choice?.kind === 'mixed') return say(t('form-edit.mixed', { services: choice.services.map(shownService).join(', ') }), true);
       if (!choice || choice.kind === 'none') return say(t('form-edit.none', { notHeld, rest: t(choice?.canPick ? 'form-edit.none-pick' : 'form-edit.service-no-list') }), true);
     }
     const settled = choice && choice.kind !== 'mixed' && choice.kind !== 'none' ? choice.service : undefined;

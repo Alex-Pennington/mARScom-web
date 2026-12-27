@@ -30,6 +30,7 @@ import { hidePaths } from '../../core/paths';
 import { safeText } from '../rxlog/rx';
 import { fmt, sheet, t, tt } from '../../sheet';
 import { keyed } from './words';
+import { shownService } from '../../core/services';
 
 export const CAPTURES_POLL_MS = 10_000;
 export const CAPTURES_LIMIT = 50;
@@ -157,7 +158,7 @@ export function captureFolders(r: Record<string, unknown> | null): CaptureFolder
 
 /** One folder as a phrase: "scanner folder of <service>, radio <source>, the fallback, not there". */
 export function folderText(f: CaptureFolder): string {
-  return [f.service ? t('captures.folder.kind.service', { kind: f.kind || '?', service: f.service }) : t('captures.folder.kind', { kind: f.kind || '?' }), f.source ? t('captures.folder.radio', { source: f.source }) : '', f.fallback ? t('captures.folder.fallback') : '', t(f.there ? 'captures.folder.there' : 'captures.folder.not-there')]
+  return [f.service ? t('captures.folder.kind.service', { kind: f.kind || '?', service: shownService(f.service) }) : t('captures.folder.kind', { kind: f.kind || '?' }), f.source ? t('captures.folder.radio', { source: f.source }) : '', f.fallback ? t('captures.folder.fallback') : '', t(f.there ? 'captures.folder.there' : 'captures.folder.not-there')]
     .filter(Boolean).join(', ');
 }
 
@@ -233,7 +234,7 @@ export function Captures() {
   const cols: Column<CaptureRow>[] = [
     { head: t('captures-list.head.started'), cell: (c) => dayTimeText(c.when) },
     { head: t('captures-list.head.source'), cell: (c) => sourceText(c.source) },
-    { head: t('captures-list.head.service'), cell: (c) => (c.service ? safeText(c.service) : '-') },
+    { head: t('captures-list.head.service'), cell: (c) => (c.service ? shownService(safeText(c.service)) : '-') },
     { head: t('captures-list.head.stream'), cell: (c) => (c.stream ? safeText(c.stream) : '-') },
     { head: t('captures-list.head.length'), cell: (c) => (c.open ? t('captures-list.open') : spanText(c.seconds)), right: true },
     { head: t('captures-list.head.why'), cell: (c) => (c.decodeOf ? t('captures-list.why.decoded') : c.open ? t('captures-list.why.open') : triggerWord(String(c.trigger)) ?? String(c.trigger || '-')) },

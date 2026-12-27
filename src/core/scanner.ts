@@ -10,7 +10,7 @@
 import type { CoreReply } from './types';
 import { safeText } from '../screens/rxlog/rx';
 import { t } from '../sheet';
-import { modeWords } from './services';
+import { modeWords, shownService } from './services';
 
 type O = Record<string, unknown>;
 const obj = (v: unknown): O | null => (v && typeof v === 'object' && !Array.isArray(v) ? (v as O) : null);
@@ -163,6 +163,6 @@ export function standingText(k: Keying | null): string {
 /** Each active grant and the service that authorized it, when the controller reports both. */
 export function standingByServiceText(k: Keying | null): string {
   return k?.grants
-    ? k.grants.map(({ mode, service }) => t('keying.grant', { mode: modeWordsOf(mode), service })).join(', ') || t('keying.none')
+    ? k.grants.map(({ mode, service }) => t('keying.grant', { mode: modeWordsOf(mode), service: shownService(service) })).join(', ') || t('keying.none')
     : standingText(k);
 }

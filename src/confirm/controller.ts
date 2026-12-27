@@ -65,7 +65,7 @@ import type { AleCallPrepare, Api } from '../core/api';
 import type { CoreReply, LinkState } from '../core/types';
 import { burstRoute, isControllerRoute, sendRoute } from './gate';
 import { sentFor, storeMoved, storeWords } from './store';
-import { autoServices, isAuto, modeOfWords, sendService, serviceName, serviceRefusal, standingLine, stationServices, type ServiceSpec } from '../core/services';
+import { autoServices, isAuto, modeOfWords, sendService, serviceName, serviceRefusal, shownService, standingLine, stationServices, type ServiceSpec } from '../core/services';
 import { namesIn, otherLines, otherNames, privateOthers } from './other-names';
 import { withWrite, withYes } from '../core/yes';
 import { keyingOf, standingText, coreText } from '../core/scanner';
@@ -994,7 +994,7 @@ export function summaryLines(p: CoreReply, modem: string | null = null): string[
   // (gate.ts controllerKeys()), elsewhere gale-key. A standing grant is gale-key's (no modem given).
   if (!c) return [t(isControllerRoute(modem) ? 'confirm.prepared-controller' : 'confirm.prepared-gale-key', { exp })];
   const tv = (v: unknown) => coreText(v) || t('confirm.unknown');
-  const service = tv(c.service ?? c.world).toUpperCase();
+  const service = shownService(tv(c.service ?? c.world)).toUpperCase();
   if (c.kind === 'standing') return [t('confirm.standing-grant', { mode: tv(c.mode), service, exp })];
   const id = t(c.id === true ? 'confirm.id-goes' : c.id === false ? 'confirm.id-none' : 'confirm.id-unsaid');
   const more = [c.control !== undefined ? t('confirm.control', { value: tv(c.control) }) : '', c.ptt !== undefined ? t('confirm.ptt', { value: tv(c.ptt).toUpperCase() }) : ''].join('');
