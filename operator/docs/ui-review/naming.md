@@ -46,7 +46,7 @@ Standard basis: none found.
 | Name | Hits | Surfaces | Examples |
 |---|---|---|---|
 | Settings / SETTINGS | 47 | action bar, body text, help line, help line (menu), menu + title bar, screen heading, status strip / frame, title bar | `confirm/other-names.ts:89` [(confirm)]; `core/services.ts:286` [(core adapter)]; `frame/parts.tsx:360` [(frame)]; `frame/parts.tsx:360` [(frame)]; `apps/gale-web/lang/en/new/frame.json:421` [STATION]; `apps/gale-web/lang/en/new/frame.json:357` [BBS-SETUP] (+41 more in the JSON) |
-| Station setup | 21 | F-key bar, F-key help, action bar, body text, help line, panel heading, status strip / frame | `App.tsx:335` [(frame)]; `App.tsx:417` [(frame)]; `frame/guards.ts:17` [(frame)]; `frame/guards.ts:52` [(frame)]; `frame/guards.ts:52` [(frame)]; `frame/parts.tsx:78` [(frame)] (+15 more in the JSON) |
+| Station setup | 21 | F-key bar, F-key help, action bar, body text, help line, panel heading, status strip / frame | `App.tsx:337` [(frame)]; `App.tsx:419` [(frame)]; `frame/guards.ts:17` [(frame)]; `frame/guards.ts:52` [(frame)]; `frame/guards.ts:52` [(frame)]; `frame/parts.tsx:78` [(frame)] (+15 more in the JSON) |
 | SETUP / First start | 12 | action bar, body text, menu + title bar, screen heading, status strip / frame, title bar | `frame/parts.tsx:131` [(frame)]; `apps/gale-web/lang/en/new/frame.json:428` [first-run]; `apps/gale-web/lang/en/new/frame.json:428` [First start (SETUP)]; `screens.ts:123` [(menu)]; `screens/Setup.tsx:20` [first-run]; `screens/Setup.tsx:131` [first-run] (+6 more in the JSON) |
 | set up (verb) | 2 | body text | `frame/fit.ts:106` [(frame)]; `screens/Station.tsx:151` [STATION] |
 
@@ -121,7 +121,7 @@ Standard says: Converge on the one fixed pairing the UI already uses most, "Radi
 
 | Name | Hits | Surfaces | Examples |
 |---|---|---|---|
-| radio silence | 59 | F-key help, body text, help line, help line (menu), status strip / frame | `App.tsx:469` [(frame)]; `confirm/gate.ts:55` [(confirm)]; `confirm/gate.ts:67` [(confirm)]; `core/services.ts:297` [(core adapter)]; `frame/guards.ts:52` [(frame)]; `frame/parts.tsx:354` [(frame)] (+53 more in the JSON) |
+| radio silence | 59 | F-key help, body text, help line, help line (menu), status strip / frame | `App.tsx:471` [(frame)]; `confirm/gate.ts:55` [(confirm)]; `confirm/gate.ts:67` [(confirm)]; `core/services.ts:297` [(core adapter)]; `frame/guards.ts:52` [(frame)]; `frame/parts.tsx:354` [(frame)] (+53 more in the JSON) |
 | EMCON alone | 11 | F-key bar, action bar, body text, status strip / frame | `frame/guards.ts:52` [(frame)]; `frame/parts.tsx:354` [(frame)]; `frame/parts.tsx:354` [(frame)]; `frame/parts.tsx:385` [(frame)]; `apps/gale-web/sheets/new/frame.json:51` [(F-key bar)]; `screens/resends/Resends.tsx:32` [RESENDS] (+5 more in the JSON) |
 | silence (bare) | 3 | body text | `screens/parity/Settings.tsx:320` [SETTINGS]; `screens/settings/acts.ts:541` [SETTINGS]; `screens/settings/acts.ts:552` [SETTINGS] |
 
@@ -151,7 +151,7 @@ Standard says: Converge on the standard's term for practice traffic, exercise. T
 
 | Name | Hits | Surfaces | Examples |
 |---|---|---|---|
-| Practice traffic / practice store | 98 | action bar, body text, help line, help line (menu), menu + title bar, screen heading, status strip / frame, title bar | `App.tsx:469` [(frame)]; `App.tsx:469` [(frame)]; `confirm/controller.ts:227` [(confirm)]; `confirm/controller.ts:227` [(confirm)]; `confirm/controller.ts:616` [(confirm)]; `confirm/controller.ts:616` [(confirm)] (+92 more in the JSON) |
+| Practice traffic / practice store | 98 | action bar, body text, help line, help line (menu), menu + title bar, screen heading, status strip / frame, title bar | `App.tsx:471` [(frame)]; `App.tsx:471` [(frame)]; `confirm/controller.ts:227` [(confirm)]; `confirm/controller.ts:227` [(confirm)]; `confirm/controller.ts:616` [(confirm)]; `confirm/controller.ts:616` [(confirm)] (+92 more in the JSON) |
 | Training / TRAINING | 11 | body text, status strip / frame | `confirm/store.ts:46` [(confirm)]; `core/expect.ts:18` [(core adapter)]; `core/expect.ts:34` [(core adapter)]; `core/expect.ts:40` [(core adapter)]; `core/training.ts:18` [(core adapter)]; `core/training.ts:23` [(core adapter)] (+5 more in the JSON) |
 | Exercise | 4 | action bar, body text | `screens/duty/Duty.tsx:38` [DUTY]; `screens/net/Net.tsx:44` [NET]; `screens/settings/Schedule.tsx:65` [SCHEDULE]; `screens/settings/Schedule.tsx:81` [SCHEDULE] |
 
@@ -245,7 +245,7 @@ Standard basis: MIL-STD-188-141B pdf p113 uses scanning/sounding for the ALE sca
 
 | Name | Hits | Surfaces | Examples |
 |---|---|---|---|
-| scanner | 77 | F-key help, body text, help line, help line (menu), menu + title bar, screen heading, status strip / frame, title bar | `App.tsx:193` [(frame)]; `App.tsx:198` [(frame)]; `App.tsx:211` [(frame)]; `App.tsx:216` [(frame)]; `confirm/other-names.ts:106` [(confirm)]; `frame/fit.ts:92` [(frame)] (+71 more in the JSON) |
+| scanner | 77 | F-key help, body text, help line, help line (menu), menu + title bar, screen heading, status strip / frame, title bar | `App.tsx:195` [(frame)]; `App.tsx:200` [(frame)]; `App.tsx:213` [(frame)]; `App.tsx:218` [(frame)]; `confirm/other-names.ts:106` [(confirm)]; `frame/fit.ts:92` [(frame)] (+71 more in the JSON) |
 | RADIO (id) | 7 | body text, help line, status strip / frame | `frame/parts.tsx:366` [(frame)]; `screens/index.tsx:66` [(shared)]; `screens/radio/Radio.tsx:163` [RADIO]; `screens/radio/acts.ts:64` [RADIO]; `screens/radio/direct.ts:38` [RADIO]; `screens/radio/trim.ts:68` [RADIO] (+1 more in the JSON) |
 
 Suggestion: FOR: RADIO shows what the scanner is doing (screens.ts:53); MAIN's strip and state-word help say "the radio side" for the same thing. Suggest: "scanner" everywhere the scanner is meant; "radio side" only when the whole radio subsystem is.
@@ -375,7 +375,7 @@ Standard basis: none found for any on-screen display of a yes/no or on/off value
 
 | Sense | Hits | Examples |
 |---|---|---|
-| practice store / mode | 23 | `App.tsx:469` [(frame)]; `App.tsx:469` [(frame)]; `confirm/store.ts:46` [(confirm)] (+20 more in the JSON) |
+| practice store / mode | 23 | `App.tsx:471` [(frame)]; `App.tsx:471` [(frame)]; `confirm/store.ts:46` [(confirm)] (+20 more in the JSON) |
 | modem training (standard sense) | 0 |  |
 
 **call**: "call" for an ALE call, a call sign, and a station's machine call. Standard basis: ACP 167(I) pdf p59: Call Sign. 141B: ALE call.
@@ -391,7 +391,7 @@ Standard basis: none found for any on-screen display of a yes/no or on/off value
 | Sense | Hits | Examples |
 |---|---|---|
 | message | 159 | `confirm/controller.ts:528` [(confirm)]; `confirm/controller.ts:528` [(confirm)]; `frame/guards.ts:52` [(frame)] (+156 more in the JSON) |
-| traffic | 151 | `App.tsx:469` [(frame)]; `App.tsx:469` [(frame)]; `confirm/controller.ts:87` [(confirm)] (+148 more in the JSON) |
+| traffic | 151 | `App.tsx:471` [(frame)]; `App.tsx:471` [(frame)]; `confirm/controller.ts:87` [(confirm)] (+148 more in the JSON) |
 | tape / bundle | 28 | `frame/screen-snapshot.ts:36` [(frame)]; `apps/gale-web/lang/en/new/frame.json:413` [RESENDS]; `apps/gale-web/lang/en/new/frame.json:377` [FORMS] (+25 more in the JSON) |
 
 ## NOT DETERMINABLE
