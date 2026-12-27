@@ -177,7 +177,7 @@ test('BBS-ROUTES: add a rule, move it, routing ON (protected), and the re-run (d
   // MIL-STD-188-141B A.5.5.3.4): reads only.
   // gale-key's prepare, confirm and cancel around each question.
   // BBS-ROUTES reads the address book and the services list for a rule's service: reads only.
-  for (const c of cmds) expect(c, c).toMatch(/^(status|setup_status|route_|bbs_|keys_list|book_list$|services_list$|scanner_status$|station_health$|receivers_status$|tuner_status$|word_feed$|heard_stations$|list$|log$|rx_log$|identity_get$|ale_calls$|settings_list$|key_prepare$|key_confirm$|key_cancel$|standing_prepare$)/);
+  for (const c of cmds) expect(c, c).toMatch(/^(status|setup_status|route_|bbs_|keys_list|book_list$|services_list$|scanner_status$|station_health$|receivers_status$|tx_state$|tuner_status$|word_feed$|heard_stations$|list$|log$|rx_log$|identity_get$|ale_calls$|settings_list$|key_prepare$|key_confirm$|key_cancel$|standing_prepare$)/);
 });
 
 test('BBS-ROUTES: routing ON and the re-run are refused in training, before any question', async ({ page }) => {
