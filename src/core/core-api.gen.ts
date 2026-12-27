@@ -973,6 +973,7 @@ export interface TxStateReply {
   instance?: string;
   orders?: number;
   training?: boolean;
+  store_mode?: string;
 }
 
 /** The reply to word_feed, when ok. */
