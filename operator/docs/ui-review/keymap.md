@@ -31,7 +31,7 @@ Predecessor context only (Message Machine Operator Instruction Manual, GRSS 2020
 | # | Severity | Finding | Where | What it says | What it is there for | Standard basis |
 |---|---|---|---|---|---|---|
 | K8 | medium | One command shown in more than one place, under different keys | MAIN, MSG-INBOX, MSG-OUTBOX ; see json: duplicates | 41 screen and layer pairs show a command on the action bar and again on the rail or F-key bar; 14 of them under different keys. Examples: MSG-INBOX (operate): MSG-COMPOSE = F-key bar F2, action bar n; MSG-INBOX (station): MSG-COMPOSE = F-key bar F2, action bar n; MAIN (operate): MSG-COMPOSE = rail c, F-key bar F2, action bar c. On MAIN every letter is drawn twice, on the rail and on the action bar, and five are drawn a third time in the sentence under the title. | The rail and F-key bar are the frame (gale-web-screens.md:36-46 section 2 items 2 and 6); the action bar is the screen's own. | none found |
-| K6 | medium | Start-screen letters with no mnemonic | MAIN (and the rail) ; apps/gale-web/src/screens/Main.tsx:127 | 14 of MAIN's 28 letters pass no mnemonic test: m (Received), z (Run a net), 0 (Duty and station log), 1 (Monthly station report), 2 (Plain chat), b (Answer by itself), l (Antenna tuner), k (Calls heard), w (Stations heard), v (Recordings), y (Modem receive log), n (Details), x (Settings), j (Keymasters and cards). Weak: i (This station), u (Pass traffic on), e (Parts asked for again), d (The scanner). | screens.ts comments say several are free letters picked for gale-term parity (v recordings, x settings, f forms, n details); the core spec lists only m p o c s a r b g u e for the start screen (gale-web-screens.md:53-54). | none found; the start-screen letters m p o c s a r b g u e come from the core spec (gale-term-mm-bbs-screens.md section 2), not a standard |
+| K6 | medium | Start-screen letters with no mnemonic | MAIN (and the rail) ; apps/gale-web/src/screens/Main.tsx:128 | 14 of MAIN's 28 letters pass no mnemonic test: m (Received), z (Run a net), 0 (Duty and station log), 1 (Monthly station report), 2 (Plain chat), b (Answer by itself), l (Antenna tuner), k (Calls heard), w (Stations heard), v (Recordings), y (Modem receive log), n (Details), x (Settings), j (Keymasters and cards). Weak: i (This station), u (Pass traffic on), e (Parts asked for again), d (The scanner). | screens.ts comments say several are free letters picked for gale-term parity (v recordings, x settings, f forms, n details); the core spec lists only m p o c s a r b g u e for the start screen (gale-web-screens.md:53-54). | none found; the start-screen letters m p o c s a r b g u e come from the core spec (gale-term-mm-bbs-screens.md section 2), not a standard |
 | K5 | high | Two actions differ only in letter case, and the pair is unrelated | guide ; apps/gale-web/src/screens/guide/Guide.tsx:366 | guide: n 'Next step' / N 'New conversation'. With Caps Lock on, one does the other's job. screens.ts says no two start-screen keys differ only in case; MAIN has t (TRAINING) and T (trim the scan). | guide n: <dynamic: `The next first-start step: ${nextTitle}.`> \| guide N: Start a new conversation: forget the answers so far and ask a fresh question. | none found |
 | K3 | medium | 4 F-keys require Station setup | all screens ; apps/gale-web/src/screens.ts:154, apps/gale-web/src/screens.ts:156, apps/gale-web/src/screens.ts:157, apps/gale-web/src/screens.ts:160 | F-keys F4, F6, F7, F9 are drawn only in the Station layer. Pressed in Operate each says 'is under Station setup: press F8 first' (frame/guards.ts fkeyCommand; screens.ts fkeyBar). HELP lists 'On every screen' F-keys by the layer in view. F8 changes its own label by layer, F1 is the guide and Shift+F1 is HELP. | The layers keep Operate to inbox, read, compose, send, outbox and status (screens.ts header; gale-web-screens.md section 8). | none found |
 | K10 | medium | Keys that work but are not drawn on the action bar | BBS-SETUP, MSG-INBOX ; apps/gale-web/src/screens/bbs/BbsSetup.tsx:124, apps/gale-web/src/screens/msg/Inbox.tsx:112, apps/gale-web/src/screens/msg/Inbox.tsx:113, apps/gale-web/src/screens/msg/Inbox.tsx:114 | BBS-SETUP   'Flip'; MSG-INBOX M 'Mine only'; MSG-INBOX D 'Hide confirmed delivery'; MSG-INBOX P 'Show done' | Filters and toggles kept off the bar to keep it short (screens/msg/keys.ts: bar false); the help line shows them on hover only. | none found |
@@ -149,20 +149,20 @@ Rule: pass: a conventional key name (Enter, Esc, Delete, Tab, arrows, Page keys,
 
 | Screen | Key | Action | Level | Why | file:line |
 |---|---|---|---|---|---|
-| MAIN | m | Received | none | only the first letter of 'MSG' in the internal screen id MSG-INBOX, which the operator does not see | apps/gale-web/src/screens/Main.tsx:127 |
-| MAIN | z | Run a net | none | no word of the label starts with or holds 'z' | apps/gale-web/src/screens/Main.tsx:127 |
-| MAIN | 0 | Duty and station log | none | a digit with no digit in the label | apps/gale-web/src/screens/Main.tsx:127 |
-| MAIN | 1 | Monthly station report | none | a digit with no digit in the label | apps/gale-web/src/screens/Main.tsx:127 |
-| MAIN | 2 | Plain chat | none | a digit with no digit in the label | apps/gale-web/src/screens/Main.tsx:127 |
-| MAIN | b | Answer by itself | none | only the first letter of 'BBS' in the internal screen id BBS-SETUP, which the operator does not see | apps/gale-web/src/screens/Main.tsx:127 |
-| MAIN | l | Antenna tuner | none | no word of the label starts with or holds 'l' | apps/gale-web/src/screens/Main.tsx:127 |
-| MAIN | k | Calls heard | none | no word of the label starts with or holds 'k' | apps/gale-web/src/screens/Main.tsx:127 |
-| MAIN | w | Stations heard | none | no word of the label starts with or holds 'w' | apps/gale-web/src/screens/Main.tsx:127 |
-| MAIN | v | Recordings | none | no word of the label starts with or holds 'v' | apps/gale-web/src/screens/Main.tsx:127 |
-| MAIN | y | Modem receive log | none | no word of the label starts with or holds 'y' | apps/gale-web/src/screens/Main.tsx:127 |
-| MAIN | n | Details | none | no word of the label starts with or holds 'n' | apps/gale-web/src/screens/Main.tsx:127 |
-| MAIN | x | Settings | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/Main.tsx:127 |
-| MAIN | j | Keymasters and cards | none | no word of the label starts with or holds 'j' | apps/gale-web/src/screens/Main.tsx:127 |
+| MAIN | m | Received | none | only the first letter of 'MSG' in the internal screen id MSG-INBOX, which the operator does not see | apps/gale-web/src/screens/Main.tsx:128 |
+| MAIN | z | Run a net | none | no word of the label starts with or holds 'z' | apps/gale-web/src/screens/Main.tsx:128 |
+| MAIN | 0 | Duty and station log | none | a digit with no digit in the label | apps/gale-web/src/screens/Main.tsx:128 |
+| MAIN | 1 | Monthly station report | none | a digit with no digit in the label | apps/gale-web/src/screens/Main.tsx:128 |
+| MAIN | 2 | Plain chat | none | a digit with no digit in the label | apps/gale-web/src/screens/Main.tsx:128 |
+| MAIN | b | Answer by itself | none | only the first letter of 'BBS' in the internal screen id BBS-SETUP, which the operator does not see | apps/gale-web/src/screens/Main.tsx:128 |
+| MAIN | l | Antenna tuner | none | no word of the label starts with or holds 'l' | apps/gale-web/src/screens/Main.tsx:128 |
+| MAIN | k | Calls heard | none | no word of the label starts with or holds 'k' | apps/gale-web/src/screens/Main.tsx:128 |
+| MAIN | w | Stations heard | none | no word of the label starts with or holds 'w' | apps/gale-web/src/screens/Main.tsx:128 |
+| MAIN | v | Recordings | none | no word of the label starts with or holds 'v' | apps/gale-web/src/screens/Main.tsx:128 |
+| MAIN | y | Modem receive log | none | no word of the label starts with or holds 'y' | apps/gale-web/src/screens/Main.tsx:128 |
+| MAIN | n | Details | none | no word of the label starts with or holds 'n' | apps/gale-web/src/screens/Main.tsx:128 |
+| MAIN | x | Settings | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/Main.tsx:128 |
+| MAIN | j | Keymasters and cards | none | no word of the label starts with or holds 'j' | apps/gale-web/src/screens/Main.tsx:128 |
 | MSG-COMPOSE | y | Leave, drop it | none | no word of the label starts with or holds 'y' | apps/gale-web/src/screens/Compose.tsx:681 |
 | MSG-COMPOSE | n | Stay | none | no word of the label starts with or holds 'n' | apps/gale-web/src/screens/Compose.tsx:682 |
 | MSG-COMPOSE | Ctrl+Shift+V | Paste copied | none | no word of the label starts with or holds 'V' | apps/gale-web/src/screens/Compose.tsx:686 |
@@ -194,10 +194,10 @@ Rule: pass: a conventional key name (Enter, Esc, Delete, Tab, arrows, Page keys,
 | BOOK | t | Address | none | no word of the label starts with or holds 't' | apps/gale-web/src/screens/settings/Book.tsx:326 |
 | BOOK | r | End link | none | no word of the label starts with or holds 'r' | apps/gale-web/src/screens/settings/Book.tsx:343 |
 | BOOK | t | Add heard | none | no word of the label starts with or holds 't' | apps/gale-web/src/screens/settings/Book.tsx:344 |
-| MAIN | i | This station | weak | 'i' is inside 'station' | apps/gale-web/src/screens/Main.tsx:127 |
-| MAIN | u | Pass traffic on | weak | 'u' is inside 'ROUTING' | apps/gale-web/src/screens/Main.tsx:127 |
-| MAIN | e | Parts asked for again | weak | 'e' is inside 'asked' | apps/gale-web/src/screens/Main.tsx:127 |
-| MAIN | d | The scanner | weak | 'd' is inside 'RADIO' | apps/gale-web/src/screens/Main.tsx:127 |
+| MAIN | i | This station | weak | 'i' is inside 'station' | apps/gale-web/src/screens/Main.tsx:128 |
+| MAIN | u | Pass traffic on | weak | 'u' is inside 'ROUTING' | apps/gale-web/src/screens/Main.tsx:128 |
+| MAIN | e | Parts asked for again | weak | 'e' is inside 'asked' | apps/gale-web/src/screens/Main.tsx:128 |
+| MAIN | d | The scanner | weak | 'd' is inside 'RADIO' | apps/gale-web/src/screens/Main.tsx:128 |
 | MSG-COMPOSE | Alt+R | Procedure | weak | 'r' is inside 'Procedure' | apps/gale-web/src/screens/Compose.tsx:688 |
 | (unrouted: Placeholder) | q | Start | weak | q is the usual quit key; the label says Start | apps/gale-web/src/screens/Placeholder.tsx:13 |
 | STATION | a | Service call | weak | 'a' is inside 'call' | apps/gale-web/src/screens/Station.tsx:139 |
@@ -354,41 +354,41 @@ Layer: both. File: apps/gale-web/src/screens/Main.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| 0 | Duty and station log [op+st] |  | action bar: 0 Duty and station log | none (a digit with no digit in the label) | no | none found | apps/gale-web/src/screens/Main.tsx:127 |
-| 1 | Monthly station report [op+st] |  | action bar: 1 Monthly station report | none (a digit with no digit in the label) | no | none found | apps/gale-web/src/screens/Main.tsx:127 |
-| 2 | Plain chat [op+st] |  | action bar: 2 Plain chat | none (a digit with no digit in the label) | no | none found | apps/gale-web/src/screens/Main.tsx:127 |
-| a | What happened [st] |  | action bar: a What happened | ok (first letter of 'ACTIVITY') | yes | none found | apps/gale-web/src/screens/Main.tsx:127 |
-| b | Answer by itself [st] |  | action bar: b Answer by itself | none (only the first letter of 'BBS' in the internal screen id BBS-SETUP, which the operator does not see) | yes | none found | apps/gale-web/src/screens/Main.tsx:127 |
-| c | New message [op+st] |  | action bar: c New message; body text apps/gale-web/src/screens/Main.tsx:269 | ok (first letter of 'COMPOSE') | yes | none found | apps/gale-web/src/screens/Main.tsx:127 |
-| d | The scanner [st] |  | action bar: d The scanner | weak ('d' is inside 'RADIO') | no | none found | apps/gale-web/src/screens/Main.tsx:127 |
-| e | Parts asked for again [st] |  | action bar: e Parts asked for again | weak ('e' is inside 'asked') | yes | none found | apps/gale-web/src/screens/Main.tsx:127 |
-| f | Forms [st] |  | action bar: f Forms | strong (first letter of 'Forms') | no | none found | apps/gale-web/src/screens/Main.tsx:127 |
-| g | Calls we deliver for [st] |  | action bar: g Calls we deliver for | ok (first letter of 'GUARD') | yes | none found | apps/gale-web/src/screens/Main.tsx:127 |
-| h | Station health [st] |  | action bar: h Station health | ok (first letter of 'health') | no | none found | apps/gale-web/src/screens/Main.tsx:127 |
-| i | This station [op+st] |  | action bar: i This station | weak ('i' is inside 'station') | no | none found | apps/gale-web/src/screens/Main.tsx:127 |
-| j | Keymasters and cards [st] |  | action bar: j Keymasters and cards | none (no word of the label starts with or holds 'j') | no | none found | apps/gale-web/src/screens/Main.tsx:127 |
-| k | Calls heard [st] |  | action bar: k Calls heard | none (no word of the label starts with or holds 'k') | no | none found | apps/gale-web/src/screens/Main.tsx:127 |
-| l | Antenna tuner [st] |  | action bar: l Antenna tuner | none (no word of the label starts with or holds 'l') | no | none found | apps/gale-web/src/screens/Main.tsx:127 |
-| m | Received [op+st] |  | action bar: m Received; body text apps/gale-web/src/screens/Main.tsx:269 | none (only the first letter of 'MSG' in the internal screen id MSG-INBOX, which the operator does not see) | yes | none found | apps/gale-web/src/screens/Main.tsx:127 |
-| n | Details [op+st] |  | action bar: n Details; body text apps/gale-web/src/screens/Main.tsx:269 | none (no word of the label starts with or holds 'n') | no | none found | apps/gale-web/src/screens/Main.tsx:127 |
-| o | Waiting to send [op+st] |  | action bar: o Waiting to send; body text apps/gale-web/src/screens/Main.tsx:269 | ok (first letter of 'OUTBOX') | yes | none found | apps/gale-web/src/screens/Main.tsx:127 |
-| p | Needs action [st] |  | action bar: p Needs action | ok (first letter of 'PENDING') | yes | none found | apps/gale-web/src/screens/Main.tsx:127 |
-| r | Reports [st] |  | action bar: r Reports | strong (first letter of 'Reports') | yes | none found | apps/gale-web/src/screens/Main.tsx:127 |
-| s | Find a message [st] |  | action bar: s Find a message | ok (first letter of 'SEARCH') | yes | none found | apps/gale-web/src/screens/Main.tsx:127 |
-| t | Practice traffic [st] |  | action bar: t Practice traffic | ok (first letter of 'traffic') | no | none found | apps/gale-web/src/screens/Main.tsx:127 |
-| u | Pass traffic on [st] |  | action bar: u Pass traffic on | weak ('u' is inside 'ROUTING') | yes | none found | apps/gale-web/src/screens/Main.tsx:127 |
-| v | Recordings [st] |  | action bar: v Recordings | none (no word of the label starts with or holds 'v') | no | none found | apps/gale-web/src/screens/Main.tsx:127 |
-| w | Stations heard [st] |  | action bar: w Stations heard | none (no word of the label starts with or holds 'w') | no | none found | apps/gale-web/src/screens/Main.tsx:127 |
-| x | Settings [st] |  | action bar: x Settings | none (no word of the label starts with or holds 'x') | no | none found | apps/gale-web/src/screens/Main.tsx:127 |
-| y | Modem receive log [st] |  | action bar: y Modem receive log | none (no word of the label starts with or holds 'y') | no | none found | apps/gale-web/src/screens/Main.tsx:127 |
-| z | Run a net [op+st] |  | action bar: z Run a net | none (no word of the label starts with or holds 'z') | no | none found | apps/gale-web/src/screens/Main.tsx:127 |
-| ? | Guide [] |  | action bar: ? Guide | pass (conventional key name) | no | none found | apps/gale-web/src/screens/Main.tsx:137 |
-| Alt+t | Trim off \| Trim the scan [] | yes | action bar: Alt+t Trim off \| Trim the scan | strong (first letter of 'Trim') | no | none found | apps/gale-web/src/screens/Main.tsx:141 |
-| Escape | Close [] |  | action bar: Escape Close | pass (conventional key name) | no | none found | apps/gale-web/src/screens/Main.tsx:186 |
-| Enter | Open in MSG-VIEW [] |  | action bar: Enter Open in MSG-VIEW | pass (conventional key name) | no | none found | apps/gale-web/src/screens/Main.tsx:187 |
-| Up/Down | Pick a Received row [] |  | not drawn on the action bar | pass (conventional key name) | no | none found | apps/gale-web/src/screens/Main.tsx:190 |
-| ArrowUp | Previous Received row [] |  | not drawn on the action bar | pass (conventional key name) | no | none found | apps/gale-web/src/screens/Main.tsx:191 |
-| Enter | Details [] |  | not drawn on the action bar | pass (conventional key name) | no | none found | apps/gale-web/src/screens/Main.tsx:192 |
+| 0 | Duty and station log [op+st] |  | action bar: 0 Duty and station log | none (a digit with no digit in the label) | no | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| 1 | Monthly station report [op+st] |  | action bar: 1 Monthly station report | none (a digit with no digit in the label) | no | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| 2 | Plain chat [op+st] |  | action bar: 2 Plain chat | none (a digit with no digit in the label) | no | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| a | What happened [st] |  | action bar: a What happened | ok (first letter of 'ACTIVITY') | yes | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| b | Answer by itself [st] |  | action bar: b Answer by itself | none (only the first letter of 'BBS' in the internal screen id BBS-SETUP, which the operator does not see) | yes | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| c | New message [op+st] |  | action bar: c New message; body text apps/gale-web/src/screens/Main.tsx:271 | ok (first letter of 'COMPOSE') | yes | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| d | The scanner [st] |  | action bar: d The scanner | weak ('d' is inside 'RADIO') | no | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| e | Parts asked for again [st] |  | action bar: e Parts asked for again | weak ('e' is inside 'asked') | yes | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| f | Forms [st] |  | action bar: f Forms | strong (first letter of 'Forms') | no | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| g | Calls we deliver for [st] |  | action bar: g Calls we deliver for | ok (first letter of 'GUARD') | yes | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| h | Station health [st] |  | action bar: h Station health | ok (first letter of 'health') | no | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| i | This station [op+st] |  | action bar: i This station | weak ('i' is inside 'station') | no | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| j | Keymasters and cards [st] |  | action bar: j Keymasters and cards | none (no word of the label starts with or holds 'j') | no | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| k | Calls heard [st] |  | action bar: k Calls heard | none (no word of the label starts with or holds 'k') | no | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| l | Antenna tuner [st] |  | action bar: l Antenna tuner | none (no word of the label starts with or holds 'l') | no | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| m | Received [op+st] |  | action bar: m Received; body text apps/gale-web/src/screens/Main.tsx:271 | none (only the first letter of 'MSG' in the internal screen id MSG-INBOX, which the operator does not see) | yes | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| n | Details [op+st] |  | action bar: n Details; body text apps/gale-web/src/screens/Main.tsx:271 | none (no word of the label starts with or holds 'n') | no | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| o | Waiting to send [op+st] |  | action bar: o Waiting to send; body text apps/gale-web/src/screens/Main.tsx:271 | ok (first letter of 'OUTBOX') | yes | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| p | Needs action [st] |  | action bar: p Needs action | ok (first letter of 'PENDING') | yes | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| r | Reports [st] |  | action bar: r Reports | strong (first letter of 'Reports') | yes | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| s | Find a message [st] |  | action bar: s Find a message | ok (first letter of 'SEARCH') | yes | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| t | Practice traffic [st] |  | action bar: t Practice traffic | ok (first letter of 'traffic') | no | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| u | Pass traffic on [st] |  | action bar: u Pass traffic on | weak ('u' is inside 'ROUTING') | yes | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| v | Recordings [st] |  | action bar: v Recordings | none (no word of the label starts with or holds 'v') | no | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| w | Stations heard [st] |  | action bar: w Stations heard | none (no word of the label starts with or holds 'w') | no | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| x | Settings [st] |  | action bar: x Settings | none (no word of the label starts with or holds 'x') | no | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| y | Modem receive log [st] |  | action bar: y Modem receive log | none (no word of the label starts with or holds 'y') | no | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| z | Run a net [op+st] |  | action bar: z Run a net | none (no word of the label starts with or holds 'z') | no | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| ? | Guide [] |  | action bar: ? Guide | pass (conventional key name) | no | none found | apps/gale-web/src/screens/Main.tsx:138 |
+| Alt+t | Trim off \| Trim the scan [] | yes | action bar: Alt+t Trim off \| Trim the scan | strong (first letter of 'Trim') | no | none found | apps/gale-web/src/screens/Main.tsx:142 |
+| Escape | Close [] |  | action bar: Escape Close | pass (conventional key name) | no | none found | apps/gale-web/src/screens/Main.tsx:187 |
+| Enter | Open in MSG-VIEW [] |  | action bar: Enter Open in MSG-VIEW | pass (conventional key name) | no | none found | apps/gale-web/src/screens/Main.tsx:188 |
+| Up/Down | Pick a Received row [] |  | not drawn on the action bar | pass (conventional key name) | no | none found | apps/gale-web/src/screens/Main.tsx:191 |
+| ArrowUp | Previous Received row [] |  | not drawn on the action bar | pass (conventional key name) | no | none found | apps/gale-web/src/screens/Main.tsx:192 |
+| Enter | Details [] |  | not drawn on the action bar | pass (conventional key name) | no | none found | apps/gale-web/src/screens/Main.tsx:193 |
 
 ### (unrouted: Placeholder)
 
@@ -1176,7 +1176,7 @@ The owner's rule, 2026-12-26: each key with a specific action is shown on the sc
 
 ## 8. Blind spots
 
-- Dynamic keys the script cannot read: apps/gale-web/src/screens/Main.tsx:128 (key = `s.key!`); apps/gale-web/src/screens/forms/FormEdit.tsx:146 (key = `String(i + 1)`); apps/gale-web/src/screens/guide/Guide.tsx:367 (key = `String(c.n)`); apps/gale-web/src/screens/guide/Guide.tsx:369 (key = `String(i + 1)`); apps/gale-web/src/screens/msg/Reports.tsx:160 (key = `k.key`).
+- Dynamic keys the script cannot read: apps/gale-web/src/screens/Main.tsx:129 (key = `s.key!`); apps/gale-web/src/screens/forms/FormEdit.tsx:146 (key = `String(i + 1)`); apps/gale-web/src/screens/guide/Guide.tsx:367 (key = `String(c.n)`); apps/gale-web/src/screens/guide/Guide.tsx:369 (key = `String(i + 1)`); apps/gale-web/src/screens/msg/Reports.tsx:160 (key = `k.key`).
 - Key table entries no screen spreads: none.
 - Conditional actions are listed whether or not they are on offer; a screen with several modes lists all modes' keys.
 - Help strings are the source's, not the core's. Keys of the confirm panel (y, Esc, Tab; confirm/protected.ts, ConfirmPanel.tsx) are not screen bindings.
