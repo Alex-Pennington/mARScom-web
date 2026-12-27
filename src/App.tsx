@@ -169,6 +169,8 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
         const r = await api.tx_state();
         watch.take(r, sent, Date.now());
         show();
+      } catch {
+        // No reading: the last one goes stale and the view turns unread.
       } finally {
         busy = false;
       }

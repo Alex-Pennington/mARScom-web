@@ -110,4 +110,15 @@ describe('the indicator in the App', () => {
     second.t.setDown(true);
     await shows('unread');
   });
+
+  it('turns unread, with no unhandled rejection, when the question itself fails', async () => {
+    const t = new StubTransport(new StubCore(), 0);
+    const real = t.request.bind(t);
+    let fail = false;
+    t.request = (r) => (fail && r.cmd === 'tx_state' ? Promise.reject(new Error('gone')) : real(r));
+    render(<App transport={t} initial={{ screen: 'MAIN' }} />);
+    await shows('off');
+    fail = true;
+    await shows('unread');
+  });
 });
