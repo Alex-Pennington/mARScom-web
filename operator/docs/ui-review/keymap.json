@@ -103,38 +103,8 @@
    "upper_label": "New conversation"
   }
  ],
- "core_ref": "84aa5dd3e3d3a89eb6201117f5a8654857bf80e2",
- "core_spec_keys": {
-  "loc": "gale-web-screens.md:53-54",
-  "main": [
-   "m",
-   "p",
-   "o",
-   "c",
-   "s",
-   "a",
-   "r",
-   "b",
-   "g",
-   "u",
-   "e"
-  ],
-  "screens": [
-   "k",
-   "x",
-   "X",
-   "d",
-   "D",
-   "e",
-   "E",
-   "t",
-   "T",
-   "y",
-   "R",
-   "A",
-   "s"
-  ]
- },
+ "core_ref": null,
+ "core_spec_keys": null,
  "duplicates": [
   {
    "command": "MSG-COMPOSE",
@@ -641,7 +611,7 @@
   {
    "code": "onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/msg/Outbox.tsx:143",
+   "loc": "apps/gale-web/src/screens/msg/Outbox.tsx:144",
    "screens": [
     "MSG-OUTBOX"
    ]
@@ -681,7 +651,7 @@
   {
    "code": "onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:332",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:334",
    "screens": [
     "SETTINGS"
    ]
@@ -705,7 +675,7 @@
   {
    "code": "onChange={(e) => setWhen({ when: 'NET', net: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && (e.prev",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/resends/Resends.tsx:188",
+   "loc": "apps/gale-web/src/screens/resends/Resends.tsx:189",
    "screens": [
     "RESENDS"
    ]
@@ -1842,7 +1812,7 @@
     "what": "F-keys open a screen 'from any screen'"
    },
    {
-    "loc": "gale-web-screens.md:53-54",
+    "loc": "gale-web-screens.md:53-57 (spec not found here)",
     "what": "Core spec section 3: 'F-keys as in section 2'; letters 'from the main screen'; 'Letters go to the focused text field when one has focus'"
    },
    {
