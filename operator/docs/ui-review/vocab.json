@@ -13,7 +13,7 @@
    "apps/gale-web/src/screens/Setup.tsx:57",
    "apps/gale-web/src/screens/Station.tsx:70",
    "apps/gale-web/src/screens/bbs/BbsGuard.tsx:54",
-   "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:121",
+   "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:126",
    "apps/gale-web/src/screens/bbs/BbsSetup.tsx:42",
    "apps/gale-web/src/screens/chat/Chat.tsx:90",
    "apps/gale-web/src/screens/compose/reference.ts:43",
@@ -54,7 +54,7 @@
    "apps/gale-web/src/screens/steps/Steps.tsx:157"
   ],
   "lines": [
-   "apps/gale-web/src/screens/msg/View.tsx:248"
+   "apps/gale-web/src/screens/msg/View.tsx:251"
   ],
   "reason": [
    "apps/gale-web/src/confirm/controller.ts:807"
@@ -90,9 +90,9 @@
    "apps/gale-web/src/screens/forms/gates.ts:232",
    "apps/gale-web/src/screens/forms/gates.ts:234",
    "apps/gale-web/src/screens/forms/gates.ts:300",
-   "apps/gale-web/src/screens/keys/Keys.tsx:173",
    "apps/gale-web/src/screens/keys/Keys.tsx:175",
-   "apps/gale-web/src/screens/keys/Keys.tsx:200",
+   "apps/gale-web/src/screens/keys/Keys.tsx:177",
+   "apps/gale-web/src/screens/keys/Keys.tsx:205",
    "apps/gale-web/src/screens/keys/acts.ts:49",
    "apps/gale-web/src/screens/parity/Settings.tsx:101",
    "apps/gale-web/src/screens/parity/Settings.tsx:119",
@@ -118,7 +118,7 @@
    "apps/gale-web/src/screens/parity/Details.tsx:83"
   ],
   "via safeText()": [
-   "apps/gale-web/src/core/services.ts:278",
+   "apps/gale-web/src/core/services.ts:281",
    "apps/gale-web/src/core/steps.ts:158",
    "apps/gale-web/src/core/steps.ts:168",
    "apps/gale-web/src/core/steps.ts:170",
@@ -136,7 +136,7 @@
    "apps/gale-web/src/screens/duty/Duty.tsx:115",
    "apps/gale-web/src/screens/duty/Duty.tsx:27",
    "apps/gale-web/src/screens/duty/acts.ts:25",
-   "apps/gale-web/src/screens/keys/Keys.tsx:181",
+   "apps/gale-web/src/screens/keys/Keys.tsx:183",
    "apps/gale-web/src/screens/radio/radios.ts:122",
    "apps/gale-web/src/screens/rxlog/RxLog.tsx:250",
    "apps/gale-web/src/screens/rxlog/RxLog.tsx:281",
@@ -172,7 +172,7 @@
    "apps/gale-web/src/screens/Station.tsx:100",
    "apps/gale-web/src/screens/compose/reference.ts:44",
    "apps/gale-web/src/screens/forms/gates.ts:282",
-   "apps/gale-web/src/screens/keys/Keys.tsx:104",
+   "apps/gale-web/src/screens/keys/Keys.tsx:105",
    "apps/gale-web/src/screens/msg/direct.ts:166",
    "apps/gale-web/src/screens/parity/Details.tsx:62",
    "apps/gale-web/src/screens/parity/Settings.tsx:101",
@@ -198,7 +198,7 @@
   },
   "BBS-ROUTES": {
    "internal": 4,
-   "operator": 71,
+   "operator": 72,
    "standard": 16
   },
   "BBS-SETUP": {
@@ -293,7 +293,7 @@
   },
   "KEYS": {
    "internal": 1,
-   "operator": 100,
+   "operator": 102,
    "standard": 0
   },
   "MAIN": {
@@ -313,7 +313,7 @@
   },
   "MSG-COMPOSE": {
    "internal": 3,
-   "operator": 95,
+   "operator": 96,
    "standard": 1
   },
   "MSG-INBOX": {
@@ -343,7 +343,7 @@
   },
   "MSG-VIEW": {
    "internal": 5,
-   "operator": 40,
+   "operator": 42,
    "standard": 7
   },
   "NET": {
@@ -383,7 +383,7 @@
   },
   "SHARED": {
    "internal": 100,
-   "operator": 782,
+   "operator": 783,
    "standard": 63
   },
   "STATION": {
@@ -888,15 +888,15 @@
    "layer": "both"
   }
  },
- "source_digest": "ad8a949e3317f4cb2db7acf76d6ba368c012f76ac822d706ef3961d891432f5d",
+ "source_digest": "fc93ad51f4fab1b95bf5325e0f83c19b4f480bb7e98cc3c1fb290747ec79d42b",
  "standard_terms": [
   {
    "first_uses": [
     "apps/gale-web/src/confirm/controller.ts:976",
     "apps/gale-web/src/screens/msg/Outbox.tsx:95",
-    "apps/gale-web/src/screens/msg/View.tsx:375",
-    "apps/gale-web/src/screens/msg/View.tsx:377",
-    "apps/gale-web/src/screens/msg/View.tsx:388"
+    "apps/gale-web/src/screens/msg/View.tsx:381",
+    "apps/gale-web/src/screens/msg/View.tsx:383",
+    "apps/gale-web/src/screens/msg/View.tsx:395"
    ],
    "id": "qsl",
    "note": "The receipt a station sends back. Defined as an operating signal; MARSCOMAP uses it as the name of the receipt.",
@@ -908,7 +908,7 @@
   {
    "first_uses": [
     "apps/gale-web/src/screens.ts:58",
-    "apps/gale-web/src/screens/Compose.tsx:943",
+    "apps/gale-web/src/screens/Compose.tsx:952",
     "apps/gale-web/src/screens/msg/Inbox.tsx:28",
     "apps/gale-web/src/screens/msg/Outbox.tsx:85",
     "apps/gale-web/src/screens/msg/Pending.tsx:22"
@@ -924,7 +924,7 @@
    "first_uses": [
     "apps/gale-web/src/screens/msg/Inbox.tsx:29",
     "apps/gale-web/src/screens/msg/Outbox.tsx:86",
-    "apps/gale-web/src/screens/msg/View.tsx:369",
+    "apps/gale-web/src/screens/msg/View.tsx:375",
     "apps/gale-web/src/screens/compose/keys.ts:35"
    ],
    "id": "prec",
@@ -939,7 +939,7 @@
     "apps/gale-web/src/App.tsx:471",
     "apps/gale-web/src/confirm/gate.ts:55",
     "apps/gale-web/src/confirm/gate.ts:67",
-    "apps/gale-web/src/core/services.ts:297",
+    "apps/gale-web/src/core/services.ts:300",
     "apps/gale-web/src/frame/parts.tsx:385"
    ],
    "id": "emcon",
@@ -954,7 +954,7 @@
     "apps/gale-web/src/App.tsx:471",
     "apps/gale-web/src/confirm/gate.ts:55",
     "apps/gale-web/src/confirm/gate.ts:67",
-    "apps/gale-web/src/core/services.ts:297",
+    "apps/gale-web/src/core/services.ts:300",
     "apps/gale-web/src/frame/parts.tsx:385"
    ],
    "id": "radio-silence",
@@ -1003,11 +1003,11 @@
   },
   {
    "first_uses": [
-    "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:71",
     "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:72",
-    "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:85",
+    "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:73",
     "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:86",
-    "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:182"
+    "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:87",
+    "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:187"
    ],
    "id": "ale",
    "note": "'Linked' is a defined state; the interface shows 'no link' for 'not in the linked state'.",
@@ -1074,7 +1074,7 @@
    "first_uses": [
     "apps/gale-web/src/screens/msg/Outbox.tsx:28",
     "apps/gale-web/src/screens/msg/Outbox.tsx:93",
-    "apps/gale-web/src/screens/msg/View.tsx:388",
+    "apps/gale-web/src/screens/msg/View.tsx:395",
     "apps/gale-web/src/screens/msg/acts.ts:239",
     "apps/gale-web/src/screens/msg/keys.ts:53"
    ],
@@ -1166,7 +1166,7 @@
   },
   {
    "first_uses": [
-    "apps/gale-web/src/core/services.ts:209",
+    "apps/gale-web/src/core/services.ts:212",
     "apps/gale-web/src/frame/parts.tsx:385",
     "apps/gale-web/src/screens.ts:159",
     "apps/gale-web/src/frame/guards.ts:52",
@@ -1348,5 +1348,5 @@
    "word": "Idle"
   }
  ],
- "strings": 4006
+ "strings": 4013
 }
