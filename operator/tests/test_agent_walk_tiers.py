@@ -332,7 +332,8 @@ class Pair(unittest.TestCase):
                                        "steps": {"ok": True, "steps": {"dummy_load": {"ok": True}, "ale_answer": row}}})
 
     def check_held(self, io):
-        with mock.patch.object(aw, "on_kiosk", side_effect=AssertionError("a grant was walked under EMCON")):
+        with mock.patch.object(aw, "on_kiosk", side_effect=AssertionError("a grant was walked under EMCON")), \
+                mock.patch.object(aw, "ALE_GRANTS_WAIT_S", 0):
             result, evidence = self.keep["run_check"](io, "ale", "")
         self.assertLessEqual({r["cmd"] for r in io.reqs}, {"status", "steps"})
         return result, " ".join(evidence)
@@ -342,6 +343,14 @@ class Pair(unittest.TestCase):
         self.assertEqual(result, "pass", words)
         self.assertIn("EMCON holds", words)
         self.assertIn("proved after the release", words)
+
+    def test_under_emcon_the_ale_check_waits_for_the_core_to_read_the_controller_s_grants(self):
+        on = {"ok": True, "emcon": True, "emcon_cause": "restart", "keying": {"standing": [], "grants": []}}
+        unread = dict(on, keying={"standing": []})
+        io = self.held(statuses=[on, unread, unread, on])
+        with mock.patch.object(aw.time, "sleep"):
+            result, evidence = self.keep["run_check"](io, "ale", "")
+        self.assertEqual(result, "pass", evidence)
 
     def test_under_emcon_by_a_restart_any_grant_or_unread_fact_fails_the_ale_check(self):
         on = {"ok": True, "emcon": True, "emcon_cause": "restart", "keying": {"standing": [], "grants": []}}

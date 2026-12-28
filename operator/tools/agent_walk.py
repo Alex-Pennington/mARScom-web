@@ -1833,6 +1833,9 @@ def emcon_state(status):
     return status['emcon'], status.get('emcon_cause')
 
 
+ALE_GRANTS_WAIT_S = 15   # after a restart of gale-rx the core has no controller grants for some seconds
+
+
 def ale_held_check(io, row, cause):
     """The 'ale' check under EMCON. After a restart the rule itself is the check (Alex, 2026-12-28): no ALE answer
     and no standing grant until the operator releases EMCON. Nothing is walked, granted or released here; the grant is
@@ -1843,11 +1846,16 @@ def ale_held_check(io, row, cause):
         return 'fail', [f'ALE ANSWER not granted on {st}: EMCON is on, and not by the restart of the core']
     if not row:
         return 'fail', [f'ALE ANSWER not granted on {st}: no ale_answer row in steps']
-    try:
-        status = io.api({'cmd': 'status'})
-    except (DriverError, OSError, ValueError, RuntimeError) as e:
-        return 'fail', [mask(str(e))]
-    keying = status.get('keying') or {}
+    end = time.monotonic() + ALE_GRANTS_WAIT_S
+    while True:
+        try:
+            status = io.api({'cmd': 'status'})
+        except (DriverError, OSError, ValueError, RuntimeError) as e:
+            return 'fail', [mask(str(e))]
+        keying = status.get('keying') or {}
+        if emcon_leg.grant_modes(keying.get('grants')) is not None or time.monotonic() >= end:
+            break
+        time.sleep(0.5)
     bad = []
     if row.get('ok') is not False or row.get('granted') != []:
         bad.append('steps does not read ALE ANSWER as not granted')
