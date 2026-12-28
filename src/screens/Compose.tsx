@@ -217,6 +217,8 @@ export interface ProcedureChoice {
   summary: string;
   available: boolean;
   why: string;
+  /** Services it is available for although `available` is false: theirs has a published key (`ready_services`). */
+  ready?: string[];
 }
 
 export function procedureChoices(r: Record<string, unknown> | null): ProcedureChoice[] {
@@ -224,6 +226,7 @@ export function procedureChoices(r: Record<string, unknown> | null): ProcedureCh
   return (r.procedures as Record<string, unknown>[]).filter((p) => p && p.id).map((p) => ({
     id: String(p.id), title: String(p.title ?? p.id), summary: String(p.summary ?? ''),
     available: p.available !== false, why: p.available === false ? String(p.why_not ?? t('compose-not-available')) : '',
+    ...(Array.isArray(p.ready_services) ? { ready: (p.ready_services as unknown[]).map(String) } : {}),
   }));
 }
 
@@ -255,6 +258,8 @@ export function Compose() {
   const [title, setTitle] = useState('');
   /** The procedure compose_form says the form is in: shown until compose_templates answers. */
   const [formProc, setFormProc] = useState('');
+  /** compose_form says the form's key is a published one (`key_published`). */
+  const [keyPublished, setKeyPublished] = useState(false);
   /** The address book (book_list): undefined until it answers, null when it can't be read. */
   const [book, setBook] = useState<BookAddr[] | null | undefined>(undefined);
   /** The services the core lists (services_list): null until it answers. */
@@ -397,6 +402,7 @@ export function Compose() {
         formOf.current = of;
         setTitle(String(r.title ?? template));
         setFormProc(String(r.procedure ?? ''));
+        setKeyPublished(r.key_published === true);
       }
     });
     return () => {
@@ -422,7 +428,10 @@ export function Compose() {
     ? modePick.mode : payloadModes[0] ?? '';
   const procOffered = offeredProcedures(tpl, formats, service);
   const procedure = draft?.procedure || tpl?.procedure || formProc;
-  const procOf = (id: string) => procs.find((p) => p.id === id);
+  const procOf = (id: string) => {
+    const p = procs.find((x) => x.id === id);
+    return p && !p.available && p.ready?.includes(service) ? { ...p, available: true, why: '' } : p;
+  };
   const procName = (id: string) => (procOf(id) ? t('compose-proc-name', { title: procOf(id)!.title, id }) : id);
 
   // The form follows the service: when the service does not offer the template, the usual one if
@@ -978,6 +987,7 @@ export function Compose() {
   const form = (
     <section className={state.link === 'up' ? css.screen : `${css.screen} ${css.stale}`} data-testid="screen-MSG-COMPOSE">
       <h1 data-testid="compose-title" className={css.h1} {...(draft?.replyTo ? tt('compose-title-reply', { replyTo: draft.replyTo }) : tt('compose-title'))} />
+      {keyPublished && <p data-testid="compose-published-key" className={css.panelTitle} {...tt('compose-published-key')} />}
       {leaving && (
         <div className={css.panel} data-testid="compose-leave" role="alertdialog" aria-label={t('compose-leave-aria')}>
           <div data-testid="compose-leave-title" className={css.panelTitle}>{leaveQuestion()}</div>

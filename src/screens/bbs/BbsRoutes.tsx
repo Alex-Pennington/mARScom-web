@@ -30,6 +30,7 @@ import { keyDef } from './keydef';
 import { layoutOf, t, tt } from '../../sheet';
 import { bookAddrs, choiceText, sendable, serviceChoice, servicesOf, type BookAddr, type ServiceRow } from '../compose/service';
 import { shownService } from '../../core/services';
+import { publishedKeys } from '../../core/published';
 
 type Shown = Rule & { id: string };
 /** `service`: the operator's pick, or the service of the rule being changed; '' when none is picked. */
@@ -100,6 +101,8 @@ export function BbsRoutes() {
   const [list, setList] = useState<CoreReply | null>(null);
   const [rules, setRules] = useState<Shown[] | null>(null);
   const [keys, setKeys] = useState<string[]>([]);
+  /** The published keys of keys_list: the screen says so for the rule that holds one. */
+  const [published, setPublished] = useState<string[]>([]);
   /** The address book (book_list): undefined until it answers, null when it can't be read. */
   const [book, setBook] = useState<BookAddr[] | null | undefined>(undefined);
   /** The services the core lists (services_list): null until it answers. */
@@ -115,7 +118,9 @@ export function BbsRoutes() {
     const k = await api.keys_list();
     if (!live.current) return;
     if (k.ok && Array.isArray(k.keys)) {
-      setKeys([...new Set((k.keys as Record<string, unknown>[]).flatMap((x) => ['indicator', 'net', 'name'].map((f) => String(x?.[f] ?? '')).filter(Boolean)))].sort());
+      const fixed = publishedKeys(k);
+      setPublished(fixed.map((x) => x.indicator));
+      setKeys([...new Set([...(k.keys as Record<string, unknown>[]).flatMap((x) => ['indicator', 'net', 'name'].map((f) => String(x?.[f] ?? '')).filter(Boolean)), ...fixed.map((x) => x.indicator)])].sort());
     }
     if (!r.ok) {
       setError(t('bbs-routes.unread', { why: String(r.error ?? t('bbs.no-reply')) }));
@@ -263,6 +268,7 @@ export function BbsRoutes() {
             <label data-text-id="panel-rule-compress-label" data-testid="panel-rule-compress-label" className={css.fieldLabel}><input type="checkbox" data-testid="f-rule-compress" checked={form.compress} onChange={(e) => setForm({ compress: e.target.checked })} onKeyDown={enterRuns} /> {t('panel-rule-compress-label')}</label>
             <label data-text-id="panel-rule-mark-processed-label" data-testid="panel-rule-mark-processed-label" className={css.fieldLabel}><input type="checkbox" data-testid="f-rule-proc" checked={form.mark_processed} onChange={(e) => setForm({ mark_processed: e.target.checked })} onKeyDown={enterRuns} /> {t('panel-rule-mark-processed-label')}</label>
           </div>
+          {published.includes(form.key) && <p data-testid="routes-published-key" {...tt('bbs-routes-published-key', { key: form.key })} />}
           <div className={css.bar}>
             <span data-testid="rule-service" {...tt('rule-service', { text: serviceText })} />
             {pickShown && (

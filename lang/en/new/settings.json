@@ -490,6 +490,7 @@
     "services-col.service": "Service",
     "services-col.station-id": "Station ID",
     "services-col.yes": "yes",
+    "services-published-key": "{services}: the encryption key is published. The messages are not secret.",
     "services-rows.empty": "the core lists no service",
     "setting-col.class-gate": "Class, gate",
     "setting-col.group": "Group",

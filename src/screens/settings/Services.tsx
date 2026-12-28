@@ -33,8 +33,12 @@ export function ServicesTable({ list, sel, want, onSelect, onToggle, active = tr
     { head: t('services-col.sends'), cell: (x) => (x.transmit ? (x.formats.join(', ') || t('services-col.no-format')) : t('services-col.receives-only')) },
     { head: t('services-col.station-id'), cell: (x) => (x.stationId ? t('services-col.yes') : t('services-col.no')) },
   ];
+  const published = list.filter((x) => x.keyPublished && x.worked).map((x) => x.name).join(', ');
   return (
+    <>
     <MsgList rows={rows} columns={columns} sel={sel} onSelect={onSelect} onOpen={onToggle} testid="services-rows" empty={t('services-rows.empty')} active={active}
       rowClass={(x) => (!x.canTurnOn ? css.dim : undefined)} />
+    {published && <p data-testid="services-published-key" {...tt('services-published-key', { services: published })} />}
+    </>
   );
 }
