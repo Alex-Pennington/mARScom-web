@@ -29,7 +29,7 @@ import { voiceProfile } from '../core/voice';
 // its own service, and no station-wide switch chooses it. The service is the address's: its book
 // entry's, else the operator's pick from the services the core lists (compose/service.ts). It is
 // shown with the rest that is filled in, it goes in the request as `service`, and the form follows
-// it: the core computes a service's formats (every format, except one enciphered by definition in a
+// it: a service that does not offer the usual template starts as free text, and the core computes a service's formats (every format, except one enciphered by definition in a
 // service locked to plaintext) and sends them in services_list (compose_templates `services`), so an
 // address of a plain-text service gets the plain form. The question names the send's service and,
 // for a reply, the answered message's (core/services.ts). When this station works more than one
@@ -56,6 +56,8 @@ import { worked, shownService } from '../core/services';
 import { addressService, bookAddrs, sendable, servicesOf, type BookAddr, type ServiceRow } from './compose/service';
 
 export const TEMPLATE = 'GENADMIN_SIMPLE';
+/** Where a service does not offer the usual template, the one a new message starts as. */
+export const FREE_TEXT = 'FREE_FORM';
 /** The only fields a member is asked for (spec section 8), by their screen names. */
 export const ASKED = ['to_station', 'subject', 'text'] as const;
 type Asked = (typeof ASKED)[number];
@@ -190,6 +192,8 @@ export interface TemplateChoice {
   services?: string[];
   /** Each service's own procedures for it (compose_templates `service_procedures`), by its message rules. */
   own?: Record<string, string[]>;
+  /** Each service's usual procedure for it, where the core names it (`service_procedures` `procedure`). */
+  usualIn?: Record<string, string>;
 }
 
 export function templateChoices(r: Record<string, unknown> | null): TemplateChoice[] {
@@ -205,7 +209,10 @@ export function templateChoices(r: Record<string, unknown> | null): TemplateChoi
       ...(Array.isArray(row.services) ? { services: (row.services as unknown[]).map(String) } : {}),
       ...(Array.isArray(row.service_procedures) ? { own: Object.fromEntries((row.service_procedures as Record<string, unknown>[])
         .filter((o) => o && o.service && Array.isArray(o.procedures))
-        .map((o) => [String(o.service), (o.procedures as unknown[]).map(String)])) } : {}),
+        .map((o) => [String(o.service), (o.procedures as unknown[]).map(String)])),
+      usualIn: Object.fromEntries((row.service_procedures as Record<string, unknown>[])
+        .filter((o) => o && o.service && o.procedure)
+        .map((o) => [String(o.service), String(o.procedure)])) } : {}),
     };
   });
 }
@@ -359,6 +366,11 @@ export function Compose() {
   // No service is read before both lists have answered: a reply's own (the pick it starts from)
   // would move the form to that service's, and back when the address book says otherwise.
   const service = !listsRead ? '' : addr.kind === 'book' ? addr.service : addr.kind === 'unlisted' ? picked || only : '';
+  // The service the form is in. Before To names one: the station's only service, where it does not
+  // offer the usual template, so that a new message there starts in its own form and never in the
+  // station's. Elsewhere the form for no service, as the core gives it.
+  const usualTemplate = templates.find((x) => x.id === TEMPLATE);
+  const formService = service || (listsRead && only && usualTemplate?.services && !usualTemplate.services.includes(only) ? only : '');
   const serviceName = (sv: string) => (services ?? []).find((x) => x.service === sv)?.name ?? sv;
   const notHeld = book === null ? t('compose-not-held-unreadable') : t('compose-not-held', { to: toTyped });
   const serviceText = !listsRead ? t('compose-service-loading')
@@ -386,7 +398,7 @@ export function Compose() {
       // A form fetched again starts unblinded: an error belongs to the form it was given for.
       setLoadError(null);
     }
-    api.compose_form({ template, procedure: draft?.procedure, ...(service ? { service } : {}) }).then((r) => {
+    api.compose_form({ template, procedure: draft?.procedure, ...(formService ? { service: formService } : {}) }).then((r) => {
       if (!on || !live.current) return;
       if (!r.ok) {
         setLoadError(String(r.error ?? t('compose-no-reply')));
@@ -398,7 +410,7 @@ export function Compose() {
         setMore((was) => Object.fromEntries(askedFields(got).map((f) => [f.key, (!fresh ? was[f.key] : undefined) ?? draft?.values?.[f.key] ?? String(f.default ?? '')])));
         setLoadError(null);
         setFields(got);
-        setFormFor(service);
+        setFormFor(formService);
         formOf.current = of;
         setTitle(String(r.title ?? template));
         setFormProc(String(r.procedure ?? ''));
@@ -409,15 +421,15 @@ export function Compose() {
       on = false;
       live.current = false;
     };
-  }, [api, template, draft?.procedure, service]);
+  }, [api, template, draft?.procedure, formService]);
   /** The form on screen is for the message's service: until then its defaults are another's. */
-  const formReady = fields !== null && formFor === service;
+  const formReady = fields !== null && formFor === formService;
   const tpl = templates.find((t) => t.id === template);
   /** The template may go in the message's service; one whose services the core doesn't name is left to the core. */
-  const offered = (t: TemplateChoice) => !service || !t.services || t.services.includes(service);
+  const offered = (t: TemplateChoice) => !formService || !t.services || t.services.includes(formService);
   // The procedure: the draft's (a reply's, or the operator's pick), else the template's usual one.
   const serviceRow = services?.find((row) => row.service === service);
-  const formats = serviceRow?.formats ?? null;
+  const formats = services?.find((row) => row.service === formService)?.formats ?? null;
   const payloadModes = serviceRow?.payloadModes ?? [];
   const voiceModes = draft?.replyTo ? [] : (serviceRow?.voiceModes ?? []).filter((id) =>
     voiceProfile(id) && (id !== 'codec2-700c' || payloadModes.includes('1200S')));
@@ -426,8 +438,10 @@ export function Compose() {
   const clip = voice && voiceFile?.service === service && voiceFile.profile === voiceId ? voiceFile.file : undefined;
   const payloadMode = modePick?.service === service && payloadModes.includes(modePick.mode)
     ? modePick.mode : payloadModes[0] ?? '';
-  const procOffered = offeredProcedures(tpl, formats, service);
-  const procedure = draft?.procedure || tpl?.procedure || formProc;
+  const procOffered = offeredProcedures(tpl, formats, formService);
+  // The template's usual procedure in the form's service, which is not the station's in each.
+  const usual = tpl?.usualIn?.[formService] ?? tpl?.procedure;
+  const procedure = draft?.procedure || usual || formProc;
   const procOf = (id: string) => {
     const p = procs.find((x) => x.id === id);
     return p && !p.available && p.ready?.includes(service) ? { ...p, available: true, why: '' } : p;
@@ -435,29 +449,31 @@ export function Compose() {
   const procName = (id: string) => (procOf(id) ? t('compose-proc-name', { title: procOf(id)!.title, id }) : id);
 
   // The form follows the service: when the service does not offer the template, the usual one if
-  // it does, else the first it offers. Never under an open question.
+  // it does, else free text, else the first it offers. Never under an open question.
   useEffect(() => {
-    if (!service || questionOpen || !tpl || offered(tpl)) return;
-    const next = templates.find((t) => t.id === TEMPLATE && offered(t)) ?? templates.find((t) => t.available && offered(t));
+    if (!formService || questionOpen || !tpl || offered(tpl)) return;
+    const next = templates.find((t) => t.id === TEMPLATE && offered(t))
+      ?? templates.find((t) => t.id === FREE_TEXT && t.available && offered(t))
+      ?? templates.find((t) => t.available && offered(t));
     if (!next) return;
     setIssues([]);
     setPreview('');
     dispatch({ type: 'draftSet', template: next.id, prec: next.prec || undefined });
-    say(t('compose-say-template-follows', { title: next.title, service: serviceName(service), was: tpl.title }));
+    say(t('compose-say-template-follows', { title: next.title, service: serviceName(formService), was: tpl.title }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [service, template, templates, questionOpen]);
+  }, [formService, template, templates, questionOpen]);
 
   // The procedure follows the service the same way: one the service leaves out goes back to the
   // template's usual one if the service takes it, else the first it takes. Never under an open question.
   useEffect(() => {
-    if (!service || questionOpen || !tpl || !offered(tpl) || !procedure || procOffered.includes(procedure) || !procOffered.length) return;
-    const next = procOffered.includes(tpl.procedure) ? tpl.procedure : procOffered[0];
+    if (!formService || questionOpen || !tpl || !offered(tpl) || !procedure || procOffered.includes(procedure) || !procOffered.length) return;
+    const next = usual && procOffered.includes(usual) ? usual : procOffered[0];
     setIssues([]);
     setPreview('');
-    dispatch({ type: 'draftSet', procedure: next === tpl.procedure ? '' : next });
-    say(t('compose-say-procedure-follows', { name: procName(next), service: serviceName(service), was: procName(procedure) }));
+    dispatch({ type: 'draftSet', procedure: next === usual ? '' : next });
+    say(t('compose-say-procedure-follows', { name: procName(next), service: serviceName(formService), was: procName(procedure) }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [service, template, procedure, templates, services, questionOpen]);
+  }, [formService, template, procedure, templates, services, questionOpen]);
 
   // The procedure goes in the request only when one is picked (or a reply names one): left out, the
   // core uses the template's usual one, which is what COMPOSE shows.
@@ -470,6 +486,8 @@ export function Compose() {
     }
     return transport && isControllerRoute(modem) ? { ...req, transport } : req;
   };
+  // A check or a send names the message's service: the core judges it by that service's rules.
+  const reqOf = (form: readonly FormField[]) => (formService ? { ...fieldsToSend(form), service: formService } : fieldsToSend(form));
   const fieldIssue = (k: Asked) => issues.find((i) => i.level === 'error' && issueField(i.field, map) === k);
   const otherIssues = issues.filter((i) => i.level === 'error' && issueField(i.field, map) === null && !(i.field === 'prec' && has('prec')) && !asked.some((f) => f.key === i.field));
 
@@ -483,7 +501,7 @@ export function Compose() {
 
   const checkTyped = async () => {
     if (!formReady || !(vals.to_station || vals.subject || vals.text || Object.values(more).some(Boolean))) return;
-    const r = await api.compose_check(fieldsToSend());
+    const r = await api.compose_check(reqOf(all));
     if (!live.current || !r.ok) return;
     setIssues(Array.isArray(r.issues) ? (r.issues as Issue[]) : []);
     setPreview(r.ready === true && !anySecret ? String(r.preview ?? '') : '');
@@ -508,7 +526,6 @@ export function Compose() {
     if (service && tpl && !offered(tpl)) return say(t('compose-say-template-refused', { service: serviceName(service), title: tpl.title }), true);
     if (service && tpl && procedure && !procOffered.includes(procedure)) return say(t('compose-say-procedure-refused', { service: serviceName(service), name: procName(procedure) }), true);
     // An empty To carries no service: the core's check says To is empty, beside the field.
-    const reqOf = (form: readonly FormField[]) => (service ? { ...fieldsToSend(form), service } : fieldsToSend(form));
     // The form for this service, as for no other: its defaults carry the service's own address. A
     // send made before the form for a new service has come fetches that form inside the question's
     // check, before anything is checked or written.
@@ -522,7 +539,7 @@ export function Compose() {
       service: { items: draft?.replyTo ? [service, draft.service] : [service], what: draft?.replyTo ? t('compose-ask-what-reply', { to, replyTo: draft.replyTo }) : t('compose-ask-what-message', { to }), text: () => Object.values(req).join('\n') },
       check: async () => {
         if (stale) {
-          const f = await api.compose_form({ template, procedure: draft?.procedure, ...(service ? { service } : {}) });
+          const f = await api.compose_form({ template, procedure: draft?.procedure, ...(formService ? { service: formService } : {}) });
           if (!f.ok) return { ok: false, text: t('compose-say-form-unreadable', { error: String(f.error ?? t('compose-no-reply')) }) };
           req = reqOf((f.fields as FormField[]) ?? []);
         }
@@ -663,7 +680,7 @@ export function Compose() {
     setPreview('');
     // The template's usual one is kept as no pick, so the draft names a procedure only when it is another.
     ++draftRevision.current;
-    dispatch({ type: 'draftSet', procedure: id === tpl?.procedure ? '' : id });
+    dispatch({ type: 'draftSet', procedure: id === usual ? '' : id });
   };
   const pickPrec = (p: string) => {
     if (questionOpen) return say(t('compose-say-answer-first'), true);
@@ -870,7 +887,7 @@ export function Compose() {
           onFocus={() => dispatch({ type: 'hover', help: t('compose-help-template') })}
           onChange={(e) => pickTemplate(e.target.value)}>
           {!templates.some((t) => t.id === template) && <option value={template}>{template}</option>}
-          {templates.map((tc) => <option key={tc.id} value={tc.id}>{t('f-template-option', { title: tc.title, id: tc.id })}{tc.available ? '' : t('f-template-not-available')}{offered(tc) ? '' : t('f-template-not-for', { service: serviceName(service) })}</option>)}
+          {templates.map((tc) => <option key={tc.id} value={tc.id}>{t('f-template-option', { title: tc.title, id: tc.id })}{tc.available ? '' : t('f-template-not-available')}{offered(tc) ? '' : t('f-template-not-for', { service: serviceName(formService) })}</option>)}
         </select>
       </>
     ),
@@ -881,7 +898,7 @@ export function Compose() {
           onFocus={() => dispatch({ type: 'hover', help: t('compose-help-procedure') + (procOf(procedure)?.summary ? t('compose-help-procedure-summary', { name: procName(procedure), summary: procOf(procedure)!.summary }) : '') + t('compose-help-procedure-tail') })}
           onChange={(e) => pickProcedure(e.target.value)}>
           {!procOffered.includes(procedure) && procedure && <option value={procedure}>{procName(procedure)}</option>}
-          {procOffered.map((id) => <option key={id} value={id}>{procName(id)}{id === tpl?.procedure ? t('f-procedure-usual') : ''}{procOf(id) && !procOf(id)!.available ? t('f-procedure-unavailable', { why: procOf(id)!.why }) : ''}</option>)}
+          {procOffered.map((id) => <option key={id} value={id}>{procName(id)}{id === usual ? t('f-procedure-usual') : ''}{procOf(id) && !procOf(id)!.available ? t('f-procedure-unavailable', { why: procOf(id)!.why }) : ''}</option>)}
         </select>
       </>
     ),
