@@ -819,9 +819,9 @@
    "detail": "MSG-COMPOSE y 'Leave, drop it'; MSG-COMPOSE n 'Stay'; MSG-COMPOSE Ctrl+V 'Paste copied'; DEV-CONFIRM X 'Mark all done'; BBS-ROUTES - 'Up'; DUTY o 'On duty'; FORMS R 'Put back'; FORMS j 'Keymasters'; guide R 'Put back as built'; KEYS x 'Refuse'; MSG-INBOX k 'Got it (QSL)'; MSG-INBOX x 'Done (PROCESSED)'; MSG-INBOX P 'Show done'; MONTHLY g 'Read report'; MSG-OUTBOX x 'Cancel'; MSG-PENDING x 'Done'; MSG-VIEW k 'Got it (QSL)'; MSG-VIEW x 'Done'; NET i 'Check in'; NET x 'Close net'; NET j 'Pick station'; DETAILS k 'Calls'; DETAILS w 'Stations'; SETTINGS n 'Schedule'; CALLS x 'All stations'; RADIO a 'Pick a level'; RADIO ] 'Level up'; RADIO [ 'Level down'; BOOK t 'Address'; BOOK r 'End link'; BOOK t 'Add heard'",
    "id": "K7",
    "loc": [
-    "apps/gale-web/src/screens/Compose.tsx:695",
-    "apps/gale-web/src/screens/Compose.tsx:696",
-    "apps/gale-web/src/screens/Compose.tsx:700",
+    "apps/gale-web/src/screens/Compose.tsx:712",
+    "apps/gale-web/src/screens/Compose.tsx:713",
+    "apps/gale-web/src/screens/Compose.tsx:717",
     "apps/gale-web/src/screens/DevConfirm.tsx:15",
     "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:190",
     "apps/gale-web/src/screens/duty/Duty.tsx:102",
