@@ -306,17 +306,78 @@ class Pair(unittest.TestCase):
         self.assertEqual(self.keep["run_check"](down, "dummy", "")[0], "fail")
 
     def test_the_ale_check_reads_the_ale_answer_row_from_steps(self):
-        row = lambda **d: FakeIO("gangleri", api={"steps": {"ok": True, "steps": {"dummy_load": {"ok": True}, "ale_answer": d}}})
+        status = {"ok": True, "emcon": False}
+        row = lambda **d: FakeIO("gangleri", api={"status": status,
+                                 "steps": {"ok": True, "steps": {"dummy_load": {"ok": True}, "ale_answer": d}}})
         ok = row(ok=True, applies=True, granted=["amateur"], services=["amateur"])
         self.assertEqual(self.keep["run_check"](ok, "ale", "")[0], "pass")
-        self.assertEqual(ok.reqs, [{"cmd": "steps"}])
+        self.assertEqual(ok.reqs, [{"cmd": "status"}, {"cmd": "steps"}])
         r, ev = self.keep["run_check"](row(ok=False, applies=False, why="not applicable: the 857Draws unit"), "ale", "")
         self.assertEqual(r, "skip", "reported, not red, where the radio keys no ALE")
         self.assertIn("not applicable", ev[0])
-        none = FakeIO("gangleri", api={"steps": {"ok": True, "steps": {"dummy_load": {"ok": True}}}})
+        none = FakeIO("gangleri", api={"status": status, "steps": {"ok": True, "steps": {"dummy_load": {"ok": True}}}})
         r, ev = self.keep["run_check"](none, "ale", "")
         self.assertEqual(r, "fail")
         self.assertIn("no ale_answer row", ev[0])
+
+    def held(self, statuses=None, row=None, cause="restart", standing=(), grants=()):
+        """A station in EMCON; statuses: the replies in order (the last one stays)."""
+        if statuses is None:
+            statuses = [{"ok": True, "emcon": True, "emcon_cause": cause,
+                         "keying": {"standing": list(standing), "grants": None if grants is None else list(grants)}}]
+        left = list(statuses)
+        if row is None:
+            row = {"ok": False, "applies": True, "why": "not granted", "services": ["amateur"], "granted": []}
+        return FakeIO("gangleri", api={"status": lambda req: left.pop(0) if len(left) > 1 else left[0],
+                                       "steps": {"ok": True, "steps": {"dummy_load": {"ok": True}, "ale_answer": row}}})
+
+    def check_held(self, io):
+        with mock.patch.object(aw, "on_kiosk", side_effect=AssertionError("a grant was walked under EMCON")), \
+                mock.patch.object(aw, "ALE_GRANTS_WAIT_S", 0):
+            result, evidence = self.keep["run_check"](io, "ale", "")
+        self.assertLessEqual({r["cmd"] for r in io.reqs}, {"status", "steps"})
+        return result, " ".join(evidence)
+
+    def test_under_emcon_by_a_restart_the_ale_check_proves_that_nothing_is_granted(self):
+        result, words = self.check_held(self.held())
+        self.assertEqual(result, "pass", words)
+        self.assertIn("EMCON holds", words)
+        self.assertIn("proved after the release", words)
+
+    def test_under_emcon_the_ale_check_waits_for_the_core_to_read_the_controller_s_grants(self):
+        on = {"ok": True, "emcon": True, "emcon_cause": "restart", "keying": {"standing": [], "grants": []}}
+        unread = dict(on, keying={"standing": []})
+        io = self.held(statuses=[on, unread, unread, on])
+        with mock.patch.object(aw.time, "sleep"):
+            result, evidence = self.keep["run_check"](io, "ale", "")
+        self.assertEqual(result, "pass", evidence)
+
+    def test_under_emcon_by_a_restart_any_grant_or_unread_fact_fails_the_ale_check(self):
+        on = {"ok": True, "emcon": True, "emcon_cause": "restart", "keying": {"standing": [], "grants": []}}
+        row = {"ok": False, "applies": True, "services": ["amateur"], "granted": []}
+        for why, io in (("the row reads ok", self.held(row=dict(row, ok=True))),
+                        ("a service is granted", self.held(row=dict(row, granted=["amateur"]))),
+                        ("the row names no grants", self.held(row={"ok": False, "applies": True})),
+                        ("the core holds one", self.held(standing=["ale"])),
+                        ("the controller holds one", self.held(grants=[{"service": "amateur", "mode": "ale"}])),
+                        ("the grants are not read", self.held(grants=None)),
+                        ("released during the check", self.held(statuses=[on, dict(on, emcon=False)])),
+                        ("the cause changed", self.held(statuses=[on, dict(on, emcon_cause="operator")])),
+                        ("the second read fails", self.held(statuses=[on, {"ok": False}]))):
+            with self.subTest(why):
+                result, words = self.check_held(io)
+                self.assertEqual(result, "fail", words)
+
+    def test_emcon_by_another_cause_no_row_or_no_state_fails_the_ale_check(self):
+        for why, io in (("operator", self.held(cause="operator")),
+                        ("unknown cause", self.held(cause=None)),
+                        ("no row", self.held(row={})),
+                        ("status not ok", self.held(statuses=[{"ok": False}])),
+                        ("no emcon in status", self.held(statuses=[{"ok": True}]))):
+            with self.subTest(why):
+                self.assertEqual(self.check_held(io)[0], "fail")
+        na = self.held(row={"ok": False, "applies": False, "why": "not applicable: no ALE here"})
+        self.assertEqual(self.check_held(na)[0], "skip")
 
     def test_the_plan_check_needs_every_worked_park_and_send_channel_in_the_cores_plan(self):
         svcs = {"ok": True, "services": [{"service": "bravo", "worked": True, "park_channel": "QPARK"},
@@ -1763,11 +1824,12 @@ class Checks(unittest.TestCase):
             with self.subTest(expected=expected), mock.patch.object(aw, "on_kiosk", side_effect=lambda io, fn: fn("screen")), \
                     mock.patch.object(aw, "ale_steps_walk", return_value=("granted", [])) as walk:
                 replies = iter([off, final])
-                station = self.io(api={"steps": lambda req: {"ok": True, "steps": {"ale_answer": next(replies)}}})
+                station = self.io(api={"status": {"ok": True, "emcon": False},
+                                       "steps": lambda req: {"ok": True, "steps": {"ale_answer": next(replies)}}})
                 result, evidence = aw.run_check(station, "ale", "")
                 self.assertEqual(result, expected)
                 walk.assert_called_once_with(station, "screen")
-                self.assertEqual(station.reqs, [{"cmd": "steps"}] * 2)
+                self.assertEqual(station.reqs, [{"cmd": "status"}] + [{"cmd": "steps"}] * 2)
                 self.assertIn("SETTINGS > STEPS > ALE ANSWER", " ".join(evidence))
                 if expected == "fail":
                     self.assertIn("not granted", evidence[0])
