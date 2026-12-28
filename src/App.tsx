@@ -1,6 +1,7 @@
 import { PowerLine } from './frame/PowerLine';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { makeApi } from './core/api';
+import { emconOf } from './core/emcon';
 import { TrainingWatch } from './core/training';
 import type { Power, Transport } from './core/types';
 import { FrameContext, type Action, type FrameCtx, type Keypress } from './state/context';
@@ -231,7 +232,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
     };
   }, [api, transport, state.link, state.setup]);
 
-  // Practice traffic: `status` answers from the practice copy, so the real station's radio silence is read
+  // Practice traffic: the strip and F11 are the practice copy's, so the real station's radio silence is read
   // from training_status, which the real station always answers. The band and Station setup say it.
   useEffect(() => {
     if (!state.training || state.link !== 'up') {
@@ -322,7 +323,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
       case 'none': return;
       case 'emcon': {
         const { training, status } = stateRef.current;
-        const on = status?.emcon === true;
+        const on = emconOf(status) === true;
         const ask = (spec: ConfirmSpec) => void confirmer.ask(spec, on ? undefined : { training });
         return askEmcon(ask, api, on, () => {
           void api.status().then((st) => { if (st.ok) rawDispatch({ type: 'status', status: st }); });

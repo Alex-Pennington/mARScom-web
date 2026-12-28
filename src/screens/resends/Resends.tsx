@@ -27,6 +27,7 @@ import { listsRead, useServiceLists } from '../compose/lists';
 import { keyDef } from '../bbs/keydef';
 import { fmt, layoutOf, t, tt } from '../../sheet';
 import { shownService } from '../../core/services';
+import { emconOf } from '../../core/emcon';
 
 /** Row states, plain words first and the core's word second. */
 const RESEND_STATES = ['WAIT', 'HELD-EMCON', 'FLAGGED', 'HELD-NET', 'SENT', 'DROPPED'];
@@ -84,7 +85,7 @@ export function Resends() {
   }, [api]);
 
   const st = state.status;
-  const key = `${refreshKey(state)}|${String(st?.emcon)}`;
+  const key = `${refreshKey(state)}|${String(emconOf(st))}`;
   useEffect(() => {
     live.current = true;
     void load();
@@ -109,7 +110,7 @@ export function Resends() {
     if (x.message) dispatch({ type: 'open', screen: 'MSG-VIEW', msg: x.message });
     else say(t('resends.no-message', { request: x.request }), true);
   };
-  const emconOn = when.when === 'NOW' && (q?.emcon === true || st?.emcon === true);
+  const emconOn = when.when === 'NOW' && (q?.emcon === true || emconOf(st) === true);
   // The service a resend to a station goes in: its address book entry's, else the pick, else the
   // one service this station sends in. Never assumed.
   const read = listsRead(lists);
@@ -177,7 +178,7 @@ export function Resends() {
       <h1 data-testid="resends-title" className={css.h1} {...tt('resends-title')} />
       <div className={css.bar} data-testid="resends-summary">
         <span data-testid="resends-summary-text" data-text-id={q?.summary ? 'core' : undefined}>{String(q?.summary ?? t('resends-summary-text'))}</span>
-        {(q?.emcon === true || st?.emcon === true) && <span data-testid="resends-emcon" className={css.errorText} {...tt(state.training ? 'resends-emcon-practice' : 'resends-emcon')} />}
+        {(q?.emcon === true || emconOf(st) === true) && <span data-testid="resends-emcon" className={css.errorText} {...tt(state.training ? 'resends-emcon-practice' : 'resends-emcon')} />}
       </div>
       <div className={css.bar}>
         <span data-testid="resends-when" {...tt(when.when === 'NOW' ? 'resends-when.now' : 'resends-when.net')} />

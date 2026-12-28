@@ -12,7 +12,7 @@
 import { sheet } from '../src/sheet';
 import { PlaywrightUI } from '../e2e-roundtrip/station';
 import { expect, test } from '@playwright/test';
-import { openStub, stubCalls } from './helpers';
+import { openStub, releaseEmcon, stubCalls } from './helpers';
 import { TEST_LANG, expectEntry, langUnderTest, pinnedQuery, pinProfile, PROFILES, upTo, words, wordsInDefaultLang } from './sheet';
 import { firstStart, practice, ask, readMessage, sendMessage, receipt, link, silence, heard, loadKey, setting } from './lesson-walks';
 import { TaskWalk, walkFailed, writeRecord } from './task-walk';
@@ -97,6 +97,8 @@ test.describe(lang ? `profile ${prof} in language ${lang}` : `profile ${prof}`, 
     // With the call set the core answers settings_list: App reads the screen-profile row and draws the language.
     await expect(page.locator('html')).toHaveAttribute('lang', langUnderTest(), { timeout: 15_000 });
 
+    // The station started in EMCON: its release is a step of its own (F11, then y to what waits), before the send.
+    await releaseEmcon(page);
     await press(sendKeys, 'F2');
     await expect(page.getByTestId('f-to_station')).toBeFocused();
     await page.keyboard.type('AAM492');

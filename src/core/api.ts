@@ -268,7 +268,8 @@ export function makeApi(t: Transport) {
     // The first training on, and every reload, plays the sample traffic in (gale-term TRAINING_TIMEOUT_S, 30 s).
     training: (f: { on?: boolean; reload?: boolean }) => call('training', f, 30_000),
     training_status: () => call('training_status'),
-    emcon: (on: boolean) => call('emcon', { on }),
+    /** `answer`: the operator's y to the question an earlier `on=N` gave (core/emcon.ts). */
+    emcon: (on: boolean, answer?: { prepare_id: string; confirm: 'Y' }) => call('emcon', { on, ...answer }),
     // guide (W4; docs/api.md Guide, docs/guide.md): every page comes with `lines`, laid out by the core
     guide_help: (f: { screen: string; type?: string }) => call('guide_help', f),
     guide_get: (id: string) => call('guide_get', { id }),

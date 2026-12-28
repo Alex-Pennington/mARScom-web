@@ -11,6 +11,7 @@ export async function connectCore(search: string = window.location.search): Prom
   if (import.meta.env.DEV && new URLSearchParams(search).get('stub') === '1') {
     const { StubCore, StubTransport } = await import('./stub');
     const core = new StubCore();
+    core.start();
     // ?fresh=1: a box with no call yet, in setup mode (first start).
     core.setupNeeded = new URLSearchParams(search).get('fresh') === '1';
     // ?resends=1: a practice resend queue (RESENDS, W2).

@@ -883,7 +883,7 @@ def tasks(src: Source, screens: list[dict]) -> list[dict]:
         "id": "e", "task": "turn radio silence (EMCON) on",
         "keys": ["F11"],
         "keys_note": "F11 turns on radio silence in either layer. The status strip shows EMCON. To turn it off, press F11 again or use SETTINGS e, then confirm with y.",
-        "backed_by": [("emcon {on}", src.cite("core/api.ts", "emcon: (on: boolean) => call('emcon', { on })")),
+        "backed_by": [("emcon {on}", src.cite("core/api.ts", "emcon: (on: boolean, answer?: { prepare_id: string; confirm: 'Y' }) => call('emcon', { on, ...answer })")),
                       ("status.emcon (strip and SETTINGS line)", src.cite("frame/parts.tsx", 'testid="st-emcon"'))],
         "available": True,
         "steps": [

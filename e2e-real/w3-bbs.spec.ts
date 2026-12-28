@@ -4,7 +4,7 @@
 // line API afterwards. Machine mode ON and routing ON run on the loopback pair's route, which
 // reaches no radio; each is turned OFF again at the end. Nothing here dials, links or tunes.
 import { expect, test, type Page } from '@playwright/test';
-import { API, ME, PEER_API, act, actionId, fkey, line, literal, open, pattern, screenKey, words, wordsLike, yes } from './core';
+import { act, actionId, API, fkey, line, literal, ME, open, pattern, PEER_API, releaseEmcon, screenKey, words, wordsLike, yes } from './core';
 
 test.skip(process.env.GALE_REAL_MODE === 'fresh', 'runs against a loopback pair, not a fresh core');
 
@@ -23,7 +23,7 @@ const bbs = () => line(API, { cmd: 'bbs_get' });
 
 test.beforeAll(async () => {
   await line(API, { cmd: 'training', on: 'N' });
-  await line(API, { cmd: 'emcon', on: 'N' });
+  await releaseEmcon();
   await line(API, { cmd: 'bbs_set', machine_mode: 'N', routing: 'N' });
 });
 test.afterAll(async () => {

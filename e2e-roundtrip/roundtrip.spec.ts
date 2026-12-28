@@ -22,6 +22,7 @@ import { arqTrip, bothWays, capWait, composeTo, keepLink, resultText, roundTrip,
 import { goTo, lineApi, railEntry, PlaywrightUI, until, yes, type CallLog, type Station, type StationAPI } from './station';
 import { lead, pattern, words } from './sheet';
 import { shownName } from '../src/core/services';
+import { releaseEmcon } from './emcon';
 
 const env = (k: string, d: string) => process.env[k] || d;
 const A0 = env('GALE_A', 'AAM491');
@@ -54,6 +55,11 @@ function save(name: string, r: RoundTripResult): void {
 // The stand-in relay's socket: Linux's abstract namespace, not a file under OUT. A socket path is
 // at most 107 bytes, and OUT under a worktree's test-results/T1/runs/<id>/roundtrip passes that.
 const standInSock = (name: string) => `\0gale-rt-${process.pid}-${name}`;
+
+// A station that has just started is in EMCON and sends nothing until it is released.
+test.beforeAll(async () => {
+  for (const s of [A, B]) await releaseEmcon((f) => lineApi(s.name, s.api).call('emcon', f));
+});
 
 const screen = async (browser: Browser, url: string): Promise<Page> => (await PlaywrightUI.open(browser, url)).page;
 
@@ -121,7 +127,7 @@ test('T1: a kiosk standing grant names its service until EMCON revokes it', asyn
     await expect(page.getByTestId('st-emcon')).toContainText(words('strip.emcon-on'));
     await expect(grants).toContainText(words('keying.none'));
   } finally {
-    expect((await api.call('emcon', { on: 'N' })).ok).toBe(true);
+    await releaseEmcon((f) => api.call('emcon', f));
   }
   await expect(page.getByTestId('st-emcon')).toHaveText(words('strip.emcon-off'));
   await expect(grants).toContainText(words('keying.none'));
@@ -311,7 +317,7 @@ test('T1: standing routing delivers a message from B through A to C over the sim
   try {
     await expect(remaining).toContainText(words('keying.none'));
   } finally {
-    expect((await a.api.call('emcon', { on: 'N' })).ok).toBe(true);
+    await releaseEmcon((f) => a.api.call('emcon', f));
   }
   await expect(remaining).toContainText(words('keying.none'));
   // Revoking the grants leaves routing configured. Restore the bench settings

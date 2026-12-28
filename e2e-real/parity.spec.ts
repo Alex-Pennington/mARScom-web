@@ -11,7 +11,7 @@
 //    capture_audio is ever sent.
 // Nothing here reaches a radio: the pair is wired back to back.
 import { expect, test, type Page } from '@playwright/test';
-import { API, ME, PEER, PEER_API, act, fkey, lead, line, literal, open, pattern, screenKey, words, yes } from './core';
+import { act, API, fkey, lead, line, literal, ME, open, pattern, PEER, PEER_API, releaseEmcon, screenKey, words, yes } from './core';
 
 test.skip(process.env.GALE_REAL_MODE === 'fresh', 'runs against a loopback pair, not a fresh core');
 
@@ -39,7 +39,7 @@ async function watchFrames(page: Page): Promise<Record<string, unknown>[]> {
 
 test.beforeAll(async () => {
   await line(API, { cmd: 'training', on: 'N' });
-  await line(API, { cmd: 'emcon', on: 'N' });
+  await releaseEmcon();
 });
 
 test('the state word, the start screen and the strip on the real core: no scanner, so Idle and why', async ({ page }) => {

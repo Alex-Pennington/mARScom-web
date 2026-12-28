@@ -70,6 +70,7 @@ import { namesIn, otherLines, otherNames, privateOthers } from './other-names';
 import { withWrite, withYes } from '../core/yes';
 import { keyingOf, standingText, coreText } from '../core/scanner';
 import { KEYING, prepared, STEP_ID_PREFIX, stepResult, type StepName } from '../core/steps';
+import { emconOf, emconQuestion } from '../core/emcon';
 import { aleKind } from '../core/ale-address';
 import { ALE_ID_PREFIX, aleLines, aleResult, type FollowOnRole } from '../core/ale';
 import { t } from '../sheet';
@@ -141,6 +142,13 @@ export interface ConfirmSpec {
    */
   ale?: Omit<AleCallPrepare, 'follow_on'> & { followOn?: FollowOnRole; done?: () => void };
   /**
+   * EMCON off (the core's docs/api.md, "emcon"; F11 and SETTINGS e): `emcon on=N` runs before the question and
+   * changes nothing; what it says waits and sends by itself is shown. After the keyboard y the same call goes with
+   * that prepare_id and confirm=Y. When the facts moved the core asks again, and so does the panel (releaseEmcon).
+   * A no, and a lost connection, send nothing: EMCON stays on. `result` puts any other reply in words.
+   */
+  emcon?: { result: (r: CoreReply) => Promise<{ text: string; error?: boolean }> };
+  /**
    * Run first, inside the question's own flight: e.g. compose_check. ok false stops here and
    * shows `text`; nothing opens.
    */
@@ -177,6 +185,8 @@ export interface OpenConfirm {
   conn: number;
   /** A step's typed answer, as its prepare gave it (spec.step). */
   answer?: string;
+  /** The prepare_id of a release of EMCON (spec.emcon). */
+  emconId?: string;
   /** New for every question shown: the panel re-arms on it. */
   seq: number;
 }
@@ -314,7 +324,7 @@ export class Confirmer {
           this.d.say(storeMoved(emconKey.training), true);
           return;
         }
-        if (st.emcon) return;
+        if (emconOf(st) === true) return;
         const done = await sentFor(training, spec.act);
         this.d.say(done.text, done.error);
         return;
@@ -378,6 +388,7 @@ export class Confirmer {
       const prepareIds: string[] = [];
       /** A step's question and typed answer (spec.step), from its prepare. */
       let stepAsk: { question: string; answer: string } | null = null;
+      let emconId: string | undefined;
       const written: string[] = [];
       let writeText = '';
       let preparedAt = 0;
@@ -512,6 +523,20 @@ export class Confirmer {
         prepareIds.push(p.prepare_id);
         keyLines.push(...aleLines(p));
         preparedAt = Date.now();
+      } else if (spec.emcon) {
+        const p = await sentFor(training, () => this.d.api.emcon(false));
+        const q = emconQuestion(p);
+        if (!q) {
+          const r = await spec.emcon.result(p);
+          this.d.say(r.text, r.error);
+          return;
+        }
+        if (this.conn !== conn0) {
+          this.d.say(t('confirm.refused', { refused, why: connLost() }), true);
+          return;
+        }
+        emconId = q.prepareId;
+        keyLines.push(...q.lines);
       }
       if (stale()) {
         const cancels = prepareIds.map((x) => this.keyCancel(x));
@@ -531,7 +556,7 @@ export class Confirmer {
       // A step's question is its prepare's, and its typed check is the step's answer (bench's is the y itself).
       const shown: ConfirmSpec = stepAsk ? { ...spec, question: stepAsk.question, ...(stepAsk.answer !== 'y' ? { typed: stepAsk.answer } : {}) } : spec;
       this.current = { spec: shown, lines, modem, training, prepareIds, written, writeText, preparedAt, conn: this.conn, seq: ++seq,
-        ...(stepAsk ? { answer: stepAsk.answer } : {}) };
+        ...(stepAsk ? { answer: stepAsk.answer } : {}), ...(emconId ? { emconId } : {}) };
       this.d.show(this.current);
     } finally {
       if (flight === this.flight) this.inflight = false;
@@ -680,6 +705,18 @@ export class Confirmer {
           if (k.ok) confirmed = true; // else the finally drops a dialog the core may still hold
           c.spec.ale.done?.();
           return { text: k.text, error: !k.ok };
+        }
+        if (c.spec.emcon) {
+          const r = await this.d.api.emcon(false, { prepare_id: c.emconId ?? '', confirm: 'Y' });
+          const q = emconQuestion(r);
+          if (!q) return c.spec.emcon.result(r);
+          // Not released: the facts moved since the question. Asked again here, with the new facts.
+          const why = this.conn !== c.conn || this.d.link() !== 'up' ? connLost() : this.d.where() !== where ? t('confirm.why-screen-changed') : '';
+          if (why) return { text: t('confirm.refused', { refused, why }), error: true };
+          const { lines } = c.spec;
+          next.again = { ...c, emconId: q.prepareId, seq: ++seq,
+            lines: [t('act.emcon.off.changed'), ...(typeof lines === 'function' ? lines(c.modem) : lines), ...q.lines] };
+          return null;
         }
         if (c.written.length) {
           // The key step: what was written before the question; nothing else runs.
@@ -851,7 +888,7 @@ export class Confirmer {
     this.conn++;
     this.unsentCancels.clear();
     const c = this.current;
-    if (!c || !c.prepareIds.length) return;
+    if (!c || (!c.prepareIds.length && !c.emconId)) return;
     this.flight++;
     this.current = null;
     this.d.show(null);

@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
 import { API, line } from '../e2e-real/core';
 import { isFirstSend } from './first-send-body';
-import { yes } from './helpers';
+import { releaseEmcon, yes } from './helpers';
+import { releaseEmcon as releaseBy } from '../e2e-roundtrip/emcon';
 
 const live = !!process.env.GALE_WEB_URL;
 
@@ -10,6 +11,7 @@ type StubCore = {
   receiptsBack: boolean;
   outbox: { to: string; core_state: string; body: string }[];
   calls: { cmd: string }[];
+  handle(req: Record<string, string>): Record<string, unknown>;
 };
 
 type BootWindow = Window & {
@@ -17,7 +19,17 @@ type BootWindow = Window & {
   audit: { keys: string[]; first: string; guide: boolean; station: boolean };
 };
 
-test('first send from boot MAIN takes fewer than ten keydowns without GUIDE', async ({ page }) => {
+const SEND = ['F2', 'a', 'Tab', 's', 'Tab', '5', 'Control', 'Enter', 'y'];
+/**
+ * Alex, 2026-12-28: after a restart the station is in EMCON, its release (F11 and y) counts, and the limit is 11 keys.
+ * With EMCON released already the limit is fewer than 10. A live run is the one after a restart.
+ */
+const CASES = [
+  { afterRestart: true, title: 'after a restart, EMCON release included, takes at most 11 keydowns', keys: ['F11', 'y', ...SEND], most: 11 },
+  { afterRestart: false, title: 'with EMCON released already takes fewer than ten keydowns', keys: SEND, most: 9 },
+];
+
+for (const c of live ? CASES.slice(0, 1) : CASES) test(`first send from boot MAIN ${c.title}, without GUIDE`, async ({ page }) => {
   test.setTimeout(live ? 120_000 : 60_000);
   const evidence = process.env.GALE_FIRST_SEND_EVIDENCE;
   if (live && !evidence) throw new Error('Run through the first-send-live station step');
@@ -26,7 +38,7 @@ test('first send from boot MAIN takes fewer than ten keydowns without GUIDE', as
     if (!evidence) return;
     // One length per captured keydown, including modifiers. Never export typed characters.
     const keydowns = await page.evaluate(() => (window as unknown as BootWindow).audit?.keys.map(k => k.length) ?? []);
-    writeFileSync(evidence, JSON.stringify({ cold, keydowns, confirmed }));
+    writeFileSync(evidence, JSON.stringify({ cold, after_restart: c.afterRestart, keydowns, confirmed }));
   };
 
   // Bind the line API readback to this page's send, even with old identical outbox rows.
@@ -83,8 +95,15 @@ test('first send from boot MAIN takes fewer than ten keydowns without GUIDE', as
     });
     expect(prior).toBe(0);
   }
+  if (!c.afterRestart) {
+    // Released before the operator comes to the keyboard, by the same two steps on the core: no key is pressed.
+    await releaseBy((f) => page.evaluate((fields) => (window as unknown as BootWindow).__galeStub.core.handle({ cmd: 'emcon', ...fields }), f));
+    await expect(page.getByTestId('st-emcon')).toHaveAttribute('data-text-id', 'strip.emcon-off');
+  }
 
   try {
+    // The release is in the same key record as the send, and is refused here unless a restart is the cause.
+    if (c.afterRestart) await releaseEmcon(page);
     // A one-character station address, subject and report. Count even text and modifiers.
     await page.keyboard.press('F2');
     await expect(page.getByTestId('f-to_station')).toBeFocused();
@@ -128,7 +147,7 @@ test('first send from boot MAIN takes fewer than ten keydowns without GUIDE', as
   const audit = await page.evaluate(() => (window as unknown as BootWindow).audit);
   expect(audit.guide).toBe(false);
   expect(audit.station).toBe(false);
-  expect(audit.keys).toEqual(['F2', 'a', 'Tab', 's', 'Tab', '5', 'Control', 'Enter', 'y']);
-  expect(audit.keys.length).toBeLessThan(10);
+  expect(audit.keys).toEqual(c.keys);
+  expect(audit.keys.length).toBeLessThanOrEqual(c.most);
   await record(true);
 });

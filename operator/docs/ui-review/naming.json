@@ -1,7 +1,7 @@
 {
  "counts": {
-  "files": 159,
-  "operator_strings": 6966
+  "files": 160,
+  "operator_strings": 6974
  },
  "features": [
   {
@@ -11,7 +11,7 @@
    "id": "settings",
    "names": [
     {
-     "count": 47,
+     "count": 48,
      "name": "Settings / SETTINGS",
      "surfaces": [
       "action bar",
@@ -325,7 +325,7 @@
    "id": "radio-silence",
    "names": [
     {
-     "count": 59,
+     "count": 63,
      "name": "radio silence",
      "surfaces": [
       "F-key help",

@@ -40,6 +40,7 @@ import { spanText, usePolled } from '../radio/common';
 import { ownAddresses, ownAddressesText } from '../main/panels';
 import type { CoreReply } from '../../core/types';
 import { keyingOf } from '../../core/scanner';
+import { emconByRestart, emconOf } from '../../core/emcon';
 import { layoutOf, t, textIdOf, tt } from '../../sheet';
 import { keyed } from '../radio/words';
 
@@ -266,8 +267,8 @@ export function Settings() {
     : say(t('settings.ale-none'), true));
   const followOnOn = keyingOf(state.status)?.standing.includes('ale_follow_on') === true;
   const followOnOffered = sv.known && autoServices(sv, 'ale_follow_on').length > 0;
-  // Radio silence, from status (the status strip reads the same field).
-  const emconOn = state.status?.emcon === true;
+  // Radio silence, from status (the status strip reads the same).
+  const emconOn = emconOf(state.status) === true;
   // In Practice traffic that is the practice copy's; the real station's is state.realEmcon (App.tsx).
   const practice = state.training;
   const boxOpen = !!edit || calls || !!want;
@@ -318,6 +319,7 @@ export function Settings() {
     emcon: (
       <Fragment key="emcon">
         <p data-testid="settings-emcon">{t('settings-emcon.before')}<b {...tt(emconOn ? 'settings-emcon.on' : 'settings-emcon.off')} />{t(practice && emconOn ? 'practice-emcon.settings-after' : emconOn ? 'settings-emcon.after.off' : 'settings-emcon.after.on')}</p>
+        {emconByRestart(state.status) && <p data-testid="settings-emcon-restart" className={css.errorText} {...tt('settings-emcon-restart')} />}
         {practice && state.realEmcon !== null && (
           <p data-testid="settings-emcon-real"><span data-testid="settings-emcon-real-label" {...tt('practice-emcon.settings-real')} /><b {...tt(state.realEmcon ? 'settings-emcon.on' : 'settings-emcon.off')} /></p>
         )}

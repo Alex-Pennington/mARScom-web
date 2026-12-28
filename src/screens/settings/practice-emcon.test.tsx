@@ -88,9 +88,10 @@ describe.each(['en', 'ste'])('radio silence, new:%s', (lang) => {
     askEmcon((s) => asked.push(s), api, true, () => undefined, true);
     expect(asked[1].question).toBe(t('practice-emcon.question-off'));
     expect(lines(asked[1])).toEqual([t('practice-emcon.ask-off')]);
-    expect(await asked[1].act!()).toEqual({ text: t('practice-emcon.off-done') });
+    const off = async () => asked[1].emcon!.result(await api.emcon(false));
+    expect(await off()).toEqual({ text: t('practice-emcon.off-done') });
     core.emcon = true;
-    expect(await asked[1].act!()).toEqual({ text: t('practice-emcon.off-done-silent') });
+    expect(await off()).toEqual({ text: t('practice-emcon.off-done-silent') });
   });
 
   it('when the real station cannot be read, it claims nothing about it', async () => {

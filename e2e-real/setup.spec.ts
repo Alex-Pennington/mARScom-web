@@ -4,7 +4,7 @@
 // as README "Against the real core" says; its tx program is a do-nothing stand-in named
 // gale-tx, so the route reads "via gale-tx" and nothing is keyed.
 import { expect, test } from '@playwright/test';
-import { act, fkey, pattern, screenKey, words, wordsLike } from './core';
+import { act, fkey, pattern, screenKey, words, wordsLike, yes } from './core';
 
 test.skip(process.env.GALE_REAL_MODE !== 'fresh', 'needs a fresh core in setup mode (GALE_REAL_MODE=fresh)');
 
@@ -43,6 +43,13 @@ test('a fresh real box: SETUP through the core\'s form, the station starts, then
   await expect(page.getByTestId('station-fingerprint')).toHaveText(/^[A-Z0-9]{4}( [A-Z0-9]{4}){3}$/);
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('screen-MAIN')).toBeVisible();
+
+  // A new installation starts in EMCON, and the screen says why. Its release asks first; not counted, a step of its own.
+  await expect(page.getByTestId('st-emcon')).toHaveText(words('strip.emcon-on-restart'));
+  await page.keyboard.press(fkey('emcon'));
+  await expect(page.getByTestId('confirm')).toContainText(words('act.emcon.off.none-wait'));
+  await yes(page, words('act.emcon.off.ask'));
+  await expect(page.getByTestId('st-emcon')).toHaveText(words('strip.emcon-off'));
 
   await press(sendKeys, fkey('compose'));
   await expect(page.getByTestId('f-to_station')).toBeFocused();

@@ -3,7 +3,7 @@
 // section 8 walk. AAM492 (GALE_PEER_API) sends traffic to AAM491, whose screen this is.
 // Nothing here reaches a radio: the pair is wired back to back inside one process.
 import { expect, test, type Page } from '@playwright/test';
-import { API, ME, PEER, PEER_API, act, actionId, fkey, inState, line, open, outState, pattern, prec, screenKey, words, wordsLike, yes } from './core';
+import { act, actionId, API, fkey, inState, line, ME, open, outState, pattern, PEER, PEER_API, prec, releaseEmcon, screenKey, words, wordsLike, yes } from './core';
 
 test.skip(process.env.GALE_REAL_MODE === 'fresh', 'runs against a loopback pair, not a fresh core');
 
@@ -25,8 +25,8 @@ async function inRow(id: string): Promise<Record<string, unknown>> {
 }
 
 test.beforeAll(async () => {
-  await line(API, { cmd: 'emcon', on: 'N' });
   await line(API, { cmd: 'training', on: 'N' });
+  await releaseEmcon();
 });
 
 test('served by the core: CSP meta holds, fonts load, the WebSocket is up, rid comes back as sent', async ({ page }) => {
@@ -225,7 +225,34 @@ test('MSG-OUTBOX on the real core: hold, release, cancel, requeue under radio si
     await row.dblclick();
     await expect(page.getByTestId('view-state')).toHaveText(outState('QUEUED'));
   } finally {
-    await line(API, { cmd: 'emcon', on: 'N' });
+    await releaseEmcon();
+  }
+});
+
+test('EMCON off on the real core: F11 asks with what waits, n keeps it on, a message queued meanwhile is asked again, y releases', async ({ page }) => {
+  await open(page);
+  await page.keyboard.press(fkey('emcon'));
+  await expect(page.getByTestId('st-emcon')).toHaveText(words('strip.emcon-on'));
+  const q = page.getByTestId('confirm');
+  const on = async () => (await line(API, { cmd: 'status' })).emcon;
+  try {
+    await page.keyboard.press(fkey('emcon'));
+    await expect(q).toContainText(words('act.emcon.off.ask'));
+    await page.keyboard.press(act('confirm', 'no'));
+    await expect(q).toHaveCount(0);
+    expect(await on()).toBe(true);
+    await page.keyboard.press(fkey('emcon'));
+    await expect(q).toContainText(words('act.emcon.off.ask'));
+    expect((await line(API, { cmd: 'compose_send', service: 'mars', template: 'GENADMIN_SIMPLE', routing: PEER, to: PEER, subj: 'EMCON PRACTICE', remarks: 'PRACTICE' })).ok).toBe(true);
+    await page.waitForTimeout(400);
+    await page.keyboard.press(act('confirm', 'yes'));
+    await expect(q).toContainText(words('act.emcon.off.changed'));
+    expect(await on()).toBe(true);
+    await yes(page, words('act.emcon.off.ask'));
+    await expect(page.getByTestId('st-emcon')).toHaveText(words('strip.emcon-off'));
+    expect(await on()).toBe(false);
+  } finally {
+    await releaseEmcon();
   }
 });
 

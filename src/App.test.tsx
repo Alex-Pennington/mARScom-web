@@ -33,7 +33,9 @@ describe('the frame', () => {
     expect(core.standing.size).toBe(0);
     fireEvent.click(screen.getByTestId('fkey-F11'));
     expect((await screen.findByTestId('confirm')).textContent).toContain(sheetT('act.emcon.off.ask'));
-    expect(core.calls.filter((c) => c.cmd === 'emcon').map((c) => c.on)).toEqual(['Y']);
+    // The second is the question only: no y went, and EMCON is still on.
+    expect(core.calls.filter((c) => c.cmd === 'emcon').map((c) => [c.on, c.confirm])).toEqual([['Y', undefined], ['N', undefined]]);
+    expect(core.emcon).toBe(true);
     expect(screen.getByTestId('screen-id').textContent).toBe('MAIN');
   });
 

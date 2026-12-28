@@ -1049,6 +1049,8 @@ export function checkSourceFile(g: GuardProgram, sf: ts.SourceFile, file: string
           const directOk = owned && offOk && !(tf !== undefined && fieldOn(arg, tf));
           if (owned && !offOk) at(node, `${call} at once may only turn ${direct!.onlyOff!.join(' or ')} OFF: an object of those fields, each the literal false, and nothing else`);
           else if (Object.hasOwn(KEY_CHANGES, call) && name !== 'call' && ownsFile(file, KEY_OWNERS)) { /* the Confirmer's own key ops */ }
+          // EMCON off, the core's two steps (docs/api.md, "emcon"): the question, and the y to it (ConfirmSpec.emcon).
+          else if (call === 'emcon' && name !== 'call' && ownsFile(file, KEY_OWNERS) && arg?.kind === ts.SyntaxKind.FalseKeyword) { /* the Confirmer's own release */ }
           else if (!allowed && !directOk) at(node, `${call} changes something: call it only inside an act passed to ask()`);
           else if (!viaStore) at(node, `${call} at once goes through inStore(api, training, () => api.${name}(...)) (confirm/store.ts): the store at the keypress is checked first`);
         }
