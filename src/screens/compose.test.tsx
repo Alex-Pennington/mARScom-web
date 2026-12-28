@@ -433,6 +433,9 @@ describe('MSG-COMPOSE: the procedure', () => {
     expect(offeredProcedures(free, ['ACP127_PLAINDRESS', 'PLAIN'])).toEqual(['ACP127_PLAINDRESS']);
     expect(offeredProcedures({ ...free, procedures: undefined }, null)).toEqual(['16L_P2P_FULL']);
     expect(offeredProcedures(undefined, null)).toEqual([]);
+    const own = { ...free, own: { s: ['ACP127_PLAINDRESS'] } };
+    expect(offeredProcedures(own, null, 's')).toEqual(['ACP127_PLAINDRESS']);
+    expect(offeredProcedures(own, null, 'other')).toEqual(['16L_P2P_FULL', 'ACP127_PLAINDRESS']);
   });
 
   it('Free form, by keys: Alt+T, Free form, Alt+R, ACP 127 plaindress; the form, the check and the send go in it', async () => {
