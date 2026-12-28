@@ -36,8 +36,11 @@ function station(worked: ('mars' | 'amateur')[]) {
   const c = new StubCore();
   c.radio.worked = new Set(worked);
   c.settings.book.push({ name: 'PRACTICE HAM', kind: 'station', call: 'PRAC-HAM', ri: '', ale: 'PRACHAM', note: '', source: 'local', service: 'amateur', members: [] });
-  const handle = c.handle.bind(c);
   const plain = 'amateur';
+  // The core's amateur table lists no formats of its own, so each the service's rules have is allowed.
+  const services = c.services.bind(c);
+  c.services = () => services().map((x) => (x.service === plain ? { ...x, formats: [...ACP, 'PLAIN'] } : x));
+  const handle = c.handle.bind(c);
   const mars = worked.includes('mars') ? ['mars'] : [];
   const own = (usual: string, procs: string[], service: string) => ({ service, procedure: usual, procedures: procs });
   const template = (id: string, title: string, plainToo: boolean) => ({
@@ -45,7 +48,14 @@ function station(worked: ('mars' | 'amateur')[]) {
     services: [...mars, ...(plainToo ? [plain] : [])],
     service_procedures: [...mars.map((s) => own('16L_P2P_FULL', MARS, s)), ...(plainToo ? [own('ACP127_PLAINDRESS', ACP, plain)] : [])],
   });
+  /** What the screen asked of the core: its compose_send is not the one that fills the stub's outbox below. */
+  const seen: (typeof c.calls)[number][] = [];
   c.handle = (req) => {
+    seen.push(req);
+    // The stub knows no service message: any send leaves one free text message in its outbox, for the y question.
+    if (req.cmd === 'compose_send') {
+      return handle({ cmd: 'compose_send', template: 'FREE_FORM', procedure: 'ACP127_PLAINDRESS', service: req.service, routing: 'PRAC-HAM', to: 'PRAC-HAM', originator: 'N0CALL', from: 'N0CALL', text: 'QRU' });
+    }
     const r = handle(req);
     const sv = String(req.service ?? '');
     if (req.cmd === 'compose_templates') {
@@ -64,17 +74,16 @@ function station(worked: ('mars' | 'amateur')[]) {
       return { ok: true, template: id, title: id, procedure, fields };
     }
     if (req.cmd === 'compose_check') return { ok: true, ready: true, procedure, issues: [], preview: 'PREVIEW', to_station: 'PRAC-HAM', prec: 'R', to_targets: ['PRAC-HAM'] };
-    if (req.cmd === 'compose_send') return { ok: true, id: 'PRAC-1', procedure };
     return r;
   };
   render(<App transport={new StubTransport(c, 0)} initial={{ screen: 'MSG-COMPOSE' }} />);
-  return c;
+  return { seen };
 }
 
 const type = (id: string, value: string) => fireEvent.change(screen.getByTestId(id), { target: { value } });
 const value = (id: string) => (screen.getByTestId(id) as HTMLSelectElement).value;
-const last = (c: StubCore, cmd: string) => c.calls.filter((x) => x.cmd === cmd).at(-1);
-const shown = () => screen.getByTestId('screen-MSG-COMPOSE').textContent + screen.getByTestId('help-line').textContent!;
+const last = (c: ReturnType<typeof station>, cmd: string) => c.seen.filter((x) => x.cmd === cmd).at(-1);
+const shown = () => screen.getByTestId('screen-MSG-COMPOSE').textContent + (screen.queryByTestId('help-line')?.textContent ?? '');
 
 describe('MSG-COMPOSE: a new message starts in the form of its service', () => {
   it('a station whose only service lacks the general admin message (module ars or null): free text before To, in its own procedure, no 16L', async () => {
@@ -113,7 +122,7 @@ describe('MSG-COMPOSE: a new message starts in the form of its service', () => {
     expect(value('f-template')).toBe('GENADMIN_SIMPLE');
     expect(value('f-procedure')).toBe('16L_P2P_FULL');
     // Before To named it, the form was the one for no service, as before.
-    expect(c.calls.filter((x) => x.cmd === 'compose_form')[0]).not.toHaveProperty('service');
+    expect(c.seen.filter((x) => x.cmd === 'compose_form')[0]).not.toHaveProperty('service');
   });
 
   it.each(['ACP127_PLAINDRESS', 'ACP126_PLAINDRESS'])('the service message goes from the screen in %s, checked and sent in its service', async (procedure) => {
@@ -123,10 +132,15 @@ describe('MSG-COMPOSE: a new message starts in the form of its service', () => {
     await waitFor(() => expect(last(c, 'compose_form')).toMatchObject({ template: 'SVC' }));
     await waitFor(() => expect(value('f-procedure')).toBe('ACP127_PLAINDRESS'));
     if (procedure !== 'ACP127_PLAINDRESS') type('f-procedure', procedure);
+    if (procedure === 'ACP126_PLAINDRESS') {
+      // The ACP 126 form also asks the stations called.
+      await screen.findByTestId('f-more-calls');
+      type('f-more-calls', 'PRAC-HAM');
+    }
     await screen.findByTestId('f-more-svc_text');
-    if (procedure === 'ACP126_PLAINDRESS') type('f-more-calls', 'PRAC-HAM');
     type('f-to_station', 'PRAC-HAM');
-    type('f-more-refs', '147 060426Z NOV 2026');
+    // Text fills the messages referred to, the form's first field of several lines.
+    type('f-text', '147 060426Z NOV 2026');
     type('f-more-svc_text', 'PLEASE SEND AGAIN');
     fireEvent.blur(screen.getByTestId('f-more-svc_text'));
     const sent = { template: 'SVC', service: 'amateur', refs: '147 060426Z NOV 2026', svc_text: 'PLEASE SEND AGAIN', to: 'PRAC-HAM' };
@@ -136,7 +150,7 @@ describe('MSG-COMPOSE: a new message starts in the form of its service', () => {
     expect(q.textContent).toContain(t('compose-proc-name', { title: procedure, id: procedure }));
     expect(last(c, 'compose_send')).toMatchObject(sent);
     expect(last(c, 'compose_send')!.procedure ?? 'ACP127_PLAINDRESS').toBe(procedure);
-    expect(c.calls.filter((x) => x.cmd === 'compose_check' || x.cmd === 'compose_send').every((x) => x.service === 'amateur')).toBe(true);
+    expect(c.seen.filter((x) => x.cmd === 'compose_check' || x.cmd === 'compose_send').every((x) => x.service === 'amateur')).toBe(true);
     expect(shown()).not.toContain('16L');
   });
 });
