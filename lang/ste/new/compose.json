@@ -261,6 +261,7 @@
     "compose-precedence-label": "Urgency (PRECEDENCE)",
     "compose-proc-name": "{title} ({id})",
     "compose-procedure-label": "Procedure (PROCEDURE)",
+    "compose-published-key": "The key of this service is published. The message is not secret.",
     "compose-refused": "not sent",
     "compose-say-answer-first": "not changed: answer the question first",
     "compose-say-form-loading": "not sent: the form is not ready. The core sends nothing. Wait. Then press Ctrl+Enter again",

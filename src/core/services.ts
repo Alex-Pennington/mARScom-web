@@ -55,6 +55,8 @@ export interface ServiceRow {
   formats: string[];
   /** Traffic may be enciphered. */
   encryption: boolean;
+  /** Its encryption key is published (`key_published`): its enciphered messages are not secret. */
+  keyPublished?: boolean;
   /** The acknowledgement behaviour (`acks`): `none`, or the core's. */
   acks: string;
   /** The service’s waveform capabilities (`waveforms`). */
@@ -100,6 +102,7 @@ export function servicesOf(r: CoreReply | null): ServiceRow[] {
     stationId: o.station_id === true,
     formats: strs(o.formats),
     encryption: o.encryption === true,
+    ...(o.key_published === true ? { keyPublished: true } : {}),
     acks: safeText(o.acks) || 'none',
     waveforms: strs(o.waveforms),
     payloadModes: strs(o.payload_modes),

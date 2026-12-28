@@ -30,11 +30,12 @@ const additions = {
 // longer refuses a line for its contents, so the text of that refusal left the language sheets.
 // NET's j is drawn on the bar as j/k, so that k is shown too.
 // The TX indicator added its words (tx.on, tx.off, tx.unread and their help); no other entry changed.
+// The published key added its words (the tags with `published` in their names); no other entry changed.
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
     'sheets/new': '16674a060e738c827be9480b145ef67ce10a152d15dae6e83d4ed7bd956c68b7',
-    'lang/en/new': 'b4e9559c2ff5e36c29f4853efa9290e4b4ddf3a7e8df2136b36dcb959da23298',
-    'lang/ste/new': 'c5a5c491e9a59f544d850020e7d064fbbfb992f114b0e7245473a31c0dd90281',
+    'lang/en/new': '9da2758f2b696b72d351714760c649c9ba58bbdcb3704b1b7399962814104d4d',
+    'lang/ste/new': '0f294e02f6e32adb95222f521932154711f300c097eb4f3cfa96c7c4d8256ebd',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {

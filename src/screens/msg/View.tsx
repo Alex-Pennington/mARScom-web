@@ -27,6 +27,7 @@ import { inStore } from '../../confirm/store';
 import { doCorrect, doExport, doMark, doQsl, doTag, type Undo } from './direct';
 import { setClip } from './clip';
 import { t, textIdOf, tt } from '../../sheet';
+import { publishedKeys } from '../../core/published';
 import { dash, errText, unknown } from './text';
 import { openReply } from './reply';
 import {
@@ -182,6 +183,8 @@ export function View() {
   const [fix, setFix] = useState('');
   const [tx, setTx] = useState<RetransmitValues>({ to: '', de: '', ale: '', key: '', compress: false, lines: '' });
   const [keys, setKeys] = useState<string[]>([]);
+  /** The published keys of keys_list: the panel says so when one is picked. */
+  const [published, setPublished] = useState<string[]>([]);
   const pane = useRef<HTMLPreElement>(null);
   const live = useRef(true);
   const [undo, setUndo] = useState<Undo | null>(null);
@@ -265,7 +268,10 @@ export function View() {
     setPanel('transmit');
     const r = await api.keys_list();
     // The nets of the keys held (keys_list's KeyRow has no name: its net is what a send names).
-    if (live.current && r.ok && Array.isArray(r.keys)) setKeys([...new Set((r.keys as { net?: unknown }[]).map((k) => String(k?.net ?? '')).filter(Boolean))]);
+    if (!live.current || !r.ok) return;
+    const fixed = publishedKeys(r);
+    setPublished(fixed.map((k) => k.indicator));
+    if (Array.isArray(r.keys)) setKeys([...new Set([...(r.keys as { net?: unknown }[]).map((k) => String(k?.net ?? '')), ...fixed.map((k) => k.indicator)].filter(Boolean))]);
   };
 
   let actions: Action[];
@@ -378,6 +384,7 @@ export function View() {
             {row?.corrected && <><span data-testid="view-head-corrected-label" {...tt('view-head-corrected-label')} /><span data-testid="view-head-corrected" {...tt('view-head-corrected')} /></>}
             {routed && <><span data-testid="view-head-routed-label" {...tt('view-head-routed-label')} /><span data-testid="view-routed" className={routed.failed ? css.errorText : undefined}>{routedText(routed)}</span></>}
           </div>
+          {m.props?.key_published === true && <p className={css.panelTitle} data-testid="view-published-key" {...tt('view-published-key')} />}
           {!inbound && (
             // A message sent: did it arrive? The three facts kept apart, each from its own core field (E4).
             <div className={css.arrived} data-testid="view-arrived">
@@ -433,6 +440,7 @@ export function View() {
             </label>
             {field(t('f-tx-lines'), tx.lines, (v) => setTx({ ...tx, lines: v }), 'f-tx-lines', false, '12ch')}
           </div>
+          {published.includes(tx.key) && <div data-testid="tx-published-key" {...tt('tx-published-key', { key: tx.key })} />}
           <div data-testid="panel-transmit-route" className={css.dim} {...tt('panel-transmit-route', { modem: String(state.status?.modem ?? unknown()) })} />
         </div>
       )}

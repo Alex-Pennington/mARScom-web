@@ -36,6 +36,7 @@ import { askCipherInstall, askCipherRemove, askKeyImport, askKeyOpen, askKeyZero
 import { safeText } from '../rxlog/rx';
 import { keyDef } from '../bbs/keydef';
 import { layoutOf, t, tt } from '../../sheet';
+import { publishedKeys } from '../../core/published';
 
 /** A key in words: its indicator, then its net and the core's CNSA 2.0 label, as given. */
 export function keyText(k: Record<string, unknown> | null | undefined): string {
@@ -114,6 +115,7 @@ export function Keys() {
     askRefuse(ask, api, cur.station, after);
   };
 
+  const published = publishedKeys(held);
   const slotName = slot?.ok ? `${safeText(slot.name ?? '?')}${slot.builtin === true ? t('keys.built-in') : ''}` : '';
   const tapeGo = () => {
     if (!tape) return;
@@ -180,6 +182,9 @@ export function Keys() {
         {t('keys-tape', { held: held?.ok && Array.isArray(held.keys) ? (held.keys.length ? (held.keys as Record<string, unknown>[]).map((k) => `${keyText(k)}${k?.usable === false ? t('keys-tape.not-usable') : ''}`).join(', ') : t('keys-tape.none')) : held ? safeText(held.error ?? t('keys-tape.not-read')) : t('keys-tape.reading') })}
         <span data-testid="keys-cipher" {...tt('keys-cipher', { slot: slot?.ok ? `${slotName}${slot.version ? t('keys-cipher.version', { version: safeText(slot.version) }) : ''}${slot.usable === false ? t('keys-cipher.not-usable', { why: slot.why ? t('keys-cipher.why', { why: safeText(slot.why) }) : '' }) : ''}` : slot ? safeText(slot.error ?? t('keys-tape.not-read')) : t('keys-tape.reading') })} />
       </p>
+      {published.length ? (
+        <p data-testid="keys-published" {...tt('keys-published', { keys: published.map((k) => t('keys-published.one', { indicator: k.indicator, service: k.service, check: k.check })).join(', ') })} />
+      ) : null}
       {tape && (
         <div className={css.panel} data-testid="keys-tape-typing">
           <div data-testid="keys-tape-typing-title" className={css.panelTitle} {...tt(`keys-tape-typing-title.${tape.mode}`)} />
