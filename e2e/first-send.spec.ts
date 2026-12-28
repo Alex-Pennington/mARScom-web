@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
 import { API, line } from '../e2e-real/core';
+import { isFirstSend } from './first-send-body';
 import { yes } from './helpers';
 
 const live = !!process.env.GALE_WEB_URL;
-const body = /SUBJ\/s\/\/\s+GENTEXT\/REMARKS\/5\/\//i;
 
 type StubCore = {
   receiptsBack: boolean;
@@ -113,14 +113,14 @@ test('first send from boot MAIN takes fewer than ten keydowns without GUIDE', as
       const row = (r.messages as Record<string, string>[] | undefined)?.[0];
       // A fast ACK can advance the sent row before the first read (roundtrip.ts WENT_OUT).
       return r.ok === true && row?.id === id && row.direction === 'out' &&
-        ['sent', 'delivered', 'acked', 'unacked'].includes(String(row.core_state ?? row.state).toLowerCase()) && body.test(row.body);
+        ['sent', 'delivered', 'acked', 'unacked'].includes(String(row.core_state ?? row.state).toLowerCase()) && isFirstSend(row.body);
     }, { timeout: 60_000 }).toBe(true);
     expect(sends).toBe(1);
   } else {
-    await expect.poll(() => page.evaluate(() => {
+    await expect.poll(async () => (await page.evaluate(() => {
       const { outbox } = (window as unknown as BootWindow).__galeStub.core;
       return outbox.map(row => [row.to, row.core_state, row.body]);
-    })).toEqual([['A', 'sent', expect.stringMatching(body)]]);
+    })).map(([to, state, body]) => [to, state, isFirstSend(body)])).toEqual([['A', 'sent', true]]);
     const commands = await page.evaluate(() => (window as unknown as BootWindow).__galeStub.core.calls.map(c => c.cmd));
     expect(commands.filter(c => c === 'compose_send')).toHaveLength(1);
     expect(commands.filter(c => c.startsWith('guide_'))).toEqual([]);
