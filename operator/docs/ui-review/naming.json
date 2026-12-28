@@ -1,7 +1,7 @@
 {
  "counts": {
-  "files": 157,
-  "operator_strings": 6944
+  "files": 159,
+  "operator_strings": 6965
  },
  "features": [
   {
@@ -870,7 +870,7 @@
  "screen_names": [
   {
    "found": "What happened (EVENTS)",
-   "found_at": "apps/gale-web/src/screens/msg/View.tsx:37",
+   "found_at": "apps/gale-web/src/screens/msg/View.tsx:38",
    "kind": "cross-reference names a screen with a term that is not its own",
    "menu_at": "apps/gale-web/lang/en/new/frame.json:390",
    "menu_label": "What happened (ACTIVITY)",
@@ -894,7 +894,7 @@
   },
   {
    "found": "{m ? inbound ? `From $~: $~` : `To $~: $~` : `Message $~`}",
-   "found_at": "apps/gale-web/src/screens/msg/View.tsx:356",
+   "found_at": "apps/gale-web/src/screens/msg/View.tsx:362",
    "kind": "heading differs from menu/title-bar label",
    "menu_at": "apps/gale-web/lang/en/new/frame.json:404",
    "menu_label": "Read a message (MSG-VIEW)",
