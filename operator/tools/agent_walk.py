@@ -2501,7 +2501,7 @@ def pair_service(services_from):
     return fit[0]
 
 
-def start_pair(core_bin, services_from, rundir, service):
+def start_pair(core_bin, services_from, rundir, service, out=print):
     """One appliance-core --loopback-pair (A on 4101/4110, B on 4102/4111) in a fresh scratch dir."""
     busy = [p for p in RT_PORTS.values() if not _port_free(p)]
     if busy:
@@ -2526,7 +2526,28 @@ def start_pair(core_bin, services_from, rundir, service):
         shutil.rmtree(scratch, ignore_errors=True)
         raise DriverError(f'the loopback pair did not answer status on {RT_PORTS["a_api"]} and {RT_PORTS["b_api"]} '
                           f'(see {rundir}/core.log)')
+    try:
+        release_pair(out)
+    except BaseException:
+        _stop(proc, group=True)
+        shutil.rmtree(scratch, ignore_errors=True)
+        raise
     return proc, scratch
+
+
+def release_pair(out=print, api=None):
+    """Each start of a core is in EMCON. Proved on both stations of the pair, then released by the two API calls, as
+    the stand does it (rt_stand.release_emcon): the log names the count and the modes that it accepts."""
+    import emcon_start
+    for call, port in ((RT_A, RT_PORTS['a_api']), (RT_B, RT_PORTS['b_api'])):
+        ask = (api or emcon_start.line_ask)(port)
+        st = ask({'cmd': 'status'})
+        if st.get('emcon') is not True or st.get('emcon_cause') != 'restart':
+            raise DriverError(f'{call}: its core started and is not in EMCON')
+        try:
+            emcon_start.release(ask, out, call)
+        except emcon_start.NotReleased as e:
+            raise DriverError(f'{call}: {e}') from None
 
 
 class _Interrupted(BaseException):
@@ -5537,7 +5558,7 @@ def run_t1(core_bin=None, services_from=None, use_running=False, build=True, sum
             proc, scratch = None, None
             try:
                 if not use_running:
-                    proc, scratch = start_pair(core_bin, services_from, rundir, service)
+                    proc, scratch = start_pair(core_bin, services_from, rundir, service, out)
                     out(f'loopback pair up: web {RT_PORTS["a_web"]}/{RT_PORTS["b_web"]}, api {RT_PORTS["a_api"]}/{RT_PORTS["b_api"]}')
                 rt_out = os.path.join(rundir, 'roundtrip')
                 env = dict(os.environ, **pw_env, GALE_RT_OUT=rt_out, GALE_RT_JSON=os.path.join(rundir, 'report.json'),
