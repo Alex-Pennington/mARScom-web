@@ -11,6 +11,7 @@ import css from './frame.module.css';
 import { radioState, stateWordText, stripParts, type StateWord } from './radio-state';
 import { keyingOf, coreText } from '../core/scanner';
 import { serviceStrip, stationServices } from '../core/services';
+import { emconByRestart, emconOf } from '../core/emcon';
 import { keyingFit, notFitted, scannerFit, tunerFit } from './fit';
 import type { CoreReply } from '../core/types';
 import { fmt, keysOf, layoutOf, t, textIdOf, tt } from '../sheet';
@@ -340,7 +341,9 @@ export function StatusStrip() {
   const scanFit = scannerFit(state.radio.receivers, state.radio.health, state.radio.scanner, st);
   const viaGaleKey = keyingFit(state.radio.receivers, st).viaGaleKey && notFitted(st?.keying) === null;
   const training = trainingOn(state);
-  // `status` answers from the practice copy in training, so its radio silence is not the real station's.
+  // In training the strip shows the practice copy's radio silence, not the real station's (core/emcon.ts).
+  const silent = emconOf(st) === true;
+  const restarted = emconByRestart(st);
   return (
     <div className={down ? `${css.strip} ${css.stale}` : css.strip} data-testid="status-strip">
       {/* Waiting to go: queued, and written but not yet keyed by gale-key (written, 18d33ed). */}
@@ -350,8 +353,8 @@ export function StatusStrip() {
       <Counter testid="st-failed" text={t('strip.failed', { n: st?.failed ?? 0 })} cls={st?.failed ? css.failed : undefined}
         help={t('strip.failed.help')} screen="MSG-OUTBOX" />
       <Counter testid="st-link" text={linkText} help={t('strip.link.help')} />
-      <Counter testid="st-emcon" text={t(training ? (st?.emcon ? 'strip.emcon-on-practice' : 'strip.emcon-off-practice') : st?.emcon ? 'strip.emcon-on' : 'strip.emcon-off')} cls={st?.emcon ? css.failed : undefined}
-        help={t(training ? 'strip.emcon.help-practice' : 'strip.emcon.help')} />
+      <Counter testid="st-emcon" text={t(training ? (silent ? 'strip.emcon-on-practice' : 'strip.emcon-off-practice') : restarted ? 'strip.emcon-on-restart' : silent ? 'strip.emcon-on' : 'strip.emcon-off')} cls={silent ? css.failed : undefined}
+        help={t(training ? 'strip.emcon.help-practice' : restarted ? 'strip.emcon.help-restart' : 'strip.emcon.help')} />
       {keying && keying.state !== 'none' && viaGaleKey && <Counter testid="st-gale-key" text={keying.held ? t('strip.gale-key-held', { state: keying.state, held: keying.held }) : t('strip.gale-key', { state: keying.state })}
         cls={keying.state === 'not answering' || keying.state === 'busy' ? css.failed : undefined}
         help={keying.why ? t('strip.gale-key-why.help', { state: keying.state, why: keying.why, grants: keying.standing.join(', ') || t('strip.grants-none') }) : t('strip.gale-key.help', { state: keying.state, grants: keying.standing.join(', ') || t('strip.grants-none') })} />}

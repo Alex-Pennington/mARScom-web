@@ -88,7 +88,12 @@ export interface Status extends CoreReply {
   held?: number;
   /** Modem decodes in the inbox, flagged UNVERIFIED (80f5721, Modem decodes). */
   unverified?: number;
+  /** EMCON of the real station, always. */
   emcon?: boolean;
+  /** Why it is on: `restart` or `operator`; empty when off. */
+  emcon_cause?: string;
+  /** The practice station's own, only in training (core/emcon.ts emconOf). */
+  practice_emcon?: boolean;
   keying?: { [key: string]: unknown };
   /** The open net's id, with the station book on; empty or absent when none is open. */
   net?: string;

@@ -952,6 +952,8 @@ export interface StatusReply {
   acks_waiting: number;
   frames_dropped: number;
   emcon: boolean;
+  emcon_cause?: string;
+  practice_emcon?: boolean;
   usage?: Usage;
   advisor?: string;
   services_unlocked?: boolean;

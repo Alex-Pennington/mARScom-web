@@ -629,7 +629,65 @@ export class StubCore {
   netChannel = 'PRAC-A';
   netSittingEnd = 0;
   nextNet: { name: string; state: string; start: number; end: number; net: string } | null = { name: 'PRACTICE NET', state: 'upcoming', start: T0 + 3600, end: T0 + 7200, net: '' };
-  emcon = false;
+  /**
+   * EMCON as the core has it (docs/api.md, "emcon"). A StubCore is a station the operator has released; start()
+   * is a start of the station, which is always in EMCON (connect.ts starts the dev build's stub).
+   */
+  private silent = false;
+  private emconRestart = false;
+  get emcon(): boolean {
+    return this.silent;
+  }
+  /** Set by hand (tests): as the operator's, never a start's. */
+  set emcon(on: boolean) {
+    this.silent = on;
+    this.emconRestart = false;
+  }
+  /** Acks that wait and held messages with a net slot, for the release question: the stub has neither, tests set them. */
+  emconAnswers = 0;
+  emconTimed = 0;
+  /** The question held: its id is good for exactly these facts, until EMCON is released or turned on afresh. */
+  private emconHeld: { id: string; facts: string } | null = null;
+  private emconSeq = 0;
+  start(): void {
+    this.silent = this.emconRestart = true;
+    this.emconHeld = null;
+    this.standing.clear();
+  }
+  get emconCause(): string {
+    return !this.emcon ? '' : this.emconRestart ? 'restart' : 'operator';
+  }
+  /** What a release lets go, as the core's emcon_question. The grants' service is the stub's own. */
+  private emconAsk(): { prepare_id: string; confirm: Record<string, unknown> } {
+    const at = (state: string) => this.outbox.filter((m) => m.core_state === state);
+    const queued = at('queued').length;
+    const written = at('written').length;
+    const set = !this.bbs.machine_mode ? [] : ['machine', ...(this.bbs.ack === 'auto' ? ['auto_qsl'] : []), ...(this.bbs.routing ? ['routing'] : [])];
+    const automatic = [...set.map((mode) => ({ mode, source: 'setting', service: '' })), ...[...this.standing].map((mode) => ({ mode, source: 'grant', service: STATION_LOG.service }))];
+    const confirm = { waiting: queued + written, queued, written, answers: this.emconAnswers, timed: this.emconTimed, automatic };
+    const facts = JSON.stringify([confirm, [...at('queued'), ...at('written')].map((m) => m.id)]);
+    if (this.emconHeld?.facts !== facts) this.emconHeld = { id: (++this.emconSeq).toString(16).padStart(16, '0'), facts };
+    return { prepare_id: this.emconHeld.id, confirm };
+  }
+  private emconCall(on: string, id: string, y: string): CoreReply {
+    const now = (): CoreReply => ({ ok: true, emcon: this.emcon, emcon_cause: this.emconCause });
+    if (on === 'Y') {
+      if (!this.emcon) this.emcon = true;
+      // EMCON on turns every standing mode off, and gale-key revokes its grants: the stub's standing set stands for both.
+      this.standing.clear();
+      return now();
+    }
+    if (on !== 'N') return on ? { ok: false, error: 'on must be Y or N' } : now();
+    if (id && y !== 'Y' && y !== 'N') return { ok: false, error: "confirm is Y or N: the operator's answer. EMCON stays on" };
+    if (!this.emcon || y === 'N') return now();
+    const a = this.emconAsk();
+    if (id && id === a.prepare_id) {
+      this.emcon = false;
+      this.emconHeld = null;
+      return now();
+    }
+    return { ...now(), released: false, ...(id ? { changed: true } : {}), ...a };
+  }
   serial = 16;
   /** Rows one list call gives at most, whatever limit the request names (tests lower it to page). */
   pageMax = 50;
@@ -993,6 +1051,10 @@ export class StubCore {
     const toPractice = this.training && this.practice && !toggle && !req.cmd.startsWith('guide_') && req.cmd !== 'help_ask';
     const reply = toPractice ? this.practice!.handle(inner as CoreRequest) : this.answer(inner as CoreRequest);
     if (this.training && !toggle) reply.training = true;
+    // In training these two tell the real station's EMCON, and the practice station's own as practice_emcon.
+    if (this.training && reply.ok && (req.cmd === 'status' || req.cmd === 'emcon')) {
+      Object.assign(reply, { practice_emcon: reply.emcon, emcon: this.emcon, emcon_cause: this.emconCause });
+    }
     // Every reply names the store that answered it (80f5721).
     reply.store_mode = toggle ? (this.training ? 'training' : 'real') : reply.training === true ? 'training' : 'real';
     return scrubReply(req.cmd, reply);
@@ -1138,12 +1200,8 @@ export class StubCore {
       case 'training':
         return this.trainingCall(req);
       case 'emcon':
-        // Without `on` it only reports. EMCON on turns every standing mode off, and gale-key revokes its grants
-        // (the core's docs/api.md, "standing_prepare, standing_off"; core.cpp set_emcon): the stub's standing set
-        // stands for both. Off grants nothing back: each mode waits for its own y again.
-        if (s('on') === 'Y' || s('on') === 'N') this.emcon = s('on') === 'Y';
-        if (this.emcon) this.standing.clear();
-        return { ok: true, emcon: this.emcon };
+        // Without `on` it only reports. Off grants nothing back: each mode waits for its own y again.
+        return this.emconCall(s('on'), s('prepare_id'), s('confirm'));
       case 'list': {
         const dir = (pg: CoreReply) => (pg.ok ? { ...pg, dir: s('dir') === 'out' ? 'out' : 'in' } : pg);
         if (s('dir') === 'out') return dir(this.page(this.outbox, req));
@@ -1738,6 +1796,7 @@ export class StubCore {
       received: this.inbox.filter((r) => !r.unverified).length,
       unverified: this.inbox.filter((r) => r.unverified).length,
       emcon: this.emcon,
+      emcon_cause: this.emconCause,
       net: this.net,
       next_net: this.nextNet ? { ...this.nextNet } : null,
       link: {

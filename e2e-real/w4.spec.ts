@@ -10,7 +10,7 @@
 // Nothing here reaches a radio: the pair is wired back to back inside one process, and training's
 // practice station has no radio at all.
 import { expect, test, type Page } from '@playwright/test';
-import { API, act, actionId, expectGuide, fkey, inState, line, literal, open, pattern, sameConnection, screenKey, words, wordsLike, yes } from './core';
+import { act, actionId, API, expectGuide, fkey, inState, line, literal, open, pattern, releaseEmcon, sameConnection, screenKey, words, wordsLike, yes } from './core';
 
 test.skip(process.env.GALE_REAL_MODE === 'fresh', 'runs against a loopback pair, not a fresh core');
 
@@ -20,7 +20,7 @@ const saveHead = (): RegExp => new RegExp(literal(words('bbs-acts.save-head')));
 
 test.beforeAll(async () => {
   await line(API, { cmd: 'training', on: 'N' });
-  await line(API, { cmd: 'emcon', on: 'N' });
+  await releaseEmcon();
   await line(API, { cmd: 'guide_page_reset', id: 'MSG-INBOX' });
 });
 test.afterAll(async () => {

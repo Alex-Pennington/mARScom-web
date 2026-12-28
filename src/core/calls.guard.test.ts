@@ -248,6 +248,13 @@ describe('the checker catches what it should (planted sources)', () => {
   afterEach(() => setImmediate());
 
   const bad = (src: string) => checkSource('x.tsx', src).map((v) => v.what);
+
+  it('EMCON off without an act is the Confirmer\'s two steps only, and never EMCON on or a value it cannot read', () => {
+    const at = (file: string, src: string) => checkSource(file, src).map((v) => v.what);
+    expect(at('confirm/controller.ts', "api.emcon(false, { prepare_id: id, confirm: 'Y' });")).toEqual([]);
+    for (const src of ['api.emcon(true);', 'api.emcon(on);', "api.call('emcon', { on: false });"]) expect(at('confirm/controller.ts', src), src).toHaveLength(1);
+    expect(at('screens/settings/acts.ts', 'api.emcon(false);')).toHaveLength(1);
+  });
   /** W4 re-check: a change made at once, as it must be made: inside inStore, with the keypress's training. */
   const viaStore = (expr: string, from = '../../confirm/store', fn = 'f', params = '') => {
     const ctx = from.replace(/confirm\/store$/, 'state/context');

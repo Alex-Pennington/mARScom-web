@@ -209,7 +209,7 @@ test("CHANNELS: the plan by designator and label and the table of record's rows 
 });
 
 test("LISTEN ONLY at startup: MAIN asks for the service's call, typed again on the question; then the prompt goes", async ({ page }) => {
-  await openStub(page, '&listen=1');
+  await openStub(page, '&listen=1', 'as-started');
   await expectHolds(page.getByTestId('listen-only'), 'listen-only.word');
   const box = page.getByTestId('f-service-call');
   await expect(box).toBeFocused();

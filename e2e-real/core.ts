@@ -5,6 +5,7 @@ import { expect, type Page } from '@playwright/test';
 import { guideLines } from '../src/guide-page.mjs';
 import { key, lead, literal, pattern, words, wordsLike } from '../e2e/sheet';
 import { sheet } from '../src/sheet';
+import { releaseEmcon as release } from '../e2e-roundtrip/emcon';
 
 export { lead, literal, pattern, words, wordsLike };
 
@@ -40,6 +41,14 @@ export function line(port: number, req: Record<string, string>): Promise<Record<
     });
     s.on('error', reject);
   });
+}
+
+/**
+ * Both stations of the pair out of EMCON, through the question each release asks: the other one has to answer. Turn
+ * training off first, or it is the practice station's EMCON that is released.
+ */
+export async function releaseEmcon(): Promise<void> {
+  for (const port of [API, PEER_API]) await release((f) => line(port, { cmd: 'emcon', ...f }));
 }
 
 export async function yes(page: Page, text?: string | RegExp): Promise<void> {

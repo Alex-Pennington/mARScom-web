@@ -46,6 +46,13 @@ export async function firstStart(w: TaskWalk) {
   await w.read('keys-now', pattern('keys-now', { keys: /.+/ }));
   await w.act('fkeys', 'main', { id: 'leave-keys' });
   await w.act('fkeys', 'layer-operate', { id: 'operate' });
+  // The station started in EMCON: the operator releases it, knowing what waits, before the first send.
+  await w.entry('st-emcon', 'strip.emcon-on-restart');
+  await w.act('fkeys', 'emcon', { id: 'emcon-off' });
+  await w.entry('confirm-question', 'act.emcon.off.ask');
+  await w.read('confirm', words('act.emcon.off.none-wait'));
+  await w.confirm('confirm-emcon-off');
+  await w.entry('st-emcon', 'strip.emcon-off');
   await draft(w);
   await w.act('compose', 'send', { id: 'send' });
   await w.read('confirm', pattern('gate.wav-queued'));

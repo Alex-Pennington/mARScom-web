@@ -5,14 +5,15 @@
 // and no grant comes back. tools/emcon_leg.py walks the same keys on each station in choice 6; tools/agent_walk.py
 // t1 --emcon walks them on the real core first.
 import { expect, test } from '@playwright/test';
-import { openByRail, openStub, stubCalls, yes } from './helpers';
+import { openByRail, openStub, releaseEmcon, stubCalls, yes } from './helpers';
 import { expectEntry, expectHolds, words } from './sheet';
 
 const help = (page: import('@playwright/test').Page) => page.getByTestId('help-line');
-type Stub = { __galeStub: { core: { status(): { emcon: boolean }; standing: Set<string>; calls: { cmd: string; on?: string }[] } } };
+type Stub = { __galeStub: { core: { status(): { emcon: boolean }; standing: Set<string>; calls: { cmd: string; on?: string; confirm?: string }[] } } };
 const standing = (page: import('@playwright/test').Page) => page.evaluate(() => [...(window as unknown as Stub).__galeStub.core.standing].sort());
+/** The emcon calls with an `on`: the question a release asks reads N?, the y to it N. */
 const emconCalls = (page: import('@playwright/test').Page) =>
-  page.evaluate(() => (window as unknown as Stub).__galeStub.core.calls.filter((c) => c.cmd === 'emcon' && c.on).map((c) => c.on));
+  page.evaluate(() => (window as unknown as Stub).__galeStub.core.calls.filter((c) => c.cmd === 'emcon' && c.on).map((c) => (c.on === 'N' && !c.confirm ? 'N?' : c.on)));
 
 test('F11 enters EMCON in Operate, blocks NOW in Station and requires y to leave', async ({ page }) => {
   await openStub(page, '&resends=1');
@@ -32,10 +33,11 @@ test('F11 enters EMCON in Operate, blocks NOW in Station and requires y to leave
   for (const cmd of ['parts_queue_send', 'key_prepare', 'key_confirm']) expect(await stubCalls(page, cmd)).toBe(0);
   await page.keyboard.press('F11');
   await expect(page.getByTestId('confirm')).toContainText(words('act.emcon.off.ask'));
-  expect(await emconCalls(page)).toEqual(['Y']);
+  expect(await emconCalls(page)).toEqual(['Y', 'N?']);
+  expect(await page.evaluate(() => (window as unknown as Stub).__galeStub.core.status().emcon)).toBe(true);
   await yes(page, { id: 'act.emcon.off.ask' });
   await expectEntry(page.getByTestId('st-emcon'), 'strip.emcon-off');
-  expect(await emconCalls(page)).toEqual(['Y', 'N']);
+  expect(await emconCalls(page)).toEqual(['Y', 'N?', 'N']);
   expect(await page.evaluate(() => (window as unknown as Stub).__galeStub.core.status().emcon)).toBe(false);
 });
 
@@ -82,7 +84,7 @@ test('SETTINGS e: radio silence ON revokes every standing grant, shown on screen
   await yes(page, { id: 'act.emcon.off.ask' });
   await expect(page.getByTestId('settings-emcon')).toContainText(words('settings-emcon.before') + words('settings-emcon.off'));
   await expectEntry(page.getByTestId('st-emcon'), 'strip.emcon-off');
-  expect(await emconCalls(page)).toEqual(['Y', 'N']);
+  expect(await emconCalls(page)).toEqual(['Y', 'N?', 'N']);
   expect(await standing(page)).toEqual([]);
   await openByRail(page, 'BBS-SETUP');
   await expect(page.getByTestId('bbs-standing')).toHaveText(words('bbs-standing') + words('keying.none'));
@@ -129,5 +131,43 @@ for (const row of ['en', 'ste']) {
     await page.getByTestId('action-e').hover();
     await expect(help(page)).toHaveAttribute('data-text-id', 'practice-help.emcon-on');
     await whole();
+  });
+}
+
+for (const row of ['en', 'ste']) {
+  test(`a start of the station (new:${row}): EMCON is on and says why, nothing opens; F11 shows what waits; n, Esc and a click keep it on; changed facts are asked again`, async ({ page }) => {
+    await openStub(page, `&profile=new&lang=${row}`, 'as-started');
+    const strip = page.getByTestId('st-emcon');
+    const emcon = () => page.evaluate(() => (window as unknown as Stub).__galeStub.core.status().emcon);
+    await expect(strip).toHaveAttribute('data-text-id', 'strip.emcon-on-restart');
+    await expect(page.getByTestId('confirm')).toHaveCount(0);
+    expect(await page.getByTestId('frame').evaluate((e) => e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight)).toBe(true);
+    await strip.hover();
+    await expect(page.getByTestId('help-line')).toHaveAttribute('data-text-id', 'strip.emcon.help-restart');
+    expect(await help(page).evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+    const q = page.getByTestId('confirm');
+    for (const no of ['n', 'Escape', 'Enter']) {
+      await page.keyboard.press('F11');
+      await expect(q.locator('[data-text-id="act.emcon.off.ask"]')).toBeVisible();
+      await page.keyboard.press(no);
+      await expect(q).toHaveCount(0);
+      expect(await emcon()).toBe(true);
+    }
+    await page.keyboard.press('F11');
+    await page.getByTestId('confirm-yes').click();
+    expect(await emcon()).toBe(true);
+    // Machine mode came on while the question was read: the y releases nothing, and the new facts are asked.
+    await page.evaluate(() => { (window as unknown as { __galeStub: { core: { bbs: { machine_mode: boolean } } } }).__galeStub.core.bbs.machine_mode = true; });
+    await page.waitForTimeout(400);
+    await page.keyboard.press('y');
+    await expect(q.locator('[data-text-id="act.emcon.off.changed"]')).toBeVisible();
+    await expect(q.locator('[data-text-id="act.emcon.off.modes"]')).toBeVisible();
+    expect(await emcon()).toBe(true);
+    expect(await q.evaluate((e) => e.scrollHeight <= e.clientHeight && e.scrollWidth <= e.clientWidth)).toBe(true);
+    if (process.env.GALE_EMCON_SHOT) await page.screenshot({ path: `${process.env.GALE_EMCON_SHOT}-${row}.png` });
+    await page.keyboard.press('Escape');
+    await expect(q).toHaveCount(0);
+    await releaseEmcon(page);
+    expect(await emcon()).toBe(false);
   });
 }

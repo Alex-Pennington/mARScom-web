@@ -2,6 +2,7 @@
 import { test, expect } from '@playwright/test';
 import { goTo, lineApi, PlaywrightUI, railEntry, yes } from './station';
 import { questionNames, QUESTION_LINES_EXPR, waitOut, wentOut, type AskedLine } from './roundtrip';
+import { releaseEmcon } from './emcon';
 
 test.skip(process.env.GALE_PHASE8 !== 'local-fixture', 'requires an isolated simulated radio pair');
 const service = 'afmars';
@@ -35,7 +36,7 @@ async function release(sender: End, receiver: End, text: string) {
   expect(r.ok, String(r.error)).toBe(true);
   const id = String(r.id);
   expect((await api.call('hold', { id })).ok).toBe(true);
-  expect((await api.call('emcon', { on: 'N' })).ok).toBe(true);
+  await releaseEmcon((f) => api.call('emcon', f));
   await goTo(ui, 'MSG-OUTBOX');
   const row = page.locator(`[data-testid^="outbox-row-"][data-id="${id}"]`);
   await expect(row).toHaveAttribute('data-state', 'held');

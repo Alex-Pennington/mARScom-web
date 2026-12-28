@@ -1,6 +1,6 @@
 // Radio silence while Practice traffic is on (Alex, 2026-12-24: F11 stays for the practice copy, and the screen
-// says clearly that the real station is not silenced). The core answers `emcon` and `status` from the practice
-// station then, and only training_status `real` speaks for the real one (docs/api.md, Training).
+// says clearly that the real station is not silenced). F11 and SETTINGS e act on the practice station then
+// (core/emcon.ts emconOf); training_status `real` speaks for the real one (docs/api.md, Training).
 
 import type { CoreReply } from '../../core/types';
 

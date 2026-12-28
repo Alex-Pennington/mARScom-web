@@ -514,6 +514,7 @@
     "settings-ale.before": "ALE answers: ",
     "settings-ale.off": "OFF",
     "settings-ale.on": "ON",
+    "settings-emcon-restart": "Radio silence is ON because the station started again. Messages and settings did not change.",
     "settings-emcon.after.off": " ({key:radio-SETTINGS.emcon-off} turns it off: while ON, nothing is sent and every standing grant is revoked).",
     "settings-emcon.after.on": " ({key:radio-SETTINGS.emcon-on} turns it on: while ON, nothing is sent and every standing grant is revoked).",
     "settings-emcon.before": "Radio silence (EMCON): ",

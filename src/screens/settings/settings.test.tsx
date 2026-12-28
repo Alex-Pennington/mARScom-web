@@ -28,6 +28,7 @@ import { slotOf, slotRows } from './Schedule';
 import { entryOf, entryRows } from './Book';
 import { channelOf, channelRows, recordText, sourceText } from '../channels/Channels';
 import type { OpRow } from '../../core/stub-optable';
+import { releaseEmcon } from '../../../e2e-roundtrip/emcon';
 
 afterEach(() => {
   cleanup();
@@ -1124,7 +1125,7 @@ describe('SETTINGS e: radio silence (EMCON), each way with its own y; on revokes
     expect([...core.standing]).toEqual([]);
     expect(after).toBe(1);
   });
-  it('OFF is asked, its act is emcon N, and no standing grant comes back', async () => {
+  it('OFF is asked, it has no act that skips the question of the core, and no standing grant comes back', async () => {
     const core = new StubCore();
     core.standing.add('routing');
     const api = makeApi(new StubTransport(core, 0));
@@ -1134,7 +1135,10 @@ describe('SETTINGS e: radio silence (EMCON), each way with its own y; on revokes
     const spec = asked[0];
     expect(spec.question).toBe(expectedSheetText('act.emcon.off.ask'));
     expect(lines(spec)).toEqual(emconOffLines());
-    expect(await yes(spec)).toEqual({ text: expectedSheetText('act.emcon.off.done') });
+    // The question and the y go through the confirm flow (confirm/emcon-release.test.tsx), which gives the reply here.
+    expect(spec.act).toBeUndefined();
+    await releaseEmcon((f) => api.call('emcon', f));
+    expect(await spec.emcon!.result(await api.emcon(false))).toEqual({ text: expectedSheetText('act.emcon.off.done') });
     expect(core.emcon).toBe(false);
     expect([...core.standing]).toEqual([]);
   });
