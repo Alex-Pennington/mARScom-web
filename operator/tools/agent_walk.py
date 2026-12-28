@@ -1826,6 +1826,40 @@ def installed_kiosk_check(io):
     return 'pass', [f'{kiosk}; the screen answered through the tunnel in {took:.1f} s']
 
 
+def emcon_state(status):
+    """(emcon, cause) of a core's status reply; None when it does not give the state."""
+    if status.get('ok') is not True or type(status.get('emcon')) is not bool:
+        return None
+    return status['emcon'], status.get('emcon_cause')
+
+
+def ale_held_check(io, row, cause):
+    """The 'ale' check under EMCON. After a restart the rule itself is the check (Alex, 2026-12-28): no ALE answer
+    and no standing grant until the operator releases EMCON. Nothing is walked, granted or released here; the grant is
+    walked and proved after the release. EMCON by any other cause fails."""
+    import emcon_leg
+    st = io.station
+    if cause != 'restart':
+        return 'fail', [f'ALE ANSWER not granted on {st}: EMCON is on, and not by the restart of the core']
+    if not row:
+        return 'fail', [f'ALE ANSWER not granted on {st}: no ale_answer row in steps']
+    try:
+        status = io.api({'cmd': 'status'})
+    except (DriverError, OSError, ValueError, RuntimeError) as e:
+        return 'fail', [mask(str(e))]
+    keying = status.get('keying') or {}
+    bad = []
+    if row.get('ok') is not False or row.get('granted') != []:
+        bad.append('steps does not read ALE ANSWER as not granted')
+    bad += emcon_leg.left_on(emcon_leg.core_grants(status), emcon_leg.grant_modes(keying.get('grants')), None)
+    if emcon_state(status) != (True, 'restart'):
+        bad.append('EMCON did not stay on by the restart during the check')
+    if bad:
+        return 'fail', [mask(f'EMCON is on by the restart and {st} does not hold the rule: {"; ".join(bad)}')]
+    return 'pass', [f'EMCON holds on {st} since the restart: no ALE answer is granted and no standing grant is on; '
+                    'the ALE ANSWER grant is proved after the release']
+
+
 def run_check(io, name, arg):
     """(result, evidence): result 'pass', 'fail', 'skip' or NOT_APPLICABLE. Every value read is masked."""
     view_step(f'check {name}', io.station)
@@ -1863,9 +1897,18 @@ def run_check(io, name, arg):
         return 'fail', [f'{DUMMY_REFUSED} on {io.station}: {mask(str(why))}; confirm it on its kiosk, SETTINGS > STEPS']
     if name == 'ale':
         walked = []
+        try:
+            before = emcon_state(io.api({'cmd': 'status'}))
+            row = ale_row(io)
+        except (DriverError, OSError, ValueError, RuntimeError) as e:
+            return 'fail', [mask(str(e))]
+        if before is None:
+            return 'fail', [f'ALE ANSWER on {io.station}: status gives no EMCON state']
+        if before[0] and row.get('applies') is not False:
+            return ale_held_check(io, row, before[1])
         for attempt in range(2):
             try:
-                d = ale_row(io)
+                d = ale_row(io) if attempt else row
             except (DriverError, OSError, ValueError, RuntimeError) as e:
                 return 'fail', [mask(str(e))] + walked
             if d.get('ok') is True:
