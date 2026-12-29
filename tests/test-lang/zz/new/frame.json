@@ -137,7 +137,7 @@
     "confirm.mode-lost": "{done}; {lost} ({why}): thé módé ís ÓN ín thé státíón prógrám, bút thé kéýíng sérvícé díd nót gét ýóúr ý fór ít, só ít sénds nóthíng ýét",
     "confirm.moved-line": "Thé rádíó móvéd fróm {was} tó {now} síncé thé qúéstíón, só nóthíng wás sént fór {msg}. Thé ý ís áskéd ágáín, fór thé néw chánnél.",
     "confirm.no-key-calls": "thís státíón prógrám cánnót réách thé kéýíng sérvícé: ít nééds án úpdáté (téll thé státíón téchnícíán)",
-    "confirm.no-key-calls-answered": "{base} (thé córé ánswéréd: {error})",
+    "confirm.no-key-calls-answered": "thé kéýíng sérvícé cánnót bé úséd: {error}",
     "confirm.no-not-keyed": "Nó: nót kéýéd",
     "confirm.no-nothing-done": "Nó: nóthíng wás dóné",
     "confirm.no-reason": "nó réásón gívén",

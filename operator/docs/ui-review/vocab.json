@@ -1,9 +1,9 @@
 {
  "core_fields": {
   "error": [
-   "apps/gale-web/src/confirm/controller.ts:1064",
-   "apps/gale-web/src/confirm/controller.ts:316",
-   "apps/gale-web/src/confirm/controller.ts:668",
+   "apps/gale-web/src/confirm/controller.ts:1066",
+   "apps/gale-web/src/confirm/controller.ts:318",
+   "apps/gale-web/src/confirm/controller.ts:670",
    "apps/gale-web/src/confirm/gate.ts:28",
    "apps/gale-web/src/confirm/store.ts:48",
    "apps/gale-web/src/confirm/store.ts:64",
@@ -57,7 +57,7 @@
    "apps/gale-web/src/screens/msg/View.tsx:251"
   ],
   "reason": [
-   "apps/gale-web/src/confirm/controller.ts:844"
+   "apps/gale-web/src/confirm/controller.ts:846"
   ],
   "source": [
    "apps/gale-web/src/frame/radio-state.ts:154",
@@ -66,16 +66,16 @@
    "apps/gale-web/src/screens/radio/Health.tsx:61"
   ],
   "via coreText()": [
-   "apps/gale-web/src/confirm/controller.ts:1016",
-   "apps/gale-web/src/confirm/controller.ts:1064",
-   "apps/gale-web/src/confirm/controller.ts:227",
-   "apps/gale-web/src/confirm/controller.ts:316",
-   "apps/gale-web/src/confirm/controller.ts:449",
-   "apps/gale-web/src/confirm/controller.ts:469",
-   "apps/gale-web/src/confirm/controller.ts:590",
-   "apps/gale-web/src/confirm/controller.ts:668",
-   "apps/gale-web/src/confirm/controller.ts:830",
-   "apps/gale-web/src/confirm/controller.ts:844",
+   "apps/gale-web/src/confirm/controller.ts:1018",
+   "apps/gale-web/src/confirm/controller.ts:1066",
+   "apps/gale-web/src/confirm/controller.ts:229",
+   "apps/gale-web/src/confirm/controller.ts:318",
+   "apps/gale-web/src/confirm/controller.ts:451",
+   "apps/gale-web/src/confirm/controller.ts:471",
+   "apps/gale-web/src/confirm/controller.ts:592",
+   "apps/gale-web/src/confirm/controller.ts:670",
+   "apps/gale-web/src/confirm/controller.ts:832",
+   "apps/gale-web/src/confirm/controller.ts:846",
    "apps/gale-web/src/screens/compose/reference.ts:43",
    "apps/gale-web/src/screens/compose/reference.ts:44",
    "apps/gale-web/src/screens/radio/trim.ts:24"
@@ -162,7 +162,7 @@
    "apps/gale-web/src/screens/settings/acts.ts:60"
   ],
   "why": [
-   "apps/gale-web/src/confirm/controller.ts:755",
+   "apps/gale-web/src/confirm/controller.ts:757",
    "apps/gale-web/src/core/steps.ts:290",
    "apps/gale-web/src/core/steps.ts:292",
    "apps/gale-web/src/core/steps.ts:293",
@@ -232,8 +232,8 @@
    "standard": 0
   },
   "CONFIRM-PANEL": {
-   "internal": 47,
-   "operator": 100,
+   "internal": 46,
+   "operator": 101,
    "standard": 6
   },
   "CORE-TEXT": {
@@ -435,14 +435,14 @@
  "internal_terms_ranked": [
   {
    "category": "core internal",
-   "hits": 165,
+   "hits": 164,
    "in_guide": 0,
    "on_every_screen": 10,
-   "on_operate": 85,
+   "on_operate": 84,
    "proposal": "Say 'station program' (or 'the station') in Operate text; keep 'core' in Station setup and the guide.",
    "purpose": "The word for the station program that holds messages and talks to the radio; used so a fault can be told apart from the screen's own.",
    "rule": "core-word",
-   "score": 490,
+   "score": 486,
    "standard_basis": "none found",
    "station_only": 70
   },
@@ -888,11 +888,11 @@
    "layer": "both"
   }
  },
- "source_digest": "00c803ee3962d59f994100edaf5c0f5c138758e763dff07f03438616f24525af",
+ "source_digest": "f18f9702c1268c39f5f23e557a5b76361cf9e595e401ded91a6b7c1dbb76c337",
  "standard_terms": [
   {
    "first_uses": [
-    "apps/gale-web/src/confirm/controller.ts:1013",
+    "apps/gale-web/src/confirm/controller.ts:1015",
     "apps/gale-web/src/screens/msg/Outbox.tsx:96",
     "apps/gale-web/src/screens/msg/View.tsx:381",
     "apps/gale-web/src/screens/msg/View.tsx:383",
@@ -1022,7 +1022,7 @@
     "apps/gale-web/src/screens/settings/Book.tsx:208",
     "apps/gale-web/src/screens/settings/Book.tsx:210",
     "apps/gale-web/src/screens/settings/Book.tsx:217",
-    "apps/gale-web/src/confirm/controller.ts:497"
+    "apps/gale-web/src/confirm/controller.ts:499"
    ],
    "id": "lqa",
    "note": "",

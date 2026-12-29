@@ -143,7 +143,7 @@
     "confirm.moved-line": "The radio moved from {was} to {now} since the question, so nothing was sent for {msg}. The y is asked again, for the new channel.",
     "confirm.no-ale-dialog": "the core gave no ALE call dialog",
     "confirm.no-key-calls": "this station program cannot reach the keying service: it needs an update (tell the station technician)",
-    "confirm.no-key-calls-answered": "{base} (the core answered: {error})",
+    "confirm.no-key-calls-answered": "the keying service cannot be used: {error}",
     "confirm.no-not-keyed": "No: not keyed",
     "confirm.no-nothing-done": "No: nothing was done",
     "confirm.no-reason": "no reason given",

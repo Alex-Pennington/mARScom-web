@@ -1,7 +1,7 @@
 // Helpers for the real-core walks: one request to a core's line API, the screen opened from the
 // core's own web port, and a trusted keyboard y on the open question.
 import net from 'node:net';
-import { expect, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { guideLines } from '../src/guide-page.mjs';
 import { key, lead, literal, pattern, words, wordsLike } from '../e2e/sheet';
 import { sheet } from '../src/sheet';
@@ -51,6 +51,26 @@ export async function releaseEmcon(): Promise<void> {
   for (const port of [API, PEER_API]) await release((f) => line(port, { cmd: 'emcon', ...f }));
 }
 
+/**
+ * The other station in this one's Station book (and in the practice store when training is on), in the service: an
+ * address the book does not hold has no service, and a send to it waits for the operator's pick (screens/compose).
+ */
+export async function knowPeer(): Promise<void> {
+  const r = await line(API, { cmd: 'book_put', name: PEER, kind: 'station', call: PEER, service: 'mars' });
+  if (!r.ok) throw new Error(`book_put ${PEER}: ${String(r.error)}`);
+}
+
+/**
+ * Skips the test, with the reason in the report, when this core has no station controller: a loopback pair has none
+ * (--loopback-pair ignores --controller-socket), and the screen then refuses every send it would confirm (local.spec
+ * asserts that). The core is asked, as the screen asks it, so on a stand with a controller the test runs.
+ */
+export async function needsController(): Promise<void> {
+  const r = await line(API, { cmd: 'key_cancel', prepare_id: 'gale-web-probe' });
+  test.skip(String(r.error ?? '').startsWith('no station controller is set up'),
+    'needs a station controller: this core has none, so the screen refuses the send that this test confirms');
+}
+
 export async function yes(page: Page, text?: string | RegExp): Promise<void> {
   const q = page.getByTestId('confirm');
   await expect(q).toBeFocused();
@@ -64,6 +84,21 @@ export async function open(page: Page): Promise<void> {
   await page.goto('/');
   await expect(page.getByTestId('st-core')).toHaveText(words('strip.core-up'));
   await expect(page.getByTestId('station')).toHaveText(ME);
+  await leaveCallBox(page);
+}
+
+/**
+ * While a service is LISTEN ONLY for want of the station's call (the pair has none for Amateur), the start screen's
+ * call box takes the keys at startup (screens/settings/Identity.tsx). Esc leaves it, as the box says, and the
+ * screen letters work again. Waits for the box to take them, so no later key is typed into it.
+ */
+async function leaveCallBox(page: Page): Promise<void> {
+  const rows = (await line(API, { cmd: 'services_list' })).services as { identity?: unknown; listen_only?: boolean }[];
+  if (!rows.some((r) => r.identity && r.listen_only)) return;
+  const box = page.getByTestId('f-service-call');
+  await expect(box).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(box).not.toBeFocused();
 }
 
 /**
