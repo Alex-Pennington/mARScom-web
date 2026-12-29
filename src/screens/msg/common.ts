@@ -56,7 +56,7 @@ export function selectionGone(selId: string | null, rows: readonly { id: string 
  */
 export function refreshKey(s: FrameState): string {
   const st: Record<string, unknown> = s.status ?? {};
-  return [s.link, st.received, st.queued, st.written, st.sent, st.delivered, st.acked, st.receipted, st.failed, st.held, st.unacked, st.cancelled, st.unverified].map((x) => String(x ?? '')).join('|');
+  return [s.link, st.received, st.queued, st.written, st.sent, st.delivered, st.acked, st.receipted, st.failed, st.held, st.unacked, st.cancelled, st.unverified, st.checks].map((x) => String(x ?? '')).join('|');
 }
 
 /**

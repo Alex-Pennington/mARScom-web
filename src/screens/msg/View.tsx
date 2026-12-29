@@ -18,7 +18,7 @@ import type { Api } from '../../core/api';
 import type { CoreReply } from '../../core/types';
 import type { GetReply } from '../../core/core-api.gen';
 import { hideFreqs } from '../../core/paths';
-import { NO_HEADER } from '../check';
+import { checkLine, liveCheckOf, NO_HEADER } from '../check';
 import { useActions, useFrame, type Action, type Keypress } from '../../state/context';
 import css from '../../frame/frame.module.css';
 import { askQslReceipt, askRetransmit, sendsText, type RetransmitValues } from './acts';
@@ -190,13 +190,18 @@ export function View() {
   const [undo, setUndo] = useState<Undo | null>(null);
   const took = (p: Promise<Undo | null>) => void p.then((u) => live.current && setUndo(u));
 
-  // Opening: get with read Y (marks it read). Reading it again after an act: get without read.
-  const reload = useCallback(async (opening = false) => {
+  /** The newest read asked: an older reply that arrives after it is dropped. */
+  const reads = useRef(0);
+  // Opening: get with read Y (marks it read). Reading it again after an act or a content check: get
+  // without read. quiet: a read nobody asked for keeps what is shown when it fails.
+  const reload = useCallback(async (opening = false, quiet = false) => {
     if (!id) return;
+    const n = ++reads.current;
     const r = opening ? await markReadOnOpen(api, shown, id) : await api.get({ id });
-    if (!live.current) return;
+    if (!live.current || n !== reads.current) return;
     const v = viewedOf(r, id);
     if (!v) {
+      if (quiet) return;
       setError(r.ok ? t('view-error.none', { id }) : t('view-error.open', { id, error: errText(r) }));
       return;
     }
@@ -220,6 +225,16 @@ export function View() {
       live.current = false;
     };
   }, [reload]);
+
+  // A content check's mark changed (status.checks): the message is read again. The tab, the
+  // scroll and an open panel stay.
+  const checks = state.status?.checks;
+  const checksRead = useRef(checks);
+  useEffect(() => {
+    if (checksRead.current === checks) return;
+    checksRead.current = checks;
+    void reload(false, true);
+  }, [checks, reload]);
 
   // A panel opens with the cursor in its first field (data-first).
   useEffect(() => {
@@ -342,6 +357,8 @@ export function View() {
   }
 
   const row = m?.row;
+  const check = liveCheckOf(row);
+  const checkText = check ? checkLine({ ...check, why: check.why ? hideFreqs(check.why) : check.why }) : '';
   /** The out message as the row helpers read it: the link's state and the receipt, kept apart. */
   const sent = (x: Viewed): MsgRow => ({ id: x.id, core_state: x.coreState, receipted: x.receipted, receipt: x.receipt, delivered: x.delivered, delivery_state: x.deliveryState });
   const linkHelp = (x: Viewed) => outStateHelp(sent(x));
@@ -362,7 +379,8 @@ export function View() {
       <h1 data-testid="view-title" className={css.h1} {...(m ? tt(inbound ? 'view-title.from' : 'view-title.to', { party: partyText(inbound ? m.from : m.to), id: m.id }) : tt('view-title.open', { id: id ?? '' }))} />
       {error && <p className={css.errorText} data-testid="view-error" data-text-id="view-error">{error}</p>}
       {m && voice && <VoicePlayback key={m.id} id={m.id} name={voice.name} />}
-      {m && unverified && <p className={`${css.panelTitle} ${css.tHeld}`} data-testid="view-unverified" {...tt('view-unverified', { note: unverifiedNote(), bytes: decodedBytes(m.body) })} />}
+      {m && unverified && <p className={`${css.panelTitle} ${css.tHeld}`} data-testid="view-unverified" {...tt('view-unverified', { note: unverifiedNote(!!check), bytes: decodedBytes(m.body) })} />}
+      {m && check && <p className={check.state === 'wrong' ? css.errorText : css.panelTitle} data-testid="view-check" data-check={check.state} data-text-id={textIdOf(checkText)}>{checkText}</p>}
       {m && (
         <>
           {/* The head as the message's heading, in the order of the standard's: precedence and DTG,

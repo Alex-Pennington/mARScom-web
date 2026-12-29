@@ -4,7 +4,7 @@
 // line API afterwards. Machine mode ON and routing ON run on the loopback pair's route, which
 // reaches no radio; each is turned OFF again at the end. Nothing here dials, links or tunes.
 import { expect, test, type Page } from '@playwright/test';
-import { act, actionId, API, fkey, line, literal, ME, open, pattern, PEER_API, releaseEmcon, screenKey, words, wordsLike, yes } from './core';
+import { act, actionId, API, fkey, line, literal, ME, open, pattern, PEER_API, releaseEmcon, screenKey, words, wordsLike, yes, needsController } from './core';
 
 test.skip(process.env.GALE_REAL_MODE === 'fresh', 'runs against a loopback pair, not a fresh core');
 
@@ -106,6 +106,7 @@ test('bbs_set carries expect_store on the real core 0fb6c5b: made for the store 
 });
 
 test('BBS-SETUP on the real core: machine mode ON is protected, a y turns it on; OFF goes at once', async ({ page }) => {
+  await needsController();
   await station(page, 'BBS-SETUP');
   await page.getByTestId('bbs-row-machine_mode').dblclick();
   await expect(page.getByTestId('bbs-machine-on')).toBeVisible();
@@ -168,6 +169,7 @@ test('BBS-GUARD on the real core: add a call, add and remove an alias; the -CM r
 });
 
 test('BBS-ROUTES on the real core: rules added, edited, removed; moved at once with u; routing ON protected, OFF at once; the re-run', async ({ page }) => {
+  await needsController();
   for (const r of ((await line(API, { cmd: 'route_list' })).rules as { id: number }[])) await line(API, { cmd: 'route_del', id: String(r.id) });
   // A held message for the re-run: AAM492 sends this station one.
   const sent = await line(PEER_API, { cmd: 'compose_send', service: 'mars', template: 'FREE_FORM', routing: ME, to: ME, text: 'PRACTICE ROUTING W3' });
@@ -181,6 +183,8 @@ test('BBS-ROUTES on the real core: rules added, edited, removed; moved at once w
     await page.getByTestId('f-rule-match').fill(m);
     await page.getByTestId('f-rule-route').fill('PRACTICE');
     await page.getByTestId('f-rule-ale').fill(ale);
+    // No ALE address of the rule is in the Station book, so the operator picks its service.
+    await page.getByTestId('f-rule-service').selectOption('mars');
     await page.getByTestId('f-rule-ale').press('Enter');
     await yes(page, words('bbs-acts.rule-ale'));
     await expect(help(page)).toHaveText(new RegExp(`^${pattern('bbs-acts.rule-done', { id: /\d+/, practice: '' }).source}$`));

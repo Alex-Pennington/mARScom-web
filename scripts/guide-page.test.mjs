@@ -32,11 +32,14 @@ const additions = {
 // The TX indicator added its words (tx.on, tx.off, tx.unread and their help); no other entry changed.
 // The published key added its words (the tags with `published` in their names); no other entry changed.
 // EMCON off names what waits: the act.emcon.off words, practice-emcon.question-off and the words with `restart`.
+// A refused key check gives the core's reason and no update: confirm.no-key-calls-answered (#49).
+// The content check of a live burst added its words (the entries with `check`, `rxlog-quality` and
+// `heard` in their names) and reworded the check's sentences; no key entry changed.
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
     'sheets/new': '16674a060e738c827be9480b145ef67ce10a152d15dae6e83d4ed7bd956c68b7',
-    'lang/en/new': '3c7733a4de6151105a0f9efb87d9296fdae1a2cafb7ac5b70b93c5372ad20a1a',
-    'lang/ste/new': 'd231844e687c15fccb1c5b1839fac0880f5d298ba53fee84d9124d9caf2bd24a',
+    'lang/en/new': 'ad7ef334b61128892668fc5ea8e060f5a9c42603b54e2ddf13b853adcc658bc6',
+    'lang/ste/new': '0e03f4d2c50c39777ae6f7f0e79e89c3af85c684c22b7944d4dd95fd4e86c3b2',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {

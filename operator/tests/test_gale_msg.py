@@ -12,7 +12,9 @@ FAKEB1) and every message text are made up.
 
 RealCore runs two appliance-core processes joined by their loopback modem pair and
 sends a message from A's Send screen to B, then composes one through the guided form,
-when PNA_CORE_BIN names the appliance-core binary; without it, it is skipped.
+when PNA_CORE_BIN names the appliance-core binary; without it, it is skipped. The test
+writes its own service table, releases EMCON on both and puts the other station in the
+sender's Station book, in that service.
 """
 import json
 import os
@@ -794,14 +796,59 @@ class Compose(unittest.TestCase):
         self.assertEqual(len(self.fc.requests), n)
 
 
+# A made-up MARS service table: the core takes a send's service from the destination's entry in the book.
+REAL_SERVICE = {
+    "version": 1, "service": "mars", "display_name": "MARS (made up)", "worked": True, "transmit": True,
+    "radio": {"bands_hz": None, "data_segments_hz": None, "auto_segments_hz": None, "default_mode": "DIG",
+              "passband_hz": 3000, "waveforms": ["110a"]},
+    "keying": {"station_id": None, "identity_file": None, "call_pattern": None, "listen_only_without_call": False},
+    "priority": {"radio": 10, "operator": 60, "automatic": 20},
+    "messages": {"formats": ["16L_P2P_FULL", "16L_P2P_ABBR", "16L_P2P_SIMPLE", "16L_RI_FULL", "16L_RI_ABBR",
+                             "ACP127_PLAINDRESS", "ACP126_PLAINDRESS", "ACP126_SIMPLE", "ACP201_CHAT", "PLAIN"],
+                 "encryption": False, "module": "mars", "key_source": None, "acks": "none", "automatic_modes": ["routing", "machine", "auto_qsl"],
+                 "reference_old_s": 259200, "names_private": True},
+    "receive": {"scan_plan": None, "schedule_source": None, "park_channel": None, "overflow_engine": True,
+                "trim": None},
+    "data": {"word_log": "<terminal>/words", "captures": "<terminal>/captures", "spool": "<terminal>/spool",
+             "store": "<terminal>", "fallback": "fallback"},
+}
+
+# Every message form the core offers, in its order. PLAIN is the text alone, with no set format, for a service whose
+# table takes the PLAIN procedure; it came with the service tables.
+FORMS = ["GENADMIN_SIMPLE", "GENADMIN", "GENADMIN_AMARS_MONTHLY", "GENADMIN_AAR", "GENADMIN_CODE_GROUPS", "AKNLDG",
+         "RI", "RRI", "RRI_PASTE_STRIPS", "RRI_METAR", "MARSSTATUS", "BARE_STRIP", "COMSPOT", "COMSPOT_NET_REPORT",
+         "COMSPOT_GST_NET_REPORT", "ORDER", "WXOBS", "SVC", "FREE_FORM", "PLAIN"]
+
+
 @unittest.skipUnless(os.environ.get("PNA_CORE_BIN"), "PNA_CORE_BIN not set")
 class RealCore(unittest.TestCase):
+    def start_pair(self, tmp, calls, port, err):
+        """appliance-core --loopback-pair `calls` with the made-up service; the caller stops it."""
+        services = os.path.join(tmp, "services")
+        os.mkdir(services)
+        table = os.path.join(services, "mars.json")
+        with open(table, "w") as f:
+            json.dump(REAL_SERVICE, f)
+        os.chmod(table, 0o644)  # the core refuses a table that others can write, whatever the umask here
+        os.chmod(services, 0o755)
+        return subprocess.Popen([os.environ["PNA_CORE_BIN"], "--loopback-pair", calls, "--db-dir", tmp,
+                                 "--api-port", str(port), "--services-dir", services, "--services-unlocked",
+                                 "--rx-service", "mars"], stdout=subprocess.DEVNULL, stderr=err)
+
+    def ready(self, port, peer):
+        """Both out of EMCON, as each start of a core is in it, and `peer` in the first one's Station book."""
+        import emcon_start  # tools/ of the assembled station
+        for p in (port, port + 1):
+            emcon_start.release(lambda req, p=p: gale_msg.request(p, req), lambda line: None, "test core")
+        r = gale_msg.request(port, {"cmd": "book_put", "name": peer, "kind": "station", "call": peer,
+                                    "service": "mars"})
+        self.assertTrue(r.get("ok"), r)
+
     def test_a_to_b_through_the_send_screen(self):
         tmp = tempfile.mkdtemp(prefix="gale_msg_core_")
         port = free_port_pair()
         err = open(os.path.join(tmp, "core.stderr"), "w+")
-        p = subprocess.Popen([os.environ["PNA_CORE_BIN"], "--loopback-pair", "A,B", "--db-dir", tmp,
-                              "--api-port", str(port)], stdout=subprocess.DEVNULL, stderr=err)
+        p = self.start_pair(tmp, "FAKEA1,FAKEB1", port, err)  # the book takes no one-letter call
         try:
             for _ in range(200):  # up to 20 s: a loaded box starts the pair slowly
                 if gale_msg.status(port).get("ok") and gale_msg.status(port + 1).get("ok"):
@@ -811,9 +858,10 @@ class RealCore(unittest.TestCase):
                 err.seek(0)
                 self.fail(f"appliance-core did not answer status on both ports within 20 s "
                           f"(exit {p.poll()}): {err.read()[-400:]}")
+            self.ready(port, "FAKEB1")
             a = gale_term.parse_args(["--dir", tmp, "--once", "--core-port", str(port)])
             a._send_route, a._core_prec = "core", "P"
-            gale_term.send_core(a, lambda: "B", lambda: "FAKE OUT AND BACK", lambda q: "y")
+            gale_term.send_core(a, lambda: "FAKEB1", lambda: "FAKE OUT AND BACK", lambda q: "y")
             self.assertIn("core queued", a._send_msg)
             done = False
             for _ in range(100):
@@ -838,8 +886,7 @@ class RealCore(unittest.TestCase):
         tmp = tempfile.mkdtemp(prefix="gale_msg_core_")
         port = free_port_pair()
         err = open(os.path.join(tmp, "core.stderr"), "w+")
-        p = subprocess.Popen([os.environ["PNA_CORE_BIN"], "--loopback-pair", "FAKEA1,FAKEB1", "--db-dir", tmp,
-                              "--api-port", str(port)], stdout=subprocess.DEVNULL, stderr=err)
+        p = self.start_pair(tmp, "FAKEA1,FAKEB1", port, err)
         try:
             for _ in range(200):  # up to 20 s: a loaded box starts the pair slowly
                 if gale_msg.status(port).get("ok") and gale_msg.status(port + 1).get("ok"):
@@ -849,6 +896,7 @@ class RealCore(unittest.TestCase):
                 err.seek(0)
                 self.fail(f"appliance-core did not answer status on both ports within 20 s "
                           f"(exit {p.poll()}): {err.read()[-400:]}")
+            self.ready(port, "FAKEB1")
             a = gale_term.parse_args(["--dir", tmp, "--once", "--core-port", str(port)])
             gale_term.render(a, time.time(), 80, 25)
             after = a._core["after"]
@@ -856,7 +904,7 @@ class RealCore(unittest.TestCase):
             for ch in "tn":  # Send opens on the core route with --core-port
                 gale_term.key(a, None, ord(ch))
             ids = [t["id"] for t in a._cmp["templates"]]
-            self.assertEqual(len(ids), 19)
+            self.assertEqual(ids, FORMS)
             a._cmp["sel"] = ids.index("FREE_FORM")
             ask = lambda answers: (lambda text, n, it=iter(answers): next(it, ""))  # noqa: E731
             gale_term.compose_key(a, 10, ask([]))

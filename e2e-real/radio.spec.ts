@@ -9,7 +9,7 @@
 //  - r in the in box goes through reply_draft and opens MSG-COMPOSE addressed to the sender.
 // Nothing here reaches a radio: there is no scanner socket, and the pair is wired back to back.
 import { expect, test, type Page } from '@playwright/test';
-import { API, ME, PEER, PEER_API, act, expectGuide, fkey, line, open, screenKey, words } from './core';
+import { API, ME, PEER, PEER_API, act, expectGuide, fkey, line, open, screenKey, words, releaseEmcon } from './core';
 
 test.skip(process.env.GALE_REAL_MODE === 'fresh', 'runs against a loopback pair, not a fresh core');
 
@@ -53,6 +53,7 @@ async function guideIs(page: Page, id: string): Promise<void> {
 
 test.beforeAll(async () => {
   await line(API, { cmd: 'training', on: 'N' });
+  await releaseEmcon(); // the reply test needs a message delivered, and each start of the core is in EMCON
 });
 
 test('RADIO on the real core: NO SCANNER; H and r are refused by the core and carry expect_store; c and p refused before a question', async ({ page }) => {
