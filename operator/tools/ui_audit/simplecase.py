@@ -604,7 +604,7 @@ def send_question(src: Source) -> list[dict]:
         el(src, R, "pinned by the core`", "route line", "row", 1, "Route: controller, pinned by the core", False,
            "the route the core pinned", STD["none"]),
         # Cut before the label's end: the label is "Urgency (PRECEDENCE):" (Task 1.7).
-        el(src, R, "`To: ${to}   Urgency", "to and urgency line", "row", 1,
+        el(src, R, "`To: ${named}   Urgency", "to and urgency line", "row", 1,
            "To: AAM492 Urgency: Routine (PRECEDENCE R) Form: General admin message Procedure: 16L station to station, full", 1,
            "addressee and precedence checked before the y", STD["acp127_lines"]),
         el(src, R, "`Key: ${keyText}`", "key line", "row", 1, "Key: none (a plain message, signed by this station)", False,

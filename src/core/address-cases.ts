@@ -7,7 +7,7 @@ export const CASES: AddressCase[] = cases.cases;
 
 /** To fills the routing line and the TO line, as COMPOSE does; PLAIN has the station alone. */
 export function checkRequest(c: AddressCase): Record<string, string> & { cmd: string } {
-  const req = { cmd: 'compose_check', service: 'mars', template: c.template ?? 'GENADMIN_SIMPLE' };
+  const req = { cmd: 'compose_check', service: cases.service, template: c.template ?? 'GENADMIN_SIMPLE' };
   if (req.template === 'PLAIN') return { ...req, to_station: c.to, text: '5' };
   return { ...req, routing: c.routing ?? c.to, to: c.line ?? c.to, subj: 'S', remarks: '5' };
 }

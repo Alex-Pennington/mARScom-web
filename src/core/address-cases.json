@@ -1,5 +1,6 @@
 {
   "about": "To addresses and what compose_check answers for each, asked of the stub core (stub-addresses.test.ts) and of a real core (e2e-real/addresses.spec.ts). Every call is made up.",
+  "service": "mars",
   "book": [
     { "name": "A", "call": "AAM492", "service": "mars" },
     { "name": "R", "call": "AAM493", "ri": "RXXXB", "service": "mars" },
