@@ -190,7 +190,9 @@ describe('gale-key: write, then prepare by msg_id, then one y that keys', () => 
       askQslReceipt(r.ask, r.api, IN, noop);
       await r.asked();
       expect(r.c.open, JSON.stringify(reply)).toBeNull();
-      expect(r.notes.at(-1)!.includes(noKeyCalls()), r.notes.at(-1)).toBe(true);
+      // A reply with a reason shows the reason; an old core (an unknown cmd, or no reason) needs an update.
+      const why = reply.error === 'request timed out' ? reply.error : noKeyCalls();
+      expect(r.notes.at(-1)!.includes(why), r.notes.at(-1)).toBe(true);
       expect(r.calls('qsl')).toEqual([]);
     }
   });

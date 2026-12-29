@@ -232,8 +232,8 @@
    "standard": 0
   },
   "CONFIRM-PANEL": {
-   "internal": 47,
-   "operator": 100,
+   "internal": 46,
+   "operator": 101,
    "standard": 6
   },
   "CORE-TEXT": {
@@ -435,14 +435,14 @@
  "internal_terms_ranked": [
   {
    "category": "core internal",
-   "hits": 165,
+   "hits": 164,
    "in_guide": 0,
    "on_every_screen": 10,
-   "on_operate": 85,
+   "on_operate": 84,
    "proposal": "Say 'station program' (or 'the station') in Operate text; keep 'core' in Station setup and the guide.",
    "purpose": "The word for the station program that holds messages and talks to the radio; used so a fault can be told apart from the screen's own.",
    "rule": "core-word",
-   "score": 490,
+   "score": 486,
    "standard_basis": "none found",
    "station_only": 70
   },
@@ -888,7 +888,7 @@
    "layer": "both"
   }
  },
- "source_digest": "c9d5bd5494b1a75d91480625318ad2e8a4ec641135f4407dff7230b954d8a4c2",
+ "source_digest": "f18f9702c1268c39f5f23e557a5b76361cf9e595e401ded91a6b7c1dbb76c337",
  "standard_terms": [
   {
    "first_uses": [

@@ -32,7 +32,7 @@ Tiers: **A** two names for one feature in navigation (menu, title bar, F-key bar
 | B | Recordings | Recordings (39); CAPTURES / captures (9) | nav: Recordings; same screen: CAPTURES: CAPTURES / captures + Recordings; SETTINGS: CAPTURES / captures + Recordings | none found. |
 | B | Routing rules | Pass traffic on (10); Routing / ROUTING (34) | nav: Pass traffic on; same screen: BBS-ROUTES: Pass traffic on + Routing / ROUTING | ACP 127(G) uses routing line / routing indicator (RI) for message routing (pdf p28); no term for the rule list. ACP 193(A) is the ALE ground routing protocol. |
 | B | The radio / scanner | scanner (77); RADIO (id) (7) | nav: scanner; same screen: RADIO: RADIO (id) + scanner | MIL-STD-188-141B pdf p113 uses scanning/sounding for the ALE scan; the state words Scanning and Hold come from gale-term (screens/parity/Help.tsx:15). |
-| C | The keying service | gale-key (7); keying service (10); the key (1) | different screens | none found. NISP baseline (nisp.txt pdf p51) lists STANAG 5066 as the HF link standard; a "controller" is not named there as a UI term. |
+| C | The keying service | gale-key (7); keying service (11); the key (1) | different screens | none found. NISP baseline (nisp.txt pdf p51) lists STANAG 5066 as the HF link standard; a "controller" is not named there as a UI term. |
 | C | Message activity log | What happened (ACTIVITY) (10); ACTIVITY (1) | nav: What happened (ACTIVITY) | none found. |
 
 ### Detail and what to converge on
@@ -259,7 +259,7 @@ Standard basis: none found. NISP baseline (nisp.txt pdf p51) lists STANAG 5066 a
 | Name | Hits | Surfaces | Examples |
 |---|---|---|---|
 | gale-key | 7 | body text, panel heading, status strip / frame | `confirm/controller.ts:845` [(confirm)]; `confirm/controller.ts:997` [(confirm)]; `core/scanner.ts:163` [(core adapter)]; `frame/parts.tsx:361` [(frame)]; `frame/parts.tsx:361` [(frame)]; `screens/Station.tsx:183` [STATION] (+1 more in the JSON) |
-| keying service | 10 | body text | `confirm/controller.ts:211` [(confirm)]; `confirm/controller.ts:451` [(confirm)]; `confirm/controller.ts:471` [(confirm)]; `confirm/controller.ts:773` [(confirm)]; `confirm/gate.ts:55` [(confirm)]; `confirm/gate.ts:67` [(confirm)] (+4 more in the JSON) |
+| keying service | 11 | body text | `confirm/controller.ts:211` [(confirm)]; `confirm/controller.ts:229` [(confirm)]; `confirm/controller.ts:451` [(confirm)]; `confirm/controller.ts:471` [(confirm)]; `confirm/controller.ts:773` [(confirm)]; `confirm/gate.ts:55` [(confirm)] (+5 more in the JSON) |
 | the key | 1 | body text | `screens/training/acts.ts:48` [TRAINING] |
 
 Suggestion: FOR: gale-key is the station's keying service (frame/parts.tsx:319-321). The waiting counter's help says "waiting for the key" (frame/parts.tsx:311). Suggest: "gale-key" as the one name.
@@ -359,7 +359,7 @@ Standard basis: none found for any on-screen display of a yes/no or on/off value
 | Sense | Hits | Examples |
 |---|---|---|
 | keyboard key | 40 | `confirm/ConfirmPanel.tsx:22` [(confirm)]; `confirm/ConfirmPanel.tsx:47` [(confirm)]; `confirm/ConfirmPanel.tsx:48` [(confirm)] (+37 more in the JSON) |
-| keying the transmitter | 80 | `confirm/controller.ts:211` [(confirm)]; `confirm/controller.ts:451` [(confirm)]; `confirm/controller.ts:471` [(confirm)] (+77 more in the JSON) |
+| keying the transmitter | 81 | `confirm/controller.ts:211` [(confirm)]; `confirm/controller.ts:229` [(confirm)]; `confirm/controller.ts:451` [(confirm)] (+78 more in the JSON) |
 | cryptographic key / keymaster | 71 | `frame/parts.tsx:54` [(frame)]; `frame/parts.tsx:54` [(frame)]; `frame/screen-snapshot.ts:36` [(frame)] (+68 more in the JSON) |
 | gale-key (the service) | 7 | `confirm/controller.ts:845` [(confirm)]; `confirm/controller.ts:997` [(confirm)]; `core/scanner.ts:163` [(core adapter)] (+4 more in the JSON) |
 
