@@ -512,7 +512,9 @@ export class StubCore {
   standing = new Set<string>();
   /** false: no row of the radio table names gale-key as its ptt (the controller keys the radios itself). */
   galeKeyFitted = true;
-  /** The station controller's state as status.keying says it (`controller`; `gale_key` the same, one release). */
+  /** gale-key's own state (status.keying.gale_key); null: answering when the controller answers, else not known. */
+  keyer: 'answering' | 'not answering' | 'not known' | null = null;
+  /** The station controller's state as status.keying says it (`controller`). */
   galeKey: 'answering' | 'busy' | 'not answering' | 'not asked yet' | 'none' = 'answering';
 
   /**
@@ -1792,7 +1794,7 @@ export class StubCore {
       written: count('written'),
       // 270063f: whether the core can ask gale-key to key, the standing modes on, dialogs held.
       // `controller` is the station controller's state; `gale_key` the same for one release, `none` where no gale-key is fitted (core 23c80d4).
-      ...({ keying: { controller: this.galeKey, gale_key: this.galeKeyFitted && this.galeKey !== 'none' ? this.galeKey : 'none', gale_key_fitted: this.galeKeyFitted && this.galeKey !== 'none', fitted: this.galeKeyFitted && this.galeKey !== 'none', ...(this.galeKeyFitted && this.galeKey !== 'none' ? {} : { gale_key_why: this.galeKey === 'none' ? 'no station controller is set up for this station' : "no gale-key: the station controller keys this station's radios" }), ...(this.galeKey === 'not answering' || this.galeKey === 'busy' ? { why: "gale-key isn't running (practice): nothing is keyed, bursts stay written" } : {}), standing: [...this.standing], held: [...this.keyPrepared.values()].filter((k) => k.state === 'prepared' && k.conn === this.conn).length } }),
+      ...({ keying: { controller: this.galeKey, gale_key: this.galeKeyFitted && this.galeKey !== 'none' ? this.keyer ?? (this.galeKey === 'answering' ? 'answering' : 'not known') : 'none', gale_key_fitted: this.galeKeyFitted && this.galeKey !== 'none', fitted: this.galeKeyFitted && this.galeKey !== 'none', ...(this.galeKeyFitted && this.galeKey !== 'none' ? {} : { gale_key_why: this.galeKey === 'none' ? 'no station controller is set up for this station' : "no gale-key: the station controller keys this station's radios" }), ...(this.galeKey === 'not answering' || this.galeKey === 'busy' ? { why: "gale-key isn't running (practice): nothing is keyed, bursts stay written" } : this.galeKeyFitted && this.keyer === 'not answering' ? { why: 'gale-key does not answer: nothing is keyed, bursts stay written' } : {}), standing: [...this.standing], held: [...this.keyPrepared.values()].filter((k) => k.state === 'prepared' && k.conn === this.conn).length } }),
       received: this.inbox.filter((r) => !r.unverified).length,
       unverified: this.inbox.filter((r) => r.unverified).length,
       emcon: this.emcon,
