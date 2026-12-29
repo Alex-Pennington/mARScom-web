@@ -86,6 +86,10 @@ test('MSG-OUTBOX: release and requeue are refused off the pinned route and in tr
     s.core.modem = 'loopback';
     s.core.training = true;
   });
+  // Practice shows every open screen anew, with nothing selected (state/frame.ts flipTraining): wait for it, then pick again.
+  await expect(page.getByTestId('training')).toBeVisible();
+  await expect(page.getByTestId('outbox-row-0')).toBeVisible();
+  await page.keyboard.press('ArrowDown');
   await page.keyboard.press('a');
   await expectHolds(page.getByTestId('help-line'), 'ask-requeue.refused');
   await expect(page.getByTestId('help-line')).toContainText(upTo(words('gate.training-refused'), ':'));
