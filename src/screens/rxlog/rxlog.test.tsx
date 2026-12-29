@@ -156,9 +156,9 @@ describe('RX LOG', () => {
       '', sheetText('rxlog-list.head.why'),
     ]);
     const cells = (n: number) => within(row(n)).getAllByRole('cell').map((c) => c.textContent);
-    expect(cells(0)).toEqual([shortTime(isoMs(NOW - 5)), 'rsp2:scan:1', 'failed', '110A 300L', '3.1 dB', 'no decode', '', 'preamble found; lost sync in block 2']);
+    expect(cells(0)).toEqual([shortTime(isoMs(NOW - 5)), 'rsp2:scan:1', 'failed', '110A 300L', expectedSheetText('rxlog-quality.start', { n: 3.1 }), 'no decode', '', 'preamble found; lost sync in block 2']);
     expect(cells(0)[0]).toMatch(/^\d{2}-\d{4}Z$/);
-    expect(cells(2)).toEqual([expect.any(String), 'rsp2:scan:1', 'checked', '110A 600L', '17.2 dB', sheetText('check.decoded'), sheetText('check.mark-whole'), 'content check verified every byte']);
+    expect(cells(2)).toEqual([expect.any(String), 'rsp2:scan:1', 'checked', '110A 600L', expectedSheetText('rxlog-quality.start', { n: 17.2 }), sheetText('check.decoded'), sheetText('check.mark-whole'), 'content check verified every byte']);
     expect(cells(10)).toEqual([expect.any(String), 'ft897d:PRAC-NET', 'cue', '-', '-', 'not checked', '', 'the scanner heard traffic on the net channel']);
     expect(screen.getByTestId('rxlog-count').textContent).toBe(sheetText('rxlog-count', { shown: "11", all: "11" }));
     expect(document.body.textContent).not.toMatch(/PASS|FAIL\b/);
@@ -263,7 +263,7 @@ describe('RX LOG', () => {
     const line = (n: number) => within(screen.getByTestId(`rxlog-burst-line-${n}`)).getAllByRole('cell').map((c) => c.textContent);
     expect(line(0)).toEqual([fullTime(isoMs(NOW - 25 + 0.123)), 'heard', '-', '-', '-', '', 'capture opened on a data burst']);
     expect(line(0)[0]).toMatch(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.123Z$/);
-    expect(line(2)).toEqual([expect.any(String), 'checked', '110A 600L', '17.2 dB', sheetText('check.decoded'), sheetText('check.mark-whole'),
+    expect(line(2)).toEqual([expect.any(String), 'checked', '110A 600L', expectedSheetText('rxlog-quality.start', { n: 17.2 }), sheetText('check.decoded'), sheetText('check.mark-whole'),
       sheetText('check.detail-whole', {
         mark: sheetText('check.mark-whole'), words: sheetText('check.words-whole'), limit: sheetText('check.words-whole-limit'),
       }) + '; content check verified every byte']);

@@ -9,16 +9,19 @@ import css from '../../frame/frame.module.css';
 import { isUnverified, noHeader, stateTone, type MsgRow } from './rows';
 import { rowState } from './keys';
 import { unknown } from './text';
-import { decodeSource, NO_HEADER } from '../check';
+import { decodeSource, liveCheckOf, liveMark, NO_HEADER } from '../check';
 import { heardOf, heardSlots } from '../decode';
 
 /** A row's message id; a modem decode carries a compact dim tag (check.ts decodeSource()), as MAIN shows. */
 export function idCell(m: MsgRow): ReactNode {
-  if (!isUnverified(m)) return m.id;
+  // A row from a live burst carries its content check's mark, a sign and words.
+  const c = liveCheckOf(m);
+  const mark = c && <> <span className={c.state === 'wrong' ? css.errorText : css.dim} data-testid="check-mark" data-check={c.state} data-text-id={textIdOf(liveMark(c.state))}>{liveMark(c.state)}</span></>;
+  if (!isUnverified(m)) return mark ? <>{m.id}{mark}</> : m.id;
   // The waveform, channel label and size; the short tag for a row with no heard block (decode.ts).
   const h = heardOf(m);
-  if (h) return <>{m.id} <span className={css.dim} data-testid="decode-tag" {...tt('msg-list.decode-heard', heardSlots(h))} /></>;
-  return <>{m.id} <span className={css.dim} data-testid="decode-tag" {...tt('msg-list.decode-tag', { source: decodeSource() })} /></>;
+  if (h) return <>{m.id} <span className={css.dim} data-testid="decode-tag" {...tt(c ? 'msg-list.decode-heard.live' : 'msg-list.decode-heard', heardSlots(h))} />{mark}</>;
+  return <>{m.id} <span className={css.dim} data-testid="decode-tag" {...tt(c ? 'msg-list.decode-tag.live' : 'msg-list.decode-tag', { source: decodeSource() })} />{mark}</>;
 }
 
 /** A row's From or To cell: a decode with no header shows a dim mark, never UNKNOWN. */

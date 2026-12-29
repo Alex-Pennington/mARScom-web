@@ -114,10 +114,19 @@ export function modeText(r: Pick<RxRow, 'waveform' | 'mode'>): string {
   return s || '-';
 }
 
-/** Quality: "17.2 dB", "12 dB"; "-" for none. */
-export function qualityText(q: number | undefined): string {
+/**
+ * Quality: "17.2 dB", with which quantity it is for a 110A line (core docs, rx-events.md "Which
+ * quality"): live is the weakest block, a recording or capture the first 0.6 s. A 75 bps burst
+ * decoded whole reports the whole burst, which the line does not tell, so it is not named. "-" for none.
+ */
+export function qualityText(q: number | undefined, r?: Partial<Pick<RxRow, 'waveform' | 'mode' | 'src'>>): string {
   if (q === undefined) return '-';
-  return fmt('rxlog-quality', { n: Math.round(q * 10) / 10 });
+  const n = Math.round(q * 10) / 10;
+  if (r?.waveform === '110A') {
+    if (r.src === 'recording' || r.src === 'capture') return t('rxlog-quality.start', { n });
+    if (r.src === 'live' && !String(r.mode ?? '').startsWith('75')) return t('rxlog-quality.weakest', { n });
+  }
+  return fmt('rxlog-quality', { n });
 }
 
 export type Tone = 'heard' | 'real' | 'decoded' | 'bad' | null;

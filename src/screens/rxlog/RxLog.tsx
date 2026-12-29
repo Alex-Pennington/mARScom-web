@@ -230,9 +230,9 @@ export function RxLog() {
     { head: t('rxlog-list.head.stream'), cell: (r) => safeText(shownStream(r)) },
     { head: t('rxlog-list.head.event'), cell: (r) => safeText(r.event) },
     { head: t('rxlog-list.head.waveform-mode'), cell: (r) => modeText(r) },
-    { head: t('rxlog-list.head.quality'), cell: (r) => qualityText(r.quality_db), right: true },
+    { head: t('rxlog-list.head.quality'), cell: (r) => qualityText(r.quality_db, r), right: true },
     { head: t('rxlog-list.head.result'), cell: (r) => (r.result ? safeText(resultWord(r.result)) : '-') },
-    { head: '', cell: (r) => <span data-testid="rxlog-mark">{resultMark(r.result)}</span> },
+    { head: '', cell: (r) => <span data-testid="rxlog-mark">{resultMark(r.result, r.why)}</span> },
     { head: t('rxlog-list.head.why'), cell: (r) => listWhy(r) },
   ];
   const stale = state.link !== 'up' || failed;
@@ -267,7 +267,6 @@ export function RxLog() {
 export function burstWhy(l: Pick<RxRow, 'result' | 'why'> & Partial<Pick<RxRow, 'src' | 'event'>>): string {
   const why = l.why ? safeText(l.why) : '';
   if (l.result === RESULT_UNCHECKED) return checkDetail(l.result, why);
-  if (l.src === 'live' && l.event === 'checked' && l.result === 'real') return why;
   if (l.result === 'real' || l.result === 'content wrong') return [checkDetail(l.result, ''), why].filter(Boolean).join('; ');
   return why;
 }
@@ -291,9 +290,9 @@ function BurstView({ burst, playing }: { burst: Burst; playing: boolean }) {
               <td data-testid="rxlog-burst-cell-time">{fullTime(l.t)}</td>
               <td data-testid="rxlog-burst-cell-event">{safeText(l.event)}</td>
               <td data-testid="rxlog-burst-cell-mode">{modeText(l)}</td>
-              <td data-testid="rxlog-burst-cell-quality" className={css.right}>{qualityText(l.quality_db)}</td>
+              <td data-testid="rxlog-burst-cell-quality" className={css.right}>{qualityText(l.quality_db, l)}</td>
               <td data-testid="rxlog-burst-cell-result">{l.result ? safeText(resultWord(l.result)) : '-'}</td>
-              <td data-testid="rxlog-burst-cell-why">{resultMark(l.result)}</td>
+              <td data-testid="rxlog-burst-cell-why">{resultMark(l.result, l.why)}</td>
               <td data-testid={`rxlog-burst-why-${n}`}>{burstWhy(l)}</td>
             </tr>
           ))}

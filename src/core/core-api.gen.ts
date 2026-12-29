@@ -417,6 +417,14 @@ export interface Receipt {
   receipt_id: string;
 }
 
+/** The content check of the live burst a row was made from (api.md, check). state is waiting, good, wrong, part, other, none or no_result. verified and bytes count bytes, given for good and part. A mark only: no row is held or removed by it. */
+export interface BurstCheck {
+  state: string;
+  verified?: number;
+  bytes?: number;
+  why?: string;
+}
+
 /** One in-box row: list with dir, and get's inbox (api_inbox.cpp write_item). FWDQ means queued for forwarding, HOPRCPT means next hop receipted. delivery_state is unconfirmed, forward_queued, or next_hop_receipted. delivered is reserved for confirmed addressee delivery. */
 export interface InboxRow {
   id: string;
@@ -453,6 +461,7 @@ export interface InboxRow {
   receipted?: boolean;
   receipt?: Receipt | null;
   heard?: DecodeHeard;
+  check?: BurstCheck;
 }
 
 export interface Event {
@@ -951,6 +960,7 @@ export interface StatusReply {
   unacked_not_receipted: number;
   acks_waiting: number;
   frames_dropped: number;
+  checks?: number;
   emcon: boolean;
   emcon_cause?: string;
   practice_emcon?: boolean;

@@ -3,6 +3,7 @@
 // again; Down on the last row asks the next page (after_id). Every change asks one question.
 
 import { INBOX_KEYS } from './keys';
+import { liveLegend } from '../check';
 import { useStationServices } from '../radio/engineering';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useActions, useFrame, type Action, type Keypress } from '../../state/context';
@@ -144,6 +145,7 @@ export function Inbox() {
         <MsgList testid="inbox" rows={shown} columns={INBOX_COLUMNS} sel={sel} onSelect={select} onOpen={open}
           empty={filter ? t('msg.empty-filtered') : t('inbox-empty')} />
       )}
+      {shown.some((x) => x.check) && <p className={css.dim} data-testid="inbox-check-legend" data-text-id="check.legend-live">{liveLegend()}</p>}
     </section>
   );
 }

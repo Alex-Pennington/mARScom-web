@@ -32,7 +32,7 @@ import { TxIndicator } from '../frame/parts';
 import { inLayer, SCREENS } from '../screens';
 import { radioState } from '../frame/radio-state';
 import { usePolled, clockText, agoText } from './radio/common';
-import { decodeSource, NO_HEADER } from './check';
+import { decodeSource, liveMark, NO_HEADER } from './check';
 import { contactRows, contactText, contactTitle, incomingPanel, logLineText, receivedRows, signalParts, type PanelRow } from './main/panels';
 import css from '../frame/frame.module.css';
 import own from './rxlog/rxlog.module.css';
@@ -41,7 +41,7 @@ import { newestOfSlot, noDecoder, stripSlots, useReceiverStrip } from './main/st
 import { toneClass } from './rxlog/RxLog';
 import { CallPrompt } from './settings/Identity';
 import { serviceName, worked } from '../core/services';
-import { heardSlots, popupLines } from './decode';
+import { heardSlots, popupCheck, popupLines } from './decode';
 import { whenText } from './msg/rows';
 import { askTrim, trimLine } from './radio/trim';
 import { useBackoffPolled } from './rxlog/poll';
@@ -154,7 +154,7 @@ export function Main() {
   // opens, and a read sent then fails at once (not sent) instead of waiting for its next turn.
   const feed = usePolled(readFeed, MAIN_FEED_MS, state.link);
   const heard = usePolled(readHeard, MAIN_HEARD_MS, state.link);
-  const inbox = usePolled(readInbox, 0, `${state.status?.received ?? ''}|${state.link}`);
+  const inbox = usePolled(readInbox, 0, `${state.status?.received ?? ''}|${state.status?.checks ?? ''}|${state.link}`);
   const log = useNewestLog(readLog, state.link);
   // One line per radio of the controller's table (strip.ts); a head the whole read did not reach is read on its own.
   const rx = useReceiverStrip(api, MAIN_RX_MS, state.link);
@@ -219,7 +219,7 @@ export function Main() {
           return (
             <div key={r.id} data-testid={`recv-${r.source}`} data-id={r.id} data-selected={r.id === pickId ? 'true' : 'false'} aria-selected={r.id === pickId}
               className={r.id === pickId ? css.selRow : undefined} onClick={() => setPickId(r.id)} onDoubleClick={() => openRow(r)}>
-              {heardLine !== null ? <span data-testid="main-received-heard" {...tt('main-received-heard', heardLine)} /> : (
+              {heardLine !== null ? <span data-testid="main-received-heard" {...(r.check ? tt('main-received-heard.live', { ...heardLine, check: liveMark(r.check.state) }) : tt('main-received-heard', heardLine))} /> : (
                 <>
                   {t('main-received-time', { time: clockText(r.t).slice(0, 5) })} {decode && r.from.toUpperCase() === 'UNKNOWN' ? <span className={css.dim} data-testid="no-header">{NO_HEADER.mark}</span> : r.from.slice(0, 12)} <b>{maybe(`main-received-source.${r.source}`) ?? r.source}</b>{' '}
                   {decode
@@ -232,7 +232,7 @@ export function Main() {
         })}
         {popupRow && (
           <div role="dialog" className={css.panel} data-testid="main-decode" data-id={popupRow.id}>
-            {popupLines(popupRow.id, popupRow.heard, popupRow.service ? serviceName(station, popupRow.service) : '', whenText(popupRow.t)).map((l) => (
+            {popupLines(popupRow.id, popupRow.heard, popupRow.service ? serviceName(station, popupRow.service) : '', whenText(popupRow.t), popupCheck(popupRow.check)).map((l) => (
               <div key={l.key} data-testid={`main-decode-${l.key}`} data-text-id={textIdOf(l.text)} className={l.key === 'title' ? css.panelTitle : undefined}>{l.text}</div>
             ))}
             <div data-testid="main-decode-buttons">

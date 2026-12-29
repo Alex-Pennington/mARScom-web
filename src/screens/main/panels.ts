@@ -11,7 +11,7 @@ import type { CoreReply } from '../../core/types';
 import type { RadioState } from '../../frame/radio-state';
 import { agoText, clockText, compactSignalQualityText, heardText, signalQualityText, sinadText } from '../radio/common';
 import { hideFreqs } from '../../core/paths';
-import { decodeSource } from '../check';
+import { decodeSource, liveCheckOf, liveMark, type LiveCheck } from '../check';
 import { heardOf, type Heard } from '../decode';
 import { t } from '../../sheet';
 import { shownService } from '../../core/services';
@@ -195,6 +195,8 @@ export interface ReceivedRow {
   heard: Heard | null;
   /** The row's service as the core names it, '' for none. */
   service: string;
+  /** The content check of a row from a live burst; null for any other. */
+  check: LiveCheck | null;
 }
 
 /** The core's DDDHHMM received DTG as Unix seconds in the current UTC year, else 0. */
@@ -214,7 +216,7 @@ export function receivedRows(feed: CoreReply | null, inbox: CoreReply | null, no
     const o = obj(t);
     if (!o) continue;
     for (const [n, a] of arr(o.amd).entries()) {
-      out.push({ t: Number(o.start ?? 0), from: String(o.caller || unk()), what: String(a), source: 'AMD', id: `amd-${String(o.start)}-${n}`, heard: null, service: '' });
+      out.push({ t: Number(o.start ?? 0), from: String(o.caller || unk()), what: String(a), source: 'AMD', id: `amd-${String(o.start)}-${n}`, heard: null, service: '', check: null });
     }
   }
   const year = new Date(now * 1000).getUTCFullYear();
@@ -224,8 +226,9 @@ export function receivedRows(feed: CoreReply | null, inbox: CoreReply | null, no
     const at = typeof o.created_at === 'number' ? o.created_at : dtgTime(o.dtg, year);
     const unverified = o.unverified === true || o.core_state === 'unverified';
     const id = String(o.id ?? '');
+    const check = liveCheckOf(o);
     out.push({
-      t: at, from: String(o.from || unk()), what: unverified ? t('main-received-nocheck', { id }) : `${String(o.prec || '')} ${String(o.type || t('main-received-message'))} ${id}`.trim(),
+      t: at, from: String(o.from || unk()), check, what: unverified ? (check ? t('main-received-check', { id, check: liveMark(check.state) }) : t('main-received-nocheck', { id })) : `${String(o.prec || '')} ${String(o.type || t('main-received-message'))} ${id}`.trim(),
       source: unverified ? decodeSource() : 'MSG', id,
       heard: unverified ? heardOf(o) : null, service: String(o.service ?? o.world ?? ''),
     });
