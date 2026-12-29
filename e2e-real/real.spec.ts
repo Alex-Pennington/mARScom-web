@@ -3,7 +3,7 @@
 // section 8 walk. AAM492 (GALE_PEER_API) sends traffic to AAM491, whose screen this is.
 // Nothing here reaches a radio: the pair is wired back to back inside one process.
 import { expect, test, type Page } from '@playwright/test';
-import { act, actionId, API, fkey, inState, line, ME, open, outState, pattern, PEER, PEER_API, prec, releaseEmcon, screenKey, words, wordsLike, yes, knowPeer } from './core';
+import { act, actionId, API, fkey, inState, line, ME, open, outState, pattern, PEER, PEER_API, prec, releaseEmcon, screenKey, words, wordsLike, yes, knowPeer, needsController } from './core';
 
 test.skip(process.env.GALE_REAL_MODE === 'fresh', 'runs against a loopback pair, not a fresh core');
 
@@ -80,6 +80,7 @@ test('served by the core: CSP meta holds, fonts load, the WebSocket is up, rid c
 });
 
 test('section 8 walk on the real core: a first-time member sends one message in the Operate layer, under 10 keystrokes', async ({ page }) => {
+  await needsController();
   const pressed: string[] = [];
   const press = async (k: string) => {
     pressed.push(k);
@@ -124,6 +125,7 @@ test('section 8 walk on the real core: a first-time member sends one message in 
 });
 
 test('MSG-INBOX and MSG-VIEW on the real core: arrival without a key, read on open, QSL, tabs, send again, done and undo', async ({ page }) => {
+  await needsController();
   await open(page);
   await page.keyboard.press(screenKey('MSG-INBOX'));
   await expect(page.getByTestId('screen-MSG-INBOX')).toBeVisible();
@@ -202,6 +204,7 @@ test('B1 on the real core: a Flash that arrives never moves the selection; mark 
 });
 
 test('MSG-OUTBOX on the real core: hold, release, cancel, requeue under radio silence', async ({ page }) => {
+  await needsController();
   await line(API, { cmd: 'emcon', on: 'Y' }); // nothing leaves: the message stays in the queue for the screen
   try {
     const r = await line(API, { cmd: 'compose_send', service: 'mars', template: 'GENADMIN_SIMPLE', routing: PEER, to: PEER, subj: 'OUTBOX PRACTICE', remarks: 'PRACTICE' });

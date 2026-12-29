@@ -5,7 +5,7 @@
 // AAM492 asks for parts again in signed requests (the cards are exchanged first), so the
 // queue's rows are the real core's. Nothing reaches a radio: the pair is wired back to back.
 import { expect, test } from '@playwright/test';
-import { act, actionId, API, fkey, lead, line, literal, ME, open, PEER, PEER_API, releaseEmcon, screenKey, words, yes, knowPeer } from './core';
+import { act, actionId, API, fkey, lead, line, literal, ME, open, PEER, PEER_API, releaseEmcon, screenKey, words, yes, knowPeer, needsController } from './core';
 
 test.skip(process.env.GALE_REAL_MODE === 'fresh', 'runs against a loopback pair, not a fresh core');
 
@@ -123,6 +123,7 @@ test('MSG-REPORTS on the real core: station log, COMTRAFSTAT, COMTRAFICSUM as a 
 });
 
 test('RESENDS on the real core: real rows; s and A send by request id after a y; d drops; EMCON refuses now', async ({ page }) => {
+  await needsController();
   // Requests left open by an earlier run on this core are dropped first, so A names only this run's.
   const old = await line(API, { cmd: 'parts_queue', limit: '1000' });
   for (const r of old.rows as { request: string; state: string }[]) {

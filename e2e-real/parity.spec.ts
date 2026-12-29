@@ -11,7 +11,7 @@
 //    capture_audio is ever sent.
 // Nothing here reaches a radio: the pair is wired back to back.
 import { expect, test, type Page } from '@playwright/test';
-import { act, API, fkey, lead, line, literal, ME, open, pattern, PEER, PEER_API, releaseEmcon, screenKey, words, yes, knowPeer } from './core';
+import { act, API, fkey, lead, line, literal, ME, open, pattern, PEER, PEER_API, releaseEmcon, screenKey, words, yes, knowPeer, needsController } from './core';
 
 test.skip(process.env.GALE_REAL_MODE === 'fresh', 'runs against a loopback pair, not a fresh core');
 
@@ -84,6 +84,7 @@ test('HELP, DETAILS and SETTINGS on the real core: they only read; SETTINGS name
 });
 
 test('FORMS on the real core: the core\'s forms; CARD_SEND to the peer asks with the traffic gate and queues after a y', async ({ page }) => {
+  await needsController();
   const list = await line(API, { cmd: 'form_list' });
   expect(list.ok, String(list.error)).toBe(true);
   const before = await line(API, { cmd: 'queue', limit: '200' });

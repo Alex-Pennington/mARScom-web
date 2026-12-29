@@ -1,7 +1,7 @@
 // Helpers for the real-core walks: one request to a core's line API, the screen opened from the
 // core's own web port, and a trusted keyboard y on the open question.
 import net from 'node:net';
-import { expect, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { guideLines } from '../src/guide-page.mjs';
 import { key, lead, literal, pattern, words, wordsLike } from '../e2e/sheet';
 import { sheet } from '../src/sheet';
@@ -58,6 +58,17 @@ export async function releaseEmcon(): Promise<void> {
 export async function knowPeer(): Promise<void> {
   const r = await line(API, { cmd: 'book_put', name: PEER, kind: 'station', call: PEER, service: 'mars' });
   if (!r.ok) throw new Error(`book_put ${PEER}: ${String(r.error)}`);
+}
+
+/**
+ * Skips the test, with the reason in the report, when this core has no station controller: a loopback pair has none
+ * (--loopback-pair ignores --controller-socket), and the screen then refuses every send it would confirm (local.spec
+ * asserts that). The core is asked, as the screen asks it, so on a stand with a controller the test runs.
+ */
+export async function needsController(): Promise<void> {
+  const r = await line(API, { cmd: 'key_cancel', prepare_id: 'gale-web-probe' });
+  test.skip(String(r.error ?? '').startsWith('no station controller is set up'),
+    'needs a station controller: this core has none, so the screen refuses the send that this test confirms');
 }
 
 export async function yes(page: Page, text?: string | RegExp): Promise<void> {
