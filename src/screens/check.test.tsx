@@ -37,7 +37,7 @@ describe('the wording map', () => {
     expect(checkDetail('real', '')).toBe(expectedSheetText('check.detail-whole', {
       mark: expectedSheetText('check.mark-whole'), words: CHECK_WORDS.whole, limit: CHECK_WORDS.wholeLimit,
     }));
-    expect(checkDetail('content wrong', '')).toBe(expectedSheetText('check.mark-words', {
+    expect(checkDetail('content wrong', '')).toBe(expectedSheetText('check.detail-wrong', {
       mark: expectedSheetText('check.mark-wrong'), words: CHECK_WORDS.wrong,
     }));
     expect(checkDetail('UNVERIFIED', NO_CHECK_WHY.snr)).toBe(expectedSheetText('check.no-check-line', {

@@ -6,7 +6,7 @@ import type { CoreReply } from '../../core/types';
 import { hideFreqs } from '../../core/paths';
 import { dash, heardHead, unknown } from './text';
 import { fmt, t } from '../../sheet';
-import { decodeBytesNote, NO_CHECK_WHY, noCheckLine } from '../check';
+import { decodeBytesNote, NO_CHECK_WHY, noCheckLine, type LiveCheck } from '../check';
 import { shownService } from '../../core/services';
 
 export interface MsgRow {
@@ -36,6 +36,8 @@ export interface MsgRow {
   attempts?: number;
   /** A modem decode's heard block (docs/api.md, heard): modem, channel label, radio, size, text or bytes. */
   heard?: { waveform?: string; mode?: string; channel?: string; radio?: string; bytes?: number; text?: boolean };
+  /** A row from a live burst: its content check (docs/api.md, `check`). */
+  check?: LiveCheck;
   /** A modem decode (appliance-core 80f5721): `unverified: true`, core_state unverified. */
   unverified?: boolean;
   /** Its service (`service`; `world` for one release): nothing is sent or answered across services. */
@@ -49,7 +51,7 @@ export interface MsgRow {
   receipt_for?: string;
 }
 
-/** A modem decode, stored as it came and checked by nothing (80f5721 docs/api.md, Modem decodes). */
+/** A modem decode, stored as it came; the core itself checks none of it (docs/api.md, Modem decodes). */
 export function isUnverified(m: { unverified?: unknown; core_state?: unknown }): boolean {
   return m.unverified === true || String(m.core_state ?? '').toLowerCase() === 'unverified';
 }
@@ -65,7 +67,7 @@ export function noHeader(m: { unverified?: unknown; core_state?: unknown }, part
  * ASCII and line feeds as they are, a backslash as \\, tab \t, carriage return \r, any other
  * byte \xNN. gale-web shows that text as it is, every line, nothing trimmed.
  */
-export const unverifiedNote = (): string => t('view-unverified.note', { why: noCheckLine(NO_CHECK_WHY.decode), bytes: decodeBytesNote() });
+export const unverifiedNote = (checked = false): string => (checked ? decodeBytesNote() : t('view-unverified.note', { why: noCheckLine(NO_CHECK_WHY.decode), bytes: decodeBytesNote() }));
 
 /** How many bytes a decode's escaped body stands for (each escape is one byte). */
 export function decodedBytes(body: string): number {
@@ -303,7 +305,11 @@ export function receptionLines(r: unknown): string[] {
   const who = report === 'controller' ? t('view-heard-who-controller') : report === 'capture' ? t('view-heard-who-capture')
     : report === 'none' ? (b.why ? t('view-heard-who-none-why', { why: hideFreqs(b.why) }) : t('view-heard-who-none')) : v(report);
   const il = b.interleave === 'S' ? t('view-heard-il-S') : b.interleave === 'L' ? t('view-heard-il-L') : v(b.interleave);
-  const quality = typeof b.quality_db === 'number' ? t('view-heard-db', { db: b.quality_db }) : b.quality_note ? hideFreqs(b.quality_note) : dash();
+  // Which quantity it is, for 110A (rx.ts qualityText says the same on RX LOG).
+  const a = String(b.waveform ?? '').startsWith('110A');
+  const dbText = a && report === 'capture' ? 'view-heard-db.start'
+    : a && report === 'controller' && !String(b.mode ?? '').startsWith('75') ? 'view-heard-db.weakest' : 'view-heard-db';
+  const quality = typeof b.quality_db === 'number' ? t(dbText, { db: b.quality_db }) : b.quality_note ? hideFreqs(b.quality_note) : dash();
   return [
     heardHead(),
     row('reported-by', who),

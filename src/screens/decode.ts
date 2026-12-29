@@ -4,7 +4,7 @@
 // channel is a table label, never a frequency (hideFreqs).
 import { hideFreqs } from '../core/paths';
 import { t } from '../sheet';
-import { NO_CHECK_WHY, checkDetail } from './check';
+import { NO_CHECK_WHY, checkDetail, checkLine, type LiveCheck } from './check';
 
 export interface Heard {
   waveform: string;
@@ -35,6 +35,11 @@ export function sizeText(n: number): string {
 /** The slots of a decode's line (waveform, channel label, size), for a tag ending "no content check". */
 export function heardSlots(h: Heard, extra: Record<string, string | number> = {}): Record<string, string | number> {
   return { waveform: or(h.waveform), channel: or(h.channel), size: h.bytes >= 0 ? sizeText(h.bytes) : unknown(), ...extra };
+}
+
+/** The popup's check line for a row: its live check, else that nothing compared its bytes. */
+export function popupCheck(c: LiveCheck | null): string {
+  return c ? checkLine({ ...c, why: c.why ? hideFreqs(c.why) : c.why }) : checkDetail(undefined, NO_CHECK_WHY.decode);
 }
 
 /** The popup's lines, one per fact, from the row and its heard block (service already a label). */

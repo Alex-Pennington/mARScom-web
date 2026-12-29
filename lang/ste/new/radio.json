@@ -832,6 +832,8 @@
     "rxlog-list.head.time": "Time",
     "rxlog-list.head.waveform-mode": "Waveform/mode",
     "rxlog-list.head.why": "Why",
+    "rxlog-quality.start": "{n} dB first 0.6 s",
+    "rxlog-quality.weakest": "{n} dB weakest block",
     "rxlog-result": "Result: {result} (r)",
     "rxlog-stream": "Stream: {stream} (s)",
     "rxlog-title": "Modem receive log (RX LOG)",
