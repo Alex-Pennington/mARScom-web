@@ -32,11 +32,13 @@ const additions = {
 // The TX indicator added its words (tx.on, tx.off, tx.unread and their help); no other entry changed.
 // The published key added its words (the tags with `published` in their names); no other entry changed.
 // EMCON off names what waits: the act.emcon.off words, practice-emcon.question-off and the words with `restart`.
+// The content check of a live burst added its words (the entries with `check`, `rxlog-quality` and
+// `heard` in their names) and reworded the check's sentences; no key entry changed.
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
     'sheets/new': '16674a060e738c827be9480b145ef67ce10a152d15dae6e83d4ed7bd956c68b7',
-    'lang/en/new': '3c7733a4de6151105a0f9efb87d9296fdae1a2cafb7ac5b70b93c5372ad20a1a',
-    'lang/ste/new': 'd231844e687c15fccb1c5b1839fac0880f5d298ba53fee84d9124d9caf2bd24a',
+    'lang/en/new': 'ffd02108e3c882fd48a111ed83e7bb57600a33361a2063cb11a4b0d40bb1fc1d',
+    'lang/ste/new': '02635967209664dc9111ce0178796e68c36647457896d0faa2f3b97760443120',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {

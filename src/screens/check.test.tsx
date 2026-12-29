@@ -56,7 +56,7 @@ describe('the wording map', () => {
     expect(lineText(r)).not.toMatch(/unverified|blocks whole/i);
     expect(listWhy(r)).toBe('');
     expect(burstWhy({ src: 'live', event: 'checked', result: 'real', why: 'full decoded payload matches the confirmed local transmission' }))
-      .toBe('full decoded payload matches the confirmed local transmission');
+      .toBe(`${checkDetail('real', '')}; full decoded payload matches the confirmed local transmission`);
     expect(burstWhy(r)).toBe(expectedSheetText('check.no-check-line', { prefix: CHECK_WORDS.none, why: r.why ?? '' }));
     expect(listWhy({ ...r, result: 'no decode', why: 'no preamble lock' })).toBe('no preamble lock');
   });

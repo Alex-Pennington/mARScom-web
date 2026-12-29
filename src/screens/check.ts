@@ -189,6 +189,6 @@ export function resultWord(result: string | undefined): string {
 /** The RX LOG result filter's words: what each step shows. */
 export const RESULT_FILTER_WORDS: Record<string, string> = {
   get real(): string { return t('check.mark-words', { mark: CHECK_MARK.whole, words: CHECK_WORDS.whole }); },
-  get [RESULT_UNCHECKED](): string { return t('check.filter-none', { none: CHECK_WORDS.none }); },
+  get [RESULT_UNCHECKED](): string { return t('check.filter-none'); },
   get 'content wrong'(): string { return t('check.mark-words', { mark: CHECK_MARK.wrong, words: CHECK_WORDS.wrong }); },
 };

@@ -67,7 +67,7 @@ describe('the reception lines', () => {
       heardLine('waveform', r.waveform), heardLine('mode', r.mode),
       heardLine('data-rate', expectedSheetText('view-heard-bps', { rate: 600 })),
       heardLine('interleave', expectedSheetText('view-heard-il-L')),
-      heardLine('quality', expectedSheetText('view-heard-db', { db: 14 })),
+      heardLine('quality', expectedSheetText('view-heard-db.weakest', { db: 14 })),
       heardLine('started', r.start_utc), heardLine('ended', r.end_utc),
     ]);
   });
