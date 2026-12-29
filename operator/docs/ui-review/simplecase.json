@@ -1,6 +1,6 @@
 {
  "audit": "4, simple case",
- "source_digest": "6f2c4deeca04c9df",
+ "source_digest": "095f1beaa7b472c3",
  "definitions": {
   "keys": "buttons that take a key: key-rail entries, action-bar keys, F-key bar keys, question buttons",
   "fields": "labelled values and boxes: inputs, pickers, label-value pairs, table columns, status-strip counters, title-bar items",
@@ -45,7 +45,7 @@
    "backed_by": [
     {
      "call": "list {dir:'in'}",
-     "basis": "apps/gale-web/src/screens/msg/Inbox.tsx:54"
+     "basis": "apps/gale-web/src/screens/msg/Inbox.tsx:55"
     },
     {
      "call": "get {id, read:true} (opening marks it read)",
@@ -122,7 +122,7 @@
    "backed_by": [
     {
      "call": "list {dir:'out'}: receipted, receipt {by, at, receipt_id}, core_state, delivery_state",
-     "basis": "apps/gale-web/src/core/core-api.json:7"
+     "basis": "apps/gale-web/src/core/core-api.json:8"
     },
     {
      "call": "status.receipted (the strip's 'receipted N')",
@@ -167,7 +167,7 @@
     "why": "MAIN says 'Answer and Decline: not available' (panels.ts). The core's command list has ale_call_prepare/confirm/cancel/release and no answer or decline command; answering is the standing 'ale' grant (SETTINGS a). ROADMAP.md names no Answer/Decline item as not built: NOT DETERMINABLE from the roadmap which stage owns them.",
     "basis": [
      "apps/gale-web/src/screens/main/panels.ts:167",
-     "apps/gale-web/src/core/core-api.json:39",
+     "apps/gale-web/src/core/core-api.json:40",
      "ROADMAP.md: \"The standing mode `ale` is ruled\""
     ]
    },
@@ -1161,15 +1161,15 @@
    "backed_by": [
     {
      "call": "key_import {text}: tape, net, added, already, expired",
-     "basis": "apps/gale-web/src/core/core-api.json:112"
+     "basis": "apps/gale-web/src/core/core-api.json:113"
     },
     {
      "call": "rally_status.keys_now (current now)",
-     "basis": "apps/gale-web/src/core/core-api.json:151"
+     "basis": "apps/gale-web/src/core/core-api.json:152"
     },
     {
      "call": "keys_list (held, usable)",
-     "basis": "apps/gale-web/src/core/core-api.json:121"
+     "basis": "apps/gale-web/src/core/core-api.json:122"
     }
    ],
    "not_available_part": null,
@@ -1239,8 +1239,8 @@
    "there_for": "B1: an arrival never moves the selection, so a key never acts on a message the operator did not pick (Inbox.tsx comment). Up/Down are declared bar:false in common.ts; the source gives no reason (NOT DETERMINABLE why).",
    "source": [
     "apps/gale-web/src/screens/msg/common.ts:34",
-    "apps/gale-web/src/screens/msg/Inbox.tsx:82",
-    "apps/gale-web/src/screens/msg/Inbox.tsx:93"
+    "apps/gale-web/src/screens/msg/Inbox.tsx:83",
+    "apps/gale-web/src/screens/msg/Inbox.tsx:94"
    ],
    "suggestion": "Keep B1. Show one bar item 'Up/Down Pick' on list screens; it adds a hint, not a control, and needs nothing from the core.",
    "standard_basis": "none found"
@@ -1266,7 +1266,7 @@
    "finding": "Arrival is shown in three terms in one row: the link's state ('Frame ACK received (ACKED)', 'Delivered by 5066 ARQ'), a delivery state ('Delivered', 'Next hop receipted', 'Queued for forwarding') and the 'Station receipt (QSL)' mark. Only the last is the far station's receipt. A new operator has to know which one answers 'did it arrive'.",
    "there_for": "Each is a different layer's fact the core reports (frame ACK, 5066 ARQ confirm, ACP receipt). ROADMAP RC-06/RC-07: 'Delivered' shows for queued forwarding and for a next-hop receipt; fix the wording and the state (core).",
    "source": [
-    "apps/gale-web/src/screens/msg/rows.ts:142",
+    "apps/gale-web/src/screens/msg/rows.ts:144",
     "apps/gale-web/src/screens/msg/Outbox.tsx:96",
     "ROADMAP.md: \"*Core, RC-06 and RC-07:*\""
    ],

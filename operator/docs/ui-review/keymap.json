@@ -27,7 +27,7 @@
  "case_pairs": [
   {
    "changes": true,
-   "loc": "apps/gale-web/src/screens/msg/Inbox.tsx:105",
+   "loc": "apps/gale-web/src/screens/msg/Inbox.tsx:106",
    "lower": "k",
    "lower_help": "Mark it received by this station (QSL), at once. Nothing is sent.",
    "lower_label": "Got it (QSL)",
@@ -60,7 +60,7 @@
   },
   {
    "changes": true,
-   "loc": "apps/gale-web/src/screens/msg/View.tsx:298",
+   "loc": "apps/gale-web/src/screens/msg/View.tsx:313",
    "lower": "k",
    "lower_help": "Mark it received by this station (QSL), at once. Nothing is sent.",
    "lower_label": "Got it (QSL)",
@@ -625,7 +625,7 @@
   {
    "code": "onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/msg/Inbox.tsx:138",
+   "loc": "apps/gale-web/src/screens/msg/Inbox.tsx:139",
    "screens": [
     "MSG-INBOX"
    ]
@@ -673,7 +673,7 @@
   {
    "code": "if (e.key === 'Enter' && !e.ctrlKey) {",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/msg/View.tsx:407",
+   "loc": "apps/gale-web/src/screens/msg/View.tsx:425",
    "screens": [
     "MSG-VIEW"
    ]
@@ -804,9 +804,9 @@
    "id": "K10",
    "loc": [
     "apps/gale-web/src/screens/bbs/BbsSetup.tsx:124",
-    "apps/gale-web/src/screens/msg/Inbox.tsx:112",
     "apps/gale-web/src/screens/msg/Inbox.tsx:113",
-    "apps/gale-web/src/screens/msg/Inbox.tsx:114"
+    "apps/gale-web/src/screens/msg/Inbox.tsx:114",
+    "apps/gale-web/src/screens/msg/Inbox.tsx:115"
    ],
    "rank": 7,
    "screens": "BBS-SETUP, MSG-INBOX",
@@ -829,8 +829,8 @@
     "apps/gale-web/src/screens/forms/Forms.tsx:98",
     "apps/gale-web/src/screens/guide/Guide.tsx:373",
     "apps/gale-web/src/screens/keys/Keys.tsx:148",
-    "apps/gale-web/src/screens/msg/Inbox.tsx:102",
-    "apps/gale-web/src/screens/msg/Inbox.tsx:106"
+    "apps/gale-web/src/screens/msg/Inbox.tsx:103",
+    "apps/gale-web/src/screens/msg/Inbox.tsx:107"
    ],
    "rank": 8,
    "screens": "see list",

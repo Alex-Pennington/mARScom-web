@@ -36,7 +36,7 @@
    "apps/gale-web/src/screens/radio/audio.ts:58",
    "apps/gale-web/src/screens/radio/radios.ts:122",
    "apps/gale-web/src/screens/resends/Resends.tsx:77",
-   "apps/gale-web/src/screens/rxlog/rx.ts:156",
+   "apps/gale-web/src/screens/rxlog/rx.ts:165",
    "apps/gale-web/src/screens/settings/Book.tsx:312",
    "apps/gale-web/src/screens/settings/rows.ts:234",
    "apps/gale-web/src/screens/settings/rows.ts:75",
@@ -54,14 +54,14 @@
    "apps/gale-web/src/screens/steps/Steps.tsx:157"
   ],
   "lines": [
-   "apps/gale-web/src/screens/msg/View.tsx:251"
+   "apps/gale-web/src/screens/msg/View.tsx:266"
   ],
   "reason": [
    "apps/gale-web/src/confirm/controller.ts:846"
   ],
   "source": [
    "apps/gale-web/src/frame/radio-state.ts:154",
-   "apps/gale-web/src/screens/main/panels.ts:278",
+   "apps/gale-web/src/screens/main/panels.ts:281",
    "apps/gale-web/src/screens/radio/Health.tsx:35",
    "apps/gale-web/src/screens/radio/Health.tsx:61"
   ],
@@ -139,12 +139,12 @@
    "apps/gale-web/src/screens/keys/Keys.tsx:183",
    "apps/gale-web/src/screens/radio/radios.ts:122",
    "apps/gale-web/src/screens/rxlog/RxLog.tsx:250",
-   "apps/gale-web/src/screens/rxlog/RxLog.tsx:281",
-   "apps/gale-web/src/screens/rxlog/RxLog.tsx:306",
-   "apps/gale-web/src/screens/rxlog/RxLog.tsx:320",
-   "apps/gale-web/src/screens/rxlog/rx.ts:156",
-   "apps/gale-web/src/screens/rxlog/rx.ts:157",
-   "apps/gale-web/src/screens/rxlog/rx.ts:318",
+   "apps/gale-web/src/screens/rxlog/RxLog.tsx:280",
+   "apps/gale-web/src/screens/rxlog/RxLog.tsx:305",
+   "apps/gale-web/src/screens/rxlog/RxLog.tsx:319",
+   "apps/gale-web/src/screens/rxlog/rx.ts:165",
+   "apps/gale-web/src/screens/rxlog/rx.ts:166",
+   "apps/gale-web/src/screens/rxlog/rx.ts:327",
    "apps/gale-web/src/screens/settings/Book.tsx:119",
    "apps/gale-web/src/screens/settings/Book.tsx:312",
    "apps/gale-web/src/screens/settings/acts.ts:306",
@@ -179,8 +179,8 @@
    "apps/gale-web/src/screens/radio/Health.tsx:137",
    "apps/gale-web/src/screens/radio/Health.tsx:49",
    "apps/gale-web/src/screens/radio/acts.ts:45",
-   "apps/gale-web/src/screens/rxlog/RxLog.tsx:320",
-   "apps/gale-web/src/screens/rxlog/rx.ts:157",
+   "apps/gale-web/src/screens/rxlog/RxLog.tsx:319",
+   "apps/gale-web/src/screens/rxlog/rx.ts:166",
    "apps/gale-web/src/screens/settings/rows.ts:76",
    "apps/gale-web/src/screens/steps/Steps.tsx:152"
   ]
@@ -298,7 +298,7 @@
   },
   "MAIN": {
    "internal": 2,
-   "operator": 33,
+   "operator": 34,
    "standard": 1
   },
   "MONTHLY": {
@@ -382,8 +382,8 @@
    "standard": 21
   },
   "SHARED": {
-   "internal": 106,
-   "operator": 785,
+   "internal": 107,
+   "operator": 800,
    "standard": 73
   },
   "STATION": {
@@ -435,14 +435,14 @@
  "internal_terms_ranked": [
   {
    "category": "core internal",
-   "hits": 164,
+   "hits": 165,
    "in_guide": 0,
    "on_every_screen": 10,
-   "on_operate": 84,
+   "on_operate": 85,
    "proposal": "Say 'station program' (or 'the station') in Operate text; keep 'core' in Station setup and the guide.",
    "purpose": "The word for the station program that holds messages and talks to the radio; used so a fault can be told apart from the screen's own.",
    "rule": "core-word",
-   "score": 486,
+   "score": 490,
    "standard_basis": "none found",
    "station_only": 70
   },
@@ -888,15 +888,15 @@
    "layer": "both"
   }
  },
- "source_digest": "f18f9702c1268c39f5f23e557a5b76361cf9e595e401ded91a6b7c1dbb76c337",
+ "source_digest": "02ff4f3c5d8c5900c92933cc2e77bdcd1bbac8ebf49990c25b57d78d721968d0",
  "standard_terms": [
   {
    "first_uses": [
     "apps/gale-web/src/confirm/controller.ts:1015",
     "apps/gale-web/src/screens/msg/Outbox.tsx:96",
-    "apps/gale-web/src/screens/msg/View.tsx:381",
-    "apps/gale-web/src/screens/msg/View.tsx:383",
-    "apps/gale-web/src/screens/msg/View.tsx:395"
+    "apps/gale-web/src/screens/msg/View.tsx:399",
+    "apps/gale-web/src/screens/msg/View.tsx:401",
+    "apps/gale-web/src/screens/msg/View.tsx:413"
    ],
    "id": "qsl",
    "note": "The receipt a station sends back. Defined as an operating signal; MARSCOMAP uses it as the name of the receipt.",
@@ -909,7 +909,7 @@
    "first_uses": [
     "apps/gale-web/src/screens.ts:58",
     "apps/gale-web/src/screens/Compose.tsx:978",
-    "apps/gale-web/src/screens/msg/Inbox.tsx:28",
+    "apps/gale-web/src/screens/msg/Inbox.tsx:29",
     "apps/gale-web/src/screens/msg/Outbox.tsx:86",
     "apps/gale-web/src/screens/msg/Pending.tsx:22"
    ],
@@ -922,9 +922,9 @@
   },
   {
    "first_uses": [
-    "apps/gale-web/src/screens/msg/Inbox.tsx:29",
+    "apps/gale-web/src/screens/msg/Inbox.tsx:30",
     "apps/gale-web/src/screens/msg/Outbox.tsx:87",
-    "apps/gale-web/src/screens/msg/View.tsx:375",
+    "apps/gale-web/src/screens/msg/View.tsx:393",
     "apps/gale-web/src/screens/compose/keys.ts:35"
    ],
    "id": "prec",
@@ -1074,7 +1074,7 @@
    "first_uses": [
     "apps/gale-web/src/screens/msg/Outbox.tsx:29",
     "apps/gale-web/src/screens/msg/Outbox.tsx:94",
-    "apps/gale-web/src/screens/msg/View.tsx:395",
+    "apps/gale-web/src/screens/msg/View.tsx:413",
     "apps/gale-web/src/screens/msg/acts.ts:239",
     "apps/gale-web/src/screens/msg/keys.ts:53"
    ],
@@ -1196,7 +1196,7 @@
   },
   {
    "first_uses": [
-    "apps/gale-web/lang/en/new/frame.json:220",
+    "apps/gale-web/lang/en/new/frame.json:236",
     "apps/gale-web/sheets/new/frame.json:26",
     "apps/gale-web/src/screens/msg/Reports.tsx:26",
     "apps/gale-web/src/screens/msg/Reports.tsx:27",
@@ -1348,5 +1348,5 @@
    "word": "Idle"
   }
  ],
- "strings": 4044
+ "strings": 4061
 }
