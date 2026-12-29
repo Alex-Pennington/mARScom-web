@@ -53,7 +53,7 @@ import css from '../frame/frame.module.css';
 import { ReferenceLogPane } from './compose/ReferenceLog';
 import { referenceServices } from './compose/reference';
 import { worked, shownService } from '../core/services';
-import { addressService, bookAddrs, sendable, servicesOf, type BookAddr, type ServiceRow } from './compose/service';
+import { addressService, bookAddrs, namedTo, sendable, servicesOf, type BookAddr, type ServiceRow } from './compose/service';
 
 export const TEMPLATE = 'GENADMIN_SIMPLE';
 /** Where a service does not offer the usual template, the one a new message starts as. */
@@ -530,10 +530,15 @@ export function Compose() {
     // send made before the form for a new service has come fetches that form inside the question's
     // check, before anything is checked or written.
     let req = reqOf(all);
+    // The station as the question names it: its call, where To has a short name from the book.
+    let named = namedTo(to, book, service);
     const stale = !formReady;
     const submittedRevision = draftRevision.current;
     ask({
-      title: sendTitle(vals.subject.trim(), to, draft?.replyTo),
+      // Read after the check, which gives the call the core sends to.
+      get title() {
+        return sendTitle(vals.subject.trim(), named, draft?.replyTo);
+      },
       gate: 'traffic',
       // The message's service (its address's), and the answered message's: they are one, or it is a crossing.
       service: { items: draft?.replyTo ? [service, draft.service] : [service], what: draft?.replyTo ? t('compose-ask-what-reply', { to, replyTo: draft.replyTo }) : t('compose-ask-what-message', { to }), text: () => Object.values(req).join('\n') },
@@ -547,7 +552,10 @@ export function Compose() {
         if (!chk.ok) return { ok: false, text: t('compose-say-not-sent', { why: String(chk.error ?? t('compose-no-reply')) }) };
         const got = Array.isArray(chk.issues) ? (chk.issues as Issue[]) : [];
         if (live.current) setIssues(got);
-        if (chk.ready === true) return { ok: true };
+        if (chk.ready === true) {
+          named = namedTo(to, book, service, String(chk.to_station ?? ''));
+          return { ok: true };
+        }
         const first = got.find((i) => i.level === 'error');
         const f = first ? issueField(first.field, map) : null;
         if (f) refs[f].current?.focus();
@@ -557,7 +565,7 @@ export function Compose() {
       lines: (m) => [
         keyingLine(m ?? ''),
         t('compose-ask-route', { route: String(m) }),
-        t('compose-ask-to-line', { to, urgency: shownValue('prec', prec), form: title || template, procedure: procName(procedure) || t('compose-ask-usual-procedure') }),
+        t('compose-ask-to-line', { to: named, urgency: shownValue('prec', prec), form: title || template, procedure: procName(procedure) || t('compose-ask-usual-procedure') }),
         ...(transport ? [t('compose-ask-transport', { transport: transport.toUpperCase() })] : []),
         ...(payloadMode ? [t('compose-ask-payload-mode', { mode: payloadMode })] : []),
         t('compose-ask-key', { key: keyText }),
@@ -591,7 +599,7 @@ export function Compose() {
           setIssues([]);
           setPreview('');
         } else if (!r.ok && Array.isArray(r.issues) && live.current) setIssues(r.issues as Issue[]);
-        return { ...sendNote(r, t('compose-note-queued', { id: String(r.id), to })), ids: writtenIds(r, 'id') };
+        return { ...sendNote(r, t('compose-note-queued', { id: String(r.id), to: named })), ids: writtenIds(r, 'id') };
       },
     });
   };
@@ -607,8 +615,9 @@ export function Compose() {
       return;
     }
     const submittedSelection = voiceSelection.current;
+    const named = namedTo(to, book, service);
     ask({
-      title: t('compose-voice-title', { to }),
+      title: t('compose-voice-title', { to: named }),
       gate: 'traffic',
       service: { items: [service], what: t('compose-voice-what', { to }), text: () => to },
       check: async () => {
@@ -619,7 +628,7 @@ export function Compose() {
         }
         return { ok: true };
       },
-      lines: () => [t('compose-ask-to', { to }), t('compose-voice-line', { name: voice.name, mode: voice.mode })],
+      lines: () => [t('compose-ask-to', { to: named }), t('compose-voice-line', { name: voice.name, mode: voice.mode })],
       question: sendQuestion(),
       refused: t('compose-refused'),
       write: async () => {
@@ -636,7 +645,7 @@ export function Compose() {
           setVoiceFile(undefined);
           if (voiceInput.current) voiceInput.current.value = '';
         }
-        return { ...sendNote(reply, t('compose-voice-queued', { to })), ids: writtenIds(reply, 'id') };
+        return { ...sendNote(reply, t('compose-voice-queued', { to: named })), ids: writtenIds(reply, 'id') };
       },
     });
   };
@@ -926,7 +935,7 @@ export function Compose() {
           {derived.map((f) => (
             <tr key={f.key} data-testid={`shown-${f.key}`}>
               <th data-testid="shown-derived-label" data-text-id="core">{f.label}</th>
-              <td data-testid="shown-derived-value">{fieldSecret(f, all) ? secretShown() : t('shown-derived-value', { to: vals.to_station.trim() || t('compose-unknown') })}</td>
+              <td data-testid="shown-derived-value">{fieldSecret(f, all) ? secretShown() : t('shown-derived-value', { to: namedTo(vals.to_station.trim(), book, service) || t('compose-unknown') })}</td>
             </tr>
           ))}
       </>

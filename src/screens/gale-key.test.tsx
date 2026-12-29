@@ -722,6 +722,37 @@ describe('gale-key on the status line and the BBS screens (status.keying, 270063
     await waitFor(() => expect(screen.getByTestId('st-gale-key').textContent).toBe(t('strip.gale-key', { state: 'not answering' })));
     expect(screen.getByTestId('routes-standing').textContent).toBe(t('routes-standing') + 'routing');
   });
+  it('a stopped gale-key is said on the status line while the controller answers', async () => {
+    const core = new StubCore();
+    core.keyer = 'not answering';
+    render(<App transport={new StubTransport(core, 0)} />);
+    await waitFor(() => expect(screen.getByTestId('st-gale-key').textContent).toBe(t('strip.gale-key', { state: 'not answering' })));
+  });
+  it('a state that is not known reads not known, never answering', async () => {
+    const core = new StubCore();
+    core.keyer = 'not known';
+    render(<App transport={new StubTransport(core, 0)} />);
+    await waitFor(() => expect(screen.getByTestId('st-gale-key').textContent).toBe(t('strip.gale-key', { state: 'not known' })));
+  });
+  it('a transmitter on a Raspberry Pi has no gale-key: a stopped one is not shown', async () => {
+    const core = new StubCore();
+    core.galeKeyFitted = false;
+    core.keyer = 'not answering';
+    render(<App transport={new StubTransport(core, 0)} />);
+    await screen.findByTestId('st-services');
+    expect(screen.queryByTestId('st-gale-key')).toBeNull();
+    expect((core.handle({ cmd: 'status' }).keying as { gale_key: string }).gale_key).toBe('none');
+  });
+  it('practice is not held by a stopped gale-key: the practice copy answers, and its keying line is its own', async () => {
+    const core = new StubCore();
+    core.keyer = 'not answering';
+    expect(core.handle({ cmd: 'training', on: 'Y' }).ok).toBe(true);
+    const st = core.handle({ cmd: 'status' });
+    expect(st.training).toBe(true);
+    expect((st.keying as { gale_key: string }).gale_key).not.toBe('not answering');
+    render(<App transport={new StubTransport(core, 0)} />);
+    await waitFor(() => expect(screen.getByTestId('st-gale-key').textContent).toBe(t('strip.gale-key', { state: 'answering' })));
+  });
   it('none: a station with no gale-key shows nothing for it', async () => {
     const core = new StubCore();
     core.galeKey = 'none';

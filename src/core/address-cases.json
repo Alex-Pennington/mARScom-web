@@ -1,0 +1,38 @@
+{
+  "about": "To addresses and what compose_check answers for each, asked of the stub core (stub-addresses.test.ts) and of a real core (e2e-real/addresses.spec.ts). Every call is made up.",
+  "service": "mars",
+  "book": [
+    { "name": "A", "call": "AAM492", "service": "mars" },
+    { "name": "R", "call": "AAM493", "ri": "RXXXB", "service": "mars" },
+    { "name": "H", "call": "AAM494", "service": "amateur" },
+    { "name": "C", "kind": "collective", "members": "A", "service": "mars" },
+    { "name": "IRONSIDE", "call": "AAM495", "service": "mars" }
+  ],
+  "cases": [
+    { "to": "AAM492", "ready": true, "target": "AAM492" },
+    { "to": "A", "ready": true, "target": "AAM492" },
+    { "to": "R", "ready": true, "target": "AAM493" },
+    { "to": "IRONSIDE", "ready": true, "target": "AAM495" },
+    { "to": "AAM492 A", "ready": true, "target": "AAM492" },
+    { "to": "ALL", "ready": true, "target": "ALL" },
+    { "to": "ABC", "ready": true, "target": "ABC" },
+    { "to": "ABCDEFGHIJKL", "ready": true, "target": "ABCDEFGHIJKL" },
+    { "to": "ABCDEFGHIJKLM", "ready": false },
+    { "to": "Z", "ready": false },
+    { "to": "AB", "ready": false },
+    { "to": "123", "ready": false },
+    { "to": "-AB", "ready": false },
+    { "to": "AB-", "ready": false },
+    { "to": "AB.C", "ready": false },
+    { "to": "AAM492,AAM493", "ready": false },
+    { "to": "aam492", "routing": "aam492", "line": "AAM492", "ready": false },
+    { "to": "H", "ready": false },
+    { "to": "C", "ready": false },
+    { "to": "AAM492", "line": "RXXXB/NAME", "ready": true, "target": "AAM492" },
+    { "to": "AAM492", "line": "AB/NAME", "ready": false },
+    { "to": "AAM492", "line": "RXXXB/NAME/TWO", "ready": false },
+    { "template": "PLAIN", "to": "A", "ready": true, "target": "AAM492" },
+    { "template": "PLAIN", "to": "AAM492", "ready": true, "target": "AAM492" },
+    { "template": "PLAIN", "to": "Z", "ready": false }
+  ]
+}

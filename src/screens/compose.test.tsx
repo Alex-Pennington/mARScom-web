@@ -8,7 +8,7 @@ import { StubCore, StubTransport } from '../core/stub';
 import type { FrameState } from '../state/frame';
 import { askedFields, buildRequest, issueText, memberMap, offeredProcedures, templateChoices, type FormField } from './Compose';
 import { openMore } from './compose/test-more';
-import { addressService, bookAddrs, servicesOf } from './compose/service';
+import { addressService, bookAddrs, namedTo, servicesOf } from './compose/service';
 import { t as sheetT } from '../sheet';
 
 afterEach(() => {
@@ -648,4 +648,25 @@ describe('MSG-COMPOSE: the rows the standards set stay in view, the rest fold (E
     expect(c.calls.find((x) => x.cmd === 'compose_send')).toMatchObject({ routing: 'AAM492', to: 'AAM492', wrap: 'N', exer: '' });
   });
 
+});
+
+// A short name from the book in To (the core's docs/api.md, "A short name in To").
+describe('namedTo', () => {
+  const book = bookAddrs({ ok: true, entries: [
+    { name: 'A', call: 'AAM492', service: 'mars' },
+    { name: 'IRONSIDE', call: 'AAM495', service: 'mars' },
+    { name: 'C', call: '', service: 'mars' },
+  ] })!;
+
+  it('names a short name by its call, with the name after it', () => {
+    expect(namedTo('A', book, 'mars')).toBe('AAM492 (A)');
+    expect(namedTo('AAM493 A', book, 'mars')).toBe('AAM493 AAM492 (A)');
+    expect(namedTo('A', book, 'mars', 'RXXXB')).toBe('RXXXB (A)');
+  });
+
+  it('leaves what is no short name of the service as typed', () => {
+    for (const to of ['AAM492', 'IRONSIDE', 'C', 'Z', 'AAM492  AAM493']) expect(namedTo(to, book, 'mars', to.split(' ')[0])).toBe(to);
+    expect(namedTo('A', book, 'amateur')).toBe('A');
+    expect(namedTo('A', null, 'mars')).toBe('A');
+  });
 });
