@@ -170,8 +170,8 @@ export async function sendMessage(w: TaskWalk) {
   // The service, shown, never asked: the only one the station works (the service name is the core's). The screen
   // folds that row under "N more, filled in" (E15); the send's question names the service, so the walk does not open it.
   await w.waitFor(`!document.querySelector('[data-testid="shown-service"]')`);
-  await w.waitFor(`document.querySelector('[data-testid="f-prec"] option:checked')?.textContent.includes(${JSON.stringify(words('prec-R'))})`);
-  await w.read('f-prec', words('prec-R'), { note: 'the urgency is filled in: routine unless changed', standards: [STD.am6JTable1, STD.acp127Prec] });
+  await w.waitFor(`document.querySelector('[data-testid="f-prec"] option:checked')?.textContent.includes(${JSON.stringify(words('shown-prec-word.R'))})`);
+  await w.read('f-prec', words('shown-prec-word.R'), { note: 'the urgency is filled in: routine unless changed', standards: [STD.am6JTable1, STD.acp127Prec] });
   await w.read('shown-dtg', new RegExp(term('shown-dtg-value')), { note: 'filled in by the core, never typed', standards: [STD.am6JTable1, STD.acp127Dtg] });
   await w.read('shown-more', pattern('shown-more-label', { n: /\d+/ }), { note: 'the rows the standards do not set are folded: the send question names the service' });
   await w.act('compose', 'send', { id: 'send' });
