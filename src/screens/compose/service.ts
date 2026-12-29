@@ -9,6 +9,7 @@
 // Pure functions: Compose.tsx reads the two lists and draws what these say.
 
 import type { CoreReply } from '../../core/types';
+import { isRi } from '../../core/addresses';
 import { bookKey } from '../../core/records';
 import { t } from '../../sheet';
 
@@ -61,6 +62,27 @@ export function addressService(to: string, book: readonly BookAddr[]): AddrServi
   const services = [...new Set(found)].sort();
   if (!services.length) return { kind: 'unlisted' };
   return services.length === 1 ? { kind: 'book', service: services[0] } : { kind: 'mixed', services };
+}
+
+/**
+ * To as the screens name it: a station's short name from the book shows as its call, with the name
+ * after it (the core's docs/api.md, "A short name in To"). A name that is itself an RI stays as
+ * typed, as it does in the heading. `first`: compose_check's `to_station`, the core's own answer for
+ * the first word.
+ */
+export function namedTo(to: string, book: readonly BookAddr[] | null | undefined, service: string, first = ''): string {
+  const words = to.trim().split(/[\s,;]+/).filter(Boolean);
+  let renamed = false;
+  const out = words.map((word, i) => {
+    const w = bookKey(word);
+    const entry = (book ?? []).find((e) => e.name === w && e.service === service);
+    const call = i === 0 && first && bookKey(first) !== w ? bookKey(first)
+      : entry && entry.call && entry.call !== w && !isRi(w) ? entry.call : '';
+    if (!call) return word;
+    renamed = true;
+    return `${call} (${w})`;
+  });
+  return renamed ? out.join(' ') : to;
 }
 
 /**

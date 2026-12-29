@@ -13,7 +13,7 @@ import { StubRadio } from './stub-radio';
 import { StubRx } from './stub-rx';
 import { StubAudio } from './stub-audio';
 import { StubSettings } from './stub-settings';
-import { callList, stationRule, stationOrRiList, stationProblem } from './addresses';
+import { callList, isRi, stationProblem, stationRule } from './addresses';
 import { StubForms } from './stub-forms';
 import { StubSteps } from './stub-steps';
 import { StubNets } from './stub-nets';
@@ -2287,35 +2287,89 @@ export class StubCore {
       return send ? { ok: false, error: 'the message has errors to fix first', ready: false, issues } : { ok: true, ready: false, procedure: '', issues };
     }
     const proc = pk.proc;
-    const v = (k: string) => String(req[k] ?? fields.find((f) => f.key === k)?.default ?? '').trim();
+    // A field as the request gives it, or its default; then with the book's short names replaced.
+    const taken = new Map<string, string>();
+    const v = (k: string) => taken.get(k) ?? String(req[k] ?? fields.find((f) => f.key === k)?.default ?? '').trim();
     const issues: { field: string; level: string; text: string; fix: string; example: string }[] = [];
+    // The core's book_find: by name first, then by call, RI or ALE address.
+    const inBook = (a: string) => {
+      const k = bookKey(a);
+      const book = this.settings.book;
+      return k ? book.find((b) => b.name === k) ?? book.find((b) => [b.call, b.ri, b.ale].includes(k)) : undefined;
+    };
+    // The message's service: the request's, else the book's for the first station named (draft_service).
+    const firstNamed = ['to_station', 'routing', 'calls', 'call'].map((k) => v(k).split(/[\s,;]+/)[0]).find(Boolean) ?? '';
+    const service = named.service || (inBook(firstNamed)?.service ?? '');
+    // A short name in To (the core's docs/api.md, "A short name in To"): a station's name that is
+    // no routing indicator becomes its call, in the heading and on its TO or INFO line.
+    const lines = new Map<string, string>();
+    const why = new Map<string, string>();
+    for (const k of ['routing', 'calls', 'call']) {
+      if (!fields.some((f) => f.key === k)) continue;
+      const words = v(k).split(/\s+/).filter(Boolean).map((w) => {
+        if (isRi(w) || w !== w.toUpperCase()) return w;
+        const e = this.settings.book.find((b) => b.name === w);
+        const call = e?.call ?? '';
+        const heading = e && (isRi(call) ? call : e.ri);
+        if (!e) why.set(k, ' A short name works when the station book has a station of that name.');
+        else if (e.kind !== 'station') why.set(k, ` ${w} is a collective in the station book, and its name can't go in a heading.`);
+        else if (e.service !== service) why.set(k, ` The station book has ${w} for the ${e.service} service, which is not the service of this message.`);
+        else if (!heading || !isRi(heading)) why.set(k, ` The station book has no call or routing indicator for ${w} that can go in this heading.`);
+        else {
+          lines.set(w, !e.ri || e.ri === call ? call : `${e.ri}/${call}`);
+          return heading;
+        }
+        return w;
+      });
+      if (words.length) taken.set(k, words.join(' '));
+    }
+    for (const f of fields) {
+      if (f.kind !== 'addresses' && f.kind !== 'address') continue;
+      const got = v(f.key).split('\n');
+      if (got.some((l) => lines.has(l.trim().toUpperCase()))) taken.set(f.key, got.map((l) => lines.get(l.trim().toUpperCase()) ?? l).join('\n'));
+    }
+    const rule = 'Use 3 to 12 capital letters, digits and -, with at least one letter.';
     for (const f of fields) {
       const val = v(f.key);
-      if (f.required && !val) issues.push({ field: f.key, level: 'error', text: `${f.label} is empty.`, fix: f.hint, example: f.example });
-      else if ((f.kind === 'stations' || f.kind === 'call') && val && val !== val.toUpperCase()) {
-        issues.push({ field: f.key, level: 'error', text: `${f.label} must be in capitals.`, fix: 'Write them in capital letters.', example: val.toUpperCase() });
-      } else if ((f.kind === 'stations' || f.kind === 'call') && val) {
-        // The core's rules (core/addresses.ts): a heading's routing line takes station addresses
-        // or RIs; a call field, a station address.
-        const bad = f.kind === 'stations' ? stationOrRiList(val, f.label) : stationProblem(val, f.label) ?? [];
-        if (typeof bad === 'string') issues.push({ field: f.key, level: 'error', text: `${bad}.`, fix: f.kind === 'stations' ? 'Station addresses (1 to 16 of A-Z, 0-9 and -) or RIs (3 to 12, with a letter).' : 'A station address: 1 to 16 of A-Z, 0-9 and -.', example: f.example });
+      const bad = (text: string, fix: string, example = f.example) => issues.push({ field: f.key, level: 'error', text, fix: fix + (why.get(f.key) ?? ''), example });
+      if (!val) {
+        if (f.required) bad(`${f.label} is empty.`, f.hint);
+      } else if (f.kind === 'stations' || f.kind === 'call') {
+        // A book name where the station to send to goes is the book's to judge.
+        if (f.key === 'to_station' && inBook(val)) continue;
+        // The core's names_station: a routing indicator, in capitals (core/addresses.ts).
+        const words = f.kind === 'call' ? [val] : val.split(/\s+/);
+        const wrong = words.find((w) => !isRi(w));
+        if (val !== val.toUpperCase()) bad(`${f.label} must be in capitals.`, 'Write them in capital letters.', val.toUpperCase());
+        else if (wrong !== undefined) bad(f.kind === 'call' ? `${f.label} "${val}" isn't a call sign or routing indicator.` : `${f.label}: "${wrong}" isn't a call sign or routing indicator.`, rule);
+      } else if (f.kind === 'address' || f.kind === 'addresses') {
+        // The core's check_address: before a slash goes a routing indicator, and there is one slash.
+        for (const l of val.split('\n').map((x) => x.trim()).filter((x) => x.includes('/'))) {
+          const [head, ...plain] = l.toUpperCase().split('/');
+          if (!isRi(head)) bad(`${f.label}: "${head}" isn't a routing indicator.`, 'Before the slash goes a routing indicator: 3 to 12 capital letters and digits.');
+          else if (plain.length > 1) bad(`${f.label}: only one slash is allowed, between the routing indicator and the name.`, 'Remove the other slashes from the name.');
+        }
       }
     }
     const ready = issues.length === 0;
-    const to = v('to_station') || v('routing').split(/\s+/)[0] || '';
+    // Where it goes over the air, and how the reply names it: a short name's station by its call.
+    const first = v('to_station') || v('routing').split(/\s+/)[0] || '';
+    const hit = inBook(first);
+    const target = hit?.kind === 'station' ? hit.call : first;
+    const to = hit?.name === bookKey(first) && !isRi(first) ? target : first;
     if (!send) {
       return ready
-        ? { ok: true, ready, procedure: proc, issues, preview: t === 'PLAIN' ? v('text') : proc === 'ACP127_PLAINDRESS' ? `VZCZC\r\r\n${v('prec')}${v('prec')} ${v('routing')}\r\r\nDE ${this.station}\r\r\nZNR UUUUU\r\r\nNNNN` : `VZCZC\r\r\n${v('prec')}${v('prec')} ${v('routing')} DE ${this.station}\r\r\nNNNN`, to_station: to, prec: v('prec'), to_targets: [to] }
+        ? { ok: true, ready, procedure: proc, issues, preview: t === 'PLAIN' ? v('text') : proc === 'ACP127_PLAINDRESS' ? `VZCZC\r\r\n${v('prec')}${v('prec')} ${v('routing')}\r\r\nDE ${this.station}\r\r\nZNR UUUUU\r\r\nNNNN` : `VZCZC\r\r\n${v('prec')}${v('prec')} ${v('routing')} DE ${this.station}\r\r\nNNNN`, to_station: to, prec: v('prec'), to_targets: [target] }
         : { ok: true, ready, procedure: proc, issues };
     }
     if (!ready) return { ok: false, error: 'the message has errors to fix first', ready: false, issues };
     // The route function (api_server.cpp compose_send): the message's service, or the refusal. Then
     // the format: a service offers only the formats its table lists.
-    const rt = this.route(named.service, to);
+    const rt = this.route(named.service, target);
     if (!rt.ok) return { ok: false, error: rt.refusal };
     // Core ee0b898 no longer gates on a table's formats (ROADMAP 2026-11-29 22:28Z): any format goes in any service.
-    const row = this.outRow(to, v('prec') || 'R', v('subj') || 'FREE FORM', v('remarks') || v('text'), 'queued', rt.service);
-    return { ok: true, id: row.id, ids: [row.id], to_targets: [to], procedure: proc, message: row.body };
+    const row = this.outRow(target, v('prec') || 'R', v('subj') || 'FREE FORM', v('remarks') || v('text'), 'queued', rt.service);
+    return { ok: true, id: row.id, ids: [row.id], to_targets: [target], procedure: proc, message: row.body };
   }
 }
 
