@@ -5,7 +5,7 @@
 // AAM492 asks for parts again in signed requests (the cards are exchanged first), so the
 // queue's rows are the real core's. Nothing reaches a radio: the pair is wired back to back.
 import { expect, test } from '@playwright/test';
-import { act, actionId, API, fkey, lead, line, literal, ME, open, PEER, PEER_API, releaseEmcon, screenKey, words, yes } from './core';
+import { act, actionId, API, fkey, lead, line, literal, ME, open, PEER, PEER_API, releaseEmcon, screenKey, words, yes, knowPeer } from './core';
 
 test.skip(process.env.GALE_REAL_MODE === 'fresh', 'runs against a loopback pair, not a fresh core');
 
@@ -59,6 +59,7 @@ async function queueRow(request: string): Promise<Record<string, unknown> | unde
 test.beforeAll(async () => {
   await line(API, { cmd: 'training', on: 'N' });
   await releaseEmcon();
+  await knowPeer();
 });
 
 test('MSG-SEARCH on the real core: the core\'s filter line, an expression, a bad one, Enter reads', async ({ page }) => {

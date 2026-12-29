@@ -51,6 +51,15 @@ export async function releaseEmcon(): Promise<void> {
   for (const port of [API, PEER_API]) await release((f) => line(port, { cmd: 'emcon', ...f }));
 }
 
+/**
+ * The other station in this one's Station book (and in the practice store when training is on), in the service: an
+ * address the book does not hold has no service, and a send to it waits for the operator's pick (screens/compose).
+ */
+export async function knowPeer(): Promise<void> {
+  const r = await line(API, { cmd: 'book_put', name: PEER, kind: 'station', call: PEER, service: 'mars' });
+  if (!r.ok) throw new Error(`book_put ${PEER}: ${String(r.error)}`);
+}
+
 export async function yes(page: Page, text?: string | RegExp): Promise<void> {
   const q = page.getByTestId('confirm');
   await expect(q).toBeFocused();
@@ -64,6 +73,21 @@ export async function open(page: Page): Promise<void> {
   await page.goto('/');
   await expect(page.getByTestId('st-core')).toHaveText(words('strip.core-up'));
   await expect(page.getByTestId('station')).toHaveText(ME);
+  await leaveCallBox(page);
+}
+
+/**
+ * While a service is LISTEN ONLY for want of the station's call (the pair has none for Amateur), the start screen's
+ * call box takes the keys at startup (screens/settings/Identity.tsx). Esc leaves it, as the box says, and the
+ * screen letters work again. Waits for the box to take them, so no later key is typed into it.
+ */
+async function leaveCallBox(page: Page): Promise<void> {
+  const rows = (await line(API, { cmd: 'services_list' })).services as { identity?: unknown; listen_only?: boolean }[];
+  if (!rows.some((r) => r.identity && r.listen_only)) return;
+  const box = page.getByTestId('f-service-call');
+  await expect(box).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(box).not.toBeFocused();
 }
 
 /**

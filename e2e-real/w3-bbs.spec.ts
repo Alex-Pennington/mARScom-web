@@ -181,6 +181,8 @@ test('BBS-ROUTES on the real core: rules added, edited, removed; moved at once w
     await page.getByTestId('f-rule-match').fill(m);
     await page.getByTestId('f-rule-route').fill('PRACTICE');
     await page.getByTestId('f-rule-ale').fill(ale);
+    // No ALE address of the rule is in the Station book, so the operator picks its service.
+    await page.getByTestId('f-rule-service').selectOption('mars');
     await page.getByTestId('f-rule-ale').press('Enter');
     await yes(page, words('bbs-acts.rule-ale'));
     await expect(help(page)).toHaveText(new RegExp(`^${pattern('bbs-acts.rule-done', { id: /\d+/, practice: '' }).source}$`));

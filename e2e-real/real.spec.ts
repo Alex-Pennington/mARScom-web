@@ -3,7 +3,7 @@
 // section 8 walk. AAM492 (GALE_PEER_API) sends traffic to AAM491, whose screen this is.
 // Nothing here reaches a radio: the pair is wired back to back inside one process.
 import { expect, test, type Page } from '@playwright/test';
-import { act, actionId, API, fkey, inState, line, ME, open, outState, pattern, PEER, PEER_API, prec, releaseEmcon, screenKey, words, wordsLike, yes } from './core';
+import { act, actionId, API, fkey, inState, line, ME, open, outState, pattern, PEER, PEER_API, prec, releaseEmcon, screenKey, words, wordsLike, yes, knowPeer } from './core';
 
 test.skip(process.env.GALE_REAL_MODE === 'fresh', 'runs against a loopback pair, not a fresh core');
 
@@ -27,6 +27,7 @@ async function inRow(id: string): Promise<Record<string, unknown>> {
 test.beforeAll(async () => {
   await line(API, { cmd: 'training', on: 'N' });
   await releaseEmcon();
+  await knowPeer();
 });
 
 test('served by the core: CSP meta holds, fonts load, the WebSocket is up, rid comes back as sent', async ({ page }) => {

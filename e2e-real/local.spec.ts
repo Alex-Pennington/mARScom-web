@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { API, PEER, PEER_API, act, fkey, line, open } from './core';
+import { API, PEER, PEER_API, act, fkey, knowPeer, line, open } from './core';
 
 test.skip(process.env.GALE_REAL_MODE !== 'pair', 'disposable controller-free pair only');
 
@@ -9,6 +9,7 @@ test('no controller blocks a protected send before confirmation or queue mutatio
     expect(reply.ok).toBe(true);
     return ((reply.messages ?? reply.queue) as { id: string }[]).map(m => m.id);
   };
+  await knowPeer(); // so that the refusal under test is the controller's, not the service pick
   const before = await ids(API, 'queue');
   const inbox = await ids(PEER_API, 'list');
   const commands: string[] = [];
