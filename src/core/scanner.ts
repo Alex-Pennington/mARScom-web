@@ -142,8 +142,12 @@ export function keyingOf(st: unknown): Keying | null {
     return typeof row.service === 'string' && typeof row.mode === 'string' && row.service && row.mode
       ? [{ service: row.service, mode: row.mode }] : [];
   }) : undefined;
+  // gale_key is gale-key's own state: the controller's "answering" says nothing about it, so it is shown
+  // while the controller answers ("not answering", "not known"). Else the controller's state says why nothing keys.
+  const controller = coreText(o.controller);
+  const keyer = coreText(o.gale_key);
   return {
-    state: coreText(o.controller ?? o.gale_key) || t('keying.unknown'),
+    state: (controller === 'answering' && keyer && keyer !== 'none' ? keyer : controller || keyer) || t('keying.unknown'),
     why: coreText(o.why),
     standing: Array.isArray(o.standing) ? o.standing.map(coreText).filter(Boolean) : [],
     ...(grants === undefined ? {} : { grants }),
