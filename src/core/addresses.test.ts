@@ -109,10 +109,11 @@ describe('every place gale-web checks an address takes the core\'s rules', () =>
     expect((await a.book_put({ name: 'X', call: S16.slice(0, 13), service: 'mars' })).ok).toBe(false);
     expect((await a.book_put({ name: 'X', call: S16.slice(0, 12), service: 'mars' })).ok).toBe(true);
   });
-  it('compose (the stub core\'s compose_check): the routing line takes station addresses or RIs; 17 is an issue', async () => {
+  it('compose (the stub core\'s compose_check): the routing line takes what the core takes, an RI of 3 to 12', async () => {
     const { api: a } = api();
     const issue = async (routing: string) => ((await a.compose_check({ template: 'GENADMIN_SIMPLE', prec: 'R', routing, to: 'AAM492', subj: 'X', remarks: 'X' })).issues as { field: string; text: string }[]).find((i) => i.field === 'routing')?.text;
-    expect(await issue(`AAM492 ${S17}`)).toBe(neither('Addressees (heading line)') + '.');
+    expect(await issue(`AAM492 ${S17}`)).toBe(`Addressees (heading line): "${S17}" isn't a call sign or routing indicator.`);
+    expect(await issue('AAM492 AB')).toContain('"AB"');
     expect(await issue('AAM492 RUEOAAA')).toBeUndefined();
     expect(stationOrRiList('AAM492, RUEO')).toEqual(['AAM492', 'RUEO']);
   });
