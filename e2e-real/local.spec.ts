@@ -26,6 +26,7 @@ test('no controller blocks a protected send before confirmation or queue mutatio
   await page.keyboard.type('NO CONTROLLER');
   await page.keyboard.press(act('compose', 'send'));
   await expect(page.getByTestId('help-line')).toContainText('no station controller is set up');
+  await expect(page.getByTestId('help-line')).not.toContainText('needs an update');
   await expect(page.getByTestId('confirm')).toHaveCount(0);
   expect(commands).not.toContain('compose_send');
   expect(await ids(API, 'queue')).toEqual(before);

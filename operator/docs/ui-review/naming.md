@@ -60,9 +60,9 @@ Standard basis: none found.
 
 | Name | Hits | Surfaces | Examples |
 |---|---|---|---|
-| Waiting to send (OUTBOX) | 46 | F-key bar, F-key help, action bar, body text, help line, menu + title bar, screen heading, status strip / frame, title bar | `confirm/controller.ts:215` [(confirm)]; `confirm/controller.ts:443` [(confirm)]; `confirm/controller.ts:590` [(confirm)]; `confirm/controller.ts:591` [(confirm)]; `confirm/controller.ts:850` [(confirm)]; `confirm/controller.ts:1055` [(confirm)] (+40 more in the JSON) |
-| OUTBOX/Outbox | 16 | body text, help line | `confirm/controller.ts:431` [(confirm)]; `confirm/controller.ts:435` [(confirm)]; `confirm/controller.ts:1014` [(confirm)]; `confirm/gate.ts:21` [(confirm)]; `confirm/gate.ts:53` [(confirm)]; `confirm/gate.ts:66` [(confirm)] (+10 more in the JSON) |
-| waiting N (strip) | 3 | body text, status strip / frame | `confirm/controller.ts:982` [(confirm)]; `frame/parts.tsx:351` [(frame)]; `screens/msg/rows.ts:170` [(msg shared)] |
+| Waiting to send (OUTBOX) | 46 | F-key bar, F-key help, action bar, body text, help line, menu + title bar, screen heading, status strip / frame, title bar | `confirm/controller.ts:215` [(confirm)]; `confirm/controller.ts:445` [(confirm)]; `confirm/controller.ts:592` [(confirm)]; `confirm/controller.ts:593` [(confirm)]; `confirm/controller.ts:852` [(confirm)]; `confirm/controller.ts:1057` [(confirm)] (+40 more in the JSON) |
+| OUTBOX/Outbox | 16 | body text, help line | `confirm/controller.ts:433` [(confirm)]; `confirm/controller.ts:437` [(confirm)]; `confirm/controller.ts:1016` [(confirm)]; `confirm/gate.ts:21` [(confirm)]; `confirm/gate.ts:53` [(confirm)]; `confirm/gate.ts:66` [(confirm)] (+10 more in the JSON) |
+| waiting N (strip) | 3 | body text, status strip / frame | `confirm/controller.ts:984` [(confirm)]; `frame/parts.tsx:351` [(frame)]; `screens/msg/rows.ts:170` [(msg shared)] |
 | the queue / send queue | 1 | help line | `screens/resends/Resends.tsx:170` [RESENDS] |
 | Messages waiting to go | 1 | help line (menu) | `apps/gale-web/lang/en/new/frame.json:397` [MSG-OUTBOX] |
 
@@ -76,8 +76,8 @@ Standard basis: ACP 131(F) pdf p35: QSL = "I am acknowledging receipt"; ACP 167(
 
 | Name | Hits | Surfaces | Examples |
 |---|---|---|---|
-| QSL | 35 | action bar, body text, help line, status strip / frame | `confirm/controller.ts:1013` [(confirm)]; `core/services.ts:212` [(core adapter)]; `frame/parts.tsx:364` [(frame)]; `screens/bbs/acts.ts:90` [BBS-SETUP/BBS-ROUTES]; `screens/bbs/acts.ts:124` [BBS-SETUP/BBS-ROUTES]; `screens/bbs/acts.ts:124` [BBS-SETUP/BBS-ROUTES] (+29 more in the JSON) |
-| receipt | 13 | action bar, body text | `confirm/controller.ts:121` [(confirm)]; `confirm/controller.ts:921` [(confirm)]; `confirm/controller.ts:1007` [(confirm)]; `confirm/controller.ts:1012` [(confirm)]; `confirm/controller.ts:1013` [(confirm)]; `screens/msg/Outbox.tsx:96` [MSG-OUTBOX] (+7 more in the JSON) |
+| QSL | 35 | action bar, body text, help line, status strip / frame | `confirm/controller.ts:1015` [(confirm)]; `core/services.ts:212` [(core adapter)]; `frame/parts.tsx:364` [(frame)]; `screens/bbs/acts.ts:90` [BBS-SETUP/BBS-ROUTES]; `screens/bbs/acts.ts:124` [BBS-SETUP/BBS-ROUTES]; `screens/bbs/acts.ts:124` [BBS-SETUP/BBS-ROUTES] (+29 more in the JSON) |
+| receipt | 13 | action bar, body text | `confirm/controller.ts:121` [(confirm)]; `confirm/controller.ts:923` [(confirm)]; `confirm/controller.ts:1009` [(confirm)]; `confirm/controller.ts:1014` [(confirm)]; `confirm/controller.ts:1015` [(confirm)]; `screens/msg/Outbox.tsx:96` [MSG-OUTBOX] (+7 more in the JSON) |
 | ACK | 7 | body text, help line, status strip / frame | `frame/parts.tsx:219` [(frame)]; `screens/msg/Outbox.tsx:94` [MSG-OUTBOX]; `screens/msg/View.tsx:392` [MSG-VIEW]; `screens/msg/acts.ts:239` [(msg shared)]; `screens/msg/keys.ts:53` [(msg shared)]; `screens/msg/rows.ts:170` [(msg shared)] (+1 more in the JSON) |
 | acknowledge | 2 | action bar, body text | `screens/bbs/fields.ts:55` [BBS-SETUP]; `screens/settings/Book.tsx:154` [BOOK] |
 
@@ -121,7 +121,7 @@ Standard says: Converge on the one fixed pairing the UI already uses most, "Radi
 
 | Name | Hits | Surfaces | Examples |
 |---|---|---|---|
-| radio silence | 63 | F-key help, body text, help line, help line (menu), status strip / frame | `App.tsx:472` [(frame)]; `confirm/controller.ts:718` [(confirm)]; `confirm/gate.ts:55` [(confirm)]; `confirm/gate.ts:67` [(confirm)]; `core/services.ts:300` [(core adapter)]; `frame/guards.ts:52` [(frame)] (+57 more in the JSON) |
+| radio silence | 63 | F-key help, body text, help line, help line (menu), status strip / frame | `App.tsx:472` [(frame)]; `confirm/controller.ts:720` [(confirm)]; `confirm/gate.ts:55` [(confirm)]; `confirm/gate.ts:67` [(confirm)]; `core/services.ts:300` [(core adapter)]; `frame/guards.ts:52` [(frame)] (+57 more in the JSON) |
 | EMCON alone | 11 | F-key bar, action bar, body text, status strip / frame | `frame/guards.ts:52` [(frame)]; `frame/parts.tsx:357` [(frame)]; `frame/parts.tsx:357` [(frame)]; `frame/parts.tsx:388` [(frame)]; `apps/gale-web/sheets/new/frame.json:51` [(F-key bar)]; `screens/resends/Resends.tsx:33` [RESENDS] (+5 more in the JSON) |
 | silence (bare) | 3 | body text | `screens/parity/Settings.tsx:321` [SETTINGS]; `screens/settings/acts.ts:544` [SETTINGS]; `screens/settings/acts.ts:564` [SETTINGS] |
 
@@ -151,7 +151,7 @@ Standard says: Converge on the standard's term for practice traffic, exercise. T
 
 | Name | Hits | Surfaces | Examples |
 |---|---|---|---|
-| Practice traffic / practice store | 98 | action bar, body text, help line, help line (menu), menu + title bar, screen heading, status strip / frame, title bar | `App.tsx:472` [(frame)]; `App.tsx:472` [(frame)]; `confirm/controller.ts:237` [(confirm)]; `confirm/controller.ts:237` [(confirm)]; `confirm/controller.ts:641` [(confirm)]; `confirm/controller.ts:641` [(confirm)] (+92 more in the JSON) |
+| Practice traffic / practice store | 98 | action bar, body text, help line, help line (menu), menu + title bar, screen heading, status strip / frame, title bar | `App.tsx:472` [(frame)]; `App.tsx:472` [(frame)]; `confirm/controller.ts:239` [(confirm)]; `confirm/controller.ts:239` [(confirm)]; `confirm/controller.ts:643` [(confirm)]; `confirm/controller.ts:643` [(confirm)] (+92 more in the JSON) |
 | Training / TRAINING | 11 | body text, status strip / frame | `confirm/store.ts:46` [(confirm)]; `core/expect.ts:18` [(core adapter)]; `core/expect.ts:34` [(core adapter)]; `core/expect.ts:40` [(core adapter)]; `core/training.ts:18` [(core adapter)]; `core/training.ts:23` [(core adapter)] (+5 more in the JSON) |
 | Exercise | 4 | action bar, body text | `screens/duty/Duty.tsx:38` [DUTY]; `screens/net/Net.tsx:44` [NET]; `screens/settings/Schedule.tsx:65` [SCHEDULE]; `screens/settings/Schedule.tsx:81` [SCHEDULE] |
 
@@ -258,8 +258,8 @@ Standard basis: none found. NISP baseline (nisp.txt pdf p51) lists STANAG 5066 a
 
 | Name | Hits | Surfaces | Examples |
 |---|---|---|---|
-| gale-key | 7 | body text, panel heading, status strip / frame | `confirm/controller.ts:843` [(confirm)]; `confirm/controller.ts:995` [(confirm)]; `core/scanner.ts:163` [(core adapter)]; `frame/parts.tsx:361` [(frame)]; `frame/parts.tsx:361` [(frame)]; `screens/Station.tsx:183` [STATION] (+1 more in the JSON) |
-| keying service | 10 | body text | `confirm/controller.ts:211` [(confirm)]; `confirm/controller.ts:449` [(confirm)]; `confirm/controller.ts:469` [(confirm)]; `confirm/controller.ts:771` [(confirm)]; `confirm/gate.ts:55` [(confirm)]; `confirm/gate.ts:67` [(confirm)] (+4 more in the JSON) |
+| gale-key | 7 | body text, panel heading, status strip / frame | `confirm/controller.ts:845` [(confirm)]; `confirm/controller.ts:997` [(confirm)]; `core/scanner.ts:163` [(core adapter)]; `frame/parts.tsx:361` [(frame)]; `frame/parts.tsx:361` [(frame)]; `screens/Station.tsx:183` [STATION] (+1 more in the JSON) |
+| keying service | 10 | body text | `confirm/controller.ts:211` [(confirm)]; `confirm/controller.ts:451` [(confirm)]; `confirm/controller.ts:471` [(confirm)]; `confirm/controller.ts:773` [(confirm)]; `confirm/gate.ts:55` [(confirm)]; `confirm/gate.ts:67` [(confirm)] (+4 more in the JSON) |
 | the key | 1 | body text | `screens/training/acts.ts:48` [TRAINING] |
 
 Suggestion: FOR: gale-key is the station's keying service (frame/parts.tsx:319-321). The waiting counter's help says "waiting for the key" (frame/parts.tsx:311). Suggest: "gale-key" as the one name.
@@ -316,8 +316,8 @@ Standard basis: none found for any on-screen display of a yes/no or on/off value
 
 | Spelling | Sites | Origin | Examples (file:line [screen]) |
 |---|---|---|---|
-| on / off (lower case in wording) | 63 | ui | `confirm/controller.ts:237` [(confirm)]; `confirm/controller.ts:443` [(confirm)]; `confirm/controller.ts:553` [(confirm)]; `confirm/controller.ts:641` [(confirm)] (+59) |
-| ON / OFF (upper case in wording) | 41 | ui | `confirm/controller.ts:718` [(confirm)]; `confirm/controller.ts:771` [(confirm)]; `frame/parts.tsx:357` [(frame)]; `frame/parts.tsx:368` [(frame)] (+37) |
+| on / off (lower case in wording) | 63 | ui | `confirm/controller.ts:239` [(confirm)]; `confirm/controller.ts:445` [(confirm)]; `confirm/controller.ts:555` [(confirm)]; `confirm/controller.ts:643` [(confirm)] (+59) |
+| ON / OFF (upper case in wording) | 41 | ui | `confirm/controller.ts:720` [(confirm)]; `confirm/controller.ts:773` [(confirm)]; `frame/parts.tsx:357` [(frame)]; `frame/parts.tsx:368` [(frame)] (+37) |
 | ON / OFF | 5 | ui | `screens/bbs/BbsRoutes.tsx:240` [BBS-ROUTES]; `screens/bbs/fields.ts:78` [BBS-SETUP]; `screens/parity/Settings.tsx:321` [SETTINGS]; `screens/parity/Settings.tsx:324` [SETTINGS] (+1) |
 | on / off | 4 | stub core,ui | `core/stub.ts:1044` [(core adapter)]; `core/stub.ts:1907` [(core adapter)]; `frame/screen-snapshot.ts:122` [(frame)]; `screens/msg/Activity.tsx:64` [MSG-ACTIVITY] |
 | ON / OFF (in a button label) | 1 | ui | `screens/bbs/BbsRoutes.tsx:196` [BBS-ROUTES] |
@@ -359,9 +359,9 @@ Standard basis: none found for any on-screen display of a yes/no or on/off value
 | Sense | Hits | Examples |
 |---|---|---|
 | keyboard key | 40 | `confirm/ConfirmPanel.tsx:22` [(confirm)]; `confirm/ConfirmPanel.tsx:47` [(confirm)]; `confirm/ConfirmPanel.tsx:48` [(confirm)] (+37 more in the JSON) |
-| keying the transmitter | 80 | `confirm/controller.ts:211` [(confirm)]; `confirm/controller.ts:449` [(confirm)]; `confirm/controller.ts:469` [(confirm)] (+77 more in the JSON) |
+| keying the transmitter | 80 | `confirm/controller.ts:211` [(confirm)]; `confirm/controller.ts:451` [(confirm)]; `confirm/controller.ts:471` [(confirm)] (+77 more in the JSON) |
 | cryptographic key / keymaster | 71 | `frame/parts.tsx:54` [(frame)]; `frame/parts.tsx:54` [(frame)]; `frame/screen-snapshot.ts:36` [(frame)] (+68 more in the JSON) |
-| gale-key (the service) | 7 | `confirm/controller.ts:843` [(confirm)]; `confirm/controller.ts:995` [(confirm)]; `core/scanner.ts:163` [(core adapter)] (+4 more in the JSON) |
+| gale-key (the service) | 7 | `confirm/controller.ts:845` [(confirm)]; `confirm/controller.ts:997` [(confirm)]; `core/scanner.ts:163` [(core adapter)] (+4 more in the JSON) |
 
 **link**: "link" for the radio link to a station and for the connection to the message core. Standard basis: MIL-STD-188-141B pdf p55 (Linked State) fixes link for ALE only.
 
@@ -382,7 +382,7 @@ Standard basis: none found for any on-screen display of a yes/no or on/off value
 
 | Sense | Hits | Examples |
 |---|---|---|
-| an ALE call (event) | 48 | `confirm/controller.ts:875` [(confirm)]; `frame/radio-state.ts:101` [(frame)]; `frame/radio-state.ts:101` [(frame)] (+45 more in the JSON) |
+| an ALE call (event) | 48 | `confirm/controller.ts:877` [(confirm)]; `frame/radio-state.ts:101` [(frame)]; `frame/radio-state.ts:101` [(frame)] (+45 more in the JSON) |
 | a call sign (identity) | 21 | `core/services.ts:251` [(core adapter)]; `frame/guards.ts:19` [(frame)]; `frame/parts.tsx:133` [(frame)] (+18 more in the JSON) |
 | to call (act) | 20 | `apps/gale-web/lang/en/new/frame.json:407` [NET]; `screens/Main.tsx:116` [MAIN]; `screens/Main.tsx:117` [MAIN] (+17 more in the JSON) |
 
@@ -390,7 +390,7 @@ Standard basis: none found for any on-screen display of a yes/no or on/off value
 
 | Sense | Hits | Examples |
 |---|---|---|
-| message | 163 | `confirm/controller.ts:553` [(confirm)]; `confirm/controller.ts:553` [(confirm)]; `frame/guards.ts:52` [(frame)] (+160 more in the JSON) |
+| message | 163 | `confirm/controller.ts:555` [(confirm)]; `confirm/controller.ts:555` [(confirm)]; `frame/guards.ts:52` [(frame)] (+160 more in the JSON) |
 | traffic | 151 | `App.tsx:472` [(frame)]; `App.tsx:472` [(frame)]; `confirm/controller.ts:88` [(confirm)] (+148 more in the JSON) |
 | tape / bundle | 28 | `frame/screen-snapshot.ts:36` [(frame)]; `apps/gale-web/lang/en/new/frame.json:413` [RESENDS]; `apps/gale-web/lang/en/new/frame.json:377` [FORMS] (+25 more in the JSON) |
 

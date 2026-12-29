@@ -198,7 +198,11 @@ describe('gale-key: write, then prepare by msg_id, then one y that keys', () => 
     expect(keyCallsMissing({ ok: true, prepare_id: 'gale-web-probe', dropped: false })).toBeNull();
     expect(keyCallsMissing({ ok: false, error: 'unknown cmd; use status, list' })).toBe(noKeyCalls());
     expect(keyCallsMissing({ ok: false, error: 'Unknown command' })).toBe(noKeyCalls());
-    expect(keyCallsMissing({ ok: false, error: 'training is on: no keying' })).toBe(t('confirm.no-key-calls-answered', { base: noKeyCalls(), error: 'training is on: no keying' }));
+    const why = 'no station controller is set up for this station (controller-socket): nothing is keyed';
+    const said = keyCallsMissing({ ok: false, error: why })!;
+    expect(said).toBe(t('confirm.no-key-calls-answered', { error: why }));
+    expect(said).toContain(why);
+    expect(said).not.toContain('update');
     expect(keyCallsMissing({ ok: true })).toBe(noKeyCalls());
   });
   it('second review 2: a reconnect between the probe and the write refuses it; nothing is written', async () => {

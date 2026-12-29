@@ -219,12 +219,14 @@ const noReply = (): string => t('confirm.no-reply');
 /**
  * The probe's reply (key_cancel of an id no prepare has): the key calls are there only when it is
  * ok and carries `dropped` (their documented shape). Anything else, an unknown cmd or any other
- * reply, refuses the send (failing closed), and nothing is written.
+ * reply, refuses the send (failing closed), and nothing is written. Only an unknown cmd or a reply
+ * with no reason says that the station program needs an update; a core that gives a reason has the
+ * calls or says why not, and the line shows that reason.
  */
 export function keyCallsMissing(r: CoreReply): string | null {
   if (r.ok && 'dropped' in r) return null;
   const e = String(r.error ?? '').trim();
-  return /^unknown (cmd|command)/i.test(e) || !e ? noKeyCalls() : t('confirm.no-key-calls-answered', { base: noKeyCalls(), error: coreText(e) });
+  return /^unknown (cmd|command)/i.test(e) || !e ? noKeyCalls() : t('confirm.no-key-calls-answered', { error: coreText(e) });
 }
 
 /** The id the capability probe cancels: no prepare has it (key_cancel of an unknown id does nothing). */
