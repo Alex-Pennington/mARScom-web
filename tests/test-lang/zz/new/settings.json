@@ -593,7 +593,7 @@
     "steps-head.holds": " Thé dúmmý-lóád íntérlóck {holds}.",
     "steps-head.next": " Néxt: {step}.",
     "steps-held": "Héld: thé {step} stép hás thé rádíó ón {channel} ({service}), {state}, {left} léft.",
-    "steps-hint": "Éách stép ís óné qúéstíón wíth íts ówn týpéd ánswér, thén ý. Théý áré áttéstéd bý án ágént, bý wálk (Áléx, 2026-11-29): DÚMMÝ LÓÁD ónlý ón Áléx's wórd thát thé rádíó fééds thé dúmmý lóád, ÓN ÁÍR ónlý ón hís wórd thát ít ís ón íts ánténná. ÁLÉ ÁNSWÉR gránts ÁLÉ ánswérs ín óné sérvícé úntíl thé rún énds ór ít ís túrnéd óff. ÉMCÓN stíll hólds, ánd PTT ís thé hárdwáré líné.",
+    "steps-hint": "Éách stép ís óné qúéstíón wíth íts ówn týpéd ánswér, thén ý. Týpé DÚMMÝ LÓÁD ónlý whén thé rádíó fééds thé dúmmý lóád, ánd ÓN ÁÍR ónlý whén thé rádíó ís ón íts ánténná. ÁLÉ ÁNSWÉR gránts ÁLÉ ánswérs ín óné sérvícé úntíl thé rún énds ór ít ís túrnéd óff. ÉMCÓN stíll hólds, ánd PTT ís thé hárdwáré líné.",
     "steps-next.air": "Ón áír: thé fírst ón-áír kéý ís récórdéd. ",
     "steps-next.all-done": "Évérý stép ís dóné.",
     "steps-next.bench": " Fór bénch wórk ónlý: {steps}.",
