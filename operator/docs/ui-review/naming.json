@@ -1,7 +1,7 @@
 {
  "counts": {
   "files": 161,
-  "operator_strings": 7043
+  "operator_strings": 7044
  },
  "features": [
   {
@@ -336,7 +336,7 @@
      ]
     },
     {
-     "count": 11,
+     "count": 12,
      "name": "EMCON alone",
      "surfaces": [
       "F-key bar",

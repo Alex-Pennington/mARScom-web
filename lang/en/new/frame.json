@@ -481,7 +481,7 @@
     "step.air-keyed-s": "{name}: keyed {ks} s on air, PTT off {unkey}",
     "step.attest.ale_answer": "This keys nothing now. It grants automatic ALE answers in one service until the run ends or you turn them off. The station answers individual calls and uses its response slot for group calls and eligible AnyCalls. It never answers AllCall.",
     "step.attest.bench": "This keys the radio. The dummy-load step must hold, and the radio must be on the dummy load.",
-    "step.attest.dummy_load": "Answer only on Alex's word, in this session, that the radio feeds the dummy load: an agent cannot see the coax.",
+    "step.attest.dummy_load": "Answer only when you are sure that the radio feeds the dummy load. Look at the cable: the station cannot see it.",
     "step.attest.dummy_load_clear": "This keys nothing. It removes the recorded approval only: it does not switch the antenna or the coax.",
     "step.attest.first_on_air": "This keys the radio ON AIR. Answer y only if you have checked, at the station, that the radio is on its antenna.",
     "step.attest.ptt_line": "Answer on the station's own report of the bench key (the Bench row): PTT on the line in use, played whole, PTT off sent.",

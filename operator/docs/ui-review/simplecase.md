@@ -2,7 +2,7 @@
 
 Sheet profiles read: new; each gives these findings.
 
-Written by `tools/ui_audit/simplecase.py` from the gale-web source. Do not edit by hand: change the script's data and run it again. Source digest `422cec17e32eda0b`.
+Written by `tools/ui_audit/simplecase.py` from the gale-web source. Do not edit by hand: change the script's data and run it again. Source digest `343c3fc234eecacf`.
 
 For each routine task: the route a new operator takes, and on each screen of it what is visible before the operator can act, beside what the routine case needs. Every element in the JSON carries its file:line, why it is needed or not, and its standard basis.
 

@@ -619,7 +619,7 @@
     "steps-head.holds": " The dummy-load interlock {holds}.",
     "steps-head.next": " Next: {step}.",
     "steps-held": "Held: the {step} step has the radio on {channel} ({service}), {state}, {left} left.",
-    "steps-hint": "Each step is one question with its own typed answer, then y. They are attested by an agent, by walk (Alex, 2026-11-29): DUMMY LOAD only on Alex's word that the radio feeds the dummy load, ON AIR only on his word that it is on its antenna. ALE ANSWER grants ALE answers in one service until the run ends or it is turned off. EMCON still holds, and PTT is the hardware line.",
+    "steps-hint": "Each step is one question with its own typed answer, then y. Type DUMMY LOAD only when the radio feeds the dummy load, and ON AIR only when the radio is on its antenna. ALE ANSWER grants ALE answers in one service until the run ends or it is turned off. EMCON still holds, and PTT is the hardware line.",
     "steps-next.air": "On air: the first on-air key is recorded. ",
     "steps-next.all-done": "Every step is done.",
     "steps-next.bench": " For bench work only: {steps}.",
