@@ -494,7 +494,7 @@
     "step.done": "{name}: done",
     "step.dummy-holds": "holds until cleared",
     "step.dummy-holds-when": "holds until cleared, confirmed {when}",
-    "step.engineering": "made in the engineering kiosk",
+    "step.engineering": "made in Station Setup",
     "step.granted-in": "granted in {services}",
     "step.holds-for": "The question holds for {s} s.",
     "step.keyed-then": "{name}: keyed, then: {why}; PTT off {unkey}",
