@@ -537,7 +537,7 @@
     "setup-ask.problem": "cáll sígn nót sét: {field}: {problem}",
     "setup-ask.refused": "cáll sígn nót sét",
     "setup-ask.title": "Sét thís státíón's cáll: {call}",
-    "setup-call-only.help": "Ýóúr cáll sígn, ás thé nét knóws ýóú. Léttérs, dígíts ánd -. Ít cán't bé chángéd héré óncé sét.",
+    "setup-call-only.help": "Ýóúr cáll sígn, ás thé nét knóws ýóú. 3 tó 12 léttérs, dígíts ánd -, wíth át léást óné léttér, nó - fírst ór lást. Ít cán't bé chángéd héré óncé sét.",
     "setup-call-only.label": "Státíón cáll",
     "setup-enter-hint": "Éntér séts thé cáll sígn, áftér óné qúéstíón (préss ý). Nóthíng élsé wórks úntíl thé cáll sígn ís sét.",
     "setup-field.help": "{label}: {help}",

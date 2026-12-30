@@ -777,7 +777,7 @@
     "setup-ask.problem": "call sign not set: {field}: {problem}",
     "setup-ask.refused": "call sign not set",
     "setup-ask.title": "Set this station's call: {call}",
-    "setup-call-only.help": "Your call sign, as the net knows you. Use letters, digits and -. After you set it, you cannot change it here.",
+    "setup-call-only.help": "Your call sign, as the net knows you. Use 3 to 12 letters, digits and -. Use one letter or more. Do not put - first or last. After you set it, you cannot change it here.",
     "setup-call-only.label": "Station call",
     "setup-enter-hint": "Press Enter to set the call sign. The core asks one question first (press y). Nothing else works until you set the call sign.",
     "setup-field.help": "{label}: {help}",

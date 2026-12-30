@@ -67,10 +67,12 @@ describe('every place gale-web checks an address takes the core\'s rules', () =>
     const core = new StubCore();
     return { core, api: makeApi(new StubTransport(core, 0)) };
   };
-  it('first start (the stub core, form SETUP): 16 taken, 17 refused', async () => {
+  it('first start (the stub core, form SETUP): the new call rule, 3 to 12', async () => {
     const { core, api: a } = api();
     core.setupNeeded = true;
-    expect((await a.form_check({ form: 'SETUP', call: S17 })).problems).toEqual([{ field: 'call', problem: expect.stringMatching(/1 to 16/) }]);
+    for (const [call, say] of [[S16.slice(0, 13), /at most 12/], ['A1', /3 to 12/], ['1234', /3 to 12/], ['AB1-', /3 to 12/]] as const) {
+      expect((await a.form_check({ form: 'SETUP', call })).problems).toEqual([{ field: 'call', problem: expect.stringMatching(say) }]);
+    }
     expect((await a.form_check({ form: 'SETUP', call: 'AAM491' })).problems).toEqual([]);
   });
   it('a form\'s station field (the stub core, form BOOK): 1 and 16 taken, 17 refused', async () => {
@@ -98,8 +100,15 @@ describe('every place gale-web checks an address takes the core\'s rules', () =>
     const call = settingOf({ key: 'station', type: 'call', class: 'operator', gate: 'confirm' })!;
     expect(valueProblem(call, S16)).toBeNull();
     expect(valueProblem(call, S17)).toBe(invalid(t('settings.station-call'), S17, t('rule.station')));
-    expect((await withYes(() => a.settings_set({ key: 'station', value: S17, confirm: 'Y' }))).error).toBe('station: letters A-Z, digits and -, at most 16');
-    expect((await withYes(() => a.settings_set({ key: 'station', value: S16, confirm: 'Y' }))).ok).toBe(true);
+    const set = (value: string) => withYes(() => a.settings_set({ key: 'station', value, confirm: 'Y' }));
+    const rule = 'station: a station call: 3 to 12 of A-Z, 0-9 and -, with at least one letter, no - first or last, not ALL';
+    for (const bad of [S17, S16.slice(0, 13), 'AB', '1234', '-AB1', 'AB1-', 'ALL']) expect((await set(bad)).error).toBe(rule);
+    expect((await set(S16.slice(0, 12))).ok).toBe(true);
+  });
+  it('the stub core: a station call that it already has stays valid', async () => {
+    const { core, api: a } = api();
+    core.settings.op.op.station = 'AB';
+    expect((await withYes(() => a.settings_set({ key: 'station', value: 'ab', confirm: 'Y' }))).ok).toBe(true);
   });
   it("the book: its own rule, the core's book_put (2 to 12), in gale-web and the stub core", async () => {
     const { api: a } = api();

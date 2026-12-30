@@ -31,13 +31,14 @@ describe('the SETUP screen', () => {
   });
 
   it('a call that will not do shows its problem beside the field; Enter asks nothing then', async () => {
+    const CALL_PROBLEM = 'a station call: 3 to 12 of A-Z, 0-9 and -, with at least one letter, no - first or last, not ALL'; // the core's words
     const core = fresh();
     const f = await screen.findByTestId('setup-f-call');
     fireEvent.change(f, { target: { value: 'AAM49 X' } });
     fireEvent.blur(f);
-    expect((await screen.findByTestId('setup-problem-call')).textContent).toBe(t('setup-problem', { label: 'Station call', problem: t('rule.station').replace('address', 'call') }));
+    expect((await screen.findByTestId('setup-problem-call')).textContent).toBe(t('setup-problem', { label: 'Station call', problem: CALL_PROBLEM }));
     fireEvent.keyDown(f, { key: 'Enter' });
-    await waitFor(() => expect(screen.getByTestId('help-line').textContent).toBe(t('setup-ask.problem', { field: 'Station call', problem: t('rule.station').replace('address', 'call') })));
+    await waitFor(() => expect(screen.getByTestId('help-line').textContent).toBe(t('setup-ask.problem', { field: 'Station call', problem: CALL_PROBLEM })));
     expect(screen.queryByTestId('confirm')).toBeNull();
     expect(calls(core, 'form_submit')).toHaveLength(0);
   });
@@ -110,6 +111,6 @@ describe('setupNote and the guard', () => {
     expect(actionRefusal({ ...c, screen: 'MAIN' }, false)).toMatch(/first start/);
   });
   it('the stub\'s SETUP form is the real core\'s field for field', () => {
-    expect(SETUP_FORM.fields.map((f) => [f.key, f.kind, f.required, f.upper, f.secret, f.check, f.max])).toEqual([['call', 'text', true, true, false, 'station', 16]]);
+    expect(SETUP_FORM.fields.map((f) => [f.key, f.kind, f.required, f.upper, f.secret, f.check, f.max])).toEqual([['call', 'text', true, true, false, 'own_call', 12]]);
   });
 });

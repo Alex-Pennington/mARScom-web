@@ -46,10 +46,14 @@ const pick = (key: string, group: string, label: string, choices: string[], def:
 const locked = (key: string, group: string, type: OpRow['type'] = 'text'): OpRow =>
   ({ ...op(key, group, key, type, '', 'Host plumbing: set in appliance.conf, not from the kiosk.'), class: 'locked' });
 
+/** A new station's call, in the real core's words (mARScom-apps core_startup.cpp). */
+export const OWN_CALL_RULE = '3 to 12 of A-Z, 0-9 and -, with at least one letter, no - first or last, not ALL';
+export const ownCall = (call: string): boolean => /^(?=.*[A-Z])[A-Z0-9][A-Z0-9-]{1,10}[A-Z0-9]$/.test(call) && call !== 'ALL';
+
 /** The core's table (settings.cpp make_table), in the kiosk's order. */
 export function opTable(): OpRow[] {
   return [
-    { ...op('station', 'Station', 'Station call', 'call', '', 'This station\'s call: letters A-Z, digits and -, at most 16.'), gate: 'confirm',
+    { ...op('station', 'Station', 'Station call', 'call', '', `This station's call: ${OWN_CALL_RULE}.`), gate: 'confirm',
       warning: 'A new call starts its own message store at the next start; the old one is kept. New station keys are made for it: read the new fingerprint to your keymaster by voice.' },
     op('tx-mode', 'Station', 'Modem mode', 'text', '', 'The gale-tx mode the station sends in, like 600S.'),
     { ...op('service-calls', 'Station', 'Service calls', 'action', '', "The calls this station answers to and identifies with in each service whose table names an identity file."), call: 'identity_set' },
@@ -185,6 +189,8 @@ export class StubOpSettings {
     }
     if (r.type === 'call') {
       const u = v.toUpperCase();
+      // A changed call takes the rule of a new station; the call it has stays.
+      if (r.key === 'station' && u !== this.value('station') && !ownCall(u)) return { err: `a station call: ${OWN_CALL_RULE}` };
       return /^[A-Z0-9-]{1,16}$/.test(u) ? { norm: u } : { err: 'letters A-Z, digits and -, at most 16' };
     }
     return { norm: v };
