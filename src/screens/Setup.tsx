@@ -42,7 +42,7 @@ interface Problem {
 
 /** The field a core without forms asks for: setup_station's call. */
 export const callOnly = (): SetupField[] => [{
-  key: 'call', label: t('setup-call-only.label'), required: true, upper: true, max: 16,
+  key: 'call', label: t('setup-call-only.label'), required: true, upper: true, max: 12,
   help: t('setup-call-only.help'),
 }];
 

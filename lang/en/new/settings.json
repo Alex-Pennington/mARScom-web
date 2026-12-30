@@ -561,7 +561,7 @@
     "setup-ask.problem": "call sign not set: {field}: {problem}",
     "setup-ask.refused": "call sign not set",
     "setup-ask.title": "Set this station's call: {call}",
-    "setup-call-only.help": "Your call sign, as the net knows you. Letters, digits and -. It can't be changed here once set.",
+    "setup-call-only.help": "Your call sign, as the net knows you. 3 to 12 letters, digits and -, with at least one letter, no - first or last. It can't be changed here once set.",
     "setup-call-only.label": "Station call",
     "setup-enter-hint": "Enter sets the call sign, after one question (press y). Nothing else works until the call sign is set.",
     "setup-field.help": "{label}: {help}",

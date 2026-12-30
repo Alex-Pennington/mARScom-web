@@ -23,7 +23,7 @@ test('a fresh real box: SETUP through the core\'s form, the station starts, then
   await expect(page.getByTestId('setup-f-call')).toBeFocused();
   await page.keyboard.type('aam49 x');
   await page.keyboard.press('Tab'); // not counted: shows the core's problem, then back
-  await expect(page.getByTestId('setup-problem-call')).toContainText('a station call: letters, digits and -, up to 12');
+  await expect(page.getByTestId('setup-problem-call')).toContainText('a station call: 3 to 12 of A-Z, 0-9 and -, with at least one letter, no - first or last, not ALL');
   await page.getByTestId('setup-f-call').fill('');
   await page.getByTestId('setup-f-call').focus();
   await page.keyboard.type(CALL.toLowerCase());

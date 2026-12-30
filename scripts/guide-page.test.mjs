@@ -35,11 +35,12 @@ const additions = {
 // A refused key check gives the core's reason and no update: confirm.no-key-calls-answered (#49).
 // The content check of a live burst added its words (the entries with `check`, `rxlog-quality` and
 // `heard` in their names) and reworded the check's sentences; no key entry changed.
+// The first start's call help says the rule of a new call (mARScom-apps#57); no other entry changed.
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
     'sheets/new': '16674a060e738c827be9480b145ef67ce10a152d15dae6e83d4ed7bd956c68b7',
-    'lang/en/new': 'ad7ef334b61128892668fc5ea8e060f5a9c42603b54e2ddf13b853adcc658bc6',
-    'lang/ste/new': '0e03f4d2c50c39777ae6f7f0e79e89c3af85c684c22b7944d4dd95fd4e86c3b2',
+    'lang/en/new': '4af5c7f49326bcf9e3e7db186ea920d618a63506a99458c43dfd90d42ac6a18e',
+    'lang/ste/new': '7f81810849f3a541b71c473c19f37b090636542b7414637bbbb0be01c0baa4a7',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {
