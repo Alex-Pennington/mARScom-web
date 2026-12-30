@@ -13,7 +13,7 @@ import { StubRadio } from './stub-radio';
 import { StubRx } from './stub-rx';
 import { StubAudio } from './stub-audio';
 import { StubSettings } from './stub-settings';
-import { callList, isRi, stationProblem, stationRule } from './addresses';
+import { callList, isRi } from './addresses';
 import { StubForms } from './stub-forms';
 import { StubSteps } from './stub-steps';
 import { StubNets } from './stub-nets';
@@ -240,7 +240,10 @@ export function practiceBody(from: string, to: string, prec: string, serial: str
   ].join('\r\r\n') + '\r\r\n\n\n\nNNNN';
 }
 
-const SETUP_NEXT = 'This box has no station call yet. Fill in form SETUP (or setup_station call=YOUR-CALL) (letters A-Z, digits and -, at most 16). The box then makes its station keys and card.';
+/** A new station's call, in the real core's words (mARScom-apps first_start_core.cpp). */
+const OWN_CALL_RULE = '3 to 12 of A-Z, 0-9 and -, with at least one letter, no - first or last, not ALL';
+const OWN_CALL = /^(?=.*[A-Z])[A-Z0-9][A-Z0-9-]{1,10}[A-Z0-9]$/;
+const SETUP_NEXT = `This box has no station call yet. Fill in form SETUP (or setup_station call=YOUR-CALL) (${OWN_CALL_RULE}). The box then makes its station keys and card.`;
 
 /** The SETUP form as the real core 76390b1 gives it in setup mode. */
 export const SETUP_FORM = {
@@ -250,8 +253,8 @@ export const SETUP_FORM = {
   level_zero: true,
   fields: [{
     key: 'call', label: 'Station call', kind: 'text', mask: 'X', suffix: '', required: true, upper: true, secret: false, multi: false,
-    check: 'station', max: 16, value: '',
-    help: 'Your call, as the net knows you (AAM497). Letters, digits and -.\nIt can\'t be changed here once set, so check it before you send.',
+    check: 'own_call', max: 12, value: '',
+    help: 'Your call, as the net knows you (AAM497). 3 to 12 letters, digits and -,\nwith at least one letter, no - first or last.\nIt can\'t be changed here once set, so check it before you send.',
   }],
   fixed: [] as { key: string; value: string }[],
   actions: [{ cmd: 'setup_station' }],
@@ -261,8 +264,8 @@ export const SETUP_FORM = {
 /** form_check's problems for SETUP, in the real core's words. */
 function setupProblems(call: string): { field: string; problem: string }[] {
   if (!call.trim()) return [{ field: 'call', problem: 'this is needed' }];
-  // The core's station address rule (core/addresses.ts).
-  if (stationProblem(call)) return [{ field: 'call', problem: `${stationRule().replace('a station address', 'a station call')}` }];
+  if (call.length > 12) return [{ field: 'call', problem: 'at most 12 characters' }];
+  if (!OWN_CALL.test(call) || call === 'ALL') return [{ field: 'call', problem: `a station call: ${OWN_CALL_RULE}` }];
   return [];
 }
 

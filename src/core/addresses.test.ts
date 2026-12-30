@@ -67,10 +67,12 @@ describe('every place gale-web checks an address takes the core\'s rules', () =>
     const core = new StubCore();
     return { core, api: makeApi(new StubTransport(core, 0)) };
   };
-  it('first start (the stub core, form SETUP): 16 taken, 17 refused', async () => {
+  it('first start (the stub core, form SETUP): the new call rule, 3 to 12', async () => {
     const { core, api: a } = api();
     core.setupNeeded = true;
-    expect((await a.form_check({ form: 'SETUP', call: S17 })).problems).toEqual([{ field: 'call', problem: expect.stringMatching(/1 to 16/) }]);
+    for (const [call, say] of [[S16.slice(0, 13), /at most 12/], ['A1', /3 to 12/], ['1234', /3 to 12/], ['AB1-', /3 to 12/]] as const) {
+      expect((await a.form_check({ form: 'SETUP', call })).problems).toEqual([{ field: 'call', problem: expect.stringMatching(say) }]);
+    }
     expect((await a.form_check({ form: 'SETUP', call: 'AAM491' })).problems).toEqual([]);
   });
   it('a form\'s station field (the stub core, form BOOK): 1 and 16 taken, 17 refused', async () => {

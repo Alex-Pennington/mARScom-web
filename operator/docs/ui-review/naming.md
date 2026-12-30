@@ -319,7 +319,7 @@ Standard basis: none found for any on-screen display of a yes/no or on/off value
 | on / off (lower case in wording) | 63 | ui | `confirm/controller.ts:239` [(confirm)]; `confirm/controller.ts:445` [(confirm)]; `confirm/controller.ts:555` [(confirm)]; `confirm/controller.ts:643` [(confirm)] (+59) |
 | ON / OFF (upper case in wording) | 41 | ui | `confirm/controller.ts:720` [(confirm)]; `confirm/controller.ts:773` [(confirm)]; `frame/parts.tsx:357` [(frame)]; `frame/parts.tsx:368` [(frame)] (+37) |
 | ON / OFF | 5 | ui | `screens/bbs/BbsRoutes.tsx:240` [BBS-ROUTES]; `screens/bbs/fields.ts:78` [BBS-SETUP]; `screens/parity/Settings.tsx:321` [SETTINGS]; `screens/parity/Settings.tsx:324` [SETTINGS] (+1) |
-| on / off | 4 | stub core,ui | `core/stub.ts:1044` [(core adapter)]; `core/stub.ts:1907` [(core adapter)]; `frame/screen-snapshot.ts:122` [(frame)]; `screens/msg/Activity.tsx:64` [MSG-ACTIVITY] |
+| on / off | 4 | stub core,ui | `core/stub.ts:1047` [(core adapter)]; `core/stub.ts:1910` [(core adapter)]; `frame/screen-snapshot.ts:122` [(frame)]; `screens/msg/Activity.tsx:64` [MSG-ACTIVITY] |
 | ON / OFF (in a button label) | 1 | ui | `screens/bbs/BbsRoutes.tsx:196` [BBS-ROUTES] |
 | on / on: can't key now | 1 | ui | `screens/settings/Services.tsx:19` [(shared)] |
 
