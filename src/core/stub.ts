@@ -14,6 +14,7 @@ import { StubRx } from './stub-rx';
 import { StubAudio } from './stub-audio';
 import { StubSettings } from './stub-settings';
 import { callList, isRi } from './addresses';
+import { OWN_CALL_RULE, ownCall } from './stub-optable';
 import { StubForms } from './stub-forms';
 import { StubSteps } from './stub-steps';
 import { StubNets } from './stub-nets';
@@ -240,9 +241,6 @@ export function practiceBody(from: string, to: string, prec: string, serial: str
   ].join('\r\r\n') + '\r\r\n\n\n\nNNNN';
 }
 
-/** A new station's call, in the real core's words (mARScom-apps first_start_core.cpp). */
-const OWN_CALL_RULE = '3 to 12 of A-Z, 0-9 and -, with at least one letter, no - first or last, not ALL';
-const OWN_CALL = /^(?=.*[A-Z])[A-Z0-9][A-Z0-9-]{1,10}[A-Z0-9]$/;
 const SETUP_NEXT = `This box has no station call yet. Fill in form SETUP (or setup_station call=YOUR-CALL) (${OWN_CALL_RULE}). The box then makes its station keys and card.`;
 
 /** The SETUP form as the real core 76390b1 gives it in setup mode. */
@@ -265,7 +263,7 @@ export const SETUP_FORM = {
 function setupProblems(call: string): { field: string; problem: string }[] {
   if (!call.trim()) return [{ field: 'call', problem: 'this is needed' }];
   if (call.length > 12) return [{ field: 'call', problem: 'at most 12 characters' }];
-  if (!OWN_CALL.test(call) || call === 'ALL') return [{ field: 'call', problem: `a station call: ${OWN_CALL_RULE}` }];
+  if (!ownCall(call)) return [{ field: 'call', problem: `a station call: ${OWN_CALL_RULE}` }];
   return [];
 }
 

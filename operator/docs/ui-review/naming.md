@@ -303,7 +303,7 @@ Standard basis: none found for any on-screen display of a yes/no or on/off value
 | yes / no | 8 | ui | `screens/bbs/BbsRoutes.tsx:40` [BBS-ROUTES]; `screens/bbs/acts.ts:354` [BBS-SETUP/BBS-ROUTES]; `screens/bbs/fields.ts:78` [BBS-SETUP]; `screens/msg/acts.ts:150` [(msg shared)] (+4) |
 | Y / N (typed answer on forms) | 7 | ui | `screens/forms/FormEdit.tsx:170` [FORM-EDIT]; `screens/forms/FormEdit.tsx:171` [FORM-EDIT]; `screens/forms/FormEdit.tsx:180` [FORM-EDIT]; `screens/forms/gates.ts:148` [FORMS/FORM-EDIT] (+3) |
 | yes / no (lower case in wording) | 5 | ui | `confirm/ConfirmPanel.tsx:22` [(confirm)]; `confirm/ConfirmPanel.tsx:106` [(confirm)]; `screens/bbs/BbsSetup.tsx:123` [BBS-SETUP]; `screens/bbs/BbsSetup.tsx:124` [BBS-SETUP] (+1) |
-| yes / no (core bool setting, stub) | 4 | stub core | `core/stub-optable.ts:60` [SETTINGS]; `core/stub-optable.ts:62` [SETTINGS]; `core/stub-optable.ts:66` [SETTINGS]; `core/stub-optable.ts:71` [SETTINGS] |
+| yes / no (core bool setting, stub) | 4 | stub core | `core/stub-optable.ts:64` [SETTINGS]; `core/stub-optable.ts:66` [SETTINGS]; `core/stub-optable.ts:70` [SETTINGS]; `core/stub-optable.ts:75` [SETTINGS] |
 | Yes / No (button labels) | 3 | ui | `confirm/ConfirmPanel.tsx:22` [(confirm)]; `confirm/ConfirmPanel.tsx:103` [(confirm)]; `confirm/ConfirmPanel.tsx:106` [(confirm)] |
 | y key = yes, any other key = no | 2 | ui | `confirm/ConfirmPanel.tsx:47` [(confirm)]; `confirm/ConfirmPanel.tsx:98` [(confirm)] |
 | yes / no (SETTINGS bool rows) | 2 | ui | `screens/settings/rows.ts:139` [SETTINGS]; `screens/settings/rows.ts:190` [SETTINGS] |
@@ -319,7 +319,7 @@ Standard basis: none found for any on-screen display of a yes/no or on/off value
 | on / off (lower case in wording) | 63 | ui | `confirm/controller.ts:239` [(confirm)]; `confirm/controller.ts:445` [(confirm)]; `confirm/controller.ts:555` [(confirm)]; `confirm/controller.ts:643` [(confirm)] (+59) |
 | ON / OFF (upper case in wording) | 41 | ui | `confirm/controller.ts:720` [(confirm)]; `confirm/controller.ts:773` [(confirm)]; `frame/parts.tsx:357` [(frame)]; `frame/parts.tsx:368` [(frame)] (+37) |
 | ON / OFF | 5 | ui | `screens/bbs/BbsRoutes.tsx:240` [BBS-ROUTES]; `screens/bbs/fields.ts:78` [BBS-SETUP]; `screens/parity/Settings.tsx:321` [SETTINGS]; `screens/parity/Settings.tsx:324` [SETTINGS] (+1) |
-| on / off | 4 | stub core,ui | `core/stub.ts:1047` [(core adapter)]; `core/stub.ts:1910` [(core adapter)]; `frame/screen-snapshot.ts:122` [(frame)]; `screens/msg/Activity.tsx:64` [MSG-ACTIVITY] |
+| on / off | 4 | stub core,ui | `core/stub.ts:1045` [(core adapter)]; `core/stub.ts:1908` [(core adapter)]; `frame/screen-snapshot.ts:122` [(frame)]; `screens/msg/Activity.tsx:64` [MSG-ACTIVITY] |
 | ON / OFF (in a button label) | 1 | ui | `screens/bbs/BbsRoutes.tsx:196` [BBS-ROUTES] |
 | on / on: can't key now | 1 | ui | `screens/settings/Services.tsx:19` [(shared)] |
 
