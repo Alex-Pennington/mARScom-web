@@ -12,7 +12,7 @@ import { t } from '../../sheet';
 import { stationProblem } from '../../core/addresses';
 import type { Api } from '../../core/api';
 import type { ConfirmSpec } from '../../confirm/controller';
-import { sendNote, writtenIds } from '../../confirm/controller';
+import { KEY_MIN_MS, sendNote, writtenIds } from '../../confirm/controller';
 import { keyingLine } from '../../confirm/gate';
 import type { CoreReply } from '../../core/types';
 
@@ -161,9 +161,13 @@ export function askRetransmit(ask: Ask, api: Api, m: Msg, v: RetransmitValues, a
       return bad ? { ok: false, text: t('ask.not-sent', { why: bad }) } : { ok: true };
     },
     write: async () => {
-      const r = await api.retransmit({
-        id: m.id, to, de: de || undefined, ale: ale || undefined, key: key || undefined, compress: v.compress, lines: lines || undefined, confirm: 'Y',
-      });
+      const f = { id: m.id, to, de: de || undefined, ale: ale || undefined, key: key || undefined, compress: v.compress, lines: lines || undefined };
+      // The core holds a question for the write and takes no answer under 0.5 s after it. The
+      // operator's y is the key question's, after the write.
+      const q = await api.retransmit_prepare(f);
+      if (!q.ok || typeof q.prepare_id !== 'string') return { ...sendNote({ ...q, ok: false }, ''), ids: [] };
+      await new Promise((r) => setTimeout(r, KEY_MIN_MS));
+      const r = await api.retransmit({ ...f, prepare_id: q.prepare_id, confirm: 'Y' });
       after();
       return { ...sendNote(r, t(r.emcon ? 'ask-retransmit.queued-held' : 'ask-retransmit.queued', { out: String(r.out_id ?? ''), to })), ids: writtenIds(r, 'out_id') };
     },

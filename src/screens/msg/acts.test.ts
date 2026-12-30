@@ -170,6 +170,35 @@ describe('what the traffic acts send, after the yes', () => {
     expect(req).not.toHaveProperty('ale');
   });
 
+  it('T writes on the question the core holds: retransmit_prepare, then retransmit with its prepare_id', async () => {
+    const r = rig();
+    askRetransmit(r.ask, r.api, IN, { to: 'AAM492', de: '', ale: '', key: '', compress: false, lines: '' }, noop);
+    await r.asked();
+    const sent = r.core.calls.filter((x) => x.cmd === 'retransmit_prepare' || x.cmd === 'retransmit');
+    expect(sent.map((x) => x.cmd)).toEqual(['retransmit_prepare', 'retransmit']);
+    expect(String(sent[1].prepare_id)).toMatch(/^OQ-/);
+    expect(r.c.open).not.toBeNull();                 // one question, as before
+  });
+
+  it('EMCON switched on before the write makes its question void, also after the release: nothing is queued', async () => {
+    const r = rig();
+    const before = r.core.outbox.length;
+    const prepare = r.api.retransmit_prepare;
+    r.api.retransmit_prepare = async (f) => {
+      const q = await prepare(f);
+      r.core.handle({ cmd: 'emcon', on: 'Y' });
+      const ask = r.core.handle({ cmd: 'emcon', on: 'N' });
+      r.core.handle({ cmd: 'emcon', on: 'N', prepare_id: String(ask.prepare_id), confirm: 'Y' });
+      return q;
+    };
+    askRetransmit(r.ask, r.api, IN, { to: 'AAM492', de: '', ale: '', key: '', compress: false, lines: '' }, noop);
+    await r.asked();
+    expect(r.core.emcon).toBe(false);
+    expect(r.c.open).toBeNull();
+    expect(r.notes.at(-1)).toContain('EMCON was switched on after this question; ask again');
+    expect(r.core.outbox).toHaveLength(before);
+  });
+
   it('T with no recipient asks nothing', async () => {
     const r = rig();
     askRetransmit(r.ask, r.api, IN, { to: ' ', de: '', ale: '', key: '', compress: false, lines: '' }, noop);

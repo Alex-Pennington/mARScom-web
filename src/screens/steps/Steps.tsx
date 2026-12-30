@@ -176,8 +176,9 @@ export function Steps() {
       gate: 'traffic',
       // The run carries no item of a service: each leg's message is the harness's own.
       service: 'none',
-      act: async () => {
-        const r = await api.roundtrip_start({ confirm: 'Y' });
+      roundtrip: true,
+      act: async (prepareId) => {
+        const r = await api.roundtrip_start({ prepare_id: prepareId ?? '', confirm: 'Y' });
         await rt.load();
         return rtNote(r);
       },

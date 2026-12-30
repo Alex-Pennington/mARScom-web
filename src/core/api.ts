@@ -31,7 +31,7 @@ export const CORE_CALLS = [
   'setup_status', 'setup_station',
   'status', 'training', 'training_status', 'emcon',
   'guide_help', 'guide_get', 'guide_list', 'guide_start', 'guide_page_get', 'guide_page_put', 'guide_page_reset', 'help_ask',
-  'list', 'pending', 'mark', 'mark_all', 'get', 'qsl', 'export', 'retransmit', 'tag', 'correct',
+  'list', 'pending', 'mark', 'mark_all', 'get', 'qsl', 'export', 'retransmit_prepare', 'retransmit', 'tag', 'correct',
   'search', 'log', 'activity_counters', 'report',
   'bbs_get', 'bbs_set', 'purge', 'guard_list', 'guard_set', 'alias_list', 'alias_set', 'alias_del',
   'route_list', 'route_set', 'route_del', 'route_move', 'route_rerun', 'keys_list',
@@ -103,7 +103,8 @@ export const CORE_CALLS = [
   'steps', 'step_prepare', 'step_confirm', 'step_cancel',
   // The round-trip test (ROADMAP 4.1 rule 9; Core asks): roundtrip_status reads the harness's summaries
   // and the unit's state; roundtrip_start, after the y, starts gale-roundtrip.service (it keys both radios).
-  'roundtrip_status', 'roundtrip_start',
+  // The core holds its question: roundtrip_prepare, made by confirm/controller.ts alone.
+  'roundtrip_status', 'roundtrip_prepare', 'roundtrip_start',
   // The operator's ALE call (the core's docs/api.md, "ALE calls"; link control, 141B D.4.2.8.1):
   // ale_calls reads; ale_call_prepare, ale_call_confirm (after the y) and ale_call_cancel are made by
   // confirm/controller.ts alone; ale_call_release (BOOK r, after its y) ends the link with a TWAS.
@@ -116,6 +117,7 @@ export const CORE_CALLS = [
 ] as const satisfies readonly ContractCommand[];
 
 export type CoreCall = (typeof CORE_CALLS)[number];
+export type RetransmitFields = { id: string; to: string; ale?: string; de?: string; key?: string; compress?: boolean; lines?: string; prec?: string; route?: string };
 export type TunerCall = Extract<CoreCall, `tuner_${string}`>;
 
 /**
@@ -292,8 +294,9 @@ export function makeApi(t: Transport) {
     export: (id: string) => call('export', { id }),
     // route: optional. The core sends on its one pinned transmit route whatever is named
     // (its route_note), and gale-web never names a route the core did not offer.
-    retransmit: (f: { id: string; to: string; ale?: string; de?: string; key?: string; compress?: boolean; lines?: string; prec?: string; route?: string; confirm: 'Y' }) =>
-      call('retransmit', f),
+    // retransmit_prepare: the core holds the question; retransmit answers it, with the same fields.
+    retransmit_prepare: (f: RetransmitFields) => call('retransmit_prepare', f),
+    retransmit: (f: RetransmitFields & { prepare_id: string; confirm: 'Y' }) => call('retransmit', f),
     tag: (f: { id: string; text: string }) => call('tag', f),
     correct: (f: { id: string; body: string }) => call('correct', f),
     search: (f: { sender?: string; serial?: string; dtg?: string; recipient?: string; types?: string; filters?: string; expr?: string; limit?: number }) =>
@@ -525,7 +528,8 @@ export function makeApi(t: Transport) {
     ale_call_cancel: (prepareId: string) => call('ale_call_cancel', { prepare_id: prepareId }),
     ale_call_release: (claim: string) => call('ale_call_release', { claim }, ALE_ACT_TIMEOUT_MS),
     roundtrip_status: () => call('roundtrip_status'),
-    roundtrip_start: (f: { confirm: 'Y' }) => call('roundtrip_start', f),
+    roundtrip_prepare: () => call('roundtrip_prepare'),
+    roundtrip_start: (f: { prepare_id: string; confirm: 'Y' }) => call('roundtrip_start', f),
   };
 }
 

@@ -103,8 +103,17 @@ export interface ConfirmSpec {
    * question says so for every such message.
    */
   standingMayKey?: true;
-  /** The act, after the y. Resolves to the note to show. A burst send gives `write` instead. */
-  act?: () => Promise<{ text: string; error?: boolean }>;
+  /**
+   * The act, after the y. Resolves to the note to show. A burst send gives `write` instead.
+   * prepareId: the question the core holds for it (spec.roundtrip).
+   */
+  act?: (prepareId?: string) => Promise<{ text: string; error?: boolean }>;
+  /**
+   * The round-trip test (the core's docs/api.md, "Round-trip test"): roundtrip_prepare runs before
+   * the question, and the core holds it; the act starts the run with that prepare_id. Every other
+   * close sends key_cancel.
+   */
+  roundtrip?: true;
   /**
    * A send that writes a burst for gale-key to key (compose, retransmit, QSL receipt, release,
    * requeue, resend, a form that queues traffic): the request, resolving to the note and the ids
@@ -489,6 +498,14 @@ export class Confirmer {
         keyLines.push(...q.lines);
         preparedAt = Date.now();
         stepAsk = { question: q.question, answer: q.phrase };
+      } else if (spec.roundtrip) {
+        const p = await this.d.api.roundtrip_prepare();
+        if (!p.ok || typeof p.prepare_id !== 'string') {
+          this.d.say(t('confirm.refused', { refused, why: coreText(p.error ?? noReply()) }), true);
+          return;
+        }
+        prepareIds.push(p.prepare_id);
+        preparedAt = Date.now();
       } else if (spec.ale) {
         // An ALE call: the core reads the controller's status and holds the y; the summary names the
         // address, the service and the channel the call goes on.
@@ -719,6 +736,15 @@ export class Confirmer {
           next.again = { ...c, emconId: q.prepareId, seq: ++seq,
             lines: [t('act.emcon.off.changed'), ...(typeof lines === 'function' ? lines(c.modem) : lines), ...q.lines] };
           return null;
+        }
+        if (c.spec.roundtrip) {
+          // Its act answers the question the core holds; the core takes no y under 0.5 s after it.
+          const wait = KEY_MIN_MS - (Date.now() - c.preparedAt);
+          if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+          if (c.conn !== this.conn) return { text: t('confirm.refused', { refused, why: connLost() }), error: true };
+          const done = await c.spec.act!(c.prepareIds[0]);
+          confirmed = !done.error; // else the finally drops a question the core may still hold
+          return done;
         }
         if (c.written.length) {
           // The key step: what was written before the question; nothing else runs.
@@ -996,6 +1022,7 @@ const CORE_DIALOG_GONE_ERRORS = [
   'no such y dialog held (cancelled, used or expired): open it again',
   "that y dialog has expired (gale-key's token lasts 120 s): open it again",
   'that y dialog was opened on another connection: confirm it there, or open it again here',
+  'EMCON was switched on after this question; ask again',
 ];
 
 /** The modes gale-web turns on, by the words its questions use, as the core names them. */

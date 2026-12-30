@@ -20,7 +20,7 @@ function rig() {
 /** Every kind of send, as the screens make them. */
 const SENDS: [string, (a: ReturnType<typeof makeApi>) => Promise<unknown>][] = [
   ['compose_send', (a) => a.compose_send({ template: 'GENADMIN_SIMPLE', service: 'mars', routing: 'AAM492', to: 'AAM492', subj: 'S', remarks: 'T' })],
-  ['retransmit', (a) => a.retransmit({ id: 'AAM493-7', to: 'AAM492', confirm: 'Y' })],
+  ['retransmit', (a) => a.retransmit({ id: 'AAM493-7', to: 'AAM492', prepare_id: 'OQ-0000000000000000', confirm: 'Y' })],
   ['release', (a) => a.release('X-1')],
   ['requeue', (a) => a.requeue('X-1')],
   ['parts_queue_send', (a) => a.parts_queue_send({ request: 'AAM492-41', when: 'NOW' })],
