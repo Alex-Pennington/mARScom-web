@@ -158,6 +158,8 @@
   "report_monthly": {"class": "read"},
   "requeue": {"class": "change"},
   "retransmit": {"class": "change"},
+  "retransmit_prepare": {"class": "change"},
+  "roundtrip_prepare": {"class": "change"},
   "roundtrip_start": {"class": "change"},
   "roundtrip_status": {"class": "read", "reply": {"fields": {"ok": "bool", "store_mode": "string", "dir": "string", "last": "any", "last_why": "string", "preflight": "any", "preflight_why": "string", "unit": "any", "unit_why": "string"}, "optional": ["last_why", "preflight_why", "unit_why"]}},
   "route_del": {"class": "change"},

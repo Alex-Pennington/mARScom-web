@@ -139,8 +139,10 @@ export function askRetransmit(ask: Ask, api: Api, m: Msg, v: RetransmitValues, a
   const ale = v.ale.trim().toUpperCase();
   const key = v.key.trim();
   const lines = v.lines.trim();
+  const f = { id: m.id, to, de: de || undefined, ale: ale || undefined, key: key || undefined, compress: v.compress, lines: lines || undefined };
   ask({
     title: t('ask-retransmit.title', { id: m.id, to }),
+    resend: f,
     gate: 'traffic',
     service: { items: [m], what: `${m.id}`, text: () => [to, de, ale, lines].join(' ') },
     lines: (modem) => [
@@ -160,10 +162,8 @@ export function askRetransmit(ask: Ask, api: Api, m: Msg, v: RetransmitValues, a
       const bad = stationProblem(to, t('ask-retransmit.field-to')) ?? (de ? stationProblem(de, t('ask-retransmit.field-de')) : null);
       return bad ? { ok: false, text: t('ask.not-sent', { why: bad }) } : { ok: true };
     },
-    write: async () => {
-      const r = await api.retransmit({
-        id: m.id, to, de: de || undefined, ale: ale || undefined, key: key || undefined, compress: v.compress, lines: lines || undefined, confirm: 'Y',
-      });
+    write: async (prepareId) => {
+      const r = await api.retransmit({ ...f, prepare_id: prepareId ?? '', confirm: 'Y' });
       after();
       return { ...sendNote(r, t(r.emcon ? 'ask-retransmit.queued-held' : 'ask-retransmit.queued', { out: String(r.out_id ?? ''), to })), ids: writtenIds(r, 'out_id') };
     },

@@ -34,9 +34,9 @@ export function DevConfirm() {
         lines: (modem) => [keyingLine(modem ?? ''), t('dev-confirm.tx-route', { route: String(modem) }), t('dev-confirm.tx-to'), t('dev-confirm.tx-key')],
         question: t('dev-confirm.tx-question'),
         refused: t('dev-confirm.tx-refused'),
-        write: async () => {
-          const st = await api.status();
-          const r = await api.retransmit({ id: 'AAM493-7', to: 'AAM492', route: String(st.modem ?? ''), confirm: 'Y' });
+        resend: { id: 'AAM493-7', to: 'AAM492' },
+        write: async (prepareId) => {
+          const r = await api.retransmit({ id: 'AAM493-7', to: 'AAM492', prepare_id: prepareId ?? '', confirm: 'Y' });
           return { ...sendNote(r, t('dev-confirm.queued', { id: String(r.out_id) })), ids: writtenIds(r, 'out_id') };
         },
       }),
