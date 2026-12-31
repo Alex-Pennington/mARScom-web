@@ -61,7 +61,7 @@
 //    other units deployed and no older cores"): without them a send is refused and nothing is
 //    written. Never an empty prepare. The tune is not a gale-key burst and never prepares.
 
-import type { AleCallPrepare, Api } from '../core/api';
+import type { AleCallPrepare, Api, RetransmitFields } from '../core/api';
 import type { CoreReply, LinkState } from '../core/types';
 import { burstRoute, isControllerRoute, sendRoute } from './gate';
 import { sentFor, storeMoved, storeWords } from './store';
@@ -120,7 +120,13 @@ export interface ConfirmSpec {
    * of the messages it wrote. With a core that has the key calls it runs before the question (it
    * writes, never keys) and the question keys what it wrote; with an older core it is the act.
    */
-  write?: () => Promise<WriteResult>;
+  write?: (prepareId?: string) => Promise<WriteResult>;
+  /**
+   * A retransmit (the core's docs/api.md, "retransmit"): what its question names. retransmit_prepare
+   * runs before the write, and the write gets the prepare_id. No y is between them: the operator's y
+   * is the key question's.
+   */
+  resend?: RetransmitFields;
   /**
    * What the core undoes when this send's y is answered n (appliance-core e582a25, docs/api.md
    * key_cancel): 'receipt', a qsl receipt is cancelled and the QSL mark its qsl set is cleared;
@@ -414,7 +420,23 @@ export class Confirmer {
           this.d.say(t('confirm.refused', { refused, why: connLost() }), true);
           return;
         }
-        const wr = await withWrite(() => sentFor(training, spec.write!));
+        let writeId: string | undefined;
+        if (spec.resend) {
+          const q = await this.d.api.retransmit_prepare(spec.resend);
+          if (!q.ok || typeof q.prepare_id !== 'string') {
+            this.d.say(t('confirm.refused', { refused, why: coreText(q.error ?? noReply()) }), true);
+            return;
+          }
+          writeId = q.prepare_id;
+          // The core takes no answer under 0.5 s after its question.
+          await new Promise((r) => setTimeout(r, KEY_MIN_MS));
+          if (stale() || this.conn !== conn0 || this.d.link() !== 'up') {
+            this.keyCancel(writeId);
+            if (flight === this.flight) this.d.say(droppedText());
+            return;
+          }
+        }
+        const wr = await withWrite(() => sentFor(training, () => spec.write!(writeId)));
         // Nothing written (refused, or nothing to send): no prepare, no question (review nit: never
         // confirm a send that queued nothing).
         if (!wr.ids.length) {

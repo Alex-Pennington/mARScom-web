@@ -397,6 +397,8 @@ export const KEY_CHANGES = {
   ale_call_prepare: "BOOK l: before an ALE call's question, the core reads the station controller's status and holds the y on this connection; returns the address, service and channel the call goes on, no frequency. Keys nothing",
   ale_call_confirm: "only from the act after the keyboard y (api.ts sendGate holds it to the y): the core sends the controller one operator claim with to, whose frames gale-key keys under control local",
   ale_call_cancel: "every other close of an ALE call's question (no, Esc, dropped, refused after the y): the core drops the y; nothing is sent",
+  retransmit_prepare: "MSG-VIEW T: before the retransmit's write, the core holds its question on this connection; retransmit answers it. Sends nothing",
+  roundtrip_prepare: "STEPS r: before the round-trip test's question, the core holds it on this connection; key_cancel drops it; nothing is started",
 } as const satisfies Partial<Record<CoreCall, string>>;
 
 /** The operator's ALE call (the core's docs/api.md, "ALE calls"): its read, and the end of a link. */
@@ -411,9 +413,8 @@ export const STEP_READS = {
   roundtrip_status: "STEPS: the round-trip test's last preflight and last run (the harness's summaries under /var/lib/gale-roundtrip, already masked) and gale-roundtrip.service's state; nothing is written",
 } as const satisfies Partial<Record<CoreCall, string>>;
 
-/** The round-trip test (ROADMAP 4.1 rule 9): its question and its one start. */
+/** The round-trip test (ROADMAP 4.1 rule 9): its one start. Its question, roundtrip_prepare, is in KEY_CHANGES. */
 export const ROUNDTRIP_CHANGES = {
-  roundtrip_prepare: "STEPS r, made by confirm/controller.ts alone before the question: the core holds the question; nothing is started",
   roundtrip_start: "STEPS r, only from the act after the keyboard y (api.ts sendGate: TRAFFIC): the core starts gale-roundtrip.service, which keys both radios into their dummy loads; refused in training, under EMCON and while the dummy load is not confirmed",
 } as const satisfies Partial<Record<CoreCall, string>>;
 
