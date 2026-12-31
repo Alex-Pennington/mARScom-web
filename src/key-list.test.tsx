@@ -3,12 +3,13 @@
 // field and question here is chosen by the test. Every key of the list is pressed on a fresh page.
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import type { ConfirmSpec } from './confirm/controller';
+import { ARM_MS } from './confirm/protected';
 import { StubCore, StubTransport } from './core/stub';
 import { clearMarks, setMarks } from './frame/help-marks';
-import { pressOf } from './keys';
+import { pressOf, QUESTION_SETTLE_MS } from './keys';
 import { SCALE_MAX, type FrameState } from './state/frame';
 import { useActions, useFrame, type Action } from './state/context';
 
@@ -18,6 +19,7 @@ const probe = vi.hoisted(() => ({
   field: false,
   drop: undefined as undefined | ((how: 'remove' | 'disable') => void),
   ask: undefined as undefined | ((s: unknown) => void),
+  clearNote: undefined as undefined | (() => void),
 }));
 
 vi.mock('./screens/index', () => ({ Screen: () => <Probe /> }));
@@ -36,9 +38,10 @@ vi.mock('./confirm/protected', async (orig) => {
 });
 
 function Probe() {
-  const { ask } = useFrame();
+  const { ask, dispatch } = useFrame();
   const [field, setField] = useState<'on' | 'removed' | 'disabled'>('on');
   probe.ask = ask as (s: unknown) => void;
+  probe.clearNote = () => dispatch({ type: 'clearNote' });
   probe.drop = (how) => setField(how === 'remove' ? 'removed' : 'disabled');
   useActions(probe.actions as Action[]);
   return probe.field ? <FieldBox state={field} /> : null;
@@ -284,6 +287,47 @@ describe('a question', () => {
     await waitFor(() => expect(row('m')!.ready).toBe(true), { interval: 20 }); // and so does time
     press('m');
     expect(screen.getByTestId('screen-id').textContent).toBe('MSG-INBOX');
+  });
+});
+
+// Each render of the frame works the list out again, and the page's status polls render it again and again, which
+// hides a refresh that the list asks for itself. Here every setInterval is held, so no poll comes round: after the
+// page has opened, only the step under test can change the list.
+describe('the list is worked out again with no poll to do it', () => {
+  beforeEach(() => { vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] }); });
+  afterEach(() => { cleanup(); vi.useRealTimers(); });
+
+  const asked = async () => {
+    act(() => probe.ask!(question));
+    await screen.findByTestId('confirm');
+  };
+  const closedByNo = async () => {
+    await asked();
+    press('n');
+    await tick(5);
+  };
+
+  it('when the question is armed: y turns ready', async () => {
+    await open({ name: 'armed', prep: asked });
+    expect(row('y')!.ready).toBe(false);
+    await tick(ARM_MS + 100);
+    expect(row('y')!.ready).toBe(true);
+  });
+  it('when the settle after a question ends: a letter on MAIN turns ready', async () => {
+    await open({ name: 'settled', initial: { screen: 'MAIN' }, prep: closedByNo });
+    expect(row('m')!.ready).toBe(false);
+    await tick(QUESTION_SETTLE_MS + 100);
+    expect(row('m')!.ready).toBe(true);
+  });
+  it('at the first key taken after a question: a letter on MAIN turns ready', async () => {
+    await open({ name: 'first key', initial: { screen: 'MAIN' }, actions: [own('Ctrl+Enter')], prep: closedByNo });
+    // The line the No left would be cleared by the next key, and that draws the frame: clear it first. The key then
+    // runs a screen's action that changes nothing in the frame.
+    act(() => probe.clearNote!());
+    expect(row('m')!.ready).toBe(false);
+    press('Ctrl+Enter'); // no wait below: the settle's own timer has no part in this
+    expect(probe.ran).toEqual(['Ctrl+Enter']);
+    expect(row('m')!.ready).toBe(true);
   });
 });
 
