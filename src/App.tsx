@@ -323,10 +323,13 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
   const keyStore = useMemo(() => new KeyListStore(), []);
   // What the panel said, and the question it said it of: a question whose panel is not drawn yet answers nothing.
   const answersRef = useRef<{ of: OpenConfirm | null; a: Answers }>({ of: null, a: NO_ANSWERS });
+  /** Whether a field had the focus when the list was last worked out. */
+  const sawField = useRef(false);
   const settleTimer = useRef<ReturnType<typeof setTimeout>>();
   refreshKeys.current = () => {
     const s = stateRef.current;
     const key = keyCtx(document.activeElement);
+    sawField.current = key.inField;
     const a = answersRef.current.of === confirmer.open ? answersRef.current.a : NO_ANSWERS;
     keyStore.put(s.screen, keyList({
       state: s, actions: actionsRef.current, key, guard: guardCtx(), askBlocked: confirmer.blocked !== null, marks: marksWaiting(s.screen),
@@ -352,11 +355,8 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
     document.addEventListener('focusout', left);
     const offMarks = subscribeMarks(again);
     // A focused field that is taken off the page may tell nobody: look again when the page changes.
-    let was = false;
     const watch = new MutationObserver(() => {
-      const now = isField(document.activeElement);
-      if (now !== was) again();
-      was = now;
+      if (live && isField(document.activeElement) !== sawField.current) again();
     });
     watch.observe(document.body, { subtree: true, childList: true, attributeFilter: ['disabled'] });
     return () => {
