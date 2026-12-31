@@ -19,6 +19,16 @@ describe('the help line', () => {
     expect(l.getAttribute('data-detail-id')).toBe('core');
   });
 
+  // The stylesheet wraps the line that has both classes (e2e/msg-pending-outbox.spec.ts measures it in a browser).
+  it('a refusal is the help line marked as an error, whole', () => {
+    const text = 'not sent: the reason, then the place that corrects it; N0CALL-1 in Waiting to send';
+    draw(frameReducer(initialFrame, { type: 'note', text, error: true }));
+    const l = screen.getByTestId('help-line');
+    expect(l.textContent).toBe(text);
+    expect(l.className).toMatch(/help/);
+    expect(l.className).toMatch(/error/);
+  });
+
   it('a note with no detail: no hover', () => {
     draw(frameReducer(initialFrame, { type: 'note', text: 'Queued' }));
     const l = screen.getByTestId('help-line');

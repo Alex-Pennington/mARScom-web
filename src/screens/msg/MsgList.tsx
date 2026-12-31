@@ -82,6 +82,7 @@ export function MsgList<T extends MsgRow | { id: string }>({
   useEffect(() => {
     const tr = body.current?.children[sel] as HTMLElement | undefined;
     tr?.scrollIntoView?.({ block: 'nearest' });
+    document.documentElement.scrollLeft = 0; // a row wider than the window scrolls the page, which has no bar to scroll back
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [follow ? sel : scrollOn, follow ? rows.length : 0]);
 

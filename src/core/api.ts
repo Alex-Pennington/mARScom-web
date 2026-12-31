@@ -415,7 +415,7 @@ export function makeApi(t: Transport) {
     // value set, which the core checks against the row, refuses for a locked key, and applies live.
     // (the core's docs/api.md "settings_list, settings_set, settings_reset, keying_settings", 6397d05)
     settings_list: (f: { group?: string; all?: boolean } = {}) => call('settings_list', f),
-    // confirm Y: the operator's yes to a gated row (station, world, cat-ptt turned on).
+    // confirm Y: the operator's yes to a gated row (station).
     settings_set: (f: { key: string; value: string; confirm?: 'Y' }) => call('settings_set', f),
     settings_reset: (f: { key: string; confirm?: 'Y' }) => call('settings_reset', f),
     // What gale-key reads: the keying file's object. Never a frequency.

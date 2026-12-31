@@ -232,6 +232,11 @@ export const connLost = (): string => t('confirm.conn-lost');
 export const waitingKey = (): string => t('confirm.waiting-key');
 const idsWaiting = (ids: readonly string[]): string => `${ids.join(', ')} ${waitingKey()}`;
 const noReply = (): string => t('confirm.no-reply');
+/** A core `not keyed: WHY` already says what failed: the line gives WHY alone, so it says it once. */
+const NOT_KEYED = 'not keyed: ';
+const refusedPrepare = (refused: string, id: string, error?: string): string => (error?.startsWith(NOT_KEYED)
+  ? t('confirm.refused', { refused, why: coreText(error.slice(NOT_KEYED.length)) })
+  : t('confirm.refused-prepare', { refused, id, error: coreText(error ?? noReply()) }));
 
 /**
  * The probe's reply (key_cancel of an id no prepare has): the key calls are there only when it is
@@ -502,7 +507,7 @@ export class Confirmer {
           const p = await this.d.api.key_prepare({ msg_id: id });
           if (!p.ok || p.prepare_id === undefined) {
             for (const x of prepareIds) this.keyCancel(x);
-            this.d.say(`${t('confirm.refused-prepare', { refused, id, error: coreText(p.error ?? noReply()) })}; ${idsWaiting(written)}`, true);
+            this.d.say(`${refusedPrepare(refused, id, p.error)}; ${idsWaiting(written)}`, true);
             return;
           }
           prepareIds.push(String(p.prepare_id));

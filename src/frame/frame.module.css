@@ -266,6 +266,15 @@ button.counter:hover {
   color: var(--red);
 }
 
+/* A refusal or a failure is read whole: its reason and the place that corrects it are at the end (mARScom-web#59). */
+.help.error {
+  /* The frame is never under 1280 px wide (theme.css): in a narrower window the line wraps at the window's edge. */
+  max-width: 100vw;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+
 .strip {
   background: var(--panel);
   border-top-width: 1px;

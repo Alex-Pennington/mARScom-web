@@ -1,9 +1,9 @@
 {
  "core_fields": {
   "error": [
-   "apps/gale-web/src/confirm/controller.ts:1115",
-   "apps/gale-web/src/confirm/controller.ts:333",
-   "apps/gale-web/src/confirm/controller.ts:709",
+   "apps/gale-web/src/confirm/controller.ts:1143",
+   "apps/gale-web/src/confirm/controller.ts:361",
+   "apps/gale-web/src/confirm/controller.ts:737",
    "apps/gale-web/src/confirm/gate.ts:28",
    "apps/gale-web/src/confirm/store.ts:48",
    "apps/gale-web/src/confirm/store.ts:64",
@@ -11,7 +11,7 @@
    "apps/gale-web/src/frame/radio-state.ts:84",
    "apps/gale-web/src/frame/radio-state.ts:85",
    "apps/gale-web/src/screens/Setup.tsx:57",
-   "apps/gale-web/src/screens/Station.tsx:70",
+   "apps/gale-web/src/screens/Station.tsx:69",
    "apps/gale-web/src/screens/bbs/BbsGuard.tsx:54",
    "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:126",
    "apps/gale-web/src/screens/bbs/BbsSetup.tsx:42",
@@ -46,8 +46,8 @@
    "apps/gale-web/src/screens/tuner/direct.ts:30"
   ],
   "label": [
-   "apps/gale-web/src/screens/Station.tsx:100",
-   "apps/gale-web/src/screens/Station.tsx:108",
+   "apps/gale-web/src/screens/Station.tsx:107",
+   "apps/gale-web/src/screens/Station.tsx:99",
    "apps/gale-web/src/screens/steps/Steps.tsx:169",
    "apps/gale-web/src/screens/steps/Steps.tsx:170",
    "apps/gale-web/src/screens/steps/Steps.tsx:171",
@@ -57,7 +57,7 @@
    "apps/gale-web/src/screens/msg/View.tsx:266"
   ],
   "reason": [
-   "apps/gale-web/src/confirm/controller.ts:894"
+   "apps/gale-web/src/confirm/controller.ts:922"
   ],
   "source": [
    "apps/gale-web/src/frame/radio-state.ts:154",
@@ -66,16 +66,16 @@
    "apps/gale-web/src/screens/radio/Health.tsx:61"
   ],
   "via coreText()": [
-   "apps/gale-web/src/confirm/controller.ts:1067",
-   "apps/gale-web/src/confirm/controller.ts:1115",
-   "apps/gale-web/src/confirm/controller.ts:244",
-   "apps/gale-web/src/confirm/controller.ts:333",
-   "apps/gale-web/src/confirm/controller.ts:482",
-   "apps/gale-web/src/confirm/controller.ts:502",
-   "apps/gale-web/src/confirm/controller.ts:631",
-   "apps/gale-web/src/confirm/controller.ts:709",
-   "apps/gale-web/src/confirm/controller.ts:880",
-   "apps/gale-web/src/confirm/controller.ts:894",
+   "apps/gale-web/src/confirm/controller.ts:1095",
+   "apps/gale-web/src/confirm/controller.ts:1143",
+   "apps/gale-web/src/confirm/controller.ts:239",
+   "apps/gale-web/src/confirm/controller.ts:251",
+   "apps/gale-web/src/confirm/controller.ts:361",
+   "apps/gale-web/src/confirm/controller.ts:530",
+   "apps/gale-web/src/confirm/controller.ts:659",
+   "apps/gale-web/src/confirm/controller.ts:737",
+   "apps/gale-web/src/confirm/controller.ts:908",
+   "apps/gale-web/src/confirm/controller.ts:922",
    "apps/gale-web/src/screens/compose/reference.ts:43",
    "apps/gale-web/src/screens/compose/reference.ts:44",
    "apps/gale-web/src/screens/radio/trim.ts:24"
@@ -162,14 +162,14 @@
    "apps/gale-web/src/screens/settings/acts.ts:60"
   ],
   "why": [
-   "apps/gale-web/src/confirm/controller.ts:805",
+   "apps/gale-web/src/confirm/controller.ts:833",
    "apps/gale-web/src/core/steps.ts:290",
    "apps/gale-web/src/core/steps.ts:292",
    "apps/gale-web/src/core/steps.ts:293",
    "apps/gale-web/src/frame/parts.tsx:361",
    "apps/gale-web/src/frame/radio-state.ts:159",
    "apps/gale-web/src/frame/radio-state.ts:84",
-   "apps/gale-web/src/screens/Station.tsx:100",
+   "apps/gale-web/src/screens/Station.tsx:99",
    "apps/gale-web/src/screens/compose/reference.ts:44",
    "apps/gale-web/src/screens/forms/gates.ts:282",
    "apps/gale-web/src/screens/keys/Keys.tsx:105",
@@ -188,7 +188,7 @@
  "counts_by_surface": {
   "BANDS": {
    "internal": 1,
-   "operator": 16,
+   "operator": 17,
    "standard": 1
   },
   "BBS-GUARD": {
@@ -233,7 +233,7 @@
   },
   "CONFIRM-PANEL": {
    "internal": 46,
-   "operator": 101,
+   "operator": 103,
    "standard": 7
   },
   "CORE-TEXT": {
@@ -267,8 +267,8 @@
    "standard": 0
   },
   "FRAME": {
-   "internal": 3,
-   "operator": 92,
+   "internal": 4,
+   "operator": 94,
    "standard": 5
   },
   "HEALTH": {
@@ -388,7 +388,7 @@
   },
   "STATION": {
    "internal": 4,
-   "operator": 55,
+   "operator": 54,
    "standard": 0
   },
   "STATUS-STRIP": {
@@ -428,7 +428,7 @@
   },
   "guide": {
    "internal": 4,
-   "operator": 97,
+   "operator": 99,
    "standard": 0
   }
  },
@@ -525,6 +525,19 @@
    "station_only": 7
   },
   {
+   "category": "API call or field name",
+   "hits": 28,
+   "in_guide": 0,
+   "on_every_screen": 2,
+   "on_operate": 7,
+   "proposal": "Never in Operate text; keep in the guide's technical lines.",
+   "purpose": "A core call or reply field named in text so a support person can match it to the API.",
+   "rule": "api-name",
+   "score": 63,
+   "standard_basis": "none found",
+   "station_only": 19
+  },
+  {
    "category": "scanner internal",
    "hits": 26,
    "in_guide": 0,
@@ -549,19 +562,6 @@
    "score": 60,
    "standard_basis": "none found",
    "station_only": 8
-  },
-  {
-   "category": "API call or field name",
-   "hits": 27,
-   "in_guide": 0,
-   "on_every_screen": 1,
-   "on_operate": 7,
-   "proposal": "Never in Operate text; keep in the guide's technical lines.",
-   "purpose": "A core call or reply field named in text so a support person can match it to the API.",
-   "rule": "api-name",
-   "score": 55,
-   "standard_basis": "none found",
-   "station_only": 19
   },
   {
    "category": "core internal",
@@ -888,11 +888,11 @@
    "layer": "both"
   }
  },
- "source_digest": "cd8a233801be634903c6cf2798f328b7bc96785aa485f798b40fae314745a569",
+ "source_digest": "4c5e2b4466357bb93a90c6374b30bb99a09918b672b2dd897711f9be197eeaa4",
  "standard_terms": [
   {
    "first_uses": [
-    "apps/gale-web/src/confirm/controller.ts:1064",
+    "apps/gale-web/src/confirm/controller.ts:1092",
     "apps/gale-web/src/screens/msg/Outbox.tsx:96",
     "apps/gale-web/src/screens/msg/View.tsx:399",
     "apps/gale-web/src/screens/msg/View.tsx:401",
@@ -936,8 +936,8 @@
   },
   {
    "first_uses": [
-    "apps/gale-web/src/App.tsx:472",
-    "apps/gale-web/src/confirm/controller.ts:1047",
+    "apps/gale-web/src/App.tsx:544",
+    "apps/gale-web/src/confirm/controller.ts:1075",
     "apps/gale-web/src/confirm/gate.ts:55",
     "apps/gale-web/src/confirm/gate.ts:67",
     "apps/gale-web/src/core/services.ts:300"
@@ -951,7 +951,7 @@
   },
   {
    "first_uses": [
-    "apps/gale-web/src/App.tsx:472",
+    "apps/gale-web/src/App.tsx:544",
     "apps/gale-web/src/confirm/gate.ts:55",
     "apps/gale-web/src/confirm/gate.ts:67",
     "apps/gale-web/src/core/services.ts:300",
@@ -1022,7 +1022,7 @@
     "apps/gale-web/src/screens/settings/Book.tsx:208",
     "apps/gale-web/src/screens/settings/Book.tsx:210",
     "apps/gale-web/src/screens/settings/Book.tsx:217",
-    "apps/gale-web/src/confirm/controller.ts:538"
+    "apps/gale-web/src/confirm/controller.ts:566"
    ],
    "id": "lqa",
    "note": "",
@@ -1047,7 +1047,7 @@
    "first_uses": [
     "apps/gale-web/src/screens/radio/Calls.tsx:106",
     "apps/gale-web/src/screens/radio/Calls.tsx:136",
-    "apps/gale-web/src/screens/Main.tsx:213"
+    "apps/gale-web/src/screens/Main.tsx:214"
    ],
    "id": "amd",
    "note": "",
@@ -1169,7 +1169,7 @@
     "apps/gale-web/src/core/services.ts:212",
     "apps/gale-web/src/frame/parts.tsx:388",
     "apps/gale-web/src/screens.ts:159",
-    "apps/gale-web/src/frame/guards.ts:52",
+    "apps/gale-web/src/frame/guards.ts:60",
     "apps/gale-web/src/screens.ts:61"
    ],
    "id": "machine-mode",
@@ -1348,5 +1348,5 @@
    "word": "Idle"
   }
  ],
- "strings": 4062
+ "strings": 4069
 }

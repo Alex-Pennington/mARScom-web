@@ -693,7 +693,7 @@ def frame_keys(files, spec_lines, warn):
     checks = [
         ("Ctrl+= / Ctrl++", "text bigger", r"e\.key === '=' \|\| e\.key === '\+'"),
         ("Ctrl+-", "text smaller", r"e\.key === '-' \|\| e\.key === '_'"),
-        ("Ctrl+0", "text size as it was", r"e\.key === '0'\) return \{ kind: 'scale'"),
+        ("Ctrl+0", "text size as it was", r"=== '0' \? 0 : null"),
         ("Shift+F1", "Keys and states (HELP)", r"e\.key === 'F1' && e\.shiftKey"),
         ("F1..F12", "frame F-key (the screen's own F-key, see the F-key bar)", r"\^F\(\[1-9\]\|1\[0-2\]\)\$"),
         ("Ctrl+R/W/L/P/S/F", "swallowed (browser keys), unless the screen binds it", r"\['r', 'R', 'w', 'W', 'l', 'L', 'p', 'P', 's', 'S', 'f', 'F'\]"),

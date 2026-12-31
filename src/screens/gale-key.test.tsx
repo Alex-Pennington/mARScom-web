@@ -92,6 +92,24 @@ describe('gale-key: write, then prepare by msg_id, then one y that keys', () => 
     r.core.deliverKeyResults();
     expect(r.core.outbox.find((m) => m.id === out)!.core_state).toBe('sent');
   });
+  it('a step not made refuses before the y: the line gives the core\'s reason and place once, then where the message waits', async () => {
+    const why = 'the first on-air key is not recorded. On the station screen open SETTINGS, then STEPS, and do FIRST ON AIR';
+    const r = rig();
+    r.api.key_prepare = async () => ({ ok: false, error: `not keyed: ${why}` });
+    askQslReceipt(r.ask, r.api, IN, noop);
+    await r.asked();
+    expect(r.c.open).toBeNull();
+    const out = r.core.outbox[0].id;
+    expect(r.notes.at(-1)).toBe(`${t('confirm.refused', { refused: refused(), why })}; ${out} ${waitingKey()}`);
+  });
+  it('another refusal of the prepare still names the keying service and the message', async () => {
+    const r = rig();
+    r.api.key_prepare = async () => ({ ok: false, error: 'EMCON is on: nothing is keyed' });
+    askQslReceipt(r.ask, r.api, IN, noop);
+    await r.asked();
+    const out = r.core.outbox[0].id;
+    expect(r.notes.at(-1)).toBe(`${t('confirm.refused-prepare', { refused: refused(), id: out, error: 'EMCON is on: nothing is keyed' })}; ${out} ${waitingKey()}`);
+  });
   it('n: key_cancel; the core cancels the receipt and clears the QSL mark K set (e582a25), and the line says so', async () => {
     const r = rig();
     askQslReceipt(r.ask, r.api, IN, noop);
