@@ -50,7 +50,9 @@ test('the list says what a real key does: letters, a field, a question and its y
 test('a focused field that is taken away or disabled gives the letters back', async ({ page }) => {
   for (const how of ['remove', 'disable']) {
     await page.goto('/?stub=1');
+    await ready(page, 'm', true); // the page is up and listens
     await page.keyboard.press('m');
+    await expect(page.getByTestId('key-list')).toHaveAttribute('data-screen-id', 'MSG-INBOX');
     await page.keyboard.press('/');
     await ready(page, 'n', false);
     await page.evaluate((h) => { const e = document.activeElement as HTMLInputElement; if (h === 'remove') e.remove(); else e.disabled = true; }, how);
