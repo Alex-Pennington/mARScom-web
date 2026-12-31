@@ -7,7 +7,7 @@
 // profile's sheet (src/sheet.ts): text screen-<ID> and screen-<ID>.help, key table "screens",
 // layout "rail". This file keeps what is not the operator's to read: the id, layer and step.
 
-import { keysOf, layoutOf, t } from './sheet';
+import { keysOf, layoutOf, t, type KeyId } from './sheet';
 
 export type Layer = 'operate' | 'station';
 
@@ -169,6 +169,13 @@ export function fkeyBar(layer: Layer): FKey[] {
     const e = table[k.action === 'layer' ? (layer === 'operate' ? 'layer-station' : 'layer-operate') : k.action] ?? {};
     return { fkey: e.key ?? '', label: e.label ?? '', layer: k.layer, help: e.help ?? '' };
   });
+}
+
+/** Every F-key and its action's name, those that the bar leaves out in Operate too: the frame answers them all. */
+export function fkeyNames(layer: Layer): { id: KeyId; key: string }[] {
+  const table = keysOf('fkeys');
+  return FKEY_ACTIONS.map((k) => (k.action === 'layer' ? (layer === 'operate' ? 'layer-station' : 'layer-operate') : k.action))
+    .flatMap((n) => (table[n]?.key ? [{ id: `fkeys.${n}` as const, key: table[n].key }] : []));
 }
 
 /** The screen an F-key opens, or null (F1 guide, F8 layer, EMCON and F12 theme are frame keys). */

@@ -23,9 +23,9 @@ import { useRemembered } from './MsgList';
 
 /** The three reports; each key is the key table's (msg-reports) and each label the sheet's (report-<kind>). */
 export const REPORT_KINDS = [
-  { get key() { return keysOf('msg-reports').station_log.key as string; }, kind: 'station_log', get label() { return t('report-station_log'); } },
-  { get key() { return keysOf('msg-reports').comtrafstat.key as string; }, kind: 'comtrafstat', get label() { return t('report-comtrafstat'); } },
-  { get key() { return keysOf('msg-reports').comtrafsum.key as string; }, kind: 'comtrafsum', get label() { return t('report-comtrafsum'); } },
+  { get key() { return keysOf('msg-reports').station_log.key as string; }, keyId: 'msg-reports.station_log', kind: 'station_log', get label() { return t('report-station_log'); } },
+  { get key() { return keysOf('msg-reports').comtrafstat.key as string; }, keyId: 'msg-reports.comtrafstat', kind: 'comtrafstat', get label() { return t('report-comtrafstat'); } },
+  { get key() { return keysOf('msg-reports').comtrafsum.key as string; }, keyId: 'msg-reports.comtrafsum', kind: 'comtrafsum', get label() { return t('report-comtrafsum'); } },
 ] as const;
 type Kind = (typeof REPORT_KINDS)[number]['kind'];
 
@@ -157,7 +157,7 @@ export function Reports() {
   };
 
   const actions: Action[] = [
-    ...REPORT_KINDS.map((k): Action => ({ key: k.key, label: k.label, help: t(`reports-help-${k.kind}`, { label: k.label, note: comtrafsumNote().replace(/\.$/, '') }), run: () => void run(k) })),
+    ...REPORT_KINDS.map((k): Action => ({ key: k.key, keyId: k.keyId, label: k.label, help: t(`reports-help-${k.kind}`, { label: k.label, note: comtrafsumNote().replace(/\.$/, '') }), run: () => void run(k) })),
     {
       ...REPORTS_KEYS.export,
       run: (k) => (shown ? void doReportExport(api, k, { kind: shown.kind, from: shown.from, to: shown.to }, say) : say(nothingToExport(), true)),

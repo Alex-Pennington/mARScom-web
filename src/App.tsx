@@ -1,5 +1,5 @@
 import { PowerLine } from './frame/PowerLine';
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { makeApi } from './core/api';
 import { emconOf } from './core/emcon';
 import { TrainingWatch } from './core/training';
@@ -13,11 +13,14 @@ import { ActionBar, FKeyBar, HelpLine, KeyRail, StatusStrip, TitleBar } from './
 import { askEmcon } from './screens/settings/acts';
 import { realEmconOf } from './screens/settings/practice';
 import { Screen } from './screens/index';
-import { HelpMarks, clearMarks, marksWaiting } from './frame/help-marks';
+import { HelpMarks, clearMarks, marksWaiting, subscribeMarks } from './frame/help-marks';
+import { checkNames, keyList } from './frame/key-list';
+import { KeyList, KeyListStore } from './frame/KeyList';
+import { NO_ANSWERS, type Answers } from './confirm/answers';
 import { rememberScreen } from './frame/screen-snapshot';
-import { frameKey, installDevtoolsGuard } from './keys';
+import { frameKey, installDevtoolsGuard, QUESTION_SETTLE_MS, textSizeKey, type KeyCtx } from './keys';
 import { coreScreenId, screenDef } from './screens';
-import { actionRefusal, fkeyCommand, type GuardCtx } from './frame/guards';
+import { actionBlock, fkeyCommand, type GuardCtx } from './frame/guards';
 import css from './frame/frame.module.css';
 import { radioState } from './frame/radio-state';
 import { unknownCmd } from './screens/rxlog/rx';
@@ -57,6 +60,9 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
   // the screen, so copying the state here would put stale closures back (W1 finding).
   const actionsRef = useRef(actions);
 
+  // Works out the page's key list again (frame/KeyList.tsx), at each change that decides a key; set below.
+  const refreshKeys = useRef<() => void>(() => undefined);
+
   const say = useCallback((text: string, error?: boolean, detail?: string) => rawDispatch({ type: 'note', text, error, ...(detail ? { detail } : {}) }), []);
 
   const confirmer = useMemo(
@@ -65,6 +71,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
       link: () => transport.state,
       show: setConfirm,
       say,
+      changed: () => refreshKeys.current(),
       where: () => `${stateRef.current.screen}|${stateRef.current.layer}|${stateRef.current.inst}|${stateRef.current.setup}`,
     }),
     [api, transport, say],
@@ -88,7 +95,9 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
   const setActions = useCallback((raw: Action[]) => {
     // The sheet's bar-end entries (q Start) after the screen's own, off MAIN (frame/bar-end.ts).
     const a = withBarEnd(raw, stateRef.current.screen, stateRef.current.setup, () => rawDispatch({ type: 'main' }));
+    if (import.meta.env.DEV) checkNames(a);
     actionsRef.current = a;
+    refreshKeys.current();
     const old = shownRef.current;
     const same = old.length === a.length && old.every((x, i) => x.key === a[i].key && x.label === a[i].label && x.help === a[i].help && x.show === a[i].show && x.bar === a[i].bar && x.unavailable === a[i].unavailable);
     if (same) return;
@@ -299,15 +308,70 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
     return { questionOpen: confirmer.open !== null, screen: s.screen, layer: s.layer, link: transport.state, setup: s.setup };
   }, [confirmer, transport]);
 
+  // What frameKey reads for a key pressed on `target` now.
+  const keyCtx = useCallback((target: EventTarget | null): KeyCtx => {
+    const s = stateRef.current;
+    return {
+      screen: s.screen, layer: s.layer, inField: isField(target), actionKeys: actionsRef.current.map((a) => a.key),
+      escClosesBox: actionsRef.current.some((a) => a.key === 'Escape' && a.closesBox),
+      sinceQuestionMs: questionClosedAt.current === null ? undefined : performance.now() - questionClosedAt.current,
+    };
+  }, []);
+
+  // The key list, from the functions a keypress goes through. It writes only its own store, so it renders neither
+  // App nor the screen: setActions calls it on every render of the screen (see the comment above setActions).
+  const keyStore = useMemo(() => new KeyListStore(), []);
+  // What the panel said, and the question it said it of: a question whose panel is not drawn yet answers nothing.
+  const answersRef = useRef<{ of: OpenConfirm | null; a: Answers }>({ of: null, a: NO_ANSWERS });
+  const settleTimer = useRef<ReturnType<typeof setTimeout>>();
+  refreshKeys.current = () => {
+    const s = stateRef.current;
+    const key = keyCtx(document.activeElement);
+    const a = answersRef.current.of === confirmer.open ? answersRef.current.a : NO_ANSWERS;
+    keyStore.put(s.screen, keyList({
+      state: s, actions: actionsRef.current, key, guard: guardCtx(), askBlocked: confirmer.blocked !== null, marks: marksWaiting(s.screen),
+      ...(confirmer.open ? { answers: { ...a, yes: a.yes && !confirmer.down } } : {}),
+    }));
+    // A letter on MAIN is swallowed for a moment after a question: the list is worked out again when that ends.
+    clearTimeout(settleTimer.current);
+    const since = key.sinceQuestionMs;
+    if (since !== undefined && since < QUESTION_SETTLE_MS) settleTimer.current = setTimeout(() => refreshKeys.current(), QUESTION_SETTLE_MS - since + 1);
+  };
+  const onReady = useCallback((a: Answers) => {
+    answersRef.current = { of: confirmer.open, a };
+    refreshKeys.current();
+  }, [confirmer]);
+  // Every render of the frame: the screen, the layer, the link, first start, a question opened or closed.
+  useLayoutEffect(() => refreshKeys.current());
+  useEffect(() => {
+    const again = () => refreshKeys.current();
+    // Focus that goes to another element is told once, as it arrives there.
+    const left = (e: FocusEvent) => { if (!e.relatedTarget) setTimeout(again, 0); };
+    document.addEventListener('focusin', again);
+    document.addEventListener('focusout', left);
+    const offMarks = subscribeMarks(again);
+    // A focused field that is taken off the page may tell nobody: look again when the page changes.
+    let was = false;
+    const watch = new MutationObserver(() => {
+      const now = isField(document.activeElement);
+      if (now !== was) again();
+      was = now;
+    });
+    watch.observe(document.body, { subtree: true, childList: true, attributeFilter: ['disabled'] });
+    return () => {
+      document.removeEventListener('focusin', again);
+      document.removeEventListener('focusout', left);
+      offMarks();
+      watch.disconnect();
+      clearTimeout(settleTimer.current);
+    };
+  }, []);
+
   const runAction = useCallback((a: Action) => {
-    if (a.unavailable) {
-      if (!confirmer.open) rawDispatch({ type: 'note', text: t('note.unavailable', { label: a.label, why: a.unavailable }), error: true });
-      return;
-    }
-    const why = actionRefusal(guardCtx(), a.changes);
-    if (why) {
+    const block = actionBlock(a, guardCtx());
+    if (block) {
       // Under an open question the panel holds the line; say nothing over it.
-      if (!confirmer.open) rawDispatch({ type: 'note', text: why, error: true });
+      if (!confirmer.open) rawDispatch({ type: 'note', text: 'unavailable' in block ? t('note.unavailable', { label: a.label, why: block.unavailable }) : block.refused, error: true });
       return;
     }
     // The keypress: the frame's word now, as the key is taken (W4 re-check: confirm/store.ts).
@@ -370,9 +434,10 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
     const onKey = (e: KeyboardEvent) => {
       if (confirmer.open) {
         // The text-size keys still work under a question (the panel lets them through).
-        if (e.ctrlKey && !e.altKey && !e.metaKey && ['=', '+', '-', '_', '0'].includes(e.key)) {
+        const by = textSizeKey(e);
+        if (by !== null) {
           e.preventDefault();
-          rawDispatch({ type: 'scale', by: e.key === '0' ? 0 : e.key === '-' || e.key === '_' ? -1 : 1 });
+          rawDispatch({ type: 'scale', by });
           return;
         }
         // Focus has left the panel (it refocuses itself): nothing but Esc counts here.
@@ -382,16 +447,15 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
         return;
       }
       const s = stateRef.current;
-      const cmd = frameKey(e, {
-        screen: s.screen, layer: s.layer, inField: isField(e.target), actionKeys: actionsRef.current.map((a) => a.key),
-        escClosesBox: actionsRef.current.some((a) => a.key === 'Escape' && a.closesBox),
-        sinceQuestionMs: questionClosedAt.current === null ? undefined : performance.now() - questionClosedAt.current,
-      });
+      const cmd = frameKey(e, keyCtx(e.target));
       if (cmd.kind === 'none') return;
       // Only the first key the frame takes after a question closes can be a double-tapped yes:
       // that one key, if it is a screen letter on MAIN, is swallowed (keys.ts QUESTION_SETTLE_MS);
       // any key taken ends the settle, so q, an F-key or Esc then a letter work at once.
-      questionClosedAt.current = null;
+      if (questionClosedAt.current !== null) {
+        questionClosedAt.current = null;
+        refreshKeys.current();
+      }
       e.preventDefault();
       if (cmd.kind === 'fkey') return onFKey(cmd.fkey, true);
       if (s.note && cmd.kind !== 'scale') rawDispatch({ type: 'clearNote' });
@@ -440,7 +504,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
       window.removeEventListener('contextmenu', onContext);
       window.removeEventListener('wheel', onWheel);
     };
-  }, [confirmer, dispatch, onFKey, runAction]);
+  }, [confirmer, dispatch, keyCtx, onFKey, runAction]);
 
   // A click runs the action as the screen declared it last (its closure holds the latest values).
   const shownActions = actions.map((a) => ({
@@ -484,6 +548,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
         {confirm ? (
           <Question
             confirm={confirm}
+            onReady={onReady}
             onAnswer={(v) => (v === 'yes' ? void confirmer.yes(confirm) : confirmer.no())}
           />
         ) : (
@@ -494,6 +559,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
         )}
         <StatusStrip />
         <FKeyBar onFKey={onFKey} />
+        <KeyList store={keyStore} />
       </div>
       </TxContext.Provider>
     </FrameContext.Provider>

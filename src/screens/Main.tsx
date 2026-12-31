@@ -128,6 +128,7 @@ export function Main() {
   const entries = SCREENS.filter((s) => s.key && inLayer(s, state.layer));
   const actions: Action[] = entries.map((s) => ({
     key: s.key!,
+    keyId: `screens.${s.id}`,
     // #9: the bar carries the plain words only; the rail keeps the code, and hovering shows both.
     // The Station layer's bar is long: with the codes it wrapped to five lines at 1280 px and
     // pushed the Received panel and the signal strip off the screen.

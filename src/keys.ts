@@ -55,10 +55,24 @@ export function installDevtoolsGuard(target: Window = window): () => void {
   return () => target.removeEventListener('keydown', guard, true);
 }
 
+/** The text size a key asks for (Ctrl with =, +, -, _ or 0), or null: on every screen, in a field and under a question. */
+export function textSizeKey(e: KeyIn): 1 | -1 | 0 | null {
+  if (!e.ctrlKey || e.altKey || e.metaKey) return null;
+  if (e.key === '=' || e.key === '+') return 1;
+  if (e.key === '-' || e.key === '_') return -1;
+  return e.key === '0' ? 0 : null;
+}
+
 /** The frame's name for a key: 'x', 'X', 'Escape', 'Ctrl+Enter'. */
 export function keyName(e: KeyIn): string {
   const mods = `${e.ctrlKey ? 'Ctrl+' : ''}${e.altKey ? 'Alt+' : ''}${e.metaKey ? 'Meta+' : ''}`;
   return mods + e.key;
+}
+
+/** The press a key's name stands for: keyName's inverse. Shift is named only where the frame asks for it (Shift+F1). */
+export function pressOf(name: string): KeyIn {
+  const [, ctrl, alt, meta, shift, key] = /^(Ctrl\+)?(Alt\+)?(Meta\+)?(Shift\+)?([^]+)$/.exec(name)!;
+  return { key, ctrlKey: !!ctrl, altKey: !!alt, metaKey: !!meta, shiftKey: !!shift };
 }
 
 export interface KeyCtx {
@@ -82,11 +96,8 @@ export interface KeyCtx {
 export const QUESTION_SETTLE_MS = 500;
 
 export function frameKey(e: KeyIn, c: KeyCtx): KeyCmd {
-  if (e.ctrlKey && !e.altKey && !e.metaKey) {
-    if (e.key === '=' || e.key === '+') return { kind: 'scale', by: 1 };
-    if (e.key === '-' || e.key === '_') return { kind: 'scale', by: -1 };
-    if (e.key === '0') return { kind: 'scale', by: 0 };
-  }
+  const by = textSizeKey(e);
+  if (by !== null) return { kind: 'scale', by };
   // Shift+F1: the key reference and the state legend (HELP), from every screen (gale-term's F1 Help).
   if (e.key === 'F1' && e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) return { kind: 'keys' };
   if (/^F([1-9]|1[0-2])$/.test(e.key)) return { kind: 'fkey', fkey: e.key };

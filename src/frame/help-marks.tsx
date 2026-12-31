@@ -54,7 +54,8 @@ export function marksWaiting(screen: string): boolean {
   return held !== null && held.screen === screen;
 }
 
-const subscribe = (l: () => void) => {
+/** Told when marks are set or cleared. */
+export const subscribeMarks = (l: () => void) => {
   listeners.add(l);
   return () => void listeners.delete(l);
 };
@@ -91,7 +92,7 @@ function boxes(marks: Mark[]): Box[] {
 
 /** The outlines for `screen` (the gale-web screen now shown). Draws nothing while GUIDE or another screen is up. */
 export function HelpMarks({ screen }: { screen: string }) {
-  const h = useSyncExternalStore(subscribe, snapshot);
+  const h = useSyncExternalStore(subscribeMarks, snapshot);
   const [drawn, setDrawn] = useState<Box[]>([]);
   const on = h !== null && h.screen === screen;
 

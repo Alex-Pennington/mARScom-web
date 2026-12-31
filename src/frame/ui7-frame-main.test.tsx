@@ -2,6 +2,7 @@
 // data in the sheet.
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import type { Action } from '../state/context';
 import { App } from '../App';
 import { StubCore, StubTransport } from '../core/stub';
 import { forgetRemembered } from '../screens/msg/MsgList';
@@ -56,7 +57,7 @@ describe('Frame A: the rail on MAIN only', () => {
   });
 
   it('withBarEnd adds the entry once, off MAIN and off first start, and never over a screen\'s own key', () => {
-    const own = { key: 'a', label: 'A', help: 'a', run: () => undefined };
+    const own: Action = { keyId: 'main.guide', key: 'a', label: 'A', help: 'a', run: () => undefined };
     const go = () => undefined;
     expect(withBarEnd([own], 'MAIN', false, go)).toEqual([own]);
     expect(withBarEnd([own], 'MSG-INBOX', true, go)).toEqual([own]);

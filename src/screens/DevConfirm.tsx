@@ -13,7 +13,7 @@ export function DevConfirm() {
   const k = keysOf('dev-confirm');
   useActions([
     {
-      key: k.mark.key!, label: k.mark.label!, help: k.mark.help!, changes: true,
+      key: k.mark.key!, keyId: 'dev-confirm.mark', label: k.mark.label!, help: k.mark.help!, changes: true,
       run: () => ask({
         title: t('dev-confirm.mark-title'),
         lines: [t('dev-confirm.mark-line')],
@@ -26,7 +26,7 @@ export function DevConfirm() {
       }),
     },
     {
-      key: k.transmit.key!, label: k.transmit.label!, help: k.transmit.help!, changes: true,
+      key: k.transmit.key!, keyId: 'dev-confirm.transmit', label: k.transmit.label!, help: k.transmit.help!, changes: true,
       run: () => ask({
         title: t('dev-confirm.tx-title'),
         gate: 'traffic',
@@ -41,7 +41,7 @@ export function DevConfirm() {
         },
       }),
     },
-    { key: k.back.key!, show: t('placeholder.key-esc'), label: k.back.label!, help: k.back.help!, run: () => dispatch({ type: 'back' }) },
+    { key: k.back.key!, keyId: 'dev-confirm.back', show: t('placeholder.key-esc'), label: k.back.label!, help: k.back.help!, run: () => dispatch({ type: 'back' }) },
   ]);
   return (
     <section className={state.link === 'up' ? css.screen : `${css.screen} ${css.stale}`} data-testid="screen-DEV-CONFIRM">

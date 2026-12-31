@@ -7,6 +7,6 @@ import type { Action } from '../../state/context';
 import { keyWords } from '../../sheet';
 
 /** One action of a table, with what it does (`run`) and whatever else the screen adds (changes, closesBox, bar). */
-export function act(table: string, id: string, run: Action['run'], extra: Partial<Omit<Action, 'key' | 'show' | 'label' | 'help' | 'run'>> = {}, slots?: Record<string, string | number>): Action {
+export function act(table: string, id: string, run: Action['run'], extra: Partial<Omit<Action, 'keyId' | 'key' | 'show' | 'label' | 'help' | 'run'>> = {}, slots?: Record<string, string | number>): Action {
   return { ...keyWords(table, id, slots), run, ...extra };
 }

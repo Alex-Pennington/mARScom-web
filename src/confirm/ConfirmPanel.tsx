@@ -4,7 +4,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent } from 'react';
-import { judgeClick, judgeKey, judgeTyping, type Verdict } from './protected';
+import { ARM_MS, judgeClick, judgeKey, judgeTyping, type KeyLike, type Verdict } from './protected';
+import { answersOf, passesPanel, type Answers, type Judged } from './answers';
 import { keysOf, t, textIdOf, tt } from '../sheet';
 import type { OpenConfirm } from './controller';
 import css from '../frame/frame.module.css';
@@ -16,9 +17,11 @@ export interface ConfirmPanelProps {
   judge?: typeof judgeKey;
   /** The typed check's rules: judgeTyping, always, outside tests. */
   judgeType?: typeof judgeTyping;
+  /** Told what the question answers to now, at each change of it (the page's key list). */
+  onReady?: (a: Answers) => void;
 }
 
-export function ConfirmPanel({ confirm, onAnswer, judge = judgeKey, judgeType = judgeTyping }: ConfirmPanelProps) {
+export function ConfirmPanel({ confirm, onAnswer, judge = judgeKey, judgeType = judgeTyping, onReady }: ConfirmPanelProps) {
   const keys = keysOf('confirm');
   const ref = useRef<HTMLDivElement>(null);
   const openedAt = useRef<number>(Number.POSITIVE_INFINITY);
@@ -42,6 +45,23 @@ export function ConfirmPanel({ confirm, onAnswer, judge = judgeKey, judgeType = 
     return () => clearTimeout(t);
   }, [flash]);
 
+  /** What a keydown on the panel means now: the keypress and the key list both ask this. */
+  const judged = (n: KeyLike): Judged => (!typedDone && expect !== null ? { typing: judgeType(n, typed, expect) } : { answer: judge(n, openedAt.current) });
+
+  // After the effect that arms the panel. A y counts only once armed, so the answers are told again then.
+  useLayoutEffect(() => {
+    if (!onReady) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const tell = () => {
+      const now = performance.now();
+      onReady(answersOf(judged, now));
+      const left = openedAt.current + ARM_MS - now;
+      if (left > 0) timer = setTimeout(tell, left + 1);
+    };
+    tell();
+    return () => clearTimeout(timer);
+  }, [typed, typedDone, onReady]);
+
   const act = (v: Verdict) => {
     if (v === 'yes' || v === 'no') onAnswer(v);
     else if (v === 'press-y') setFlash(t('confirm.press-y'));
@@ -51,11 +71,12 @@ export function ConfirmPanel({ confirm, onAnswer, judge = judgeKey, judgeType = 
   const onKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     const n = e.nativeEvent;
     // Text-size keys still work under a question; nothing else leaves the panel.
-    if (n.ctrlKey && ['=', '+', '-', '0'].includes(n.key)) return;
+    if (passesPanel(n)) return;
     e.preventDefault();
     e.stopPropagation();
-    if (!typedDone && expect !== null) {
-      const step = judgeType(n, typed, expect);
+    const j = judged(n);
+    if ('typing' in j) {
+      const step = j.typing;
       if (step.kind === 'no') return onAnswer('no');
       if (step.kind === 'done') {
         setTypedDone(true);
@@ -68,7 +89,7 @@ export function ConfirmPanel({ confirm, onAnswer, judge = judgeKey, judgeType = 
       setTyped(step.buffer);
       return;
     }
-    act(judge(n, openedAt.current));
+    act(j.answer);
   };
 
   const click = (target: 'yes' | 'no') => (e: ReactMouseEvent) => {
