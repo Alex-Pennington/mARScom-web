@@ -17,8 +17,8 @@ export interface ConfirmPanelProps {
   judge?: typeof judgeKey;
   /** The typed check's rules: judgeTyping, always, outside tests. */
   judgeType?: typeof judgeTyping;
-  /** Told what the question answers to now, at each change of it (the page's key list). */
-  onReady?: (a: Answers) => void;
+  /** Given how to ask what the question answers to, at each change of it (the page's key list asks, in App.tsx). */
+  onReady?: (answers: () => Answers) => void;
 }
 
 export function ConfirmPanel({ confirm, onAnswer, judge = judgeKey, judgeType = judgeTyping, onReady }: ConfirmPanelProps) {
@@ -54,7 +54,7 @@ export function ConfirmPanel({ confirm, onAnswer, judge = judgeKey, judgeType = 
     let timer: ReturnType<typeof setTimeout> | undefined;
     const tell = () => {
       const now = performance.now();
-      onReady(answersOf(judged, now));
+      onReady(() => answersOf(judged, performance.now()));
       const left = openedAt.current + ARM_MS - now;
       if (left > 0) timer = setTimeout(tell, left + 1);
     };

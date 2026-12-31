@@ -321,27 +321,33 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
   // The key list, from the functions a keypress goes through. It writes only its own store, so it renders neither
   // App nor the screen: setActions calls it on every render of the screen (see the comment above setActions).
   const keyStore = useMemo(() => new KeyListStore(), []);
-  // What the panel said, and the question it said it of: a question whose panel is not drawn yet answers nothing.
-  const answersRef = useRef<{ of: OpenConfirm | null; a: Answers }>({ of: null, a: NO_ANSWERS });
+  // How to ask the panel, and the question it is of: a question whose panel is not drawn yet answers nothing.
+  const answersRef = useRef<{ of: OpenConfirm | null; ask: () => Answers }>({ of: null, ask: () => NO_ANSWERS });
   /** Whether a field had the focus when the list was last worked out. */
   const sawField = useRef(false);
   const settleTimer = useRef<ReturnType<typeof setTimeout>>();
+  // All the work of the list is inside this one try. It runs in setActions, in the key handler and inside the
+  // Confirmer's own steps (`changed`, the panel), and a fault of the list must never stop any of those.
   refreshKeys.current = () => {
-    const s = stateRef.current;
-    const key = keyCtx(document.activeElement);
-    sawField.current = key.inField;
-    const a = answersRef.current.of === confirmer.open ? answersRef.current.a : NO_ANSWERS;
-    keyStore.put(s.screen, keyList({
-      state: s, actions: actionsRef.current, key, guard: guardCtx(), askBlocked: confirmer.blocked !== null, marks: marksWaiting(s.screen),
-      ...(confirmer.open ? { answers: { ...a, yes: a.yes && !confirmer.down } } : {}),
-    }));
-    // A letter on MAIN is swallowed for a moment after a question: the list is worked out again when that ends.
-    clearTimeout(settleTimer.current);
-    const since = key.sinceQuestionMs;
-    if (since !== undefined && since < QUESTION_SETTLE_MS) settleTimer.current = setTimeout(() => refreshKeys.current(), QUESTION_SETTLE_MS - since + 1);
+    const { screen } = stateRef.current;
+    try {
+      const key = keyCtx(document.activeElement);
+      sawField.current = key.inField;
+      const a = answersRef.current.of === confirmer.open ? answersRef.current.ask() : NO_ANSWERS;
+      keyStore.put(screen, keyList({
+        state: stateRef.current, actions: actionsRef.current, key, guard: guardCtx(), askBlocked: confirmer.blocked !== null, marks: marksWaiting(screen),
+        ...(confirmer.open ? { answers: { ...a, yes: a.yes && !confirmer.down } } : {}),
+      }));
+      // A letter on MAIN is swallowed for a moment after a question: the list is worked out again when that ends.
+      clearTimeout(settleTimer.current);
+      const since = key.sinceQuestionMs;
+      if (since !== undefined && since < QUESTION_SETTLE_MS) settleTimer.current = setTimeout(() => refreshKeys.current(), QUESTION_SETTLE_MS - since + 1);
+    } catch (e) {
+      keyStore.fail(screen, e);
+    }
   };
-  const onReady = useCallback((a: Answers) => {
-    answersRef.current = { of: confirmer.open, a };
+  const onReady = useCallback((answers: () => Answers) => {
+    answersRef.current = { of: confirmer.open, ask: answers };
     refreshKeys.current();
   }, [confirmer]);
   // Every render of the frame: the screen, the layer, the link, first start, a question opened or closed.

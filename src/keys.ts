@@ -71,7 +71,7 @@ export function keyName(e: KeyIn): string {
 
 /** The press a key's name stands for: keyName's inverse. Shift is named only where the frame asks for it (Shift+F1). */
 export function pressOf(name: string): KeyIn {
-  const [, ctrl, alt, meta, shift, key] = /^(Ctrl\+)?(Alt\+)?(Meta\+)?(Shift\+)?([^]+)$/.exec(name)!;
+  const [, ctrl, alt, meta, shift, key] = /^(Ctrl\+)?(Alt\+)?(Meta\+)?(Shift\+)?([^]*)$/.exec(name)!;
   return { key, ctrlKey: !!ctrl, altKey: !!alt, metaKey: !!meta, shiftKey: !!shift };
 }
 

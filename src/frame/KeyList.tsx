@@ -15,6 +15,7 @@ interface Shown { screen: string; keys: readonly KeyEntry[] }
 export class KeyListStore {
   private shown: Shown = { screen: '', keys: [] };
   private readonly listeners = new Set<() => void>();
+  private failed = false;
 
   /** Show this list. The same list again changes nothing. */
   put(screen: string, keys: readonly KeyEntry[]): void {
@@ -23,6 +24,23 @@ export class KeyListStore {
       && old.keys.every((k, i) => k.id === keys[i].id && k.key === keys[i].key && k.ready === keys[i].ready)) return;
     this.shown = { screen, keys };
     this.listeners.forEach((l) => l());
+  }
+
+  /**
+   * The list could not be worked out: show none for this screen ("no keys known"), never the last one, and say why
+   * on the console, once. A dev build and the tests raise it too, on a turn of its own, so that it stops nothing here.
+   */
+  fail(screen: string, why: unknown): void {
+    if (!this.failed) {
+      this.failed = true;
+      console.error('key list: not worked out, so none is shown', why);
+      if (import.meta.env.DEV) this.raise(why);
+    }
+    this.put(screen, []);
+  }
+
+  raise(why: unknown): void {
+    setTimeout(() => { throw why; }, 0);
   }
 
   readonly get = (): Shown => this.shown;
