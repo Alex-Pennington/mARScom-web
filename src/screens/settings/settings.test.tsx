@@ -200,7 +200,7 @@ describe('acts.ts: each change by its gate', () => {
     expect(s.warning).toMatch(/its own message store/);
     // As a careless gale-web would send it: the core still asks.
     const { asked, ask } = asker();
-    askSet(ask, api, { ...s, gate: 'none' }, 'AAM999', () => {}, () => {});
+    askSet(ask, api, { ...s, gate: 'none' }, 'AAM492', () => {}, () => {});
     // The act alone: the question's own check would stop it first (the row's gate differs).
     expect(await yes(asked[0])).toEqual({ checked: t('act.set.gate-changed', { label: 'Station call' }) });
     expect(await withYes(() => asked[0].act!())).toEqual({ text: t('act.set.yes-first', { warning: s.warning }), error: true });
@@ -213,7 +213,7 @@ describe('acts.ts: each change by its gate', () => {
     const mode = (await rowsOf(new StubCore())).find((r) => r.key === 'tx-mode')!;
     askSet(ask, api, mode, '600s', () => {}, () => {});
     askChannelPut(ask, api, { name: 'prac-9', label: '', use: '', service: 'mars' }, null, () => {});
-    const e: Entry = { name: 'base-a', kind: 'station', call: 'AAM500', ri: '', ale: '', members: '', note: '', service: 'amateur' };
+    const e: Entry = { name: 'base-a', kind: 'station', call: 'AAM492', ri: '', ale: '', members: '', note: '', service: 'amateur' };
     askBookPut(ask, api, e, { service: 'mars' }, (s) => s, () => {});
     askKeyZeroize(ask, api, 'ind-a', () => {});
     expect(asked.map((q) => q.typed)).toEqual(['600s', 'prac-9', 'base-a', 'ind-a']);

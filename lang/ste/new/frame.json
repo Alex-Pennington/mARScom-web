@@ -534,7 +534,7 @@
     "screen-STATION": "This station (STATION)",
     "screen-STATION.help": "The call and fingerprint of this station, to read to your keymaster. Its settings, and the own calls of each service (LISTEN ONLY until set).",
     "screen-STEPS": "Station steps (STEPS)",
-    "screen-STEPS.help": "The dummy-load, first on-air and ALE ANSWER steps: each one question, its typed answer, then y. Attested by an agent, by walk.",
+    "screen-STEPS.help": "The dummy-load, first on-air and ALE ANSWER steps: each one question, its typed answer, then y. The column Attested shows \"agent\" also when a person made the step.",
     "screen-TRAINING": "Practice traffic (TRAINING)",
     "screen-TRAINING.help": "Practice traffic: turn it on or off, or start the practice again. What you do in practice does not go on the air. If the real station is not in radio silence (EMCON), it can still transmit by itself.",
     "screen-TUNER": "Antenna tuner (TUNER)",
