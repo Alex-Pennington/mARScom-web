@@ -199,6 +199,17 @@ describe('what the traffic acts send, after the yes', () => {
     expect(r.core.outbox).toHaveLength(before);
   });
 
+  it('a key_confirm the core refuses for EMCON is a lost question: said so, and no key_cancel follows', async () => {
+    const r = rig();
+    askRetransmit(r.ask, r.api, IN, { to: 'AAM492', de: '', ale: '', key: '', compress: false, lines: '' }, noop);
+    await r.asked();
+    r.api.key_confirm = async () => ({ ok: false, error: 'EMCON was switched on after this question; ask again' });
+    await r.c.yes(r.c.open!);
+    expect(r.notes.at(-1)).toContain(t('confirm.conn-lost'));
+    expect(r.notes.at(-1)).toContain('ask again');
+    expect(r.calls('key_cancel').filter((x) => x.prepare_id !== 'gale-web-probe')).toEqual([]);
+  });
+
   it('T with no recipient asks nothing', async () => {
     const r = rig();
     askRetransmit(r.ask, r.api, IN, { to: ' ', de: '', ale: '', key: '', compress: false, lines: '' }, noop);
