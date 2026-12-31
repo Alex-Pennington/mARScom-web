@@ -14,7 +14,7 @@ import { withYes } from '../../core/yes';
 import { ALE_ANSWER_QUESTION, ANTENNA_CHANGED, CLEAR_QUESTION, HEAD_DRY_NOTE, HEAD_ALE_WHY, HEAD_DUMMY_WHY, HEAD_WHY, NOTHING_TO_CLEAR } from '../../core/stub-steps';
 import { ENGINEERING_STEPS, OPERATOR_STEPS, stepResult, stepsView, stepText, type StepName } from '../../core/steps';
 import { forgetRemembered } from '../msg/MsgList';
-import { aleService, rtLines, rtQuestion, rtTitle, rtNote, stepSpec } from './Steps';
+import { aleService, rtQuestion, rtAsk, stepSpec } from './Steps';
 import { servicesOf } from '../../core/services';
 
 // The frame has read the station's services before any of these lines is drawn: the lines take each name from it.
@@ -461,6 +461,15 @@ describe('STEPS on a radio head (#30): the dummy-load step opens the unit gate; 
   });
 });
 
+/** A start as STEPS makes it: the core's question (none under EMCON or in training), then the y. */
+async function startHeld(core: StubCore, api: ReturnType<typeof makeApi>) {
+  const q = await api.roundtrip_prepare();
+  core.now = () => Date.now() + 1000;
+  const got = await withYes(() => api.roundtrip_start({ prepare_id: String(q.prepare_id ?? ''), confirm: 'Y' }));
+  core.now = () => Date.now();
+  return got;
+}
+
 describe('the round-trip test (Run test, r): one question, then y; the dummy load is only read', () => {
   const rt = (r: ReturnType<typeof rig>) => r.core.calls.filter((x) => x.cmd === 'roundtrip_start');
 
@@ -470,8 +479,7 @@ describe('the round-trip test (Run test, r): one question, then y; the dummy loa
     r.core.roundtrip.runMs = 50;
     let done = 0;
     // The spec Steps.tsx asks (the screen test below opens it from r).
-    r.ask({ title: rtTitle(), lines: rtLines(), question: rtQuestion(), gate: 'traffic', service: 'none',
-      act: async () => { done++; return rtNote(await r.api.roundtrip_start({ confirm: 'Y' })); } });
+    rtAsk(r.ask, r.api, () => { done++; });
     await r.asked();
     const q = r.c.open!;
     expect(q.spec.question).toBe(expectedSheetText('rt.question'));
@@ -493,15 +501,38 @@ describe('the round-trip test (Run test, r): one question, then y; the dummy loa
   it('without the y, roundtrip_start never reaches the core', async () => {
     const r = rig();
     r.core.steps.dummyAt = Date.now();
-    const refused = await r.api.roundtrip_start({ confirm: 'Y' });
+    const refused = await r.api.roundtrip_start({ prepare_id: '', confirm: 'Y' });
     expect(refused.ok).toBe(false);
     expect(refused.no_yes).toBe(true);
     expect(rt(r)).toEqual([]);
   });
 
+  it('EMCON switched on after the question: the y starts nothing, also after the release', async () => {
+    const r = rig();
+    r.core.steps.dummyAt = Date.now();
+    rtAsk(r.ask, r.api, () => undefined);
+    await r.asked();
+    const q = r.c.open!;
+    r.core.handle({ cmd: 'emcon', on: 'Y' });
+    const ask = r.core.handle({ cmd: 'emcon', on: 'N' });
+    r.core.handle({ cmd: 'emcon', on: 'N', prepare_id: String(ask.prepare_id), confirm: 'Y' });
+    expect(r.core.emcon).toBe(false);
+    await r.c.yes(q);
+    expect(r.notes.at(-1)).toContain('EMCON was switched on after this question; ask again');
+    expect(r.core.roundtrip.unit).toBe('inactive');
+  });
+
+  it('a start with no question is refused', async () => {
+    const r = rig();
+    r.core.steps.dummyAt = Date.now();
+    const got = await withYes(() => r.api.roundtrip_start({ prepare_id: '', confirm: 'Y' }));
+    expect(String(got.error)).toContain('roundtrip_prepare first');
+    expect(r.core.roundtrip.unit).toBe('inactive');
+  });
+
   it('the core refuses a start while the dummy load is not confirmed, in training and under EMCON', async () => {
     const r = rig();
-    const start = () => withYes(() => r.api.roundtrip_start({ confirm: 'Y' }));
+    const start = () => startHeld(r.core, r.api);
     expect(String((await start()).error)).toContain('the dummy load is not confirmed on this station');
     r.core.steps.dummyAt = Date.now();
     r.core.emcon = true;
@@ -543,7 +574,7 @@ describe('the round-trip test (Run test, r): one question, then y; the dummy loa
     const api = makeApi(new StubTransport(core, 0));
     const st = await api.roundtrip_status();
     expect([st.unit, st.unit_why]).toEqual([null, 'this station has no round-trip unit']);
-    expect(String((await withYes(() => api.roundtrip_start({ confirm: 'Y' }))).error)).toBe('this station has no round-trip unit');
+    expect(String((await startHeld(core, api)).error)).toBe('this station has no round-trip unit');
     expect(core.calls.filter((x) => x.cmd === 'roundtrip_start')).toHaveLength(1);
   });
 
@@ -565,7 +596,7 @@ describe('the round-trip test (Run test, r): one question, then y; the dummy loa
     const r = rig();
     r.core.steps.dummyAt = Date.now();
     r.core.roundtrip.unit = unit;
-    const got = await withYes(() => r.api.roundtrip_start({ confirm: 'Y' }));
+    const got = await startHeld(r.core, r.api);
     expect([got.ok, got.error]).toEqual([false, 'a round-trip test is already running']);
     expect(r.core.roundtrip.unit).toBe(unit);
   });

@@ -138,7 +138,11 @@ describe('W1: the stub answers as the real core (appliance-core 76390b1)', () =>
   it('retransmit is refused without confirm Y, and names the pinned route itself', () => {
     const c = core();
     expect(c.handle({ cmd: 'retransmit', id: 'AAM493-7', to: 'AAM492' }).ok).toBe(false);
-    expect(c.handle({ cmd: 'retransmit', id: 'AAM493-7', to: 'AAM492', confirm: 'Y' })).toMatchObject({ ok: true, route: STUB_ROUTE });
+    const send = { cmd: 'retransmit', id: 'AAM493-7', to: 'AAM492', confirm: 'Y' };
+    expect(c.handle(send).error).toContain('retransmit_prepare first');
+    const q = c.handle({ cmd: 'retransmit_prepare', id: 'AAM493-7', to: 'AAM492' });
+    c.now = () => Date.now() + 1000;
+    expect(c.handle({ ...send, prepare_id: String(q.prepare_id) })).toMatchObject({ ok: true, route: STUB_ROUTE });
   });
   it('GENADMIN_SIMPLE has the real keys: no class, no dtg', () => {
     const keys = core().formFields().map((f) => f.key);
@@ -191,6 +195,14 @@ describe('the stub follows the core: a send carries its own service', () => {
 
   it('no longer refuses a send because it is amateur: a station heard on the amateur channels, a receipt and a retransmit go in their own service', async () => {
     const r = rig();
+    // As a screen sends again: the core's question, then the y more than 0.5 s later.
+    const again = async (f: { id: string; to: string }) => {
+      const q = await r.api.retransmit_prepare(f);
+      r.core.now = () => Date.now() + 1000;
+      const sent = await withYes(() => r.api.retransmit({ ...f, prepare_id: String(q.prepare_id), confirm: 'Y' }));
+      r.core.now = () => Date.now();
+      return sent;
+    };
     // Heard on the amateur channels and not in the book: the service the operator picked stands.
     expect((await r.plain({ to_station: 'N0HAM1', service: 'amateur' })).ok).toBe(true);
     expect((await r.send({ routing: 'N0HAM1', to: 'N0HAM1', service: 'mars' })).ok).toBe(true);
@@ -199,11 +211,11 @@ describe('the stub follows the core: a send carries its own service', () => {
     const q = await withYes(() => r.api.qsl({ id: m.id, send: true }));
     expect(q).toMatchObject({ ok: true, sent: true });
     expect(r.core.outbox.find((x) => x.id === q.out_id)!.service).toBe('amateur');
-    const t = await withYes(() => r.api.retransmit({ id: m.id, to: 'PRAC-HAM', confirm: 'Y' }));
+    const t = await again({ id: m.id, to: 'PRAC-HAM' });
     expect(t.ok).toBe(true);
     expect(r.core.outbox.find((x) => x.id === t.out_id)!.service).toBe('amateur');
     // Each carries the source message's service, so a crossing is caught by the route function.
-    expect(await withYes(() => r.api.retransmit({ id: m.id, to: 'PRAC-TWO', confirm: 'Y' }))).toMatchObject({ ok: false, error: 'refused: crossing: an amateur message to a mars station (PRACTICE TWO)' });
+    expect(await again({ id: m.id, to: 'PRAC-TWO' })).toMatchObject({ ok: false, error: 'refused: crossing: an amateur message to a mars station (PRACTICE TWO)' });
     r.core.settings.book.push({ ...HAM, name: 'PRACTICE HAM 3', call: 'AAM493', members: [] });
     m.service = 'mars';
     expect(await withYes(() => r.api.qsl({ id: m.id, send: true }))).toMatchObject({ ok: false, error: 'receipt refused: refused: crossing: a mars message to an amateur station (PRACTICE HAM 3)' });

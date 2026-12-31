@@ -23,4 +23,4 @@ Seven historical cases require a positive confirmation without a controller. The
 
 [Browser steps](browser-times.csv) compare a single successful two-way Playwright walk per build. Each used a fresh host and the same test code. Both builds use line API sends and receipts. The measured times include browser waits and polling. These observations establish a starting point for repeated browser audits. They do not measure RF latency or justify a regression threshold.
 
-See [the index](https://github.com/Alex-Pennington/mARScom/blob/main/PHASE7.md) for the reproduction commands. Playwright reports and diagnostics stay under test-results locally.
+See [the index](https://github.com/Alex-Pennington/mARScom/blob/main/history/phases/PHASE7.md) for the reproduction commands. Playwright reports and diagnostics stay under test-results locally.

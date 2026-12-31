@@ -61,7 +61,7 @@
 //    other units deployed and no older cores"): without them a send is refused and nothing is
 //    written. Never an empty prepare. The tune is not a gale-key burst and never prepares.
 
-import type { AleCallPrepare, Api } from '../core/api';
+import type { AleCallPrepare, Api, RetransmitFields } from '../core/api';
 import type { CoreReply, LinkState } from '../core/types';
 import { burstRoute, isControllerRoute, sendRoute } from './gate';
 import { sentFor, storeMoved, storeWords } from './store';
@@ -103,15 +103,30 @@ export interface ConfirmSpec {
    * question says so for every such message.
    */
   standingMayKey?: true;
-  /** The act, after the y. Resolves to the note to show. A burst send gives `write` instead. */
-  act?: () => Promise<{ text: string; error?: boolean }>;
+  /**
+   * The act, after the y. Resolves to the note to show. A burst send gives `write` instead.
+   * prepareId: the question the core holds for it (spec.roundtrip).
+   */
+  act?: (prepareId?: string) => Promise<{ text: string; error?: boolean }>;
+  /**
+   * The round-trip test (the core's docs/api.md, "Round-trip test"): roundtrip_prepare runs before
+   * the question, and the core holds it; the act starts the run with that prepare_id. Every other
+   * close sends key_cancel.
+   */
+  roundtrip?: true;
   /**
    * A send that writes a burst for gale-key to key (compose, retransmit, QSL receipt, release,
    * requeue, resend, a form that queues traffic): the request, resolving to the note and the ids
    * of the messages it wrote. With a core that has the key calls it runs before the question (it
    * writes, never keys) and the question keys what it wrote; with an older core it is the act.
    */
-  write?: () => Promise<WriteResult>;
+  write?: (prepareId?: string) => Promise<WriteResult>;
+  /**
+   * A retransmit (the core's docs/api.md, "retransmit"): what its question names. retransmit_prepare
+   * runs before the write, and the write gets the prepare_id. No y is between them: the operator's y
+   * is the key question's.
+   */
+  resend?: RetransmitFields;
   /**
    * What the core undoes when this send's y is answered n (appliance-core e582a25, docs/api.md
    * key_cancel): 'receipt', a qsl receipt is cancelled and the QSL mark its qsl set is cleared;
@@ -405,7 +420,23 @@ export class Confirmer {
           this.d.say(t('confirm.refused', { refused, why: connLost() }), true);
           return;
         }
-        const wr = await withWrite(() => sentFor(training, spec.write!));
+        let writeId: string | undefined;
+        if (spec.resend) {
+          const q = await this.d.api.retransmit_prepare(spec.resend);
+          if (!q.ok || typeof q.prepare_id !== 'string') {
+            this.d.say(t('confirm.refused', { refused, why: coreText(q.error ?? noReply()) }), true);
+            return;
+          }
+          writeId = q.prepare_id;
+          // The core takes no answer under 0.5 s after its question.
+          await new Promise((r) => setTimeout(r, KEY_MIN_MS));
+          if (stale() || this.conn !== conn0 || this.d.link() !== 'up') {
+            this.keyCancel(writeId);
+            if (flight === this.flight) this.d.say(droppedText());
+            return;
+          }
+        }
+        const wr = await withWrite(() => sentFor(training, () => spec.write!(writeId)));
         // Nothing written (refused, or nothing to send): no prepare, no question (review nit: never
         // confirm a send that queued nothing).
         if (!wr.ids.length) {
@@ -489,6 +520,14 @@ export class Confirmer {
         keyLines.push(...q.lines);
         preparedAt = Date.now();
         stepAsk = { question: q.question, answer: q.phrase };
+      } else if (spec.roundtrip) {
+        const p = await this.d.api.roundtrip_prepare();
+        if (!p.ok || typeof p.prepare_id !== 'string') {
+          this.d.say(t('confirm.refused', { refused, why: coreText(p.error ?? noReply()) }), true);
+          return;
+        }
+        prepareIds.push(p.prepare_id);
+        preparedAt = Date.now();
       } else if (spec.ale) {
         // An ALE call: the core reads the controller's status and holds the y; the summary names the
         // address, the service and the channel the call goes on.
@@ -719,6 +758,15 @@ export class Confirmer {
           next.again = { ...c, emconId: q.prepareId, seq: ++seq,
             lines: [t('act.emcon.off.changed'), ...(typeof lines === 'function' ? lines(c.modem) : lines), ...q.lines] };
           return null;
+        }
+        if (c.spec.roundtrip) {
+          // Its act answers the question the core holds; the core takes no y under 0.5 s after it.
+          const wait = KEY_MIN_MS - (Date.now() - c.preparedAt);
+          if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+          if (c.conn !== this.conn) return { text: t('confirm.refused', { refused, why: connLost() }), error: true };
+          const done = await c.spec.act!(c.prepareIds[0]);
+          confirmed = !done.error; // else the finally drops a question the core may still hold
+          return done;
         }
         if (c.written.length) {
           // The key step: what was written before the question; nothing else runs.
@@ -996,6 +1044,7 @@ const CORE_DIALOG_GONE_ERRORS = [
   'no such y dialog held (cancelled, used or expired): open it again',
   "that y dialog has expired (gale-key's token lasts 120 s): open it again",
   'that y dialog was opened on another connection: confirm it there, or open it again here',
+  'EMCON was switched on after this question; ask again',
 ];
 
 /** The modes gale-web turns on, by the words its questions use, as the core names them. */

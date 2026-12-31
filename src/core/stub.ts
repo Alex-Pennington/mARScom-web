@@ -260,6 +260,11 @@ export const SETUP_FORM = {
 };
 
 /** form_check's problems for SETUP, in the real core's words. */
+/** What a retransmit's question names: its y sends exactly this (api_inbox.cpp). */
+function retransmitBinding(s: (k: string) => string): string {
+  return ['id', 'to', 'ale', 'de', 'key', 'compress', 'lines', 'prec', 'route', 'service'].map(s).join('\x1f');
+}
+
 function setupProblems(call: string): { field: string; problem: string }[] {
   if (!call.trim()) return [{ field: 'call', problem: 'this is needed' }];
   if (call.length > 12) return [{ field: 'call', problem: 'at most 12 characters' }];
@@ -398,6 +403,8 @@ export class StubCore {
   roundtrip = new StubRoundtrip({
     now: () => this.now(), training: () => this.training, emcon: () => this.emcon,
     dummyOk: () => this.steps.dummyAt !== null,
+    hold: () => this.holdOrder('roundtrip_start', ''),
+    answer: (id) => this.answerOrder('roundtrip_start', id, ''),
   });
   /**
    * Station settings control (asks 24-31, not in the core yet): the settings table and the
@@ -467,7 +474,7 @@ export class StubCore {
   keyResult: 'keyed' | 'refused' = 'keyed';
   keySeq = 0;
   /** Every prepare, by id, and what became of it: prepared, confirmed or cancelled. */
-  keyPrepared = new Map<string, { msg_id: string; burst: string; standing: string; service?: string; channel?: string; state: 'prepared' | 'confirmed' | 'cancelled'; conn: number; at: number }>();
+  keyPrepared = new Map<string, { msg_id: string; burst: string; standing: string; service?: string; channel?: string; state: 'prepared' | 'confirmed' | 'cancelled'; conn: number; at: number; order?: string; binding?: string; emcon?: boolean }>();
   /** The connection the core sees now (StubTransport bumps it when the link drops). */
   conn = 0;
   /**
@@ -494,6 +501,25 @@ export class StubCore {
       src.qsl = src.qsl.filter((x) => x !== this.station);
       src.state = derive(src, this.station);
     }
+  }
+
+  /** The question of an order with no burst (the core's GaleKey::hold_order). */
+  private holdOrder(order: string, binding: string): CoreReply {
+    for (const [k, v] of this.keyPrepared) if (v.order === order && v.conn === this.conn && v.state === 'prepared') this.keyPrepared.set(k, { ...v, state: 'cancelled' });
+    const id = `OQ-${(++this.keySeq).toString(16).padStart(16, '0')}`;
+    this.keyPrepared.set(id, { msg_id: '', burst: '', standing: '', state: 'prepared', conn: this.conn, at: this.now(), order, binding });
+    return { ok: true, prepare_id: id, expires_s: 120 };
+  }
+
+  /** Takes an order's question for its y: null, or why it is refused, in the core's words. */
+  private answerOrder(order: string, id: string, binding: string): string | null {
+    const k = this.keyPrepared.get(id);
+    if (k?.emcon) return 'EMCON was switched on after this question; ask again';
+    if (!k || k.order !== order || k.state !== 'prepared') return 'no such y dialog held (cancelled, used or expired): open it again';
+    if (k.conn !== this.conn) return 'that y dialog was opened on another connection: confirm it there, or open it again here';
+    if (this.now() - k.at < 500) return 'too soon after the prompt (under 0.5 s): gale-key would refuse it; still held';
+    k.state = 'confirmed';
+    return k.binding === binding ? null : 'that question named something else: ask again';
   }
 
   /** The connection closed (StubTransport): every y dialog held on it is dropped, and undoes as an n. */
@@ -676,6 +702,7 @@ export class StubCore {
     const now = (): CoreReply => ({ ok: true, emcon: this.emcon, emcon_cause: this.emconCause });
     if (on === 'Y') {
       if (!this.emcon) this.emcon = true;
+      for (const [k, v] of this.keyPrepared) if (v.order && v.state === 'prepared') this.keyPrepared.set(k, { ...v, state: 'cancelled', emcon: true });
       // EMCON on turns every standing mode off, and gale-key revokes its grants: the stub's standing set stands for both.
       this.standing.clear();
       return now();
@@ -1195,8 +1222,8 @@ export class StubCore {
         return this.steps.handle(req.cmd, s);
       case 'ale_calls': case 'ale_call_prepare': case 'ale_call_confirm': case 'ale_call_cancel': case 'ale_call_release':
         return this.ale.handle(req.cmd, s, req);
-      case 'roundtrip_status': case 'roundtrip_start':
-        return this.roundtrip.handle(req.cmd);
+      case 'roundtrip_status': case 'roundtrip_prepare': case 'roundtrip_start':
+        return this.roundtrip.handle(req.cmd, s('prepare_id'));
       case 'status':
         return this.status();
       case 'training_status':
@@ -1377,8 +1404,15 @@ export class StubCore {
         m.corrected = m.corrected_text !== '';
         return { ok: true, id: m.id, corrected: m.corrected };
       }
+      case 'retransmit_prepare': {
+        if (!this.find(s('id'))) return { ok: false, error: 'no message with that id' };
+        return this.holdOrder('retransmit', retransmitBinding(s));
+      }
       case 'retransmit': {
         if (s('confirm') !== 'Y') return { ok: false, error: 'retransmit keys the radio: send confirm=Y once the operator has said yes' };
+        if (!s('prepare_id')) return { ok: false, error: 'retransmit answers a question the core holds: retransmit_prepare first, then its prepare_id' };
+        const refused = this.answerOrder('retransmit', s('prepare_id'), retransmitBinding(s));
+        if (refused) return { ok: false, error: refused };
         const m = this.find(s('id'));
         if (!m) return { ok: false, error: 'no message with that id' };
         // The retransmit carries the source message's service, so a crossing is caught (api_inbox.cpp).
@@ -1618,6 +1652,7 @@ export class StubCore {
         const id = s('prepare_id');
         if (!id) return { ok: false, error: 'give prepare_id' };
         const k = this.keyPrepared.get(id);
+        if (k?.order) return { ok: false, error: `that is a ${k.order} dialog: confirm it with ${k.order}` };
         if (!k || k.state !== 'prepared') return { ok: false, error: 'no such y dialog held (cancelled, used or expired): open it again' };
         if (k.conn !== this.conn) return { ok: false, error: 'that y dialog was opened on another connection: confirm it there, or open it again here' };
         if (s('confirm') !== 'Y') return { ok: false, error: 'confirm: Y, after the operator said yes (still held)' };
