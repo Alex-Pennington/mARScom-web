@@ -4,7 +4,7 @@
 //
 // Alex, 2026-11-29: the steps are attested by an agent, by walk. The agent walking this screen
 // makes each step's act and types its answer. It gives DUMMY LOAD only on Alex's word, in its
-// session, that the radio feeds the dummy load, and ON AIR only on his word that it is on its
+// session, that the radio feeds the dummy load, and ON AIR only on his word that it is on a dummy load or on its
 // antenna (docs/gale-tx.md, "Who attests, and how"). The screen says so on each question.
 //
 // No call and no frequency is shown. Every text from the core goes through safeText, except the

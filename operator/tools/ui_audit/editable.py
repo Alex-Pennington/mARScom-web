@@ -252,7 +252,7 @@ WHERE = [
          std=[], std_effect="none",
          purpose="the string the operator reads to a keymaster by voice", suggestion=""),
     dict(screen="STATION", label=r"^\(dynamic: k\.label\)$", kind="other-screen",
-         where="SETTINGS rows 'PTT line' and 'Key by CAT command' (Enter); the screen's own note says 'Change these on SETTINGS'",
+         where="SETTINGS row 'PTT line' (Enter); the screen's own note says 'Change these on SETTINGS'",
          anchors=[(S + "Station.tsx", r"Change these on SETTINGS"), (UI + "/core/stub-optable.ts", r"'ptt-line'")],
          std=[], std_effect="none",
          purpose="shows what gale-key reads from the keying file the core writes", suggestion=""),

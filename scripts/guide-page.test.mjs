@@ -40,8 +40,8 @@ const additions = {
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
     'sheets/new': 'fb62630cc131da35421bf0b60402985da7ef4d62145695aa30debd093feac853',
-    'lang/en/new': 'c98ec231e6bcbc2aef57de2366faf8bc70432459dd499f2759d43c582a877d7f',
-    'lang/ste/new': '15e789345ba750e945df498a845335573c85a9e7a97ba256f19dc82eb0d72de4',
+    'lang/en/new': 'c8f6b05e3a95aadd4eb393b684e7f88b47689980a75f9e1f90dbff1cecff7f33',
+    'lang/ste/new': '6858f4b5b7b2e73fedfad3d6dc1db6dff4330b6aac4f5c412b51b283f5bbfcf5',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {

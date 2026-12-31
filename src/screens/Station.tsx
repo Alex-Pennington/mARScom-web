@@ -40,7 +40,6 @@ export function keyingLines(r: CoreReply | null): { key: string; label: string; 
   const yn = (v: unknown) => (v === true ? t('keying-yn.yes') : v === false ? t('keying-yn.no') : '?');
   return [
     { key: 'ptt_line', label: t('keying-label.ptt-line'), value: k.ptt_line === null || k.ptt_line === undefined || k.ptt_line === '' ? t('keying-value.ptt-unset') : safeText(k.ptt_line) },
-    { key: 'cat_ptt', label: t('keying-label.cat-ptt'), value: yn(k.cat_ptt) },
     { key: 'engineering_readouts', label: t('keying-label.readouts'), value: yn(k.engineering_readouts) },
     { key: 'station', label: t('keying-label.station'), value: safeText(k.station ?? '?') },
     { key: 'updated_at', label: t('keying-label.written'), value: dayTimeText(k.updated_at) },
