@@ -14,7 +14,7 @@ import { withYes } from '../../core/yes';
 import { ALE_ANSWER_QUESTION, ANTENNA_CHANGED, CLEAR_QUESTION, HEAD_DRY_NOTE, HEAD_ALE_WHY, HEAD_DUMMY_WHY, HEAD_WHY, NOTHING_TO_CLEAR } from '../../core/stub-steps';
 import { ENGINEERING_STEPS, OPERATOR_STEPS, stepResult, stepsView, stepText, type StepName } from '../../core/steps';
 import { forgetRemembered } from '../msg/MsgList';
-import { aleService, rtQuestion, rtSpec, stepSpec } from './Steps';
+import { aleService, rtQuestion, rtAsk, stepSpec } from './Steps';
 import { servicesOf } from '../../core/services';
 
 // The frame has read the station's services before any of these lines is drawn: the lines take each name from it.
@@ -479,7 +479,7 @@ describe('the round-trip test (Run test, r): one question, then y; the dummy loa
     r.core.roundtrip.runMs = 50;
     let done = 0;
     // The spec Steps.tsx asks (the screen test below opens it from r).
-    r.ask(rtSpec(r.api, () => { done++; }));
+    rtAsk(r.ask, r.api, () => { done++; });
     await r.asked();
     const q = r.c.open!;
     expect(q.spec.question).toBe(expectedSheetText('rt.question'));
@@ -510,7 +510,7 @@ describe('the round-trip test (Run test, r): one question, then y; the dummy loa
   it('EMCON switched on after the question: the y starts nothing, also after the release', async () => {
     const r = rig();
     r.core.steps.dummyAt = Date.now();
-    r.ask(rtSpec(r.api, () => undefined));
+    rtAsk(r.ask, r.api, () => undefined);
     await r.asked();
     const q = r.c.open!;
     r.core.handle({ cmd: 'emcon', on: 'Y' });

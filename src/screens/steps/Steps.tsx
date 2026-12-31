@@ -78,22 +78,6 @@ const COLS = (): Column<Row>[] => [
  * The question for one step. Its words are the core's prepare's (confirm/controller.ts spec.step).
  * `head`: the station is a radio head, where the clear step closes the unit's transmit gate.
  */
-/** Run test's question: the core holds it (roundtrip_prepare), and the y starts the run with it. */
-export function rtSpec(api: Api, load: () => unknown): ConfirmSpec {
-  return {
-    title: rtTitle(), lines: rtLines(), question: rtQuestion(), refused: t('rt.not-started'),
-    gate: 'traffic',
-    // The run carries no item of a service: each leg's message is the harness's own.
-    service: 'none',
-    roundtrip: true,
-    act: async (prepareId) => {
-      const r = await api.roundtrip_start({ prepare_id: prepareId ?? '', confirm: 'Y' });
-      await load();
-      return rtNote(r);
-    },
-  };
-}
-
 export function stepSpec(step: StepName, service: string, done: () => void, head = false): ConfirmSpec {
   return {
     title: t('steps-spec.title', { label: STEP_LABEL[step] }),
@@ -131,6 +115,22 @@ export const rtLines = () => [t('rt.l1'), t('rt.l2')];
 /** The note after the y: started, or the core's refusal. */
 export const rtNote = (r: { ok: boolean; error?: unknown }) => (r.ok ? { text: t('rt.started') }
   : { text: t('rt.not-started-why', { why: String(r.error ?? t('rt.refused')) }), error: true });
+
+/** Run test's question: the core holds it (roundtrip_prepare), and the y starts the run with it. */
+export function rtAsk(ask: (s: ConfirmSpec) => void, api: Api, load: () => unknown) {
+  ask({
+    title: rtTitle(), lines: rtLines(), question: rtQuestion(), refused: t('rt.not-started'),
+    gate: 'traffic',
+    // The run carries no item of a service: each leg's message is the harness's own.
+    service: 'none',
+    roundtrip: true,
+    act: async (prepareId) => {
+      const r = await api.roundtrip_start({ prepare_id: prepareId ?? '', confirm: 'Y' });
+      await load();
+      return rtNote(r);
+    },
+  });
+}
 
 export function Steps() {
   const { api, ask, dispatch, say, state } = useFrame();
@@ -188,7 +188,7 @@ export function Steps() {
     if (!dummy?.ok) return say(t('rt-say.no-dummy'), true);
     if (rt.reply?.ok && rtRunning(rt.reply.unit)) return say(t('rt-say.running'), true);
     // One question, one y, no typed answer: the dummy load is the operator's, confirmed above.
-    ask(rtSpec(api, rt.load));
+    rtAsk(ask, api, rt.load);
   };
   const pickService = () => {
     if (!sv.length) return say(t('steps-say.sends-none'), true);
