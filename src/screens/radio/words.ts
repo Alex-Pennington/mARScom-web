@@ -7,7 +7,7 @@ import type { Action } from '../../state/context';
 
 type Slots = Record<string, string | number>;
 
-/** key, show, label and help of one action of key table `table`; the slots fill the label and the help. */
-export function keyed(table: string, name: string, slots?: Slots): Pick<Action, 'key' | 'label' | 'help'> & { show?: string } {
+/** name, key, show, label and help of one action of key table `table`; the slots fill the label and the help. */
+export function keyed(table: string, name: string, slots?: Slots): Pick<Action, 'keyId' | 'key' | 'label' | 'help'> & { show?: string } {
   return keyWords(table, name, slots);
 }

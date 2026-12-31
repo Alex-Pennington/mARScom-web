@@ -17,6 +17,6 @@ export function withBarEnd(actions: Action[], screen: string, setup: boolean, ru
   const words: KeyWords[] = names.includes('main') ? [keyWords('bar-end', 'main')] : [];
   const extra = words
     .filter((w) => !actions.some((a) => a.key === w.key))
-    .map((w): Action => ({ key: w.key, label: w.label, help: w.help, run }));
+    .map((w): Action => ({ keyId: w.keyId, key: w.key, label: w.label, help: w.help, run }));
   return extra.length ? [...actions, ...extra] : actions;
 }

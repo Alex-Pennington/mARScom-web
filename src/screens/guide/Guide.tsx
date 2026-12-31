@@ -364,9 +364,9 @@ export function Guide() {
       ...(asking ? [
         { ...keyDef('guide', 'ask-next'), run: () => field.current?.focus() },
         ...(turns.length > 0 ? [{ ...keyDef('guide', 'new-conversation'), run: newConversation }] : []),
-        ...(waiting ? [] : choices.map((c): Action => ({ key: String(c.n), label: c.label, help: t('guide-ask.pick-help', { n: c.n, label: c.label }), bar: false, run: () => void send(c.label, c.n) }))),
+        ...(waiting ? [] : choices.map((c): Action => ({ key: String(c.n), keyId: `guide.ask-choice-${c.n}`, label: c.label, help: t('guide-ask.pick-help', { n: c.n, label: c.label }), bar: false, run: () => void send(c.label, c.n) }))),
       ] : []),
-      ...(page ? page.see.slice(0, 9).map((id, i): Action => ({ key: String(i + 1), label: id, help: t('guide.see-help', { id }), bar: false, run: () => open(id) })) : []),
+      ...(page ? page.see.slice(0, 9).map((id, i): Action => ({ key: String(i + 1), keyId: `guide.related-${i + 1}`, label: id, help: t('guide.see-help', { id }), bar: false, run: () => open(id) })) : []),
       ...(start?.ok && String(start.next ?? '') ? [{ ...keyDef('guide', 'next', { title: nextTitle }), run: goNext }] : []),
       ...(canEdit ? [
         { ...keyDef('guide', 'edit'), changes: true, run: () => void startEdit() },

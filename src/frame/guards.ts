@@ -2,6 +2,7 @@
 
 import { inLayer, screenDef, screenForFKey, type Layer } from '../screens';
 import type { LinkState } from '../core/types';
+import type { Action } from '../state/context';
 import { keysOf, t } from '../sheet';
 
 export interface GuardCtx {
@@ -31,6 +32,13 @@ export function actionRefusal(c: GuardCtx, changes: boolean | undefined): string
   if (!inLayer(screenDef(c.screen), c.layer)) return refuseLayer();
   if (changes && c.link !== 'up') return refuseDown();
   return null;
+}
+
+/** Why an action does not run on its key or a click, or null when it does: it is unavailable, or the frame refuses it. */
+export function actionBlock(a: Pick<Action, 'unavailable' | 'changes'>, c: GuardCtx): { unavailable: string } | { refused: string } | null {
+  if (a.unavailable) return { unavailable: a.unavailable };
+  const refused = actionRefusal(c, a.changes);
+  return refused ? { refused } : null;
 }
 
 export type FKeyCmd =

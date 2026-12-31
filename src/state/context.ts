@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useLayoutEffect } from 'react';
 import type { Api } from '../core/api';
 import type { FrameAction, FrameState } from './frame';
 import type { ConfirmSpec } from '../confirm/controller';
+import type { KeyId } from '../sheet';
 
 /**
  * The keypress (W4 re-check): what the frame believed when a key was taken, handed to the
@@ -15,6 +16,8 @@ export interface Keypress {
 
 /** One action-bar entry: the key first, then plain words (`k QSL`). */
 export interface Action {
+  /** The action's fixed name, <table>.<action>, for the page's key list. Every action has one (frame/key-list.ts). */
+  keyId: KeyId;
   /** The key as the frame names it: 'x', 'X', 'Escape', 'Ctrl+Enter', 'F8'. */
   key: string;
   /** What the action bar shows for the key, when not the key itself. */

@@ -214,6 +214,8 @@ export interface ConfirmDeps {
   say: (text: string, error?: boolean, detail?: string) => void;
   /** Where the operator is now (screen, layer and the screen's showing): an ask is dropped when it changes. */
   where: () => string;
+  /** An ask or an act began or ended, so `busy` may have changed with no question shown or closed. */
+  changed?: () => void;
   /** Tests: how long to wait without a recognized write state (default WRITTEN_WAIT_MS). */
   writtenWaitMs?: number;
 }
@@ -263,7 +265,7 @@ function trafficRoute(spec: ConfirmSpec, status: Parameters<typeof sendRoute>[0]
 let seq = 0;
 
 export class Confirmer {
-  private inflight = false;
+  private asking = false;
   /** An act is running after its y (W4: a change of store leaves it to finish). */
   private actRunning = false;
   /** Bumped by every ask and by cancel(): an older flight finds itself stale. */
@@ -271,6 +273,26 @@ export class Confirmer {
   private current: OpenConfirm | null = null;
 
   constructor(private readonly d: ConfirmDeps) {}
+
+  private get inflight(): boolean {
+    return this.asking;
+  }
+
+  private set inflight(on: boolean) {
+    if (on === this.asking) return;
+    this.asking = on;
+    this.d.changed?.();
+  }
+
+  /** The link to the core is down: nothing is asked, and a y does nothing. */
+  get down(): boolean {
+    return this.d.link() !== 'up';
+  }
+
+  /** Why ask() refuses a question at once: another is asked or open, or the link is down. Null when it does not. */
+  get blocked(): 'busy' | 'down' | null {
+    return this.busy ? 'busy' : this.down ? 'down' : null;
+  }
 
   /** A question is being asked of the core, or is on screen. */
   get busy(): boolean {
@@ -288,11 +310,12 @@ export class Confirmer {
 
   async ask(spec: ConfirmSpec, emconKey?: { training: boolean }): Promise<void> {
     const refused = spec.refused ?? t('confirm.not-done');
-    if (this.busy) {
+    const blocked = this.blocked;
+    if (blocked === 'busy') {
       this.d.say(t('confirm.refused', { refused, why: oneAtATime() }), true);
       return;
     }
-    if (this.d.link() !== 'up') {
+    if (blocked === 'down') {
       this.d.say(t('confirm.refused-down-nochange', { refused }), true);
       return;
     }
@@ -699,7 +722,7 @@ export class Confirmer {
     let confirmed = false;
     try {
       // Review blocker 1: a link down at the y is inside the try, so the finally cancels the prepare.
-      if (this.d.link() !== 'up') {
+      if (this.down) {
         this.d.say(`${t('confirm.refused-core-down', { refused })}${waiting}`, true);
         return;
       }

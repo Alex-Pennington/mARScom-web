@@ -54,8 +54,11 @@ export const SCREEN_PROFILE_KEY = 'screen-profile';
  */
 export interface KeyEntry { key?: string; fkey?: string; show?: string; label?: string; help?: string }
 
-/** One action's words from a key table, as a screen's action takes them. */
-export interface KeyWords { key: string; show?: string; label: string; help: string }
+/** An action's fixed name, <table>.<action>: the same in each language (the page's key list, frame/key-list.ts). */
+export type KeyId = `${string}.${string}`;
+
+/** One action's name and words from a key table, as a screen's action takes them. */
+export interface KeyWords { keyId: KeyId; key: string; show?: string; label: string; help: string }
 
 /** A whole sheet: every section a flat map from a tag (or a table or a kind) to its value. */
 export interface Sheet {
@@ -392,11 +395,11 @@ export function keyWords(table: string, name: string, slots?: Record<string, str
   const e = keysOf(table)[name];
   if (!e || e.key === undefined) {
     if (!PROD) throw new Error(`sheet ${profile()}: no key '${name}' in key table '${table}'`);
-    return { key: name, label: `${table}.${name}`, help: `${table}.${name}` };
+    return { keyId: `${table}.${name}`, key: name, label: `${table}.${name}`, help: `${table}.${name}` };
   }
   const sh = sheet();
   for (const w of ['label', 'help']) if (sh.fromDefault.has(`keys.${table}.${name}.${w}`)) FALLBACK.add(`keys.${table}.${name}.${w}`);
-  return { key: e.key, ...(e.show ? { show: e.show } : {}), label: fill(e.label ?? '', slots), help: fill(e.help ?? '', slots) };
+  return { keyId: `${table}.${name}`, key: e.key, ...(e.show ? { show: e.show } : {}), label: fill(e.label ?? '', slots), help: fill(e.help ?? '', slots) };
 }
 
 /** A layout list by name: the rail's screen ids, or a screen's panel order. */

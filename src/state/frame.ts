@@ -202,6 +202,12 @@ export function frameReducer(s: FrameState, a: FrameAction): FrameState {
   return next;
 }
 
+/** Whether `a` changes the page the operator sees: another screen or showing, layer, theme or text size. */
+export function moves(s: FrameState, a: FrameAction): boolean {
+  const n = frameReducer(s, a);
+  return n.screen !== s.screen || n.inst !== s.inst || n.layer !== s.layer || n.theme !== s.theme || n.scale !== s.scale;
+}
+
 function step(s: FrameState, a: FrameAction): FrameState {
   if (a.type === 'setup') {
     if (a.on === s.setup) return s;
