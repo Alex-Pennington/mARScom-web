@@ -240,8 +240,8 @@ Rule: pass: a conventional key name (Enter, Esc, Delete, Tab, arrows, Page keys,
 | BOOK | l | ALE call | weak | 'l' is inside 'ALE' | apps/gale-web/src/screens/settings/Book.tsx:342 |
 | BOOK | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/settings/Book.tsx:345 |
 | SCHEDULE | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/settings/Schedule.tsx:147 |
-| STEPS | v | Service | weak | 'v' is inside 'Service' | apps/gale-web/src/screens/steps/Steps.tsx:196 |
-| STEPS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/steps/Steps.tsx:198 |
+| STEPS | v | Service | weak | 'v' is inside 'Service' | apps/gale-web/src/screens/steps/Steps.tsx:203 |
+| STEPS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/steps/Steps.tsx:205 |
 | TRAINING | R | Start the practice over | weak | 'R' is inside 'Start' | apps/gale-web/src/screens/training/Training.tsx:51 |
 | TRAINING | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/training/Training.tsx:54 |
 | TUNER | g | Ask again \| Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/tuner/Tuner.tsx:170 |
@@ -1060,18 +1060,18 @@ Layer: station. File: apps/gale-web/src/screens/steps/Steps.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Enter | Make the step | yes | action bar: Enter Make the step | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/steps/Steps.tsx:194 |
-| c | Clear dummy load | yes | action bar: c Clear dummy load | strong (first letter of 'Clear') | no | none found | apps/gale-web/src/screens/steps/Steps.tsx:195 |
-| v | Service (conditional) |  | action bar: v Service | weak ('v' is inside 'Service') | no | none found | apps/gale-web/src/screens/steps/Steps.tsx:196 |
-| r | Run test (conditional) | yes | action bar: r Run test | strong (first letter of 'Run') | no | none found | apps/gale-web/src/screens/steps/Steps.tsx:197 |
-| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/steps/Steps.tsx:198 |
-| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/steps/Steps.tsx:199 |
-| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/steps/Steps.tsx:200 |
-| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/steps/Steps.tsx:200 |
-| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/steps/Steps.tsx:200 |
-| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/steps/Steps.tsx:200 |
-| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/steps/Steps.tsx:200 |
-| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/steps/Steps.tsx:200 |
+| Enter | Make the step | yes | action bar: Enter Make the step | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/steps/Steps.tsx:201 |
+| c | Clear dummy load | yes | action bar: c Clear dummy load | strong (first letter of 'Clear') | no | none found | apps/gale-web/src/screens/steps/Steps.tsx:202 |
+| v | Service (conditional) |  | action bar: v Service | weak ('v' is inside 'Service') | no | none found | apps/gale-web/src/screens/steps/Steps.tsx:203 |
+| r | Run test (conditional) | yes | action bar: r Run test | strong (first letter of 'Run') | no | none found | apps/gale-web/src/screens/steps/Steps.tsx:204 |
+| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/steps/Steps.tsx:205 |
+| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/steps/Steps.tsx:206 |
+| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/steps/Steps.tsx:207 |
+| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/steps/Steps.tsx:207 |
+| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/steps/Steps.tsx:207 |
+| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/steps/Steps.tsx:207 |
+| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/steps/Steps.tsx:207 |
+| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/steps/Steps.tsx:207 |
 
 ### TRAINING (Practice traffic (TRAINING))
 
