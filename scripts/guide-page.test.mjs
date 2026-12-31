@@ -36,9 +36,10 @@ const additions = {
 // The content check of a live burst added its words (the entries with `check`, `rxlog-quality` and
 // `heard` in their names) and reworded the check's sentences; no key entry changed.
 // The first start's call help says the rule of a new call (mARScom-apps#57); no other entry changed.
+// The GUIDE topic keys show as Left and Right, the names on the keyboard; no words changed.
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
-    'sheets/new': '16674a060e738c827be9480b145ef67ce10a152d15dae6e83d4ed7bd956c68b7',
+    'sheets/new': 'fb62630cc131da35421bf0b60402985da7ef4d62145695aa30debd093feac853',
     'lang/en/new': 'c98ec231e6bcbc2aef57de2366faf8bc70432459dd499f2759d43c582a877d7f',
     'lang/ste/new': '15e789345ba750e945df498a845335573c85a9e7a97ba256f19dc82eb0d72de4',
   })) {
