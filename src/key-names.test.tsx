@@ -1,6 +1,6 @@
 // The names of the page's key list (#60): every screen, in each layer, first start and the panels that open from
 // a key, gives each of its keys a name that a key table (or OTHER_NAMES) holds, the same in each language.
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { App } from './App';
 import { StubCore, StubTransport } from './core/stub';
@@ -24,6 +24,8 @@ async function show(lang: string, initial: Partial<FrameState>, fresh = false): 
   render(<App transport={new StubTransport(core, 0)} initial={initial} />);
   await settle();
   const out = names();
+  const ids = out.map((x) => x.split(' ').at(-2));
+  expect(ids.filter((x, i) => ids.indexOf(x) !== i)).toEqual([]); // no name two times
   // What the bar draws is in the list: a key drawn and not named would be a gap.
   const listed = new Set(out.map((x) => x.replace(/ [^ ]+ (true|false)$/, '')));
   for (const b of Array.from(document.querySelectorAll('[data-testid^="action-"]:not([data-testid="action-bar"])'))) expect(listed).toContain(b.getAttribute('data-testid')!.slice('action-'.length));
@@ -50,7 +52,7 @@ describe('each key of each screen has its name, the same in en and ste', () => {
   it('the screens whose keys were built without a key table entry', async () => {
     expect(await show('en', { screen: 'MAIN' })).toEqual(expect.arrayContaining(['m screens.MSG-INBOX true', '? main.guide true', 'b screens.BBS-SETUP false']));
     expect(await show('en', { screen: 'MSG-REPORTS', layer: 'station' })).toEqual(expect.arrayContaining(['1 msg-reports.station_log true', '2 msg-reports.comtrafstat true', '3 msg-reports.comtrafsum true']));
-    expect(await show('en', { screen: 'guide', guideFor: 'MAIN' })).toEqual(expect.arrayContaining([expect.stringMatching(/^1 guide\.(related|ask-choice) true$/)]));
+    expect(await show('en', { screen: 'guide', guideFor: 'MAIN' })).toEqual(expect.arrayContaining([expect.stringMatching(/^1 guide\.(related|ask-choice)-1 true$/)]));
   }, 60_000);
 });
 
@@ -63,7 +65,8 @@ describe('the names themselves', () => {
       expect(isKeyName(n)).toBe(true);
       expect(SHEETS.new.keys[table]?.[action]).toBeUndefined(); // one name, one place
     }
-    for (const n of ['msg-inbox', 'msg-inbox.nothing', 'toString.length', 'msg-inbox.toString', 'screens.toString', '']) expect(isKeyName(n)).toBe(false);
+    for (const n of ['guide.related-1', 'guide.ask-choice-9', 'form-edit.next-form-3']) expect(isKeyName(n)).toBe(true);
+    for (const n of ['guide.related', 'guide.related-0', 'form-edit.next-form', 'msg-inbox', 'msg-inbox.nothing', 'toString.length', 'msg-inbox.toString', 'screens.toString', '']) expect(isKeyName(n)).toBe(false);
   });
   it('a language changes no name and no key', () => {
     const keys = (l: string) => { setLang(l); return Object.entries(sheet().keys).flatMap(([t, a]) => Object.keys(a).map((n) => `${t}.${n} ${keysOf(t)[n].key}`)); };
@@ -72,5 +75,33 @@ describe('the names themselves', () => {
   it('pressOf is the press that keyName names, for each key of the key tables (HELP words its own)', () => {
     for (const k of ['Ctrl++', 'Ctrl+-', '+', '-', ' ', 'Alt+t', 'Ctrl+V', ...Object.entries(SHEETS.new.keys).filter(([t]) => t !== 'radio-HELP-frame').flatMap(([, t]) => Object.values(t).map((e) => e.key ?? ''))].filter(Boolean)) expect(keyName(pressOf(k))).toBe(k);
     expect(frameKey(pressOf('Shift+F1'), { screen: 'MAIN', layer: 'operate', inField: false, actionKeys: [] })).toEqual({ kind: 'keys' });
+  });
+});
+
+describe('the F-key of the screen that is open', () => {
+  // The frame's reducer gives back the state it had for a screen opened over itself (state/frame.ts, 'open').
+  it('F3 on MSG-INBOX is not ready, and a press leaves the filter, the row and the screen as they are', async () => {
+    render(<App transport={new StubTransport(new StubCore(), 0)} initial={{ screen: 'MSG-INBOX' }} />);
+    await settle();
+    fireEvent.keyDown(window, { key: '/' });
+    const field = document.activeElement as HTMLInputElement;
+    expect(field.tagName).toBe('INPUT');
+    fireEvent.change(field, { target: { value: 'A' } });
+    for (const inField of [true, false]) {
+      if (!inField) {
+        act(() => field.blur());
+        fireEvent.keyDown(window, { key: 'ArrowDown' });
+      }
+      await settle();
+      expect(names()).toContain('F3 fkeys.inbox false');
+      const main = document.querySelector('main')!;
+      const before = main.innerHTML;
+      fireEvent.keyDown(inField ? field : window, { key: 'F3' });
+      await settle();
+      expect(main.innerHTML).toBe(before);
+      expect(document.contains(field)).toBe(true); // the same showing, not a new one
+      expect(field.value).toBe('A');
+      expect(document.activeElement === field).toBe(inField);
+    }
   });
 });

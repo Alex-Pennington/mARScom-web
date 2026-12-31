@@ -45,8 +45,12 @@ function Probe() {
 }
 const FieldBox = ({ state }: { state: string }) => (state === 'removed' ? null : <input id="probe-field" disabled={state === 'disabled'} />);
 
+/** A name of its own for each key the probe binds. */
+const NAME: Record<string, Action['keyId']> = {
+  k: 'msg-inbox.gotItQsl', K: 'msg-inbox.gotItReceipt', u: 'msg-list.undo', 'Ctrl+Enter': 'msg-search.search', Escape: 'msg-inbox.back', q: 'bar-end.main', F5: 'msg-inbox.new',
+};
 const own = (key: string, more: Partial<Action> = {}): Action => ({
-  keyId: 'dev-confirm.mark', key, label: key, help: key, run: () => { probe.ran.push(key); }, ...more,
+  keyId: NAME[key], key, label: key, help: key, run: () => { probe.ran.push(key); }, ...more,
 });
 const question: ConfirmSpec = { title: 'T', lines: ['L'], question: 'Q', notTraffic: 'a test', act: async () => { probe.ran.push('act'); return { text: 'done' }; } } as ConfirmSpec;
 
@@ -94,6 +98,7 @@ const seen = (p: Page) => JSON.stringify([
 async function agrees(c: Case): Promise<Record<string, boolean>> {
   await open(c);
   const keys = rows();
+  expect(new Set(keys.map((k) => k.id)).size).toBe(keys.length); // a name is one action
   expect(keys.length).toBeGreaterThan(0);
   const said: Record<string, boolean> = {};
   const did: Record<string, boolean> = {};
@@ -149,7 +154,7 @@ describe('data-key-ready is what the keypress does', () => {
   it('a field in a box: the one Esc closes the box', async () => {
     await agrees({ name: 'box field', actions: BOX, field: true, prep: focus });
     await open({ name: 'box field', actions: BOX, field: true, prep: focus });
-    expect(row('Escape')).toMatchObject({ id: 'dev-confirm.mark', ready: true });
+    expect(row('Escape')).toMatchObject({ id: 'msg-inbox.back', ready: true });
   }, 60_000);
   it('first start: the theme, the guide and the screen\'s own keys', async () => {
     expect(await agrees({ name: 'first', setup: true, actions: ACTS })).toMatchObject({ k: true, K: true, F1: true, F12: true, F2: false, F11: false, q: false });
@@ -196,6 +201,7 @@ describe('a question', () => {
     // Any key that is not y answers No: a key of the screen or the frame does not do its own work.
     const c: Case = { name: 'q', actions: ACTS, prep: async () => { await asked()(); await armed(); } };
     await open(c);
+    expect(new Set(rows().map((k) => k.id)).size).toBe(rows().length);
     const r = Object.fromEntries(rows().map((x) => [x.key, x.ready]));
     expect(Object.keys(r).filter((k) => r[k]).sort()).toEqual(['Ctrl+-', 'Ctrl+0', 'Ctrl+=', 'Escape', 'n', 'y']);
     for (const key of Object.keys(r).filter((k) => !['y', 'n', 'Escape'].includes(k))) {
@@ -211,6 +217,7 @@ describe('a question', () => {
   }, 60_000);
   it('a word to type first: y and n are letters of it until it is complete', async () => {
     await open({ name: 'typed', prep: asked({ typed: 'NY' }) });
+    expect(new Set(rows().map((k) => k.id)).size).toBe(rows().length);
     await tick(320);
     expect([row('y')!.ready, row('n')!.ready]).toEqual([false, false]);
     expect(row('Escape')).toEqual({ id: 'confirm.cancel', key: 'Escape', ready: true });
@@ -298,8 +305,8 @@ describe('the element', () => {
     await open({ name: 'own', actions: [own('q'), own('F5'), own('k'), own('k', { keyId: 'dev-confirm.transmit', bar: false })] });
     const keys = rows().map((r) => r.key);
     expect(new Set(keys).size).toBe(keys.length);
-    expect(row('q')!.id).toBe('dev-confirm.mark');
-    expect(row('k')!.id).toBe('dev-confirm.mark'); // the first is the one the frame runs
+    expect(row('q')!.id).toBe('bar-end.main');
+    expect(row('k')!.id).toBe('msg-inbox.gotItQsl'); // the first is the one the frame runs
     expect(row('F5')!.id).toBe('fkeys.outbox'); // frameKey takes an F-key before the screen
   });
   it('follows a field that is removed or disabled while it has the focus', async () => {
@@ -309,6 +316,12 @@ describe('the element', () => {
       act(() => { probe.drop!(how); if (how === 'disable') (document.activeElement as HTMLElement).blur(); });
       await waitFor(() => expect(row('k')!.ready).toBe(true));
     }
+  });
+  it('a name on two keys fails where it is shown', () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    probe.actions = [own('k'), own('K', { keyId: 'msg-inbox.gotItQsl' })];
+    expect(() => render(<App transport={new StubTransport(new StubCore(), 0)} initial={{ screen: 'MSG-INBOX' }} />)).toThrow(/on two keys/);
+    quiet.mockRestore();
   });
   it('settles: a page at rest does not write it again', async () => {
     await open({ name: 'rest', actions: ACTS });

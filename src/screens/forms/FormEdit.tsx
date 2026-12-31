@@ -143,7 +143,7 @@ export function FormEdit() {
   const nextForms = result?.ok && Array.isArray(result.next_forms) ? (result.next_forms as unknown[]).map(String).slice(0, 9) : [];
   const actions: Action[] = [
     { ...keyDef('form-edit', gate.kind === 'traffic' || gate.kind === 'unknown' ? 'queue' : 'run'), changes: true, run: submit },
-    ...nextForms.map((id, i): Action => ({ key: String(i + 1), keyId: 'form-edit.next-form', label: t('form-edit.next-label', { id }), help: t('form-edit.next-help', { id }), run: () => dispatch({ type: 'open', screen: 'FORM-EDIT', form: id }) })),
+    ...nextForms.map((id, i): Action => ({ key: String(i + 1), keyId: `form-edit.next-form-${i + 1}`, label: t('form-edit.next-label', { id }), help: t('form-edit.next-help', { id }), run: () => dispatch({ type: 'open', screen: 'FORM-EDIT', form: id }) })),
     { ...keyDef('form-edit', 'back'), run: () => dispatch({ type: 'back' }) },
   ];
   useActions(actions);

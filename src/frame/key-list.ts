@@ -28,29 +28,41 @@ export interface KeyEntry {
 
 /** The names that no key table holds: an action whose key or words are made as the screen is drawn. */
 export const OTHER_NAMES: readonly KeyId[] = [
-  // FORM-EDIT: the digit that opens a form the last result offers.
-  'form-edit.next-form',
   // Esc in a field: it leaves the field, and goes back nowhere.
   'frame.leave-field',
   // A question: Esc closes it, and Enter hands in the word it asks to have typed.
   'confirm.cancel',
   'confirm.enter',
+  // Text size: HELP's one entry says all three.
+  'frame.text-larger',
+  'frame.text-smaller',
+  'frame.text-normal',
 ];
 
-/** Whether `id` names an action: an entry of a key table, or one of OTHER_NAMES. */
+/** The actions that a screen gives to the digits 1 to 9: each digit's name ends in it (guide.related-3). */
+const NUMBERED: readonly string[] = ['guide.related', 'guide.ask-choice', 'form-edit.next-form'];
+
+/** Whether `id` names an action: an entry of a key table, one of OTHER_NAMES, or one of NUMBERED with its digit. */
 export function isKeyName(id: string | undefined): id is KeyId {
   if (!id) return false;
   if ((OTHER_NAMES as readonly string[]).includes(id)) return true;
+  if (/-[1-9]$/.test(id) && NUMBERED.includes(id.slice(0, -2))) return true;
   const at = id.indexOf('.');
   const { keys } = sheet();
   const [table, action] = [id.slice(0, at), id.slice(at + 1)];
-  return at > 0 && Object.hasOwn(keys, table) && Object.hasOwn(keys[table], action);
+  return at > 0 && !NUMBERED.includes(id) && Object.hasOwn(keys, table) && Object.hasOwn(keys[table], action);
 }
 
-/** Throws for an action with no name (a dev build and the tests; App.tsx setActions), so none reaches a station. */
+/**
+ * Throws for an action with no name, or with the name of an action on another key (a dev build and the tests; App.tsx
+ * setActions), so none reaches a station.
+ */
 export function checkNames(actions: readonly Action[]): void {
+  const seen = new Map<string, string>();
   for (const a of actions) {
     if (!isKeyName(a.keyId)) throw new Error(`the action on key '${a.key}' has no name in a key table or in OTHER_NAMES: keyId '${a.keyId}'`);
+    if ((seen.get(a.keyId) ?? a.key) !== a.key) throw new Error(`the name '${a.keyId}' is on two keys: '${seen.get(a.keyId)}' and '${a.key}'`);
+    seen.set(a.keyId, a.key);
   }
 }
 
@@ -77,7 +89,9 @@ function commonKeys(c: KeyListCtx): { id: KeyId; key: string }[] {
     { id: 'radio-HELP-frame.guide', key: '?' },
     { id: 'radio-HELP-frame.start', key: 'q' },
     // One entry for each size: frameKey takes Ctrl++ and Ctrl+_ too, as the same keys with Shift.
-    ...['=', '-', '0'].map((k): { id: KeyId; key: string } => ({ id: 'radio-HELP-frame.text-size', key: `Ctrl+${k}` })),
+    { id: 'frame.text-larger', key: 'Ctrl+=' },
+    { id: 'frame.text-smaller', key: 'Ctrl+-' },
+    { id: 'frame.text-normal', key: 'Ctrl+0' },
     // MAIN's letters, those of the other layer too: frameKey answers them.
     ...(c.state.screen === 'MAIN' ? SCREENS.filter((s) => s.key).map((s): { id: KeyId; key: string } => ({ id: `screens.${s.id}`, key: s.key! })) : []),
   ];
