@@ -1,8 +1,9 @@
 // W1 walk against the stub core: MSG-OUTBOX and MSG-PENDING, by keyboard and by mouse. Every
 // change is a question answered by a trusted keyboard y; release and requeue are traffic.
 import { expect, test, type Page } from '@playwright/test';
+import { QUESTION_SETTLE_MS } from '../src/keys';
 import { expectFrame, openStub, stubCalls, yes } from './helpers';
-import { expectEntry, expectHolds, literal, pattern, upTo, words } from './sheet';
+import { expectEntry, expectHolds, key, literal, pattern, upTo, words } from './sheet';
 
 /** An outbound message's state as the lists show it: the state's word and its code. */
 const outState = (code: string) => words('out-state', { word: words(`out-state-${code}`), state: code.toUpperCase() });
@@ -155,3 +156,67 @@ test('B1: arrivals never move the selection, and mark all marks only the ids it 
   expect(await processed('AAM492-9')).toBe(false);
   await count(page, 'needs-action', 1);
 });
+
+// mARScom-web#59: a refusal after "Send it?" ends with the place that corrects it, so no part of it may be cut.
+const REFUSALS = {
+  'PTT line step': 'not keyed: the PTT method in use (rts) has not been confirmed on the dummy-load bench (the bench step, then the PTT line step: in mARScom Station Setup, "Test the transmitter into the dummy load")',
+  'first on air': 'not keyed: on-air keying is not enabled: the first on-air key is not recorded on this station (the first on-air step, on the kiosk). On the station screen open SETTINGS, then STEPS, and do FIRST ON AIR',
+};
+
+for (const size of [{ width: 1280, height: 720 }, { width: 1024, height: 768 }]) {
+  for (const language of ['en', 'ste']) {
+    for (const [name, error] of Object.entries(REFUSALS)) {
+      test(`a refused send is read to its last word at ${size.width} px, ${language}, ${name}`, async ({ page }) => {
+        await page.setViewportSize(size);
+        await openStub(page, `&lang=${language}`, 'as-started');
+        await page.keyboard.press(key('fkeys', 'emcon').key);
+        await expect(page.getByTestId('confirm')).toBeFocused();
+        await page.waitForTimeout(400);
+        await page.keyboard.press('y');
+        await expect(page.getByTestId('st-emcon')).toHaveAttribute('data-text-id', 'strip.emcon-off');
+        await page.waitForTimeout(QUESTION_SETTLE_MS);
+        await page.evaluate((refusal) => {
+          type Stub = { core: { writes: boolean; handle: (r: Record<string, string>) => unknown }; request: (req: { cmd: string }, timeout?: number) => Promise<unknown> };
+          const stub = (window as unknown as { __galeStub: Stub }).__galeStub;
+          const request = stub.request.bind(stub);
+          stub.request = async (req, timeout) => (req.cmd === 'key_prepare' ? { ok: false, error: refusal } : request(req, timeout));
+          // It stays queued, so h may hold it, and r then asks to release it.
+          stub.core.writes = false;
+          stub.core.handle({ cmd: 'compose_send', template: 'GENADMIN_SIMPLE', service: 'mars', routing: 'AAM492', to: 'AAM492', subj: 'S', remarks: 'T' });
+        }, error);
+        await page.keyboard.press('o');
+        await expect(page.getByTestId('outbox-row-0')).toContainText('(QUEUED)');
+        await page.keyboard.press('ArrowDown');
+        await page.keyboard.press('h');
+        await expect(page.getByTestId('outbox-row-0')).toContainText('(HELD)');
+        await page.evaluate(() => { (window as unknown as { __galeStub: { core: { writes: boolean } } }).__galeStub.core.writes = true; });
+        // The release writes the message and asks gale-key to get it ready: the refusal comes instead of the y.
+        await page.keyboard.press('r');
+        const line = page.getByTestId('help-line');
+        // The core's words after `not keyed: `, whole: the reason, then the place that corrects it.
+        await expect(line).toContainText(error.slice('not keyed: '.length));
+        const seen = await line.evaluate((el) => {
+          const node = el.firstChild as Text;
+          const range = document.createRange();
+          range.setStart(node, node.data.trimEnd().lastIndexOf(' ') + 1);
+          range.setEnd(node, node.data.length);
+          const word = range.getBoundingClientRect();
+          const box = el.getBoundingClientRect();
+          const inside = (r: DOMRect) => r.left >= 0 && r.top >= 0 && r.right <= window.innerWidth && r.bottom <= window.innerHeight;
+          // The bars are as wide as the frame (1280 px at least): the wrapped line must not push one off the bottom.
+          const onScreen = (id: string) => {
+            const r = document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect();
+            return r.top >= 0 && r.bottom <= window.innerHeight;
+          };
+          return {
+            lastWord: inside(word) && word.right <= box.right && word.bottom <= box.bottom,
+            notCut: inside(box) && el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight,
+            keys: onScreen('action-bar') && onScreen('fkey-bar') && onScreen('status-strip'),
+          };
+        });
+        expect(seen).toEqual({ lastWord: true, notCut: true, keys: true });
+        if (process.env.GALE_SHOTS) await page.screenshot({ path: `${process.env.GALE_SHOTS}/${size.width}-${language}-${name.replaceAll(' ', '-')}.png` });
+      });
+    }
+  }
+}
