@@ -61,8 +61,6 @@ export function opTable(): OpRow[] {
     { ...op('services', 'Services', 'Services worked', 'list', '', 'The services this station works, from those whose table lets it. A service off has its channels out of the scan and every send of it refused; nothing is ever forwarded or copied between services.'),
       applies: 'now' },
     { ...pick('ptt-line', 'Keying', 'PTT line', ['RTS', 'DTR'], '', "The interface's serial line that keys the radio. It must match switch S1001 in the SCU-17. The radio isn't keyed until this is set."), applies: 'now' },
-    { ...op('cat-ptt', 'Keying', 'Key by CAT command', 'bool', 'no', 'Key the radio with a CAT command in place of the PTT line. Off unless you turn it on.'), gate: 'confirm', applies: 'now',
-      warning: "CAT keying goes over the CAT line: a kill switch on the PTT line won't stop it." },
     { ...op('engineering-readouts', 'Display', 'Engineering readouts', 'bool', 'no', "Developer and engineer readouts on the operator's screens. Off unless turned on."), applies: 'now' },
     // The screens' profile and language in one row, "<profile>:<lang>" (the core's key, matched with - or _;
     // gale-web's sheet.ts screenRow). A language ships as one more choice; a test-only language is never one.
@@ -86,7 +84,7 @@ export function opTable(): OpRow[] {
 }
 
 // No `tx-world`: the row retired (the core's docs/api.md, "Services": a send carries its own service).
-const KEYING = new Set(['ptt-line', 'cat-ptt', 'engineering-readouts', 'screen-profile']);
+const KEYING = new Set(['ptt-line', 'engineering-readouts', 'screen-profile']);
 
 /** The stub core's services worked, as the settings row `services` reads and sets them. */
 export interface ServicesHook {
@@ -147,7 +145,7 @@ export class StubOpSettings {
   keying(): Record<string, unknown> {
     const ptt = this.value('ptt-line');
     return {
-      version: 1, ptt_line: ptt === '' ? null : ptt, cat_ptt: this.value('cat-ptt') === 'yes',
+      version: 1, ptt_line: ptt === '' ? null : ptt, cat_ptt: false, // retired; gale-key reads the field
       engineering_readouts: this.value('engineering-readouts') === 'yes', screen_profile: this.value('screen-profile'), station: this.value('station'), updated_at: this.now(),
     };
   }
@@ -247,7 +245,7 @@ export class StubOpSettings {
     else this.op[r.key] = norm;
     const nowV = this.value(r.key);
     const confirmed = s('confirm') === 'Y' || s('confirm') === 'true';
-    const gated = r.gate === 'confirm' && nowV !== old && (r.key !== 'cat-ptt' || nowV === 'yes');
+    const gated = r.gate === 'confirm' && nowV !== old;
     const also: { key: string; value: string }[] = [];
     if (gated && !confirmed) {
       this.op = before;

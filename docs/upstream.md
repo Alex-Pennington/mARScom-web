@@ -1065,7 +1065,7 @@ is asked again every 60 s) beside the scanner, health and services.
 - **TUNER.** On the rail only with a tuner fitted. Opened without one (`l`), it says "no tuner is
   fitted" with the core's why and has no tuner key. Its recall text names the transmit radio from
   `radios[]`, no radio by name.
-- **STATION and SETTINGS.** "What gale-key sees", and SETTINGS' PTT line and "Key by CAT command" rows,
+- **STATION and SETTINGS.** "What gale-key sees", and SETTINGS' PTT line row,
   only where the station keys through gale-key. Otherwise a line says how the radio keys, from the radio
   table's `ptt`.
 - **The status strip.** The scanner, clock, GPS, WWV sync and gale-key items, and the scanner log in the
@@ -1185,7 +1185,7 @@ MAIN has no free letter for SCHEDULE, CHANNELS and BOOK, so they open from SETTI
   well. `settings_set` is `TRAFFIC_UNLESS_SAID` and carries a check that reads the row again.
   gale-web holds two floors of its own, whatever the core's table says (`screens/settings/rows.ts`):
   host plumbing (store_root, link, tx_cmd, s5066_*, api_port) is locked and never sent, and
-  tx_mode, ptt_line, cat_ptt, station_call, expire_h and parts_hold_h are confirm
+  tx_mode, ptt_line, station_call, expire_h and parts_hold_h are confirm
   at least. FORMS' built-in CHANNEL, KEY_OPEN, HANDOUT_LOAD and RESTORE take the same typed gate
   (`screens/forms/gates.ts` CONFIRM_ACTIONS), so a form can't get round it.
 - **Frequencies.** No screen asks for, shows or sends a channel's frequency or mode, CHANNELS
@@ -1403,7 +1403,7 @@ What changed from the stub of asks 24 to 31:
   gale-key has not keyed yet. OUTBOX shows it as "Written, not keyed yet (WRITTEN)".
 
 The floors are unchanged: host plumbing locked and never sent, the least gates (tx-mode,
-ptt-line, cat-ptt, station, expire-h, parts-hold-h confirm at least), no
+ptt-line, station, expire-h, parts-hold-h confirm at least), no
 frequency off CHANNELS (and now none on its list either), and every core text through the
 hardened `safeText` with the joined-text checks.
 

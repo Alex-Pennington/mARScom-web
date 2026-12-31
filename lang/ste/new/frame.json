@@ -581,7 +581,7 @@
     "step.attest.bench": "This keys the radio. The dummy-load step must hold, and the radio must be on the dummy load.",
     "step.attest.dummy_load": "Answer only when you are sure that the radio feeds the dummy load. Look at the cable. The station cannot see it.",
     "step.attest.dummy_load_clear": "This keys nothing. It removes only the recorded approval. It does not switch the antenna or the coax.",
-    "step.attest.first_on_air": "This keys the radio ON AIR. Answer y only if you have checked, at the station, that the radio is on its antenna.",
+    "step.attest.first_on_air": "This keys the radio ON AIR. Answer y only if you have checked, at the station, that the radio is on a dummy load or on its antenna. On an antenna, you are responsible for a free channel that you are permitted to use.",
     "step.attest.ptt_line": "Answer on the station's own report of the bench key (the Bench row): PTT on the line in use, played whole, PTT off sent.",
     "step.bench-detail": "{result}, PTT off {unkey}, PTT {ptt}, {channel} ({service})",
     "step.bench-detail-keyed": "{result}, {ks} s, PTT off {unkey}, PTT {ptt}, {channel} ({service})",

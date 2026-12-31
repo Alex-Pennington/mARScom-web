@@ -402,7 +402,7 @@ None.
   - Suggestion: The standard gives this value to the network manager or issuing authority, so the operator is not meant to choose it: change only how the screen signals that.
 - **(dynamic: k.label)** (TH_TD) at `apps/gale-web/src/screens/Station.tsx:187`, value `{..}`
   - Signal: **adjacent note** (Read only). Pointer on screen: Change these on SETTINGS
-  - Changeable: **other-screen**. SETTINGS rows 'PTT line' and 'Key by CAT command' (Enter); the screen's own note says 'Change these on SETTINGS'
+  - Changeable: **other-screen**. SETTINGS row 'PTT line' (Enter); the screen's own note says 'Change these on SETTINGS'
   - Cited: `apps/gale-web/src/screens/Station.tsx:191`; `apps/gale-web/src/core/stub-optable.ts:63`
   - Standard basis: none found
   - There for: shows what gale-key reads from the keying file the core writes

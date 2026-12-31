@@ -88,7 +88,7 @@ describe.each<Profile>(['default', 'head'])('STATION and SETTINGS keying, profil
       expect(screen.queryByTestId('station-keying-how')).toBeNull();
     }
   });
-  it('SETTINGS has the PTT line and the CAT keying rows only with gale-key', async () => {
+  it('SETTINGS has the PTT line row only with gale-key, and no profile has a CAT keying row', async () => {
     setup(profile, { screen: 'SETTINGS' });
     await waitFor(() => expect(screen.getByTestId('settings-rows')).toBeTruthy());
     if (profile === 'head') {
@@ -96,7 +96,7 @@ describe.each<Profile>(['default', 'head'])('STATION and SETTINGS keying, profil
       expect(text('settings-rows')).not.toMatch(/PTT line|Key by CAT command/);
     } else {
       expect(text('settings-rows')).toMatch(/PTT line/);
-      expect(text('settings-rows')).toContain('Key by CAT command');
+      expect(text('settings-rows')).not.toContain('Key by CAT command');
       expect(screen.queryByTestId('settings-keying')).toBeNull();
     }
   });

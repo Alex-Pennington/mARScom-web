@@ -50,8 +50,8 @@ export function aleAnswerRow(r: CoreReply | null): { ok?: unknown; applies?: unk
   return s ? obj(s.ale_answer) : null;
 }
 
-/** The settings rows only gale-key reads (keying_settings): the PTT line and keying by a CAT command. */
-export const GALE_KEY_ROWS = ['ptt-line', 'cat-ptt'];
+/** The settings rows only gale-key reads (keying_settings): the PTT line. */
+export const GALE_KEY_ROWS = ['ptt-line'];
 
 type O = Record<string, unknown>;
 const obj = (v: unknown): O | null => (v && typeof v === 'object' ? (v as O) : null);
