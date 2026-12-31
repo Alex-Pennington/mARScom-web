@@ -64,7 +64,7 @@ async function open(c: Case): Promise<Page> {
   const core = new StubCore();
   if (c.setup) core.setupNeeded = true;
   const t = new StubTransport(core, 0);
-  render(<App transport={t} initial={{ screen: 'MSG-INBOX', ...c.initial }} />);
+  render(<App transport={t} initial={{ screen: 'MSG-INBOX', scale: 110, ...c.initial }} />);
   await waitFor(() => expect(screen.getByTestId('station').textContent).not.toBe(''));
   await tick(5);
   if (c.setup) await waitFor(() => expect(screen.getByTestId('screen-id').textContent).toBe('first-run'));
@@ -159,7 +159,10 @@ describe('data-key-ready is what the keypress does', () => {
     expect(await agrees({ name: 'guide', initial: { screen: 'guide' } })).toMatchObject({ F1: false, '?': false, 'Shift+F1': true });
   }, 60_000);
   it('the text is as large as it goes', async () => {
-    expect(await agrees({ name: 'large', initial: { scale: SCALE_MAX } })).toMatchObject({ 'Ctrl+=': false, 'Ctrl++': false, 'Ctrl+-': true, 'Ctrl+0': true });
+    expect(await agrees({ name: 'large', initial: { scale: SCALE_MAX } })).toMatchObject({ 'Ctrl+=': false, 'Ctrl+-': true, 'Ctrl+0': true });
+    await open({ name: 'usual', initial: { scale: 100 } });
+    expect(row('Ctrl+0')!.ready).toBe(true); // its work is done already
+    for (const alias of ['Ctrl++', 'Ctrl+_']) expect(row(alias)).toBeUndefined();
   }, 60_000);
   it('GUIDE\'s outlines on MAIN: Esc clears them', async () => {
     const marks = async () => { act(() => setMarks('MAIN', [{ testid: 'action-bar', step: 1 }])); await tick(); };
@@ -181,7 +184,7 @@ describe('a question', () => {
     await open({ name: 'q', actions: ACTS, prep: asked() });
     expect(row('y')).toEqual({ id: 'confirm.yes', key: 'y', ready: false });
     expect(row('n')).toEqual({ id: 'confirm.no', key: 'n', ready: true });
-    expect(row('Escape')).toEqual({ id: 'confirm.no', key: 'Escape', ready: true });
+    expect(row('Escape')).toEqual({ id: 'confirm.cancel', key: 'Escape', ready: true });
     press('y');
     expect(screen.queryByTestId('confirm')).toBeTruthy();
     await armed();
@@ -194,7 +197,7 @@ describe('a question', () => {
     const c: Case = { name: 'q', actions: ACTS, prep: async () => { await asked()(); await armed(); } };
     await open(c);
     const r = Object.fromEntries(rows().map((x) => [x.key, x.ready]));
-    expect(Object.keys(r).filter((k) => r[k]).sort()).toEqual(['Ctrl++', 'Ctrl+-', 'Ctrl+=', 'Escape', 'n', 'y']); // not Ctrl+0: the text is as it was
+    expect(Object.keys(r).filter((k) => r[k]).sort()).toEqual(['Ctrl+-', 'Ctrl+0', 'Ctrl+=', 'Escape', 'n', 'y']);
     for (const key of Object.keys(r).filter((k) => !['y', 'n', 'Escape'].includes(k))) {
       const p = await open(c);
       const scale = document.documentElement.style.getPropertyValue('--scale');
@@ -209,7 +212,17 @@ describe('a question', () => {
   it('a word to type first: y and n are letters of it until it is complete', async () => {
     await open({ name: 'typed', prep: asked({ typed: 'NY' }) });
     await tick(320);
-    expect([row('y')!.ready, row('n')!.ready, row('Escape')!.ready]).toEqual([false, false, true]);
+    expect([row('y')!.ready, row('n')!.ready]).toEqual([false, false]);
+    expect(row('Escape')).toEqual({ id: 'confirm.cancel', key: 'Escape', ready: true });
+    expect(row('Enter')).toEqual({ id: 'confirm.enter', key: 'Enter', ready: true });
+    for (const k of ['Ctrl+=', 'Ctrl+-', 'Ctrl+0']) {
+      expect(row(k)!.ready).toBe(true);
+      const size = document.documentElement.style.getPropertyValue('--scale');
+      press(k);
+      expect(document.documentElement.style.getPropertyValue('--scale')).not.toBe(size);
+    }
+    press('Enter'); // the word is not there yet: the panel says so
+    expect(screen.getByTestId('confirm-flash').textContent).not.toBe('');
     press('n');
     press('y');
     expect(screen.getByTestId('confirm-typed').getAttribute('data-done')).toBe('false');
@@ -217,9 +230,17 @@ describe('a question', () => {
     press('Enter');
     expect(screen.getByTestId('confirm-typed').getAttribute('data-done')).toBe('true');
     expect([row('y')!.ready, row('n')!.ready]).toEqual([false, true]); // armed afresh
+    expect(row('Enter')).toBeUndefined();
+    expect(row('Escape')!.ready).toBe(true);
     await armed();
     press('y');
     await waitFor(() => expect(probe.ran).toEqual(['act']));
+  });
+  it('Esc answers No while a word is to be typed', async () => {
+    await open({ name: 'typed esc', prep: asked({ typed: 'NY' }) });
+    press('Escape');
+    expect(screen.queryByTestId('confirm')).toBeNull();
+    expect(probe.ran).toEqual([]);
   });
   it('y does nothing with the link down', async () => {
     await open({ name: 'down', prep: async (p) => { await asked()(); await armed(); await down(p); } });

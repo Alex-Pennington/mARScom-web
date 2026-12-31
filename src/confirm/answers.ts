@@ -12,7 +12,10 @@ export interface Answers {
   yes: boolean;
   /** n says no now; while a word is to be typed it is a letter of it. */
   no: boolean;
+  /** Esc closes the question: nothing is done. */
   escape: boolean;
+  /** While a word is to be typed: Enter hands it in (a wrong one is refused). Undefined when none is. */
+  enter?: boolean;
   /** The panel lets this key through to the frame. */
   passes: (e: KeyIn) => boolean;
 }
@@ -31,5 +34,9 @@ export function answersOf(judge: (e: KeyLike) => Judged, now: number): Answers {
     const j = judge({ key, isTrusted: true, timeStamp: now });
     return 'typing' in j ? j.typing.kind : j.answer;
   };
-  return { yes: says('y') === 'yes', no: says('n') === 'no', escape: says('Escape') === 'no', passes: passesPanel };
+  const enter = judge({ key: 'Enter', isTrusted: true, timeStamp: now });
+  return {
+    yes: says('y') === 'yes', no: says('n') === 'no', escape: says('Escape') === 'no', passes: passesPanel,
+    ...('typing' in enter ? { enter: enter.typing.kind === 'done' || enter.typing.kind === 'mismatch' } : {}),
+  };
 }

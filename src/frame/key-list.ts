@@ -19,7 +19,10 @@ export interface KeyEntry {
   id: KeyId;
   /** The key to press, as the frame names it: 'k', 'K', 'F3', 'Shift+F1', 'Ctrl+Enter'. */
   key: string;
-  /** A press does the named work now. */
+  /**
+   * A press does the action that `id` names, now. Under a question every key but a few answers No (judgeKey): such a
+   * key does not do its own action, so it is false, and Escape has the question's name, not the screen's back.
+   */
   ready: boolean;
 }
 
@@ -29,6 +32,9 @@ export const OTHER_NAMES: readonly KeyId[] = [
   'form-edit.next-form',
   // Esc in a field: it leaves the field, and goes back nowhere.
   'frame.leave-field',
+  // A question: Esc closes it, and Enter hands in the word it asks to have typed.
+  'confirm.cancel',
+  'confirm.enter',
 ];
 
 /** Whether `id` names an action: an entry of a key table, or one of OTHER_NAMES. */
@@ -70,7 +76,8 @@ function commonKeys(c: KeyListCtx): { id: KeyId; key: string }[] {
     { id: 'radio-HELP-frame.back', key: 'Escape' },
     { id: 'radio-HELP-frame.guide', key: '?' },
     { id: 'radio-HELP-frame.start', key: 'q' },
-    ...['=', '+', '-', '_', '0'].map((k): { id: KeyId; key: string } => ({ id: 'radio-HELP-frame.text-size', key: `Ctrl+${k}` })),
+    // One entry for each size: frameKey takes Ctrl++ and Ctrl+_ too, as the same keys with Shift.
+    ...['=', '-', '0'].map((k): { id: KeyId; key: string } => ({ id: 'radio-HELP-frame.text-size', key: `Ctrl+${k}` })),
     // MAIN's letters, those of the other layer too: frameKey answers them.
     ...(c.state.screen === 'MAIN' ? SCREENS.filter((s) => s.key).map((s): { id: KeyId; key: string } => ({ id: `screens.${s.id}`, key: s.key! })) : []),
   ];
@@ -78,7 +85,8 @@ function commonKeys(c: KeyListCtx): { id: KeyId; key: string }[] {
 
 function scaled(e: KeyIn, c: KeyListCtx): boolean {
   const cmd = frameKey(e, c.key);
-  return cmd.kind === 'scale' && moves(c.state, { type: 'scale', by: cmd.by });
+  // Ctrl+0 sets the usual size, and has done so when it is that already; larger and smaller end at a limit.
+  return cmd.kind === 'scale' && (cmd.by === 0 || moves(c.state, { type: 'scale', by: cmd.by }));
 }
 
 /** Whether a press of `key` does its work now, and the name of that work when it is not `id`. */
@@ -123,7 +131,8 @@ export function keyList(c: KeyListCtx): KeyEntry[] {
   if (c.answers) {
     out.set('y', { id: 'confirm.yes', key: 'y', ready: c.answers.yes });
     out.set('n', { id: 'confirm.no', key: 'n', ready: c.answers.no });
-    out.set('Escape', { id: 'confirm.no', key: 'Escape', ready: c.answers.escape });
+    out.set('Escape', { id: 'confirm.cancel', key: 'Escape', ready: c.answers.escape });
+    if (c.answers.enter !== undefined) out.set('Enter', { id: 'confirm.enter', key: 'Enter', ready: c.answers.enter });
   }
   // An F-key is the frame's before it is a screen's (frameKey), so a screen's action on one never runs.
   const own = c.actions.filter((a) => frameKey(pressOf(a.key), { ...c.key, inField: false }).kind !== 'fkey');

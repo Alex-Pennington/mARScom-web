@@ -36,7 +36,7 @@ describe('each key of each screen has its name, the same in en and ste', () => {
     it(`${layer} layer`, async () => {
       for (const s of SCREENS) {
         const en = await show('en', { screen: s.id, layer });
-        expect(en.length, s.id).toBeGreaterThan(20);
+        expect(en.length, s.id).toBeGreaterThan(18);
         for (const row of en) expect(isKeyName(row.split(' ').at(-2)!), `${s.id}: ${row}`).toBe(true);
         expect(await show('ste', { screen: s.id, layer }), s.id).toEqual(en);
       }
