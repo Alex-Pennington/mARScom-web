@@ -80,7 +80,9 @@ export function judgeTyping(ev: KeyLike, buffer: string, expect: string): Typing
   if (ev.key === 'Escape') return { kind: 'no' };
   if (!ev.isTrusted) return { kind: 'untrusted', buffer };
   if (ev.key === 'Backspace') return { kind: 'typing', buffer: buffer.slice(0, -1) };
-  if (ev.key === 'Enter') return buffer === expect ? { kind: 'done' } : { kind: 'mismatch', buffer };
+  // Typed letters are kept in upper case (below), so the asked text is compared in upper case too:
+  // a value with lower-case letters (a setting whose value is yes) could never match else.
+  if (ev.key === 'Enter') return buffer === expect.toUpperCase() ? { kind: 'done' } : { kind: 'mismatch', buffer };
   if (ev.key.length === 1 && buffer.length < 64) return { kind: 'typing', buffer: buffer + ev.key.toUpperCase() };
   return { kind: 'ignore', buffer };
 }

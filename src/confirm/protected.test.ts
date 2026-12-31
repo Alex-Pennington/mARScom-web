@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ARM_MS, judgeClick, judgeKey, type KeyLike } from './protected';
+import { ARM_MS, judgeClick, judgeKey, judgeTyping, type KeyLike } from './protected';
 
 const OPENED = 1000;
 const key = (k: string, more: Partial<KeyLike> = {}): KeyLike => ({ key: k, isTrusted: true, timeStamp: OPENED + ARM_MS + 50, ...more });
@@ -44,5 +44,31 @@ describe('the arm time is pinned (M2b)', () => {
   it('299 ms after opening is early, 300 ms is yes', () => {
     expect(judgeKey(key('y', { timeStamp: OPENED + 299 }), OPENED)).toBe('early');
     expect(judgeKey(key('y', { timeStamp: OPENED + 300 }), OPENED)).toBe('yes');
+  });
+});
+
+describe('judgeTyping: the typed check takes the asked text in either case', () => {
+  const type = (text: string, expect: string) => {
+    let buffer = '';
+    for (const ch of text) {
+      const step = judgeTyping(key(ch), buffer, expect);
+      if (step.kind !== 'typing') throw new Error(`key ${ch}: ${step.kind}`);
+      buffer = step.buffer;
+    }
+    return judgeTyping(key('Enter'), buffer, expect);
+  };
+  it('a value with lower-case letters passes when it is typed (a setting whose value is yes)', () => {
+    expect(type('yes', 'yes').kind).toBe('done');
+    expect(type('YES', 'yes').kind).toBe('done');
+    expect(type('both', 'both').kind).toBe('done');
+  });
+  it('an upper-case word passes typed in either case', () => {
+    expect(type('reset', 'RESET').kind).toBe('done');
+    expect(type('RESET', 'RESET').kind).toBe('done');
+  });
+  it('a different text does not pass', () => {
+    expect(type('yess', 'yes').kind).toBe('mismatch');
+    expect(type('ye', 'yes').kind).toBe('mismatch');
+    expect(type('', 'yes').kind).toBe('mismatch');
   });
 });
