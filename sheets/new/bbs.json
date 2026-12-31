@@ -381,12 +381,14 @@
       "topic-next": {
         "help": "The next topic.",
         "key": "ArrowRight",
-        "label": "Topic"
+        "label": "Topic",
+        "show": "Right"
       },
       "topic-prev": {
         "help": "The topic before.",
         "key": "ArrowLeft",
-        "label": "Topic"
+        "label": "Topic",
+        "show": "Left"
       },
       "training": {
         "bar": false,
