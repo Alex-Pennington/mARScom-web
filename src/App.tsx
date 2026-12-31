@@ -344,7 +344,8 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
   // Every render of the frame: the screen, the layer, the link, first start, a question opened or closed.
   useLayoutEffect(() => refreshKeys.current());
   useEffect(() => {
-    const again = () => refreshKeys.current();
+    let live = true;
+    const again = () => { if (live) refreshKeys.current(); };
     // Focus that goes to another element is told once, as it arrives there.
     const left = (e: FocusEvent) => { if (!e.relatedTarget) setTimeout(again, 0); };
     document.addEventListener('focusin', again);
@@ -359,6 +360,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
     });
     watch.observe(document.body, { subtree: true, childList: true, attributeFilter: ['disabled'] });
     return () => {
+      live = false;
       document.removeEventListener('focusin', again);
       document.removeEventListener('focusout', left);
       offMarks();
