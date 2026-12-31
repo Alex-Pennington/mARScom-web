@@ -1,6 +1,6 @@
 {
  "audit": "4, simple case",
- "source_digest": "86611bf9e02cccaf",
+ "source_digest": "8cdc8d1426e7a42e",
  "definitions": {
   "keys": "buttons that take a key: key-rail entries, action-bar keys, F-key bar keys, question buttons",
   "fields": "labelled values and boxes: inputs, pickers, label-value pairs, table columns, status-strip counters, title-bar items",
@@ -1252,7 +1252,7 @@
    "finding": "Three of the eight tasks (stations heard beyond MAIN's ten, keys, settings) are only on the Station setup layer. Their letters on Operate MAIN answer 'is under Station setup: press F8 first'. F11 turns on radio silence in either layer.",
    "there_for": "Core spec section 8 keeps Operate to inbox, read, compose, send, outbox and status, and puts everything else behind F8 so a member is not shown it.",
    "source": [
-    "apps/gale-web/src/App.tsx:338",
+    "apps/gale-web/src/App.tsx:410",
     "apps/gale-web/src/frame/parts.tsx:357",
     "apps/gale-web/src/screens.ts:86"
    ],
@@ -1306,7 +1306,7 @@
    "finding": "The result of a change ('in force now', 'RESTART NEEDED', 'loaded: n key(s) added') is a note on the help line and goes at the next key. For settings the screen keeps it (Value column, detail line for the picked row); for a key tape KEYS keeps 'Keys now' and 'Keys held' but not which tape was just loaded.",
    "there_for": "The help line carries act results as notes, cleared on the next key (App.tsx); the reason for clearing is not stated in the source (inference: so an old result is not read as new).",
    "source": [
-    "apps/gale-web/src/App.tsx:397",
+    "apps/gale-web/src/App.tsx:469",
     "apps/gale-web/src/screens/settings/acts.ts:352"
    ],
    "suggestion": "No change to the note. KEYS could mark the keys of the tape just loaded in 'Keys held' (keys_list has tape and from); no core change.",

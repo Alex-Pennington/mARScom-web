@@ -854,8 +854,8 @@
    "detail": "keys.ts takes q (start screen) and ? (guide) on every screen when the screen's own action list does not bind them. Also y is the only yes in a question (confirm/protected.ts), and it is RX LOG's key on MAIN and 'Copy groups' on MSG-VIEW and 'Leave, drop it' on COMPOSE; keys.ts QUESTION_SETTLE_MS exists because of that clash.",
    "id": "K4",
    "loc": [
-    "apps/gale-web/src/keys.ts:111",
-    "apps/gale-web/src/keys.ts:110"
+    "apps/gale-web/src/keys.ts:122",
+    "apps/gale-web/src/keys.ts:121"
    ],
    "rank": 10,
    "screens": "all screens",
@@ -1006,80 +1006,80 @@
   {
    "does": "text bigger",
    "key": "Ctrl+= / Ctrl++",
-   "loc": "apps/gale-web/src/keys.ts:86"
+   "loc": "apps/gale-web/src/keys.ts:61"
   },
   {
    "does": "text smaller",
    "key": "Ctrl+-",
-   "loc": "apps/gale-web/src/keys.ts:87"
+   "loc": "apps/gale-web/src/keys.ts:62"
   },
   {
    "does": "text size as it was",
    "key": "Ctrl+0",
-   "loc": "apps/gale-web/src/keys.ts:88"
+   "loc": "apps/gale-web/src/keys.ts:63"
   },
   {
    "does": "Keys and states (HELP)",
    "key": "Shift+F1",
-   "loc": "apps/gale-web/src/keys.ts:91"
+   "loc": "apps/gale-web/src/keys.ts:102"
   },
   {
    "does": "frame F-key (the screen's own F-key, see the F-key bar)",
    "key": "F1..F12",
-   "loc": "apps/gale-web/src/keys.ts:92"
+   "loc": "apps/gale-web/src/keys.ts:103"
   },
   {
    "does": "swallowed (browser keys), unless the screen binds it",
    "key": "Ctrl+R/W/L/P/S/F",
-   "loc": "apps/gale-web/src/keys.ts:95"
+   "loc": "apps/gale-web/src/keys.ts:106"
   },
   {
    "does": "back one screen (in a field: leave the field; with a box open: close it)",
    "key": "Esc",
-   "loc": "apps/gale-web/src/keys.ts:109"
+   "loc": "apps/gale-web/src/keys.ts:120"
   },
   {
    "does": "the guide page for this screen",
    "key": "?",
-   "loc": "apps/gale-web/src/keys.ts:110"
+   "loc": "apps/gale-web/src/keys.ts:121"
   },
   {
    "does": "the start screen (MAIN)",
    "key": "q",
-   "loc": "apps/gale-web/src/keys.ts:111"
+   "loc": "apps/gale-web/src/keys.ts:122"
   },
   {
    "does": "open the screen the letter names",
    "key": "screen letters (MAIN only)",
-   "loc": "apps/gale-web/src/keys.ts:113"
+   "loc": "apps/gale-web/src/keys.ts:124"
   }
  ],
  "generated_by": "tools/ui_audit/keymap.py",
  "keys_shown_nowhere": [
   {
    "key": "Ctrl+= / Ctrl++",
-   "loc": "apps/gale-web/src/keys.ts:86",
+   "loc": "apps/gale-web/src/keys.ts:61",
    "open_case": "text bigger: named on the key help page only",
    "screen": "(every screen)",
    "what": "text bigger"
   },
   {
    "key": "Ctrl+-",
-   "loc": "apps/gale-web/src/keys.ts:87",
+   "loc": "apps/gale-web/src/keys.ts:62",
    "open_case": "text smaller: named on the key help page only",
    "screen": "(every screen)",
    "what": "text smaller"
   },
   {
    "key": "Ctrl+0",
-   "loc": "apps/gale-web/src/keys.ts:88",
+   "loc": "apps/gale-web/src/keys.ts:63",
    "open_case": "text size as it was: named on the key help page only",
    "screen": "(every screen)",
    "what": "text size as it was"
   },
   {
    "key": "?",
-   "loc": "apps/gale-web/src/keys.ts:110",
+   "loc": "apps/gale-web/src/keys.ts:121",
    "open_case": "the guide page for this screen: on MAIN's bar, elsewhere on the key help page only",
    "screen": "(every screen)",
    "what": "the guide page for this screen"
@@ -1846,7 +1846,7 @@
     "what": "Core spec section 3: 'F-keys as in section 2'; letters 'from the main screen'; 'Letters go to the focused text field when one has focus'"
    },
    {
-    "loc": "apps/gale-web/src/keys.ts:113",
+    "loc": "apps/gale-web/src/keys.ts:124",
     "what": "Letters open screens on MAIN only (c.screen === 'MAIN' && e.key.length === 1)"
    },
    {

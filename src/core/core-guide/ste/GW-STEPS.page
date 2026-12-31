@@ -1,4 +1,4 @@
-; EN_SHA256 50c2ac6b865c31792c96cdda3487372f0b2ba96354643933e0d874c2d6d8d064
+; EN_SHA256 79118f260ac8c41be001a8369e1ed438499168302b68f6610cf3fee80bf7c5cd
 ; gale-web: the station's steps (bench, dummy load, PTT line, first on air).
 PAGE GW-STEPS
 TITLE Station steps
@@ -53,4 +53,9 @@ without a keying service, you can still do the dummy load step. You can
 also do ALE answer if the station supports it. The screen gives the reason
 why each other step does not apply. Training permits no steps because
 the radio belongs to the real station.
+
+r starts the round-trip test. The station asks one question
+first. The test keys the two radios into their dummy loads. Confirm the
+dummy load on this screen first. The test does not start while a test is
+in progress. It does not start in training.
 END
