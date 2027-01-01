@@ -357,7 +357,8 @@ export class Confirmer {
     const refused = spec.refused ?? t('confirm.not-done');
     // Radio silence is never kept waiting: it goes on beside a question that is asked, open or in work.
     const silence = emconKey ?? (this.busy ? spec.silence : undefined);
-    if (silence && spec.act && !this.down) return this.enterEmcon(spec.act, silence);
+    // F11 goes with the link down too: EMCON on has a socket of its own (core/client.ts).
+    if (silence && spec.act && (!this.down || emconKey)) return this.enterEmcon(spec.act, silence);
     const blocked = this.blocked;
     if (blocked === 'busy') {
       this.d.say(t('confirm.refused', { refused, why: oneAtATime() }), true);

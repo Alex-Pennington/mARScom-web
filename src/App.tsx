@@ -391,17 +391,23 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
     a.run(k);
   }, [guardCtx, confirmer]);
 
+  // F11 asks for a release only where EMCON is told on and nothing can still change that. Else it turns EMCON on:
+  // also with the link down, and while a release is in work or the core has not answered it.
+  const f11Releases = useCallback(() => {
+    const s = stateRef.current;
+    return emconOf(s.status) === true && !s.releasing && !transport.releaseUnanswered?.() && transport.state === 'up';
+  }, [transport]);
+
   const onFKey = useCallback((fkey: string, fromKeyboard = false) => {
     const cmd = fkeyCommand(fkey, guardCtx());
     // Radio silence goes on at every moment (confirm/controller.ts ask). Under an open question F11 only turns it on.
-    if (cmd.kind === 'emcon' && confirmer.open && emconOf(stateRef.current.status) === true) return;
+    if (cmd.kind === 'emcon' && confirmer.open && f11Releases()) return;
     if (fromKeyboard && stateRef.current.note) rawDispatch({ type: 'clearNote' });
     switch (cmd.kind) {
       case 'none': return;
       case 'emcon': {
-        const { training, status } = stateRef.current;
-        // While the y of a release is in work the key means EMCON on, not another release.
-        const on = emconOf(status) === true && !stateRef.current.releasing;
+        const { training } = stateRef.current;
+        const on = f11Releases();
         const ask = (spec: ConfirmSpec) => void confirmer.ask(spec, on ? undefined : { training });
         return askEmcon(ask, api, on, () => {
           void api.status().then((st) => { if (st.ok) rawDispatch({ type: 'status', status: st }); });
@@ -415,7 +421,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
       case 'station-only':
         return dispatch({ type: 'note', text: t('note.station-only', { what: cmd.fkey }), error: false });
     }
-  }, [guardCtx, dispatch, api, confirmer]);
+  }, [guardCtx, dispatch, api, confirmer, f11Releases]);
 
   // gale-key (api.md 270063f): a y dialog belongs to the WebSocket that opened it, and the core
   // drops it when that connection closes. The link leaving 'up' (down, or reconnecting) closes an
