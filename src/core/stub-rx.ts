@@ -278,7 +278,7 @@ export class StubRx {
         ...store,
       };
     }
-    if (!this.files) return { ok: true, available: false, why: 'no modem-rx folder on the store yet', lines: [], ...store };
+    if (!this.files) return { ok: true, available: false, why: 'no receive log yet: no receiver has written one on this station', lines: [], ...store };
     if (req.ref !== undefined) {
       const ref = String(req.ref);
       const lines = this.lines.filter((x) => x.line.ref === ref).map((x) => this.named(x.line));
