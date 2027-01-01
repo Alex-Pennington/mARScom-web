@@ -11,7 +11,7 @@
 // No question, note or error here names a frequency: CHANNELS' typed frequency stays in its own
 // box on that screen, never in the question or the line after it, and no reply carries one.
 
-import type { Api } from '../../core/api';
+import { inSilenceStore, type Api } from '../../core/api';
 import type { CoreReply } from '../../core/types';
 import type { ConfirmSpec, SilenceDone } from '../../confirm/controller';
 import { safeText } from '../rxlog/rx';
@@ -571,7 +571,7 @@ export function askEmcon(ask: Ask, api: Api, on: boolean, after: () => void, pra
     refused: on ? t('act.emcon.off.refused') : t('act.emcon.on.refused'),
   };
   if (on) return ask({ ...spec, emcon: { result: done } });
-  ask({ ...spec, silence: { training: practice }, act: async () => answered(false)(await api.emcon(true, undefined, practice)) });
+  ask({ ...spec, silence: { training: practice }, act: async () => answered(false)(await inSilenceStore(practice, () => api.emcon(true))) });
 }
 
 /**

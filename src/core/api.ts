@@ -180,10 +180,22 @@ function changes(req: CoreRequest): boolean {
   return f !== undefined && req[f] !== undefined && req[f] !== 'N' && req[f] !== false;
 }
 
+let silenceStore: boolean | undefined;
+
+/** Run `send`, which sends EMCON on before it returns, for the store `training` names. */
+export function inSilenceStore<T>(training: boolean, send: () => T): T {
+  silenceStore = training;
+  try {
+    return send();
+  } finally {
+    silenceStore = undefined;
+  }
+}
+
 export function stamped(req: CoreRequest): CoreRequest | CoreReply {
   if (!changes(req)) return req;
-  // EMCON on names the store it was pressed in itself: it is always sent, beside one still unanswered for the other.
-  if (req.cmd === 'emcon' && req.on === 'Y' && req.expect_store !== undefined) return req;
+  // EMCON on goes for the store it was pressed in: it is always sent, beside one still unanswered for the other.
+  if (req.cmd === 'emcon' && req.on === 'Y' && silenceStore !== undefined) return { ...req, expect_store: storeName(silenceStore) };
   const want = expectedStore();
   if (want === null) return req;
   if (want === 'clash') return { ok: false, error: clash(), store_mismatch: true, delivery: 'not-sent' };
@@ -288,8 +300,7 @@ export function makeApi(t: Transport) {
     training: (f: { on?: boolean; reload?: boolean }) => call('training', f, 30_000),
     training_status: () => call('training_status'),
     /** `answer`: the operator's y to the question an earlier `on=N` gave (core/emcon.ts). */
-    emcon: (on: boolean, answer?: { prepare_id: string; confirm: 'Y' }, training?: boolean) =>
-      call('emcon', { on, ...answer, ...(training === undefined ? {} : { expect_store: storeName(training) }) }),
+    emcon: (on: boolean, answer?: { prepare_id: string; confirm: 'Y' }) => call('emcon', { on, ...answer }),
     // guide (W4; docs/api.md Guide, docs/guide.md): every page comes with `lines`, laid out by the core
     guide_help: (f: { screen: string; type?: string }) => call('guide_help', f),
     guide_get: (id: string) => call('guide_get', { id }),
