@@ -182,20 +182,19 @@ function changes(req: CoreRequest): boolean {
 
 let silenceStore: boolean | undefined;
 
-/** Run `send`, which sends EMCON on before it returns, for the store `training` names. */
-export function inSilenceStore<T>(training: boolean, send: () => T): T {
+/** The next EMCON on goes for the store `training` names. Said in the line before its call: none comes between. */
+export function nextSilenceStore(training: boolean): void {
   silenceStore = training;
-  try {
-    return send();
-  } finally {
-    silenceStore = undefined;
-  }
 }
 
 export function stamped(req: CoreRequest): CoreRequest | CoreReply {
   if (!changes(req)) return req;
   // EMCON on goes for the store it was pressed in: it is always sent, beside one still unanswered for the other.
-  if (req.cmd === 'emcon' && req.on === 'Y' && silenceStore !== undefined) return { ...req, expect_store: storeName(silenceStore) };
+  if (req.cmd === 'emcon' && req.on === 'Y' && silenceStore !== undefined) {
+    const expect_store = storeName(silenceStore);
+    silenceStore = undefined;
+    return { ...req, expect_store };
+  }
   const want = expectedStore();
   if (want === null) return req;
   if (want === 'clash') return { ok: false, error: clash(), store_mismatch: true, delivery: 'not-sent' };
