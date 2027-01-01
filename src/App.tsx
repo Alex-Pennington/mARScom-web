@@ -75,6 +75,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
       working: (on) => rawDispatch({ type: 'working', on }),
       sign: (of) => rawDispatch({ type: 'emconSign', of }),
       releasing: (on) => rawDispatch({ type: 'releasing', on }),
+      releaseHeld: () => !!transport.releaseUnanswered?.(),
       read: (status) => rawDispatch({ type: 'status', status }),
       where: () => `${stateRef.current.screen}|${stateRef.current.layer}|${stateRef.current.inst}|${stateRef.current.setup}`,
     }),
@@ -401,8 +402,8 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
   // also with the link down, and while a release is in work or the core has not answered it.
   const f11Releases = useCallback(() => {
     const s = stateRef.current;
-    return emconOf(s.status) === true && !s.releasing && !transport.releaseUnanswered?.() && transport.state === 'up';
-  }, [transport]);
+    return emconOf(s.status) === true && !s.releasing && !transport.releaseUnanswered?.() && !confirmer.onBehindRelease && transport.state === 'up';
+  }, [transport, confirmer]);
 
   const onFKey = useCallback((fkey: string, fromKeyboard = false) => {
     const cmd = fkeyCommand(fkey, guardCtx());

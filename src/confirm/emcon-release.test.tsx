@@ -1097,6 +1097,26 @@ describe('EMCON ON through the real transport: its two sockets (#70)', () => {
     expect(r.core.emcon).toBe(true);
   }, 30_000);
 
+  it('after the held release is answered, and before EMCON ON is, neither e nor F11 asks for the release again', async () => {
+    const r = await unansweredRelease('SETTINGS');
+    // The core takes one request after the other: reads and EMCON ON wait behind the held release.
+    r.h.hold = (x) => x.cmd === 'status' || (x.cmd === 'emcon' && x.on === 'Y');
+    fireEvent.keyDown(window, { key: 'e' });
+    await waitFor(() => expect(r.h.ons).toContain('normal'), { timeout: 2000 });
+    // The release is done and answered; EMCON ON is still with the core, and the page still shows EMCON on.
+    await act(async () => { r.h.held.shift()!(); await new Promise((res) => setTimeout(res, 50)); });
+    fireEvent.keyDown(window, { key: '=', ctrlKey: true }); // the page is drawn again
+    expect(strip()).not.toBe(t('strip.emcon-off'));
+    expect(eLabel()).toContain(onLabel());
+    r.h.ons.length = 0;
+    f11();
+    await waitFor(() => expect(r.h.ons).toContain('normal'), { timeout: 2000 });
+    expect(screen.queryByTestId('confirm')).toBeNull();
+    r.h.hold = null;
+    await act(async () => { r.h.held.splice(0).forEach((go) => go()); });
+    await waitFor(() => expect(r.core.emcon).toBe(true), { timeout: 4000 });
+  }, 30_000);
+
   it('SETTINGS e with the link down sends EMCON ON on the second socket, as F11 does', async () => {
     const r = await sockets('SETTINGS');
     await pause(1500);
