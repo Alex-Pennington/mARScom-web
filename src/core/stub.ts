@@ -705,6 +705,8 @@ export class StubCore {
     const now = (): CoreReply => ({ ok: true, emcon: this.emcon, emcon_cause: this.emconCause });
     if (on === 'Y') {
       if (!this.emcon) this.emcon = true;
+      // Also when on already: a release asked before this order does not undo it (emcon.cpp, turn_on).
+      this.emconHeld = null;
       // Every y dialog held is dropped, and its y is refused (api_key.cpp: emcon_since).
       for (const [k, v] of this.keyPrepared) if (v.state === 'prepared') this.keyPrepared.set(k, { ...v, state: 'cancelled', emcon: true });
       // EMCON on turns every standing mode off, and gale-key revokes its grants: the stub's standing set stands for both.

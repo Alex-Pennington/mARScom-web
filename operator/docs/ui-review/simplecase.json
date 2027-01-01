@@ -1,6 +1,6 @@
 {
  "audit": "4, simple case",
- "source_digest": "28009bf68d26d795",
+ "source_digest": "0d5e2dc0c72ac6d6",
  "definitions": {
   "keys": "buttons that take a key: key-rail entries, action-bar keys, F-key bar keys, question buttons",
   "fields": "labelled values and boxes: inputs, pickers, label-value pairs, table columns, status-strip counters, title-bar items",
@@ -198,7 +198,7 @@
    "backed_by": [
     {
      "call": "emcon {on}",
-     "basis": "apps/gale-web/src/core/api.ts:289"
+     "basis": "apps/gale-web/src/core/api.ts:302"
     },
     {
      "call": "status.emcon (strip and SETTINGS line)",
@@ -1252,7 +1252,7 @@
    "finding": "Three of the eight tasks (stations heard beyond MAIN's ten, keys, settings) are only on the Station setup layer. Their letters on Operate MAIN answer 'is under Station setup: press F8 first'. F11 turns on radio silence in either layer.",
    "there_for": "Core spec section 8 keeps Operate to inbox, read, compose, send, outbox and status, and puts everything else behind F8 so a member is not shown it.",
    "source": [
-    "apps/gale-web/src/App.tsx:416",
+    "apps/gale-web/src/App.tsx:422",
     "apps/gale-web/src/frame/parts.tsx:359",
     "apps/gale-web/src/screens.ts:86"
    ],
@@ -1280,7 +1280,7 @@
    "finding": "To send, the member fills 3 fields; the screen also shows 4 pickers and a 'Filled in for you' table of 17 rows. 9 of them are elements the standards make part of the message and are not reduction candidates (Addressees (heading line), To (TO lines), Precedence, Your call sign (after DE), From (FM line), Originator in the MSGID line, Classification, Date-time group, Serial); 8 are not (Info copies (INFO lines), Channel letters, Station to send to over the air, Break lines at 69 characters, Exercise name, Route, Service, Key).",
    "there_for": "Section 8: everything not asked is shown, so the member sees what the core will send.",
    "source": [
-    "apps/gale-web/src/screens/Compose.tsx:1035",
+    "apps/gale-web/src/screens/Compose.tsx:1046",
     "apps/gale-web/src/core/stub.ts:2234"
    ],
    "suggestion": "Keep the 9 standard rows shown. The other 8 could fold under one line ('8 more, filled in') in a mockup, opened by a key; no core change. Annex I's own note that full plaindress is no longer needed supports showing less of the envelope.",
@@ -1306,7 +1306,7 @@
    "finding": "The result of a change ('in force now', 'RESTART NEEDED', 'loaded: n key(s) added') is a note on the help line and goes at the next key. For settings the screen keeps it (Value column, detail line for the picked row); for a key tape KEYS keeps 'Keys now' and 'Keys held' but not which tape was just loaded.",
    "there_for": "The help line carries act results as notes, cleared on the next key (App.tsx); the reason for clearing is not stated in the source (inference: so an old result is not read as new).",
    "source": [
-    "apps/gale-web/src/App.tsx:481",
+    "apps/gale-web/src/App.tsx:487",
     "apps/gale-web/src/screens/settings/acts.ts:353"
    ],
    "suggestion": "No change to the note. KEYS could mark the keys of the tape just loaded in 'Keys held' (keys_list has tape and from); no core change.",

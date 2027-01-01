@@ -201,7 +201,7 @@
     "out-state-help-cancelled": "wíll nót gó: {key:msg-outbox.sendAgain} sénds ít ágáín",
     "out-state-help-delivered": "5066 ÁRQ cónfírméd délívérý",
     "out-state-help-expired": "wáítéd pást íts tímé ánd díd nót gó",
-    "out-state-help-failed": "díd nót gó: {key:msg-outbox.sendAgain} sénds ít ágáín",
+    "out-state-help-failed": "sénd fáíléd: réád ÉVÉNTS, thén {key:msg-outbox.sendAgain} sénds ít ágáín",
     "out-state-help-held": "képt báck: {key:msg-outbox.release} réléásés ít, {key:msg-outbox.sendAgain} sénds ít ágáín",
     "out-state-help-queued": "wáítíng íts túrn tó gó",
     "out-state-help-sent": "lócállý tránsmíttéd; délívérý úncónfírméd",

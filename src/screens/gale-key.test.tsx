@@ -102,6 +102,15 @@ describe('gale-key: write, then prepare by msg_id, then one y that keys', () => 
     const out = r.core.outbox[0].id;
     expect(r.notes.at(-1)).toBe(`${t('confirm.refused', { refused: refused(), why })}; ${out} ${waitingKey()}`);
   });
+  it('a y refused with the core\'s own "not keyed" says it once (#70)', async () => {
+    const r = rig();
+    r.api.key_confirm = async () => ({ ok: false, error: 'not keyed: the controller refused it: busy' });
+    askQslReceipt(r.ask, r.api, IN, noop);
+    await r.asked();
+    await r.c.yes(r.c.open!);
+    expect(r.notes.at(-1)).toContain(t('confirm.not-keyed', { error: 'the controller refused it: busy' }));
+    expect(r.notes.at(-1)!.split('not keyed')).toHaveLength(2);
+  });
   it('another refusal of the prepare still names the keying service and the message', async () => {
     const r = rig();
     r.api.key_prepare = async () => ({ ok: false, error: 'EMCON is on: nothing is keyed' });

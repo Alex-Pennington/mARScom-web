@@ -86,6 +86,8 @@ export interface FrameState {
    * showing of a screen is never answered on another (confirm/controller.ts).
    */
   inst: number;
+  /** Bumped when New message is asked for while it shows: the screen stays, and puts the cursor back (Compose.tsx). */
+  again: number;
   /** The message MSG-VIEW shows (its id), set when a list opens it. */
   msg: string | null;
   /** What MSG-COMPOSE starts from; every open of Compose sets it, so an old one never returns. */
@@ -130,6 +132,7 @@ export const initialFrame: FrameState = {
   guideFor: null,
   setup: false,
   inst: 0,
+  again: 0,
   msg: null,
   draft: null,
   firstStart: null,
@@ -242,7 +245,7 @@ function step(s: FrameState, a: FrameAction): FrameState {
       const form = a.form ?? s.form;
       if (a.screen === s.screen) {
         // The same screen again: only a different message or form, or a new draft, opens it afresh.
-        if (msg === s.msg && form === s.form && a.draft === undefined) return s;
+        if (msg === s.msg && form === s.form && a.draft === undefined) return a.screen === 'MSG-COMPOSE' ? { ...s, again: s.again + 1 } : s;
         return { ...s, msg, draft, form, hover: null, note: null, inst: s.inst + 1 };
       }
       return { ...s, screen: a.screen, msg, draft, form, stack: [...s.stack, s.screen].slice(-32), hover: null, note: null };

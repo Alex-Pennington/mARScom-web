@@ -717,6 +717,17 @@ export function Compose() {
     say(t('compose-say-stayed'));
   };
 
+  // New message asked for while it shows (F2), as after Esc: the draft stays, the leave question closes, and the
+  // cursor is in the first field still to fill, else in Text, so that typing never adds to an address.
+  const shownAgain = useRef(state.again);
+  useEffect(() => {
+    if (shownAgain.current === state.again) return;
+    shownAgain.current = state.again;
+    setLeaving(false);
+    refs[ASKED.find((k) => !vals[k].trim()) ?? 'text'].current?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.again]);
+
   useActions(leaving ? [
     { ...COMPOSE_KEYS.leaveDropIt, run: () => dispatch({ type: 'back' }) },
     { ...COMPOSE_KEYS.stay, run: stay },

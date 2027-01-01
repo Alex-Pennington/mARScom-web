@@ -6,7 +6,7 @@
 import type { CoreReply, CoreRequest, Status, Transport } from './types';
 import type { ContractCommand } from './core-api.gen';
 import type { AutoMode } from './services';
-import { clash, expectedStore, UNSTAMPED } from './expect';
+import { clash, expectedStore, storeName, UNSTAMPED } from './expect';
 import { noYes, writeOpen, yesOpen } from './yes';
 // calls.ts imports this module too; its lists are read only when a request is made, never while
 // the modules load, so the cycle is safe.
@@ -169,7 +169,7 @@ export const ALE_ACT_TIMEOUT_MS = 20_000;
  * carries `expect_store`, so the core refuses it if the other store is in force. `training`
  * itself is never held to a store by the core and is not stamped. Reads are never stamped, and
  * neither is a change the core refuses with the field in it (core/expect.ts UNSTAMPED).
- * Two stores expected at once: the change is refused here and nothing is sent.
+ * Two stores expected at once: the change is refused here and nothing is sent, EMCON on apart.
  */
 function changes(req: CoreRequest): boolean {
   if (req.cmd === 'training') return false;
@@ -180,8 +180,21 @@ function changes(req: CoreRequest): boolean {
   return f !== undefined && req[f] !== undefined && req[f] !== 'N' && req[f] !== false;
 }
 
+let silenceStore: boolean | undefined;
+
+/** The next EMCON on goes for the store `training` names. Said in the line before its call: none comes between. */
+export function nextSilenceStore(training: boolean): void {
+  silenceStore = training;
+}
+
 export function stamped(req: CoreRequest): CoreRequest | CoreReply {
   if (!changes(req)) return req;
+  // EMCON on goes for the store it was pressed in: it is always sent, beside one still unanswered for the other.
+  if (req.cmd === 'emcon' && req.on === 'Y' && silenceStore !== undefined) {
+    const expect_store = storeName(silenceStore);
+    silenceStore = undefined;
+    return { ...req, expect_store };
+  }
   const want = expectedStore();
   if (want === null) return req;
   if (want === 'clash') return { ok: false, error: clash(), store_mismatch: true, delivery: 'not-sent' };

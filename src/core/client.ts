@@ -103,6 +103,10 @@ export class WsTransport implements Transport {
     }
   }
 
+  releaseUnanswered(): boolean {
+    return this.releases.size > 0;
+  }
+
   get state(): LinkState {
     return this._state;
   }

@@ -808,7 +808,11 @@ describe('EMCON ON through the real transport: its two sockets (#70)', () => {
       /** The core acts; its reply never comes. */
       lose: null as null | ((r: Req) => boolean),
       held: [] as (() => void)[],
+      /** The socket of each EMCON ON the core was given or is held from it, and the store it named. */
+      ons: [] as string[],
+      stores: [] as string[],
     };
+    let normal: SocketLike | null = null;
     const factory = (url: string): SocketLike => {
       const urgent = url.endsWith('?emcon');
       const s: SocketLike = {
@@ -817,6 +821,10 @@ describe('EMCON ON through the real transport: its two sockets (#70)', () => {
           const r = JSON.parse(d) as Req;
           if (urgent && h.urgentDead) return;
           const { rid, ...req } = r;
+          if (r.cmd === 'emcon' && r.on === 'Y') {
+            h.ons.push(urgent ? 'urgent' : 'normal');
+            h.stores.push(String(r.expect_store));
+          }
           const go = () => {
             const x = core.handle(req as never);
             if (!h.lose?.(r)) setTimeout(() => s.onmessage?.({ data: JSON.stringify({ ...x, rid }) }), 1);
@@ -826,6 +834,9 @@ describe('EMCON ON through the real transport: its two sockets (#70)', () => {
         },
         close() { (s as { readyState: number }).readyState = 3; },
       };
+      // A normal socket opened after dropNormal stays closed: the link stays down.
+      if (!urgent && normal) return s;
+      if (!urgent) normal = s;
       setTimeout(() => { (s as { readyState: number }).readyState = 1; s.onopen?.({}); }, 0);
       return s;
     };
@@ -833,7 +844,8 @@ describe('EMCON ON through the real transport: its two sockets (#70)', () => {
     close = () => tr.close();
     await pause(30);
     render(<App transport={tr} initial={{ screen: screenName as never }} />);
-    return { core, h };
+    const dropNormal = () => act(() => { (normal as unknown as { readyState: number }).readyState = 3; normal!.onclose?.({}); });
+    return { core, h, dropNormal };
   }
   /** The open question, once it takes a y. */
   async function armed() {
@@ -893,4 +905,96 @@ describe('EMCON ON through the real transport: its two sockets (#70)', () => {
     expect(r.core.emcon).toBe(true);
     expect(strip()).toBe(t('strip.emcon-on'));
   }, 20_000);
+
+  it('the normal link down and the second socket up: F11 sends EMCON ON there (#70)', async () => {
+    const r = await sockets();
+    await pause(1500);
+    r.dropNormal();
+    await waitFor(() => expect(screen.getByTestId('coredown-band')).toBeTruthy());
+    expect(r.core.emcon).toBe(false);
+    f11();
+    await waitFor(() => expect(r.core.emcon).toBe(true), { timeout: 2000 });
+    expect(r.h.ons).toEqual(['urgent']);
+    expect(screen.getByTestId('help-line').textContent).toBe(t('act.emcon.on.done'));
+  }, 20_000);
+
+  it('a release with the core, the link down, F11 on the second socket: the core does the release late and EMCON stays on', async () => {
+    const r = await sockets();
+    await pause(1500);
+    f11();
+    await waitFor(() => expect(strip()).toBe(t('strip.emcon-on')), { timeout: 4000 });
+    f11();
+    const q = await armed();
+    r.h.hold = (x) => x.cmd === 'emcon' && x.on === 'N' && x.confirm === 'Y';
+    fireEvent.keyDown(q, { key: 'y' });
+    await pause(100);
+    r.dropNormal();
+    await waitFor(() => expect(screen.getByTestId('coredown-band')).toBeTruthy());
+    expect(r.h.held).toHaveLength(1);
+    r.h.ons.length = 0;
+    f11();
+    await waitFor(() => expect(r.h.ons).toEqual(['urgent']));
+    await pause(300);
+    await act(async () => { r.h.held.splice(0).forEach((go) => go()); });
+    expect(r.core.emcon).toBe(true);
+  }, 20_000);
+
+  it('the link down while the screen still shows EMCON on: F11 sends ON, never a release (#70)', async () => {
+    const r = await sockets();
+    await pause(1500);
+    f11();
+    await waitFor(() => expect(strip()).toBe(t('strip.emcon-on')), { timeout: 4000 });
+    r.dropNormal();
+    r.h.ons.length = 0;
+    f11();
+    await waitFor(() => expect(r.h.ons).toEqual(['urgent']));
+    expect(screen.queryByTestId('confirm')).toBeNull();
+  }, 20_000);
+
+  it('EMCON ON unanswered and the store changes: F11 is sent for the station now shown (#70)', async () => {
+    const r = await sockets();
+    await pause(1500);
+    r.h.hold = (x) => x.cmd === 'emcon' && x.on === 'Y';
+    f11();
+    await pause(100);
+    r.core.handle({ cmd: 'training', on: 'Y' });
+    await waitFor(() => expect(screen.queryByTestId('training-band')).toBeTruthy(), { timeout: 4000 });
+    await pause(1500);
+    r.h.stores.length = 0;
+    r.h.hold = null;
+    f11();
+    await waitFor(() => expect(r.core.practice?.emcon).toBe(true), { timeout: 3000 });
+    expect(r.h.stores).toContain('training');
+    expect(r.h.stores).not.toContain('real');
+  }, 20_000);
+
+  it('a release with no answer in 20 s counts as in work: F11 sends EMCON ON and asks nothing (#70)', async () => {
+    const r = await sockets();
+    await pause(1500);
+    f11();
+    await waitFor(() => expect(strip()).toBe(t('strip.emcon-on')), { timeout: 4000 });
+    f11();
+    const q = await armed();
+    r.h.lose = (x) => x.cmd === 'emcon' && x.on === 'N';
+    // The core keeps the release: it neither does it nor answers it.
+    r.h.hold = (x) => x.cmd === 'emcon' && x.on === 'N' && x.confirm === 'Y';
+    vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      fireEvent.keyDown(q, { key: 'y' });
+      await act(async () => { await vi.advanceTimersByTimeAsync(21_000); });
+    } finally {
+      vi.useRealTimers();
+    }
+    await pause(1500);
+    // The release is held by the core, and the screen has given up on it.
+    expect(r.h.held).toHaveLength(1);
+    expect(screen.queryByTestId('confirm')).toBeNull();
+    expect(strip()).toBe(t('strip.emcon-on'));
+    r.h.ons.length = 0;
+    f11();
+    await waitFor(() => expect(r.h.ons.length).toBeGreaterThan(0));
+    await pause(500);
+    expect(screen.queryByTestId('confirm')).toBeNull();
+    expect(r.core.emcon).toBe(true);
+  }, 30_000);
 });

@@ -209,7 +209,7 @@
     "out-state-help-cancelled": "will not go: {key:msg-outbox.sendAgain} sends it again",
     "out-state-help-delivered": "5066 ARQ confirmed delivery",
     "out-state-help-expired": "waited past its time and did not go",
-    "out-state-help-failed": "did not go: {key:msg-outbox.sendAgain} sends it again",
+    "out-state-help-failed": "send failed: read EVENTS, then {key:msg-outbox.sendAgain} sends it again",
     "out-state-help-held": "kept back: {key:msg-outbox.release} releases it, {key:msg-outbox.sendAgain} sends it again",
     "out-state-help-queued": "waiting its turn to go",
     "out-state-help-sending": "on the air now",

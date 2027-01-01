@@ -79,6 +79,24 @@ describe('the stub core', () => {
   });
 });
 
+describe('the stub core: EMCON on again (emcon.cpp, turn_on)', () => {
+  it.each(['restart', 'operator'])('voids the release question asked before it; the cause stays %s', (cause) => {
+    const core = new StubCore();
+    core.start();
+    if (cause === 'operator') {
+      const first = core.handle({ cmd: 'emcon', on: 'N' });
+      core.handle({ cmd: 'emcon', on: 'N', prepare_id: String(first.prepare_id), confirm: 'Y' });
+      core.handle({ cmd: 'emcon', on: 'Y' });
+    }
+    const q = core.handle({ cmd: 'emcon', on: 'N' });
+    expect(core.handle({ cmd: 'emcon', on: 'Y' })).toMatchObject({ emcon: true, emcon_cause: cause });
+    const y = core.handle({ cmd: 'emcon', on: 'N', prepare_id: String(q.prepare_id), confirm: 'Y' });
+    expect(y).toMatchObject({ emcon: true, released: false });
+    expect(y.prepare_id).not.toBe(q.prepare_id);
+    expect(core.handle({ cmd: 'emcon', on: 'N', prepare_id: String(y.prepare_id), confirm: 'Y' })).toMatchObject({ emcon: false });
+  });
+});
+
 describe('encode', () => {
   it('sends yes/no as Y/N and drops undefined fields', () => {
     expect(encode('list', { dir: 'in', mine: true, hide_delivered: false, limit: 20, after_id: undefined })).toEqual({ cmd: 'list', dir: 'in', mine: 'Y', hide_delivered: 'N', limit: 20 });
