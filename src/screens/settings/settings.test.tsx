@@ -734,6 +734,14 @@ describe('the screens', () => {
     key('Delete');
     await waitFor(() => expect(screen.getByTestId('confirm').textContent).toMatch(/Remove the net PRACTICE NET/));
   });
+  it('BOOK: the list marks a call that no message can go to, and no other', async () => {
+    const core = new StubCore();
+    core.settings.book.push({ name: 'AA SHORT', kind: 'station', call: 'AB', ri: '', ale: 'AB', members: [], note: '', source: 'local', service: 'mars' });
+    setup({ screen: 'BOOK' }, core);
+    await waitFor(() => expect(body()).toContain(t('book-col.call-no-messages', { call: 'AB' })));
+    expect(body()).not.toContain(t('book-col.call-no-messages', { call: 'PRAC-NCS' }));
+  });
+
   it('BOOK: the entries in the core\'s fields; the add-heard row not in this core; Enter prefilled; t sends nothing', async () => {
     const { core } = setup({ screen: 'BOOK' });
     await waitFor(() => expect(screen.getByTestId('book-row-0').textContent).toMatch(/PRACTICE ALL.*collective.*PRACTICE NCS, PRACTICE TWO.*mars/));
