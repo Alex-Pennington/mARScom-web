@@ -102,7 +102,7 @@ describe.each(['en', 'ste'])('radio silence, new:%s', (lang) => {
     core.handle = (req) => (req.cmd === 'training_status' ? { ok: false, error: 'no answer' } : h(req));
     const asked: ConfirmSpec[] = [];
     askEmcon((s) => asked.push(s), api, false, () => undefined, true);
-    expect(await asked[0].act!()).toEqual({ text: t('practice-emcon.done-unknown'), error: true });
+    expect(await asked[0].act!()).toEqual({ text: t('practice-emcon.done-unknown'), error: true, on: 'practice' });
   });
 
   it('Waiting to send says the practice copy holds its messages', async () => {

@@ -73,6 +73,9 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
       say,
       changed: () => refreshKeys.current(),
       working: (on) => rawDispatch({ type: 'working', on }),
+      sign: (of) => rawDispatch({ type: 'emconSign', of }),
+      releasing: (on) => rawDispatch({ type: 'releasing', on }),
+      read: (status) => rawDispatch({ type: 'status', status }),
       where: () => `${stateRef.current.screen}|${stateRef.current.layer}|${stateRef.current.inst}|${stateRef.current.setup}`,
     }),
     [api, transport, say],
@@ -397,7 +400,8 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
       case 'none': return;
       case 'emcon': {
         const { training, status } = stateRef.current;
-        const on = emconOf(status) === true;
+        // While the y of a release is in work the key means EMCON on, not another release.
+        const on = emconOf(status) === true && !stateRef.current.releasing;
         const ask = (spec: ConfirmSpec) => void confirmer.ask(spec, on ? undefined : { training });
         return askEmcon(ask, api, on, () => {
           void api.status().then((st) => { if (st.ok) rawDispatch({ type: 'status', status: st }); });

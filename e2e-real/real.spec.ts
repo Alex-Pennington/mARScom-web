@@ -4,7 +4,7 @@
 // Nothing here reaches a radio: the pair is wired back to back inside one process.
 import { execFileSync } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
-import { act, actionId, API, fkey, inState, line, ME, open, outState, pattern, PEER, PEER_API, prec, releaseEmcon, screenKey, words, wordsLike, yes, knowPeer, needsController, SERVICE, AIR_MS, routeWords, send, CONTROLLER, STAND } from './core';
+import { act, actionId, API, fkey, inState, line, ME, open, outState, pattern, PEER, PEER_API, prec, releaseEmcon, screenKey, words, wordsLike, yes, knowPeer, needsController, SERVICE, AIR_MS, routeWords, send, CONTROLLER, STAND, literal } from './core';
 
 test.skip(process.env.GALE_REAL_MODE === 'fresh', 'runs against a loopback pair, not a fresh core');
 
@@ -271,16 +271,12 @@ test('F11 while a y is in work on the real core: EMCON at once, the strip says i
   // The controller is stopped as the screen's key_confirm leaves: key_prepare is answered first, and the core runs
   // key_confirm apart from the screen's other requests.
   let hold = false;
+  // Every request of the screen goes on, its polls included: the core takes the requests of one socket one after the
+  // other, and a poll that asks the held controller waits there. EMCON must not wait behind it.
   await page.routeWebSocket(/.*/, (ws) => {
     const core = ws.connectToServer();
-    // While the controller is held, only the y and EMCON go on: the core takes a screen's other requests one at a
-    // time, and one that asks the held controller would keep EMCON waiting behind it.
-    let held = false;
     ws.onMessage((m) => {
-      const s = String(m);
-      if (hold && s.includes('"cmd":"key_confirm"')) { hold = false; held = true; signal('STOP'); }
-      else if (held && s.includes('"cmd":"emcon"')) held = false;
-      else if (held) return;
+      if (hold && String(m).includes('"cmd":"key_confirm"')) { hold = false; signal('STOP'); }
       core.send(m);
     });
   });
@@ -295,19 +291,70 @@ test('F11 while a y is in work on the real core: EMCON at once, the strip says i
     hold = true;
     await page.keyboard.press(act('confirm', 'yes'));
     await expect(page.getByTestId('help-line')).toHaveText(words('confirm.working'), { timeout: 4000 });
+    // Polls of the screen are at the held controller by now.
+    await page.waitForTimeout(3000);
+    const pressed = Date.now();
     await page.keyboard.press(fkey('emcon'));
     // EMCON is on in the core while this y is still in work: no result line yet.
-    await expect.poll(async () => (await line(API, { cmd: 'status' })).emcon, { timeout: 4000 }).toBe(true);
+    await expect.poll(async () => (await line(API, { cmd: 'status' })).emcon, { timeout: 2000, intervals: [50] }).toBe(true);
+    const took = Date.now() - pressed;
+    console.log(`F11 to emcon true in the core: ${took} ms`);
+    expect(took).toBeLessThan(2000);
     await expect(page.getByTestId('help-line')).toHaveText(words('confirm.emcon-asked'));
     signal('CONT');
     await expect(page.getByTestId('st-emcon')).toHaveText(words('strip.emcon-on'), { timeout: 20_000 });
-    await expect(page.getByTestId('help-line')).toContainText(words('confirm.silenced'), { timeout: 45_000 });
+    // The two answers come in either order: EMCON's before the y's, or after it.
+    await expect(page.getByTestId('help-line')).toContainText(new RegExp(`${literal(words('confirm.silenced'))}|${literal(words('confirm.emcon-after'))}`), { timeout: 45_000 });
+    await expect(page.getByTestId('help-line')).toContainText('not keyed', { timeout: 45_000 });
     await page.waitForTimeout(5000);
     expect(await state()).toBe('written');
     expect(((await line(PEER_API, { cmd: 'list', dir: 'in', include_processed: 'Y', limit: '500' })).messages as { id: string }[]).some((m) => m.id === id)).toBe(false);
   } finally {
     signal('CONT');
     await line(API, { cmd: 'cancel', id });
+    await releaseEmcon();
+  }
+});
+
+test('F11 while a release is on its way to the real core: the core takes EMCON on first, and the station still ends in it', CONTROLLER, async ({ page }) => {
+  // The release is kept back on its socket, with all that follows it there, as a slow link keeps the order.
+  let hold = false;
+  let flush: (() => void) | null = null;
+  await page.routeWebSocket(/.*/, (ws) => {
+    const core = ws.connectToServer();
+    // Only the release's own socket waits: the other one, for EMCON on, goes on.
+    let kept: (string | Buffer)[] | null = null;
+    ws.onMessage((m) => {
+      const s = String(m);
+      if (hold && s.includes('"cmd":"emcon"') && s.includes('"confirm":"Y"')) {
+        hold = false;
+        kept = [];
+        flush = () => { for (const x of kept!) core.send(x); kept = null; };
+      }
+      if (kept) kept.push(m);
+      else core.send(m);
+    });
+  });
+  const on = async () => (await line(API, { cmd: 'status' })).emcon;
+  try {
+    await open(page);
+    await page.keyboard.press(fkey('emcon'));
+    await expect(page.getByTestId('st-emcon')).toHaveText(words('strip.emcon-on'));
+    await page.keyboard.press(fkey('emcon'));
+    await expect(page.getByTestId('confirm')).toContainText(words('act.emcon.off.ask'));
+    await page.waitForTimeout(400);
+    hold = true;
+    await page.keyboard.press(act('confirm', 'yes'));
+    await expect.poll(() => flush !== null).toBe(true);
+    await page.keyboard.press(fkey('emcon'));
+    await expect(page.getByTestId('help-line')).toHaveText(words('confirm.emcon-asked'));
+    await page.waitForTimeout(500);
+    flush!();
+    await expect(page.getByTestId('help-line')).toContainText(words('act.emcon.on.done'));
+    await page.waitForTimeout(3000);
+    expect(await on()).toBe(true);
+    await expect(page.getByTestId('st-emcon')).toHaveText(words('strip.emcon-on'));
+  } finally {
     await releaseEmcon();
   }
 });
