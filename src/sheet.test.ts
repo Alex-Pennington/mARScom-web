@@ -267,7 +267,9 @@ describe('no key is typed by hand next to what it does', () => {
   });
 });
 
-/** web#36: the shapes of a key typed by hand (as in screens/guide/pages.test.ts). */
+/** web#36: the shapes of a key typed by hand (as in screens/guide/pages.test.ts). a and i are also words:
+ * they are seen only in "press a to", "press a.", "(a)" and "a = ". Not seen: a or i in other forms, Delete,
+ * Insert, PgUp, PgDn, and texts other than a key help and a screen help. */
 const TYPED = [
   /\b(?:Ctrl|Control|Alt|Shift)(?:\+[A-Za-z0-9=-]+)+/g,
   /\bF(?:1[0-2]|[1-9])\b/g,
@@ -278,22 +280,66 @@ const TYPED = [
   /(?<![\w'\-.=+{:])(?<!\d )(?<!Annex )(?<!= )[b-hj-zB-HJ-Z](?![\w'\-=+}):])(?!\.\w)/g,
   /(?<![\w'\-.=+{:}])(?<!\{s\} )[b-hj-zB-HJ-Z](?=\))/g,
   /(?<!\S)[?\/](?=[\s,.;:]|$)/g,
+  /(?:(?<=[Pp]ress )|(?<=[Pp]ush ))[ai](?=\)|[.,;:]| to\b| and\b|$)/g,
+  /(?<=\()[ai](?=\))/g,
+  /(?<![\w'.])[ai](?= = )/g,
 ];
-/** The places web#36 left, per text: no one action of the screen owns the key, or it is not a key name. A count
- * goes down when a token takes the place; it never goes up. */
-const TYPED_LEFT: Record<string, number> = {
-  'bbs-guard.save': 1, 'bbs-routes.down': 1, 'bbs-routes.save-rule': 1, 'bbs-routes.set-it': 1, 'bbs-routes.up': 1,
-  'bbs-setup.change': 1, 'bbs-setup.count-ask': 1, 'bbs-setup.set-it': 1, 'book.ale-call': 1, 'book.end-link': 1,
-  'book.pick-to': 1, 'book.save': 1, 'channels.save': 1, 'compose.pasteCopied': 1, 'compose.send': 1, 'duty.off': 1,
-  'form-edit.back': 1, 'guide.down': 1, 'guide.page-down': 1, 'guide.page-up': 1, 'guide.training': 1, 'guide.up': 1,
-  'msg-activity.down': 1, 'msg-activity.up': 1, 'msg-inbox.doneProcessed': 1, 'msg-inbox.find': 1, 'msg-list.down': 1,
-  'msg-list.up': 1, 'msg-outbox.find': 1, 'msg-pending.discard': 1, 'msg-pending.done': 1, 'msg-reports.days': 2,
-  'msg-search.fields': 2, 'msg-search.search': 1, 'msg-view.discard': 1, 'msg-view.done': 1,
-  'msg-view.gotItReceipt': 1, 'msg-view.saveTheCopy': 1, 'msg-view.sendAgain': 1, 'msg-view.sendItAgain': 1,
-  'msg-view.setTheTag': 2, 'radio-RADIO.hold': 1, 'radio-RADIO.submit-hold': 1, 'radio-RADIO.submit-record': 1,
-  'radio-SETTINGS.find': 2, 'radio-SETTINGS.save': 1, 'radio-TUNER.full': 1, 'radio-TUNER.memory': 1,
-  'resends.when-net': 1, 'resends.when-now': 1, 'schedule.save': 1, 'screen-BOOK.help': 1, 'screen-FORM-EDIT.help': 1,
-  'screen-HELP.help': 1, 'setup.set': 1, 'station.set': 1,
+/** The places web#36 left, per file and text: no one action of the screen owns the key, or it is not a key name.
+ * A count goes down when a token takes the place; it never goes up. */
+const TYPED_LEFT: Record<string, Record<string, number>> = {
+  'sheets/new/bbs.json': {
+    'bbs-guard.save': 1, 'bbs-routes.down': 1, 'bbs-routes.save-rule': 1, 'bbs-routes.set-it': 1, 'bbs-routes.up': 1,
+    'bbs-setup.change': 1, 'bbs-setup.count-ask': 1, 'bbs-setup.set-it': 1, 'form-edit.back': 1, 'guide.down': 1,
+    'guide.page-down': 1, 'guide.page-up': 1, 'guide.training': 1, 'guide.up': 1, 'resends.when-net': 1,
+    'resends.when-now': 1,
+  },
+  'sheets/new/compose.json': {
+    'compose.pasteCopied': 1, 'compose.send': 1, 'duty.off': 1,
+  },
+  'sheets/new/msg.json': {
+    'msg-activity.down': 1, 'msg-activity.up': 1, 'msg-inbox.doneProcessed': 1, 'msg-inbox.find': 1,
+    'msg-list.down': 1, 'msg-list.up': 1, 'msg-outbox.find': 1, 'msg-pending.discard': 1, 'msg-pending.done': 1,
+    'msg-reports.days': 2, 'msg-search.fields': 2, 'msg-search.search': 1, 'msg-view.discard': 1, 'msg-view.done': 1,
+    'msg-view.gotItReceipt': 1, 'msg-view.saveTheCopy': 1, 'msg-view.sendAgain': 1, 'msg-view.sendItAgain': 1,
+    'msg-view.setTheTag': 2,
+  },
+  'sheets/new/radio.json': {
+    'radio-RADIO.hold': 1, 'radio-RADIO.submit-hold': 1, 'radio-RADIO.submit-record': 1, 'radio-SETTINGS.find': 2,
+    'radio-SETTINGS.save': 1, 'radio-TUNER.full': 1, 'radio-TUNER.memory': 1,
+  },
+  'sheets/new/settings.json': {
+    'book.ale-call': 1, 'book.end-link': 1, 'book.pick-to': 1, 'book.save': 1, 'channels.save': 1, 'schedule.save': 1,
+    'setup.set': 1, 'station.set': 1,
+  },
+  'lang/en/new/frame.json': {
+    'screen-BOOK.help': 1, 'screen-FORM-EDIT.help': 1, 'screen-HELP.help': 1,
+  },
+  'lang/ste/new/bbs.json': {
+    'bbs-guard.save': 1, 'bbs-routes.down': 1, 'bbs-routes.save-rule': 1, 'bbs-routes.set-it': 1, 'bbs-routes.up': 1,
+    'bbs-setup.count-ask': 1, 'bbs-setup.set-it': 1, 'form-edit.back': 1, 'guide.down': 1, 'guide.page-down': 1,
+    'guide.page-up': 1, 'guide.training': 1, 'guide.up': 1, 'resends.when-net': 1, 'resends.when-now': 1,
+  },
+  'lang/ste/new/compose.json': {
+    'compose.pasteCopied': 1, 'compose.send': 1, 'duty.off': 1,
+  },
+  'lang/ste/new/frame.json': {
+    'screen-BOOK.help': 1, 'screen-FORM-EDIT.help': 1, 'screen-HELP.help': 1,
+  },
+  'lang/ste/new/msg.json': {
+    'msg-activity.down': 1, 'msg-activity.up': 1, 'msg-inbox.doneProcessed': 1, 'msg-inbox.find': 1,
+    'msg-list.down': 1, 'msg-list.up': 1, 'msg-outbox.find': 1, 'msg-pending.discard': 1, 'msg-pending.done': 1,
+    'msg-reports.days': 2, 'msg-search.fields': 2, 'msg-search.search': 1, 'msg-view.discard': 1, 'msg-view.done': 1,
+    'msg-view.gotItReceipt': 1, 'msg-view.saveTheCopy': 1, 'msg-view.sendAgain': 1, 'msg-view.sendItAgain': 1,
+    'msg-view.setTheTag': 2,
+  },
+  'lang/ste/new/radio.json': {
+    'radio-RADIO.hold': 1, 'radio-RADIO.submit-hold': 1, 'radio-RADIO.submit-record': 1, 'radio-SETTINGS.find': 2,
+    'radio-SETTINGS.save': 1, 'radio-TUNER.full': 1, 'radio-TUNER.memory': 1,
+  },
+  'lang/ste/new/settings.json': {
+    'book.ale-call': 1, 'book.end-link': 1, 'book.pick-to': 1, 'book.save': 1, 'channels.save': 1, 'schedule.save': 1,
+    'setup.set': 1, 'station.set': 1,
+  },
 };
 
 /** How many keys `s` names by hand; a {…} token is not one. */
@@ -309,7 +355,7 @@ function typedKeys(s: string): number {
 describe('a key help or screen help names a key by its {key:table.action} token', () => {
   it('no text names more keys by hand than web#36 left', () => {
     const bad: string[] = [];
-    const see = (at: string, id: string, s: string) => { if (typedKeys(s) > (TYPED_LEFT[id] ?? 0)) bad.push(`${at} ${id}: ${s}`); };
+    const see = (at: string, id: string, s: string) => { if (typedKeys(s) > (TYPED_LEFT[at]?.[id] ?? 0)) bad.push(`${at} ${id}: ${s}`); };
     for (const dir of ['sheets/new', 'lang/en/new', 'lang/ste/new']) {
       for (const f of readdirSync(dir).filter((n) => n.endsWith('.json'))) {
         const j = JSON.parse(readFileSync(`${dir}/${f}`, 'utf8')) as { keys?: Record<string, Record<string, { help?: string }>>; text?: Record<string, string> };
