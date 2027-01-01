@@ -364,6 +364,7 @@
     "rule.not-rule": "{what}: {value} is not {rule}",
     "rule.ri": "an RI: 3 to 12 of A-Z, 0-9 and -, with a letter, not starting or ending with -",
     "rule.station": "a station address: 1 to 16 of A-Z, 0-9 and -",
+    "rule.station-call": "a station call: 3 to 12 of A-Z, 0-9 and -, with at least one letter, no - first or last, not ALL",
     "rule.up-to": "{what}: up to {max}",
     "screen-BBS-GUARD": "Calls we deliver for (GUARD LIST)",
     "screen-BBS-GUARD.help": "The guard list and the RI alias map.",
