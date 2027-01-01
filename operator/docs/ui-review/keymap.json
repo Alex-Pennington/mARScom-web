@@ -713,7 +713,7 @@
   {
    "code": "if (e.key === 'Enter') {",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/settings/Book.tsx:383",
+   "loc": "apps/gale-web/src/screens/settings/Book.tsx:386",
    "screens": [
     "BOOK"
    ]

@@ -1,6 +1,6 @@
 {
  "audit": "4, simple case",
- "source_digest": "77cc85cf579fd849",
+ "source_digest": "804e730c2aa32855",
  "definitions": {
   "keys": "buttons that take a key: key-rail entries, action-bar keys, F-key bar keys, question buttons",
   "fields": "labelled values and boxes: inputs, pickers, label-value pairs, table columns, status-strip counters, title-bar items",
@@ -1210,7 +1210,7 @@
     },
     {
      "call": "settings_set reply: changed, applies, restart_needed",
-     "basis": "apps/gale-web/src/screens/settings/acts.ts:65"
+     "basis": "apps/gale-web/src/screens/settings/acts.ts:66"
     }
    ],
    "not_available_part": null,
@@ -1307,7 +1307,7 @@
    "there_for": "The help line carries act results as notes, cleared on the next key (App.tsx); the reason for clearing is not stated in the source (inference: so an old result is not read as new).",
    "source": [
     "apps/gale-web/src/App.tsx:470",
-    "apps/gale-web/src/screens/settings/acts.ts:352"
+    "apps/gale-web/src/screens/settings/acts.ts:353"
    ],
    "suggestion": "No change to the note. KEYS could mark the keys of the tape just loaded in 'Keys held' (keys_list has tape and from); no core change.",
    "standard_basis": "none found"

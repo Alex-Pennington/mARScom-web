@@ -740,6 +740,28 @@ describe('the screens', () => {
     setup({ screen: 'BOOK' }, core);
     await waitFor(() => expect(body()).toContain(t('book-col.call-no-messages', { call: 'AB' })));
     expect(body()).not.toContain(t('book-col.call-no-messages', { call: 'PRAC-NCS' }));
+    // The picked entry says why and what to do; another entry says nothing.
+    const why = t('book-not-messages', { name: 'AA SHORT', call: 'AB' });
+    for (let i = 0; i < 8 && !body().includes(why); i++) key('ArrowDown');
+    await waitFor(() => expect(screen.getByTestId('book-not-messages').textContent).toBe(why));
+    key('Enter'); // its edit keeps saying it
+    await waitFor(() => expect(screen.getByTestId('book-edit')).toBeTruthy());
+    expect(screen.getByTestId('book-not-messages').textContent).toBe(why);
+    key('Escape');
+    await waitFor(() => expect(screen.queryByTestId('book-edit')).toBeNull());
+    key('a'); // a new entry is not that one
+    await waitFor(() => expect(screen.getByTestId('book-edit')).toBeTruthy());
+    expect(screen.queryByTestId('book-not-messages')).toBeNull();
+  });
+
+  it('BOOK: the question on an entry whose call messages do not take says that none goes to it', async () => {
+    const core = new StubCore();
+    const api = makeApi(new StubTransport(core, 0));
+    const { asked, ask } = asker();
+    const e: Entry = { name: 'TWO', kind: 'station', call: 'AB', ri: '', ale: 'AB', members: '', note: '', service: 'mars' };
+    askBookPut(ask, api, e, null, () => 'MARS', () => {});
+    expect(lines(asked[0])).toContain(t('act.book.service-no-messages', { call: 'AB', service: 'MARS', was: '' }));
+    expect(lines(asked[0])).not.toContain(t('act.book.service', { service: 'MARS', was: '' }));
   });
 
   it('BOOK: the entries in the core\'s fields; the add-heard row not in this core; Enter prefilled; t sends nothing', async () => {

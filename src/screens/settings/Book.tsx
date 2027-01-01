@@ -268,6 +268,8 @@ export function Book() {
   const ale = aleView(aleRead.reply);
   const after = () => void list.load();
   const cur = sel >= 0 ? rows[sel] : undefined;
+  // The marked entry that is picked or open (never a new one): why no message goes to it, and what to do.
+  const marked = !edit?.isNew && cur && !cur.messages ? cur : undefined;
   const aleCall = async () => {
     if (!cur) return none();
     // Resolve the names of book members in order and in this service.
@@ -356,6 +358,7 @@ export function Book() {
       {edit && <RecordPanel testid="book-edit" title={edit.isNew ? t('book-edit.new') : t('book-edit.of', { name: edit.values.name })}
         fields={FIELDS(edit.isNew, edit.values.kind ?? 'station', sv.list, edit.values.service ?? '')}
         values={edit.values} onChange={(values) => setEdit({ ...edit, values })} onEnter={save} />}
+      {marked && <p className={css.errorText} data-testid="book-not-messages" {...tt('book-not-messages', { name: marked.name, call: marked.call })} />}
       {csvPane && (
         <div className={css.panel} data-testid={`book-${csvPane.kind}`}>
           <div data-testid="book-csv-title" className={css.panelTitle} {...(csvPane.kind === 'export' ? tt('book-csv-title.export') : tt('book-csv-title.import'))} />
