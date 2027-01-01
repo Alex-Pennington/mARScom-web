@@ -1,9 +1,9 @@
 // W1 walk against the stub core: MSG-OUTBOX and MSG-PENDING, by keyboard and by mouse. Every
 // change is a question answered by a trusted keyboard y; release and requeue are traffic.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { QUESTION_SETTLE_MS } from '../src/keys';
 import { expectFrame, openStub, stubCalls, yes } from './helpers';
-import { expectEntry, expectHolds, key, literal, pattern, upTo, words } from './sheet';
+import { expectEntry, expectHolds, key, literal, pattern, pinProfile, PROFILE, upTo, words } from './sheet';
 
 /** An outbound message's state as the lists show it: the state's word and its code. */
 const outState = (code: string) => words('out-state', { word: words(`out-state-${code}`), state: code.toUpperCase() });
@@ -156,6 +156,57 @@ test('B1: arrivals never move the selection, and mark all marks only the ids it 
   expect(await processed('AAM492-9')).toBe(false);
   await count(page, 'needs-action', 1);
 });
+
+/** The parts of an element's text that the window, or a box around them that clips, does not show. */
+function cut(at: Locator): Promise<string[]> {
+  return at.evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const out: string[] = [];
+    for (const r of Array.from(range.getClientRects())) {
+      if (r.left < 0 || r.top < 0 || r.right > window.innerWidth + 0.5 || r.bottom > window.innerHeight + 0.5) out.push('window');
+      for (let box: Element | null = el; box; box = box.parentElement) {
+        const s = getComputedStyle(box);
+        if (s.overflowX === 'visible' && s.overflowY === 'visible') continue;
+        const b = box.getBoundingClientRect();
+        if (r.left < b.left - 0.5 || r.right > b.right + 0.5 || r.top < b.top - 0.5 || r.bottom > b.bottom + 0.5) out.push(box.getAttribute('data-testid') ?? box.tagName);
+      }
+    }
+    return out;
+  });
+}
+
+// The words of a failed message say what to do before it is sent again: at 1280x720 no part of them may be cut.
+for (const language of ['en', 'ste']) {
+  test(`the line of a failed message is read whole at 1280x720, ${language}`, async ({ page }) => {
+    pinProfile(PROFILE, language);
+    try {
+      await openStub(page);
+      const id = await page.evaluate(() => {
+        type Stub = { core: { writes: boolean; handle: (r: Record<string, string>) => unknown; outbox: { id: string; core_state: string }[] } };
+        const { core } = (window as unknown as { __galeStub: Stub }).__galeStub;
+        core.writes = false;
+        core.handle({ cmd: 'compose_send', template: 'GENADMIN_SIMPLE', service: 'mars', routing: 'AAM492', to: 'AAM492', subj: 'S', remarks: 'T' });
+        const m = core.outbox.find((x) => x.core_state === 'queued')!;
+        m.core_state = 'failed';
+        return m.id;
+      });
+      const help = words('out-state-help-failed');
+      await page.keyboard.press('o');
+      await expect(page.getByTestId('outbox-row-0')).toContainText(outState('failed'));
+      await page.keyboard.press('ArrowDown');
+      const line = page.getByTestId('outbox-state-help');
+      await expect(line).toHaveText(words('outbox-state-help', { id, help }));
+      expect(await cut(line)).toEqual([]);
+      await page.keyboard.press('Enter');
+      const state = page.getByTestId('view-state');
+      await expect(state).toContainText(help);
+      expect(await cut(state)).toEqual([]);
+    } finally {
+      pinProfile(null);
+    }
+  });
+}
 
 // mARScom-web#59: a refusal after "Send it?" ends with the place that corrects it, so no part of it may be cut.
 const REFUSALS = {
