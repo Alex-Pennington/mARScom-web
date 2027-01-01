@@ -4434,6 +4434,62 @@ class InBox(GuideBase):
         self.assertEqual(gale_term.screen_id(self.a), "MSG-INBOX")
 
 
+class SendAgainTo(GuideBase):
+    """MSG-VIEW T: the default recipient. Our own message goes to the recipient of its row, a
+    received message to its sender. The question and the request name that address. The core keeps
+    one row for each station, so one of several is the row that is open."""
+    spec_ops = True
+
+    def open_view(self, direction, to):
+        base = dict(FAKE_MESSAGES[0], id="AAM498-12")
+        if direction == "out":
+            base.update(direction="out", to=to, **{"from": "FAKEA"})
+        self.fc.messages = [base]
+        gale_term.view_open(self.a, base["id"])
+
+    def transmit(self, typed=""):
+        asker = Asker("", typed)  # route, recipient; Enter at every other prompt
+        gale_term.mm_key(self.a, ord("T"), asker.ask)
+        return [p for p in asker.plain if p.startswith("recipient")]
+
+    def check(self, direction, to, want):
+        self.open_view(direction, to)
+        self.assertEqual(self.transmit(), [f"recipient (Enter: {want}): "])
+        self.assertIn(f"to {want} ", self.screen())
+        self.g("y")
+        self.assertEqual([r["to"] for r in self.fc.cmds("retransmit")], [want])
+
+    def test_own_one_station(self):
+        self.check("out", "AAM496", "AAM496")
+
+    def test_own_all(self):
+        self.check("out", "ALL", "ALL")
+
+    def test_own_one_of_several(self):
+        other = dict(FAKE_MESSAGES[0], id="AAM498-11", direction="out", to="AAM495", **{"from": "FAKEA"})
+        self.open_view("out", "AAM494")
+        self.fc.messages.insert(0, other)
+        self.assertEqual(self.transmit(), ["recipient (Enter: AAM494): "])
+        self.g("y")
+        self.assertEqual([r["to"] for r in self.fc.cmds("retransmit")], ["AAM494"])
+
+    def test_own_no_recipient_has_no_default(self):
+        self.open_view("out", "")
+        self.assertEqual(self.transmit(), ["recipient: "])
+        self.assertIn("not sent: no recipient", self.screen())
+        self.assertIsNone(self.a._mm["confirm"])
+        self.assertEqual(self.fc.cmds("retransmit"), [])
+
+    def test_own_no_recipient_the_operator_types_it(self):
+        self.open_view("out", "")
+        self.assertEqual(self.transmit("aam496"), ["recipient: "])
+        self.g("y")
+        self.assertEqual([r["to"] for r in self.fc.cmds("retransmit")], ["AAM496"])
+
+    def test_received_goes_to_its_sender(self):
+        self.check("in", None, "AAM498")
+
+
 class InBoxStub(GuideBase):
     """A core without the in-box calls: each says so, and nothing else happens."""
 
