@@ -1,6 +1,7 @@
 // BBS-SETUP, BBS-GUARD and BBS-ROUTES (W3) rendered against the stub core, by keys and mouse.
 // Station screens (spec section 8). jsdom events are untrusted, so a question opens here and is
 // never answered: the yes is proven in acts.test.ts and the Playwright walk.
+import { CONTROLLER_ROUTE } from '../../confirm/gate';
 import { screenDef } from '../../screens';
 import { t as expectedSheetText } from '../../sheet';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -387,6 +388,18 @@ describe('BBS-ROUTES', () => {
     expect(core.calls.filter((c) => c.cmd === 'bbs_set').map(({ cmd: _c, ...f }) => f)).toEqual([{ routing: 'N' }]);
   });
 
+  it('R Re-run on a controller station is shown as unavailable, with why, and asks nothing', async () => {
+    const core = withRules();
+    core.modem = CONTROLLER_ROUTE;
+    open(core);
+    await screen.findByTestId('routes-row-1');
+    const why = sheetT('bbs-routes.rerun-why-controller');
+    await waitFor(() => expect(screen.getByTestId('action-R').textContent).toContain(why));
+    key('R');
+    expect(help()).toContain(why);
+    expect(screen.queryByTestId('confirm')).toBeNull();
+    expect(core.calls.filter((c) => c.cmd === 'route_rerun')).toEqual([]);
+  });
   it('o: routing ON is the protected question; R reads the dry run and asks with the gate', async () => {
     const core = withRules();
     open(core);

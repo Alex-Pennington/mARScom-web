@@ -19,6 +19,7 @@ import { keyingOf, standingByServiceText } from '../../core/scanner';
 import { stationProblem } from '../../core/addresses';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useActions, useFrame, type Action, type Keypress } from '../../state/context';
+import { isControllerRoute } from '../../confirm/gate';
 import css from '../../frame/frame.module.css';
 import { moveActions, undoAction } from '../msg/common';
 import type { Undo } from '../msg/direct';
@@ -192,7 +193,8 @@ export function BbsRoutes() {
       { ...keyDef('bbs-routes', 'down'), changes: true,
         run: (k) => (!cur ? none() : sel === shown.length - 1 ? say(t('bbs-routes.last-already')) : move(cur, 'down', k)) },
       undoAction(undo, setUndo, say),
-      { ...keyDef('bbs-routes', 'rerun'), changes: true, run: () => askRerun(ask, api, after) },
+      // A re-run is not a send through the y dialog: a controller station always refuses it (confirm/gate.ts).
+      { ...keyDef('bbs-routes', 'rerun'), changes: true, unavailable: isControllerRoute(String(state.status?.modem ?? '')) ? t('bbs-routes.rerun-why-controller') : undefined, run: () => askRerun(ask, api, after) },
       { ...keyDef('bbs-routes', routingOn ? 'routing-off' : 'routing-on'), changes: true,
         run: (k) => (!list ? say(t('bbs-routes.not-read'), true) : routingOn ? void doRoutingOff(api, k, say, after) : askRoutingOn(ask, api, after)) },
       { ...keyDef('bbs-routes', 'broadcast'), changes: true, run: () => setPanel({ kind: 'broadcast', text: String(list?.broadcast_ri ?? '') }) },
