@@ -1,7 +1,7 @@
 {
  "counts": {
   "files": 164,
-  "operator_strings": 7234
+  "operator_strings": 7262
  },
  "features": [
   {
@@ -91,7 +91,7 @@
    "id": "outbox",
    "names": [
     {
-     "count": 56,
+     "count": 58,
      "name": "Waiting to send (OUTBOX)",
      "surfaces": [
       "F-key bar",
@@ -325,7 +325,7 @@
    "id": "radio-silence",
    "names": [
     {
-     "count": 73,
+     "count": 77,
      "name": "radio silence",
      "surfaces": [
       "F-key help",
@@ -336,7 +336,7 @@
      ]
     },
     {
-     "count": 18,
+     "count": 21,
      "name": "EMCON alone",
      "surfaces": [
       "F-key bar",
@@ -425,7 +425,7 @@
    "id": "training",
    "names": [
     {
-     "count": 99,
+     "count": 110,
      "name": "Practice traffic / practice store",
      "surfaces": [
       "action bar",
@@ -880,7 +880,7 @@
    "found": "What happened (EVENTS)",
    "found_at": "apps/gale-web/src/screens/msg/View.tsx:38",
    "kind": "cross-reference names a screen with a term that is not its own",
-   "menu_at": "apps/gale-web/lang/en/new/frame.json:423",
+   "menu_at": "apps/gale-web/lang/en/new/frame.json:426",
    "menu_label": "What happened (ACTIVITY)",
    "screen": "MSG-ACTIVITY"
   },
@@ -888,7 +888,7 @@
    "found": "~ (~)",
    "found_at": "apps/gale-web/src/screens/forms/FormEdit.tsx:202",
    "kind": "heading differs from menu/title-bar label",
-   "menu_at": "apps/gale-web/lang/en/new/frame.json:407",
+   "menu_at": "apps/gale-web/lang/en/new/frame.json:410",
    "menu_label": "Fill in a form (FORM)",
    "screen": "FORM-EDIT"
   },
@@ -896,7 +896,7 @@
    "found": "Start|Start",
    "found_at": "apps/gale-web/src/screens/Main.tsx:264",
    "kind": "heading differs from menu/title-bar label",
-   "menu_at": "apps/gale-web/lang/en/new/frame.json:419",
+   "menu_at": "apps/gale-web/lang/en/new/frame.json:422",
    "menu_label": "Start (MAIN)",
    "screen": "MAIN"
   },
@@ -904,7 +904,7 @@
    "found": "{m ? inbound ? `From $~: $~` : `To $~: $~` : `Message $~`}",
    "found_at": "apps/gale-web/src/screens/msg/View.tsx:379",
    "kind": "heading differs from menu/title-bar label",
-   "menu_at": "apps/gale-web/lang/en/new/frame.json:437",
+   "menu_at": "apps/gale-web/lang/en/new/frame.json:440",
    "menu_label": "Read a message (MSG-VIEW)",
    "screen": "MSG-VIEW"
   },
@@ -912,7 +912,7 @@
    "found": "* NO DATA",
    "found_at": "apps/gale-web/src/screens/parity/NoData.tsx:30",
    "kind": "heading differs from menu/title-bar label",
-   "menu_at": "apps/gale-web/lang/en/new/frame.json:441",
+   "menu_at": "apps/gale-web/lang/en/new/frame.json:444",
    "menu_label": "No data (NO DATA)",
    "screen": "NO-DATA"
   },
@@ -920,7 +920,7 @@
    "found": "Guide: ~",
    "found_at": "apps/gale-web/src/screens/guide/Guide.tsx:391",
    "kind": "heading differs from menu/title-bar label",
-   "menu_at": "apps/gale-web/lang/en/new/frame.json:463",
+   "menu_at": "apps/gale-web/lang/en/new/frame.json:466",
    "menu_label": "Guide (GUIDE)",
    "screen": "guide"
   }

@@ -268,9 +268,9 @@ export function Settings() {
   const followOnOn = keyingOf(state.status)?.standing.includes('ale_follow_on') === true;
   const followOnOffered = sv.known && autoServices(sv, 'ale_follow_on').length > 0;
   // Radio silence, from status (the status strip reads the same).
-  const emconOn = emconOf(state.status) === true;
+  const silent = emconOf(state.status) === true;
   // What e does: while the y of a release is in work it turns EMCON on.
-  const pressOff = emconOn && !state.releasing;
+  const emconOn = silent && !state.releasing;
   // In Practice traffic that is the practice copy's; the real station's is state.realEmcon (App.tsx).
   const practice = state.training;
   const boxOpen = !!edit || calls || !!want;
@@ -292,9 +292,9 @@ export function Settings() {
     { ...keyed('radio-SETTINGS', aleOn ? 'ale-off' : 'ale-on'), changes: true, run: aleAnswers },
     ...((followOnOffered || followOnOn) ? [{ ...keyed('radio-SETTINGS', followOnOn ? 'follow-on-off' : 'follow-on-on'),
       changes: true, run: () => askAleFollowOnReplies(ask, api, followOnOn, () => void list.load()) }] : []),
-    { ...keyed('radio-SETTINGS', pressOff ? 'emcon-off' : 'emcon-on'), changes: true,
-      ...(practice ? { help: t(pressOff ? 'practice-help.emcon-off' : 'practice-help.emcon-on') } : {}),
-      run: () => askEmcon(ask, api, pressOff, () => { void list.load(); void stepsRead.load(); }, state.training) },
+    { ...keyed('radio-SETTINGS', emconOn ? 'emcon-off' : 'emcon-on'), changes: true,
+      ...(practice ? { help: t(emconOn ? 'practice-help.emcon-off' : 'practice-help.emcon-on') } : {}),
+      run: () => askEmcon(ask, api, emconOn, () => { void list.load(); void stepsRead.load(); }, state.training) },
     { ...keyed('radio-SETTINGS', 'find'), run: () => filterRef.current?.focus() },
     { ...keyed('radio-SETTINGS', 'schedule'), run: go('SCHEDULE') },
     { ...keyed('radio-SETTINGS', 'channels'), run: go('CHANNELS') },
@@ -320,7 +320,7 @@ export function Settings() {
     ),
     emcon: (
       <Fragment key="emcon">
-        <p data-testid="settings-emcon">{t('settings-emcon.before')}<b {...tt(emconOn ? 'settings-emcon.on' : 'settings-emcon.off')} />{t(practice && emconOn ? 'practice-emcon.settings-after' : emconOn ? 'settings-emcon.after.off' : 'settings-emcon.after.on')}</p>
+        <p data-testid="settings-emcon">{t('settings-emcon.before')}<b {...tt(silent ? 'settings-emcon.on' : 'settings-emcon.off')} />{t(practice && silent ? 'practice-emcon.settings-after' : silent ? 'settings-emcon.after.off' : 'settings-emcon.after.on')}</p>
         {emconByRestart(state.status) && <p data-testid="settings-emcon-restart" className={css.errorText} {...tt('settings-emcon-restart')} />}
         {practice && state.realEmcon !== null && (
           <p data-testid="settings-emcon-real"><span data-testid="settings-emcon-real-label" {...tt('practice-emcon.settings-real')} /><b {...tt(state.realEmcon ? 'settings-emcon.on' : 'settings-emcon.off')} /></p>
