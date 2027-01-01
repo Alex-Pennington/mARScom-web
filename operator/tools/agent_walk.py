@@ -2737,7 +2737,9 @@ def _cancel_relay(station, mid, out):
     end = time.time() + WRITTEN_END_S
     while (state := _relay_state(station, mid)) == 'written':
         if time.time() >= end:
-            break
+            # No result at all: the core accepts a cancel now, and the step must not pass on it.
+            raise RuntimeError(f'relay submission {mid} still reads written {WRITTEN_END_S} s after the core '
+                               'refused its cancel')
         time.sleep(WRITTEN_POLL_S)
     if station.api(cmd='cancel', id=mid).get('ok') is True:
         return True

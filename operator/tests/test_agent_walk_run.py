@@ -1154,7 +1154,7 @@ except aw._Interrupted:
         dest = "QQ9CCC"
         refusal = "A-1 is already with the transmitter and can be on the air. Wait for its result."
 
-        def relay(ends, refuse=refusal):
+        def relay(ends, refuse=refusal, later=False):
             """One written relay submission that is with the transmitter; ends: the states the core reads next."""
             row = dict(id="A-1", service="amateur", to=dest, direction="out", state="written")
             seen, said = [], []
@@ -1165,7 +1165,7 @@ except aw._Interrupted:
                         return {"ok": True, "messages": [dict(row)]}
                     if cmd == "cancel":
                         seen.append((cmd, row["state"]))
-                        if row["state"] in ("written", "acked"):
+                        if row["state"] == "acked" or (row["state"] == "written" and not (later and len(seen) > 1)):
                             return {"ok": False, "error": refuse}
                         row["state"] = "cancelled"
                         return {"ok": True}
@@ -1189,10 +1189,10 @@ except aw._Interrupted:
             self.assertIn(f'wait up to {aw.WRITTEN_END_S} s for the end of "written"', said[0])
             run, row, seen, said = relay(["acked"])
             self.assertEqual(run(), [], "it went out: nothing is left to go")
-            run, row, seen, said = relay([])
-            with patch.object(aw, "WRITTEN_END_S", -1), self.assertRaisesRegex(RuntimeError, "could not cancel"):
+            run, row, seen, said = relay([], later=True)   # the core's limit has ended: it would accept now
+            with patch.object(aw, "WRITTEN_END_S", -1), self.assertRaisesRegex(RuntimeError, "still reads written"):
                 run()
-            self.assertEqual(row["state"], "written", "a message that stays behind is a failure")
+            self.assertEqual((row["state"], len(seen)), ("written", 1), "a message with no result is a failure")
             run, row, seen, said = relay(["sent"], refuse="no such thing")
             with self.assertRaisesRegex(RuntimeError, "could not cancel"):
                 run()
