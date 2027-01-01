@@ -5510,7 +5510,8 @@ def run_real_core_phase(summary, rundir, core_bin, services_from, modem_bin, ser
         proc, scratch = start_pair(core_bin, services_from, rundir, service, out, every_service=True)
         st, pair_tests = _real_core_run(
             rundir, 'pair', dict(base, GALE_REAL_MODE='pair', GALE_SERVICE=service),
-            lambda tags, file: 'controller' in tags or file == 'setup.spec.ts')
+            # w3-tuner.spec.ts skips itself: it is of a core without the tuner calls, and this one serves them.
+            lambda tags, file: 'controller' in tags or file in ('setup.spec.ts', 'w3-tuner.spec.ts'))
         steps.append(st)
     finally:
         _stop(proc, group=True)
@@ -5534,7 +5535,8 @@ def run_real_core_phase(summary, rundir, core_bin, services_from, modem_bin, ser
             proc = subprocess.Popen(
                 [core_bin, '--db-dir', os.path.join(scratch, 'db'), '--api-port', str(RT_PORTS['a_api']),
                  '--web-port', str(RT_PORTS['a_web']), '--web-root', os.path.join(GALE_WEB, 'dist'),
-                 '--services-dir', svc, '--services-unlocked', '--rx-service', service, '--tx-mode', '600S',
+                 # --services: with an amateur table worked, MAIN asks for its call and that box takes the keys.
+                 '--services-dir', svc, '--services-unlocked', '--services', service, '--rx-service', service, '--tx-mode', '600S',
                  '--tx-cmd', fake, '--captures', os.path.join(scratch, 'captures')],
                 cwd=scratch, stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
         if not _wait_connect(RT_PORTS['a_web'], proc, 30, 'the core in first-run setup'):
