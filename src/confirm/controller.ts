@@ -693,7 +693,8 @@ export class Confirmer {
     if (first) s = this.silence = { practice: key.training, act, pending: 0, off: false };
     const silence = s!;
     silence.pending++;
-    if (this.d.releaseHeld?.()) silence.behind = true;
+    // Sent again behind a release's answer (afresh), it is behind that release too, though none is held now.
+    if (afresh || this.d.releaseHeld?.()) silence.behind = true;
     const run = this.actRunning ? this.run : null;
     if (run) {
       run.silence = silence;

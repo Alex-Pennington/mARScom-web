@@ -720,6 +720,26 @@ describe('EMCON ON that was asked is never lost, and nothing says more than is k
       await waitFor(() => expect(strip()).toBe(t('strip.emcon-on')), { timeout: 4000 });
     }, 20_000);
 
+  it('while the EMCON ON sent again behind a done release is unanswered, F11 sends ON and asks for no release', async () => {
+    let ons = 0;
+    // The second EMCON ON is the one sent again after the release's answer: the core has not taken it yet.
+    const r = await releasing((k) => (req, core) => {
+      if (isRelease(req)) return k.take(core);
+      return req.cmd === 'emcon' && req.on === 'Y' && ++ons === 2 ? new Promise(() => undefined) : null;
+    }, true);
+    f11();
+    await waitFor(() => expect(r.ons()).toHaveLength(1));
+    await r.k.letGo();
+    await waitFor(() => expect(r.ons()).toHaveLength(2));
+    await waitFor(() => expect(strip()).toBe(t('strip.emcon-on')), { timeout: 4000 });
+    f11();
+    await waitFor(() => expect(r.ons()).toHaveLength(3));
+    await pause(200);
+    expect(screen.queryByTestId('confirm')).toBeNull();
+    expect(r.releases()).toHaveLength(1);
+    expect(r.core.emcon).toBe(true);
+  }, 20_000);
+
   it('a release with no answer and F11 meanwhile: EMCON ON is sent again, and the release never is', async () => {
     const r = await releasing((k) => (req, core) => (isRelease(req) ? k.take(core, NO_ANSWER) : null));
     f11();
