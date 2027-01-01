@@ -58,7 +58,7 @@
         "label": "Back"
       },
       "doneProcessed": {
-        "help": "Mark it as dealt with, at once. It leaves this list. Press P to show it again. Press u to put it back.",
+        "help": "Mark it as dealt with, at once. It leaves this list. Press {key:msg-inbox.showDone} to show it again. Press u to put it back.",
         "label": "Done (PROCESSED)"
       },
       "export": {
@@ -66,7 +66,7 @@
         "label": "Export"
       },
       "find": {
-        "help": "Show only the rows that hold what you type. Press Esc to leave the box. Keys with no button: M mine only, D hide confirmed delivery, P show done.",
+        "help": "Show only the rows that hold what you type. Press Esc to leave the box. Keys with no button: {key:msg-inbox.mineOnly} mine only, {key:msg-inbox.hideDelivered} hide confirmed delivery, {key:msg-inbox.showDone} show done.",
         "label": "Find"
       },
       "gotItQsl": {
@@ -74,15 +74,15 @@
         "label": "Got it (QSL)"
       },
       "gotItReceipt": {
-        "help": "QSL, and queue the receipt to the sender: traffic, asks first (press y).",
+        "help": "QSL, and queue the receipt to the sender: traffic, asks first (press {key:confirm.yes}).",
         "label": "Got it + receipt"
       },
       "hideDelivered": {
-        "help": "Hide messages confirmed received by the addressee (D).",
+        "help": "Hide messages confirmed received by the addressee ({key:msg-inbox.hideDelivered}).",
         "label": "Hide confirmed delivery"
       },
       "mineOnly": {
-        "help": "Show only messages for this station (M).",
+        "help": "Show only messages for this station ({key:msg-inbox.mineOnly}).",
         "label": "Mine only"
       },
       "new": {
@@ -98,7 +98,7 @@
         "label": "Reply"
       },
       "showDone": {
-        "help": "Show messages already marked processed or discarded (P).",
+        "help": "Show messages already marked processed or discarded ({key:msg-inbox.showDone}).",
         "label": "Show done"
       }
     },
@@ -176,17 +176,17 @@
         "label": "Read"
       },
       "release": {
-        "help": "Let a held message go (RELEASE): traffic, asks first (press y).",
+        "help": "Let a held message go (RELEASE): traffic, asks first (press {key:confirm.yes}).",
         "label": "Release"
       },
       "sendAgain": {
-        "help": "Send it again (REQUEUE). This puts a message back in Messages to send (OUTBOX). The message got no frame ACK, it failed, you cancelled it, it expired, or you hold it. It can also be ready and not on the air. It goes on the air, so the core asks first. Press y.",
+        "help": "Send it again (REQUEUE). This puts a message back in Messages to send (OUTBOX). The message got no frame ACK, it failed, you cancelled it, it expired, or you hold it. It can also be ready and not on the air. It goes on the air, so the core asks first. Press {key:confirm.yes}.",
         "label": "Send again"
       }
     },
     "msg-pending": {
       "allDone": {
-        "help": "Mark every message in this list as processed. One question names which messages. Press y on the keyboard.",
+        "help": "Mark every message in this list as processed. One question names which messages. Press {key:confirm.yes} on the keyboard.",
         "label": "All done"
       },
       "back": {
@@ -198,7 +198,7 @@
         "label": "Discard"
       },
       "discardAll": {
-        "help": "Discard every format error in this list. One question names which errors. Press y on the keyboard.",
+        "help": "Discard every format error in this list. One question names which errors. Press {key:confirm.yes} on the keyboard.",
         "label": "Discard all"
       },
       "done": {
@@ -259,7 +259,7 @@
         "label": "Fields"
       },
       "newSearch": {
-        "help": "Empty every field and box. The core asks nothing until you press Ctrl+Enter.",
+        "help": "Empty every field and box. The core asks nothing until you press {key:msg-search.search}.",
         "label": "New search"
       },
       "read": {

@@ -46,7 +46,7 @@
         "label": "New message"
       },
       "emcon": {
-        "help": "Turn on radio silence (EMCON) now. Press again and confirm with y to turn it off.",
+        "help": "Turn on radio silence (EMCON) now. Press again and confirm with {key:confirm.yes} to turn it off.",
         "key": "F11",
         "label": "EMCON"
       },

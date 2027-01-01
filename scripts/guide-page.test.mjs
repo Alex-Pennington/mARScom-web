@@ -43,11 +43,12 @@ const additions = {
 // The help of a failed message no longer says that it did not go; no other entry changed.
 // The practice count, own addresses with no file, the send title with no subject, a log line's whole check and the
 // count of a part check changed their words; no key entry changed.
+// Key helps and screen helps name keys by their {key:table.action} token (web#36); the shown words did not change.
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
-    'sheets/new': 'fb62630cc131da35421bf0b60402985da7ef4d62145695aa30debd093feac853',
-    'lang/en/new': 'd1877d1de7cc09685b5c97a061541ab734e310bf14a5ec8f41496f1859ceedd5',
-    'lang/ste/new': '6ed69ad6286835c813c80e4cb10a3a155c7766f6b508577795e476a226c1ef83',
+    'sheets/new': 'c104aebc3ab84a377efcf9cb12979106324caddb363539fefb2ec767bf1e3601',
+    'lang/en/new': '8dff74a8a3af0b60bf336f326d2c4dc72f9f0d2c276ecf736a429d64d3d48058',
+    'lang/ste/new': 'ddf2f50f999b9ed6c4fad5e257f9bdde9b8319a69ad87fc8263734495dfde0c6',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {
