@@ -41,11 +41,13 @@ const additions = {
 // A y in work, a y with no answer, EMCON during a y and an EMCON ON not confirmed added their words (mARScom-web#70);
 // no other entry changed.
 // The help of a failed message no longer says that it did not go; no other entry changed.
+// The practice count, own addresses with no file, the send title with no subject, a log line's whole check and the
+// count of a part check changed their words; no key entry changed.
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
     'sheets/new': 'fb62630cc131da35421bf0b60402985da7ef4d62145695aa30debd093feac853',
-    'lang/en/new': '195ec31013bc8906c06bea18688e3069aa06dc96164d0b1b70eb73e07d57757d',
-    'lang/ste/new': '09c68695de48432911e34512be4e3ff58fec0711cc04c05722db8256d51544c8',
+    'lang/en/new': 'd1877d1de7cc09685b5c97a061541ab734e310bf14a5ec8f41496f1859ceedd5',
+    'lang/ste/new': '6ed69ad6286835c813c80e4cb10a3a155c7766f6b508577795e476a226c1ef83',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {

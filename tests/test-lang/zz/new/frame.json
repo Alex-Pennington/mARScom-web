@@ -95,7 +95,7 @@
     "check.detail-no-result": "{mark} {words}. Thé chéck díd nót énd ín tímé. Thésé býtés áré nót chéckéd.",
     "check.detail-other": "{mark} {words}. Thé chéck ánd thé récéívér réád dífférént býtés. Nó býté ís vérífíéd.",
     "check.detail-part": "{mark} {words}. Thé chéck díd nót vérífý áll thé býtés.",
-    "check.detail-part.count": "{mark} {words}: thé chéck vérífíéd {verified} óf {bytes} býtés.",
+    "check.detail-part.count": "{mark} {words}: thé chéck vérífíéd {verified} óf {bytes} býtés; {limit}.",
     "check.detail-waiting": "{mark} {words}. Thé márk chángés whén thé chéck énds.",
     "check.detail-whole": "{mark} {words}; {limit}",
     "check.detail-wrong": "{mark} {words}. Sómé býtés dó nót ágréé wíth thé sígnál. Thé státíón kééps thésé býtés.",
