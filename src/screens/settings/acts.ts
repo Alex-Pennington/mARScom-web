@@ -568,7 +568,7 @@ export function askEmcon(ask: Ask, api: Api, on: boolean, after: () => void, pra
     refused: on ? t('act.emcon.off.refused') : t('act.emcon.on.refused'),
   };
   if (on) return ask({ ...spec, emcon: { result: done } });
-  ask({ ...spec, act: async () => done(await api.emcon(true)) });
+  ask({ ...spec, silence: { training: practice }, act: async () => done(await api.emcon(true)) });
 }
 
 /**

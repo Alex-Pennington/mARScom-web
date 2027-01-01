@@ -206,8 +206,9 @@ describe('a question', () => {
     await open(c);
     expect(new Set(rows().map((k) => k.id)).size).toBe(rows().length);
     const r = Object.fromEntries(rows().map((x) => [x.key, x.ready]));
-    expect(Object.keys(r).filter((k) => r[k]).sort()).toEqual(['Ctrl+-', 'Ctrl+0', 'Ctrl+=', 'Escape', 'n', 'y']);
-    for (const key of Object.keys(r).filter((k) => !['y', 'n', 'Escape'].includes(k))) {
+    expect(Object.keys(r).filter((k) => r[k]).sort()).toEqual(['Ctrl+-', 'Ctrl+0', 'Ctrl+=', 'Escape', 'F11', 'n', 'y']);
+    // F11 under a question turns radio silence on; emcon-release.test.tsx holds what follows.
+    for (const key of Object.keys(r).filter((k) => !['y', 'n', 'Escape', 'F11'].includes(k))) {
       const p = await open(c);
       const scale = document.documentElement.style.getPropertyValue('--scale');
       press(key);
@@ -259,19 +260,17 @@ describe('a question', () => {
     await tick(5);
     expect(probe.ran).toEqual([]);
   });
-  it('a question being asked holds F11, and gives it back', async () => {
+  it('a question being asked does not hold F11: radio silence goes on at once', async () => {
     let answer: (v: { ok: false; text: string }) => void = () => undefined;
     const check = () => new Promise<{ ok: false; text: string }>((r) => { answer = r; });
     const p = await open({ name: 'busy' });
     expect(row('F11')!.ready).toBe(true);
     act(() => probe.ask!({ ...question, check }));
     expect(screen.queryByTestId('confirm')).toBeNull();
-    expect(row('F11')!.ready).toBe(false);
-    press('F11');
-    await tick(5);
-    expect(p.core.calls.filter((x) => x.cmd === 'emcon')).toEqual([]);
-    await act(async () => { answer({ ok: false, text: 'no' }); });
     expect(row('F11')!.ready).toBe(true);
+    press('F11');
+    await waitFor(() => expect(p.core.emcon).toBe(true));
+    await act(async () => { answer({ ok: false, text: 'no' }); });
   });
   it('a letter on MAIN just after it closes is swallowed, once', async () => {
     const c: Case = { name: 'settle', initial: { screen: 'MAIN' }, prep: async () => { await asked()(); press('n'); await tick(); } };

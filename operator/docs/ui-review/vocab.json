@@ -1,10 +1,10 @@
 {
  "core_fields": {
   "error": [
-   "apps/gale-web/src/confirm/controller.ts:1189",
-   "apps/gale-web/src/confirm/controller.ts:374",
-   "apps/gale-web/src/confirm/controller.ts:655",
-   "apps/gale-web/src/confirm/controller.ts:780",
+   "apps/gale-web/src/confirm/controller.ts:1073",
+   "apps/gale-web/src/confirm/controller.ts:1271",
+   "apps/gale-web/src/confirm/controller.ts:390",
+   "apps/gale-web/src/confirm/controller.ts:809",
    "apps/gale-web/src/confirm/gate.ts:28",
    "apps/gale-web/src/confirm/store.ts:48",
    "apps/gale-web/src/confirm/store.ts:64",
@@ -58,7 +58,7 @@
    "apps/gale-web/src/screens/msg/View.tsx:266"
   ],
   "reason": [
-   "apps/gale-web/src/confirm/controller.ts:966"
+   "apps/gale-web/src/confirm/controller.ts:1004"
   ],
   "source": [
    "apps/gale-web/src/frame/radio-state.ts:154",
@@ -67,17 +67,17 @@
    "apps/gale-web/src/screens/radio/Health.tsx:61"
   ],
   "via coreText()": [
-   "apps/gale-web/src/confirm/controller.ts:1141",
-   "apps/gale-web/src/confirm/controller.ts:1189",
-   "apps/gale-web/src/confirm/controller.ts:241",
-   "apps/gale-web/src/confirm/controller.ts:253",
-   "apps/gale-web/src/confirm/controller.ts:374",
-   "apps/gale-web/src/confirm/controller.ts:539",
-   "apps/gale-web/src/confirm/controller.ts:655",
-   "apps/gale-web/src/confirm/controller.ts:691",
-   "apps/gale-web/src/confirm/controller.ts:780",
-   "apps/gale-web/src/confirm/controller.ts:952",
-   "apps/gale-web/src/confirm/controller.ts:966",
+   "apps/gale-web/src/confirm/controller.ts:1004",
+   "apps/gale-web/src/confirm/controller.ts:1073",
+   "apps/gale-web/src/confirm/controller.ts:1223",
+   "apps/gale-web/src/confirm/controller.ts:1271",
+   "apps/gale-web/src/confirm/controller.ts:248",
+   "apps/gale-web/src/confirm/controller.ts:260",
+   "apps/gale-web/src/confirm/controller.ts:390",
+   "apps/gale-web/src/confirm/controller.ts:549",
+   "apps/gale-web/src/confirm/controller.ts:710",
+   "apps/gale-web/src/confirm/controller.ts:809",
+   "apps/gale-web/src/confirm/controller.ts:990",
    "apps/gale-web/src/screens/compose/reference.ts:43",
    "apps/gale-web/src/screens/compose/reference.ts:44",
    "apps/gale-web/src/screens/radio/trim.ts:24"
@@ -164,7 +164,10 @@
    "apps/gale-web/src/screens/settings/acts.ts:61"
   ],
   "why": [
-   "apps/gale-web/src/confirm/controller.ts:877",
+   "apps/gale-web/src/confirm/controller.ts:1025",
+   "apps/gale-web/src/confirm/controller.ts:1028",
+   "apps/gale-web/src/confirm/controller.ts:1030",
+   "apps/gale-web/src/confirm/controller.ts:912",
    "apps/gale-web/src/core/steps.ts:290",
    "apps/gale-web/src/core/steps.ts:292",
    "apps/gale-web/src/core/steps.ts:293",
@@ -234,9 +237,9 @@
    "standard": 0
   },
   "CONFIRM-PANEL": {
-   "internal": 49,
-   "operator": 103,
-   "standard": 9
+   "internal": 54,
+   "operator": 128,
+   "standard": 16
   },
   "CORE-TEXT": {
    "internal": 15,
@@ -270,8 +273,8 @@
   },
   "FRAME": {
    "internal": 4,
-   "operator": 94,
-   "standard": 5
+   "operator": 140,
+   "standard": 11
   },
   "HEALTH": {
    "internal": 10,
@@ -287,6 +290,11 @@
    "internal": 2,
    "operator": 24,
    "standard": 3
+  },
+  "HELP-LINE": {
+   "internal": 0,
+   "operator": 1,
+   "standard": 0
   },
   "KEY-RAIL": {
    "internal": 8,
@@ -437,14 +445,14 @@
  "internal_terms_ranked": [
   {
    "category": "core internal",
-   "hits": 166,
+   "hits": 169,
    "in_guide": 0,
    "on_every_screen": 10,
-   "on_operate": 86,
+   "on_operate": 89,
    "proposal": "Say 'station program' (or 'the station') in Operate text; keep 'core' in Station setup and the guide.",
    "purpose": "The word for the station program that holds messages and talks to the radio; used so a fault can be told apart from the screen's own.",
    "rule": "core-word",
-   "score": 494,
+   "score": 506,
    "standard_basis": "none found",
    "station_only": 70
   },
@@ -476,14 +484,14 @@
   },
   {
    "category": "controller internal",
-   "hits": 30,
+   "hits": 32,
    "in_guide": 0,
    "on_every_screen": 0,
-   "on_operate": 16,
+   "on_operate": 18,
    "proposal": "Say what the act does and that it needs y; keep 'grant' in the guide.",
    "purpose": "gale-key's permission model: a protected act needs the operator's y, and the standing modes need a grant.",
    "rule": "grant",
-   "score": 78,
+   "score": 86,
    "standard_basis": "none found",
    "station_only": 14
   },
@@ -890,11 +898,11 @@
    "layer": "both"
   }
  },
- "source_digest": "dc4c0452314b6c1b04cfeaded80a42128985e7e73d67fc7693a6343311c5dc2e",
+ "source_digest": "9b5911588783f7d7307d6dfb627f2fdc29e6bc5b43aa42b2517ffed6666200ef",
  "standard_terms": [
   {
    "first_uses": [
-    "apps/gale-web/src/confirm/controller.ts:1138",
+    "apps/gale-web/src/confirm/controller.ts:1220",
     "apps/gale-web/src/screens/msg/Outbox.tsx:96",
     "apps/gale-web/src/screens/msg/View.tsx:399",
     "apps/gale-web/src/screens/msg/View.tsx:401",
@@ -938,33 +946,33 @@
   },
   {
    "first_uses": [
-    "apps/gale-web/src/App.tsx:545",
-    "apps/gale-web/src/confirm/controller.ts:701",
-    "apps/gale-web/src/confirm/controller.ts:701",
-    "apps/gale-web/src/confirm/controller.ts:1121",
-    "apps/gale-web/src/confirm/gate.ts:55"
+    "apps/gale-web/src/App.tsx:552",
+    "apps/gale-web/src/confirm/answers.ts:27",
+    "apps/gale-web/src/confirm/answers.ts:27",
+    "apps/gale-web/src/confirm/controller.ts:660",
+    "apps/gale-web/src/confirm/controller.ts:669"
    ],
    "id": "emcon",
    "note": "ACP 167 defines EMCON as selective control of emissions and 'Radio Silence' (PDF p.170) as all or certain radio equipment kept inoperative; the status strip says both, 'radio silence ON (EMCON)'.",
    "predecessor_context": "",
    "standard_basis": "ACP 167(I) Glossary of CE Terms, 'Emission Control (EMCON)', PDF p.102; not found in AM 6 Annexes B (and Sup 3), C, G, I, the Net Plan (SEP 2019 and 4 Jan 2021), the TTP 60 m or the Region 4 appendix (Annexes D and E not read)",
    "term": "EMCON",
-   "uses": 54
+   "uses": 66
   },
   {
    "first_uses": [
-    "apps/gale-web/src/App.tsx:545",
-    "apps/gale-web/src/confirm/controller.ts:655",
-    "apps/gale-web/src/confirm/controller.ts:655",
-    "apps/gale-web/src/confirm/gate.ts:55",
-    "apps/gale-web/src/confirm/gate.ts:67"
+    "apps/gale-web/src/App.tsx:552",
+    "apps/gale-web/src/confirm/answers.ts:27",
+    "apps/gale-web/src/confirm/controller.ts:660",
+    "apps/gale-web/src/confirm/controller.ts:669",
+    "apps/gale-web/src/confirm/controller.ts:673"
    ],
    "id": "radio-silence",
    "note": "",
    "predecessor_context": "",
    "standard_basis": "ACP 167(I) Glossary of CE Terms, 'Radio Silence', PDF p.170; not found in the AM 6 documents listed under EMCON",
    "term": "radio silence",
-   "uses": 54
+   "uses": 60
   },
   {
    "first_uses": [
@@ -1016,7 +1024,7 @@
    "predecessor_context": "",
    "standard_basis": "MIL-STD-188-141B Appendix A, A.3.1 Terms (Available, Linking, Linked states; a scanning controller scans in the available state and stops when linking), PDF p.55",
    "term": "ALE and its states (available, linking, linked, scanning)",
-   "uses": 104
+   "uses": 105
   },
   {
    "first_uses": [
@@ -1024,7 +1032,7 @@
     "apps/gale-web/src/screens/settings/Book.tsx:210",
     "apps/gale-web/src/screens/settings/Book.tsx:212",
     "apps/gale-web/src/screens/settings/Book.tsx:219",
-    "apps/gale-web/src/confirm/controller.ts:575"
+    "apps/gale-web/src/confirm/controller.ts:585"
    ],
    "id": "lqa",
    "note": "",
@@ -1168,18 +1176,18 @@
   },
   {
    "first_uses": [
+    "apps/gale-web/src/confirm/answers.ts:27",
     "apps/gale-web/src/core/services.ts:212",
     "apps/gale-web/src/frame/parts.tsx:388",
     "apps/gale-web/src/screens.ts:159",
-    "apps/gale-web/src/frame/guards.ts:60",
-    "apps/gale-web/src/screens.ts:61"
+    "apps/gale-web/src/frame/guards.ts:56"
    ],
    "id": "machine-mode",
    "note": "",
    "predecessor_context": "Message Machine Operator Instruction Manual (GRSS, 2020), predecessor context only: Machine Mode, contents PDF p.4",
    "standard_basis": "none found",
    "term": "machine mode (BBS)",
-   "uses": 9
+   "uses": 12
   },
   {
    "first_uses": [
@@ -1198,7 +1206,7 @@
   },
   {
    "first_uses": [
-    "apps/gale-web/lang/en/new/frame.json:239",
+    "apps/gale-web/lang/en/new/frame.json:252",
     "apps/gale-web/sheets/new/frame.json:26",
     "apps/gale-web/src/screens/msg/Reports.tsx:26",
     "apps/gale-web/src/screens/msg/Reports.tsx:27",
@@ -1350,5 +1358,5 @@
    "word": "Idle"
   }
  ],
- "strings": 4086
+ "strings": 4176
 }

@@ -705,7 +705,8 @@ export class StubCore {
     const now = (): CoreReply => ({ ok: true, emcon: this.emcon, emcon_cause: this.emconCause });
     if (on === 'Y') {
       if (!this.emcon) this.emcon = true;
-      for (const [k, v] of this.keyPrepared) if (v.order && v.state === 'prepared') this.keyPrepared.set(k, { ...v, state: 'cancelled', emcon: true });
+      // Every y dialog held is dropped, and its y is refused (api_key.cpp: emcon_since).
+      for (const [k, v] of this.keyPrepared) if (v.state === 'prepared') this.keyPrepared.set(k, { ...v, state: 'cancelled', emcon: true });
       // EMCON on turns every standing mode off, and gale-key revokes its grants: the stub's standing set stands for both.
       this.standing.clear();
       return now();
@@ -1658,6 +1659,7 @@ export class StubCore {
         if (!id) return { ok: false, error: 'give prepare_id' };
         const k = this.keyPrepared.get(id);
         if (k?.order) return { ok: false, error: `that is a ${k.order} dialog: confirm it with ${k.order}` };
+        if (k?.emcon) return { ok: false, error: 'EMCON was switched on after this question; ask again' };
         if (!k || k.state !== 'prepared') return { ok: false, error: 'no such y dialog held (cancelled, used or expired): open it again' };
         if (k.conn !== this.conn) return { ok: false, error: 'that y dialog was opened on another connection: confirm it there, or open it again here' };
         if (s('confirm') !== 'Y') return { ok: false, error: 'confirm: Y, after the operator said yes (still held)' };

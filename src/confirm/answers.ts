@@ -2,6 +2,7 @@
 // says it: each key is put to the function that judges a keydown on the panel, and nothing is answered.
 
 import type { KeyIn } from '../keys';
+import { keysOf } from '../sheet';
 import type { KeyLike, TypingStep, Verdict } from './protected';
 
 /** What one keydown on the panel means: a step of the typed check while that lasts, then the answer. */
@@ -20,9 +21,10 @@ export interface Answers {
   passes: (e: KeyIn) => boolean;
 }
 
-/** The text-size keys still work under a question; nothing else leaves the panel. */
+/** The text-size keys and radio silence (EMCON on) still work under a question; nothing else leaves the panel. */
 export function passesPanel(e: KeyIn): boolean {
-  return e.ctrlKey === true && ['=', '+', '-', '0'].includes(e.key);
+  if (e.ctrlKey === true) return ['=', '+', '-', '0'].includes(e.key);
+  return e.altKey !== true && e.metaKey !== true && e.shiftKey !== true && e.key === keysOf('fkeys').emcon.key;
 }
 
 /** A question whose panel has not said yet: no key answers it. */

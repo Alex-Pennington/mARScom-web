@@ -408,6 +408,43 @@ describe('the ALE call: prepared before its question, placed only by the keyboar
   });
 });
 
+describe('an ALE y with no answer', () => {
+  const gone = { ok: false as const, error: 'no reply from the core', delivery: 'unknown' as const };
+  async function asked() {
+    const r = rig();
+    r.ask(aleCallSpec(PEER, () => 'ARS', () => undefined) as ConfirmSpec);
+    await r.asked();
+    return r;
+  }
+
+  it('the core took the y: the result is not known, never "not placed"', async () => {
+    const r = await asked();
+    const confirm = r.api.ale_call_confirm;
+    r.api.ale_call_confirm = async (f) => { await confirm(f); return gone; };
+    await r.c.yes(r.c.open!);
+    expect(r.notes.at(-1)).toBe(sheetText('ale.not-known', { to: 'STAB1', why: gone.error }));
+  });
+
+  it('the core still held the y: ale_call_cancel drops it, and no call was placed', async () => {
+    const r = await asked();
+    r.api.ale_call_confirm = async () => gone;
+    await r.c.yes(r.c.open!);
+    expect(r.notes.at(-1)).toBe(sheetText('ale.not-placed', { to: 'STAB1', why: gone.error }));
+    expect(r.core.ale.sent).toEqual([]);
+  });
+
+  it('r: an end with no answer is not known, never "not ended"', async () => {
+    const r = await asked();
+    await r.c.yes(r.c.open!);
+    const c = liveCall(aleView(await r.api.ale_calls()))!;
+    r.api.ale_call_release = async () => gone;
+    askAleEnd(r.ask, r.api, c, async () => undefined);
+    await r.asked();
+    await r.c.yes(r.c.open!);
+    expect(r.notes.at(-1)).toBe(sheetText('book-ale-end.not-known', { to: 'STAB1', err: gone.error }));
+  });
+});
+
 describe('BOOK on the screen', () => {
   const book = (core: StubCore) => {
     core.settings.book.push({ ...PEER, members: [], source: 'local' });

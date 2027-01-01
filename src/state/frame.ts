@@ -69,6 +69,8 @@ export interface FrameState {
   /** One line under the action bar: a result or a refusal. */
   /** A result on the help line; `detail` is core text shown as its hover. */
   note: { text: string; error: boolean; detail?: string } | null;
+  /** A y is in work for more than a moment (confirm/controller.ts): the help line says so. */
+  working: boolean;
   /** Help for the item under the mouse or the focused field. */
   hover: string | null;
   /** The screen the guide was opened from. */
@@ -117,6 +119,7 @@ export const initialFrame: FrameState = {
   link: 'connecting',
   status: null,
   note: null,
+  working: false,
   hover: null,
   guideFor: null,
   setup: false,
@@ -146,6 +149,7 @@ export type FrameAction =
   | { type: 'status'; status: Status | null }
   | { type: 'note'; text: string; error?: boolean; detail?: string }
   | { type: 'clearNote' }
+  | { type: 'working'; on: boolean }
   | { type: 'hover'; help: string | null }
   | { type: 'setup'; on: boolean }
   | { type: 'firstStart'; done: FrameState['firstStart'] }
@@ -281,6 +285,9 @@ function step(s: FrameState, a: FrameAction): FrameState {
       return { ...s, note: { text: a.text, error: a.error ?? false, ...(a.detail ? { detail: a.detail } : {}) } };
     case 'clearNote':
       return { ...s, note: null };
+    case 'working':
+      // The line of the y in work takes the place of an older note; a later note shows over it.
+      return a.on ? { ...s, working: true, note: null } : { ...s, working: false };
     case 'hover':
       return { ...s, hover: a.help };
     case 'firstStart':

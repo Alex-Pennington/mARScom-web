@@ -178,7 +178,7 @@ export function ActionBar({ actions }: { actions: BarAction[] }) {
 
 export function HelpLine() {
   const { state } = useFrame();
-  const text = state.note?.text ?? state.hover ?? screenDef(state.screen).help;
+  const text = state.note?.text ?? (state.working ? t('confirm.working') : null) ?? state.hover ?? screenDef(state.screen).help;
   const error = state.note?.error ?? false;
   // A result's hover is the core's own text (the core's note after a send): data-detail-id="core".
   const detail = state.note?.detail;
