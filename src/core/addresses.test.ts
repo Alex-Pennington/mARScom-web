@@ -98,8 +98,12 @@ describe('every place gale-web checks an address takes the core\'s rules', () =>
   it('the station call (SETTINGS, the core\'s `station` row, type call), in gale-web and the stub core', async () => {
     const { api: a } = api();
     const call = settingOf({ key: 'station', type: 'call', class: 'operator', gate: 'confirm' })!;
-    expect(valueProblem(call, S16)).toBeNull();
-    expect(valueProblem(call, S17)).toBe(invalid(t('settings.station-call'), S17, t('rule.station')));
+    // A changed call takes the core's rule; the call the station already has stays, up to 16.
+    const words = (v: string) => invalid(t('settings.station-call'), v, t('rule.station-call'));
+    for (const good of ['ABC', 'N0-CALL', S16.slice(0, 12)]) expect(valueProblem(call, good)).toBeNull();
+    for (const bad of [S17, S16, S16.slice(0, 13), 'AB', '1234', '-AB1', 'AB1-', 'ALL']) expect(valueProblem(call, bad)).toBe(words(bad));
+    for (const kept of [S16, 'AB']) expect(valueProblem({ ...call, value: kept }, kept)).toBeNull();
+    expect(valueProblem({ ...call, value: 'AB' }, 'CD')).toBe(words('CD'));
     const set = (value: string) => withYes(() => a.settings_set({ key: 'station', value, confirm: 'Y' }));
     const rule = 'station: a station call: 3 to 12 of A-Z, 0-9 and -, with at least one letter, no - first or last, not ALL';
     for (const bad of [S17, S16.slice(0, 13), 'AB', '1234', '-AB1', 'AB1-', 'ALL']) expect((await set(bad)).error).toBe(rule);

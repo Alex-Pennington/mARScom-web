@@ -33,7 +33,7 @@ const HOUR_MS = 3600_000;
 export const HEAD_WHY: Record<Exclude<StepName, 'dummy_load' | 'dummy_load_clear' | 'ale_answer'>, string> = {
   bench: 'not on the 857Draws unit: every key on it needs the dummy-load interlock, and a send from COMPOSE is its bench key',
   ptt_line: "not on the 857Draws unit: its PTT is the Pi's DRAWS hardware line, keyed by draws-send, and no gale-key keys it",
-  first_on_air: 'not on the 857Draws unit: it is tested on the dummy load only (Alex, 2026-11-28), so every key on it needs the dummy-load interlock',
+  first_on_air: 'not on the 857Draws unit: it is tested on the dummy load only, so every key on it needs the dummy-load interlock',
 };
 /** The ALE ANSWER row's why on a radio head (gale_rx.py). */
 export const HEAD_ALE_WHY = "not applicable: draws-ssh-hold is not yes in gale-rx.conf: without the held-open connection the 857Draws unit cannot start an answer inside Twr";
@@ -151,7 +151,7 @@ export class StubSteps {
     return {
       ok: true, ptt: 'rts',
       dummy_load: {
-        ok: dOk, why: dOk ? '' : this.dummyAt === null ? 'the dummy load is not confirmed (the dummy-load step, on the kiosk)' : ANTENNA_CHANGED,
+        ok: dOk, why: dOk ? '' : this.dummyAt === null ? 'the dummy load is not confirmed (the dummy-load step, on the STEPS screen)' : ANTENNA_CHANGED,
         written: this.dummyAt === null ? null : iso(this.dummyAt), age_s: age(this.dummyAt),
         left_s: null,
         attested: this.dummyAt === null ? null : this.dummyAttested,
@@ -162,7 +162,7 @@ export class StubSteps {
         keyed_s: this.bench ? (this.bench.result === 'keyed' ? 5.4 : 2.1) : null, unkey: this.bench ? 'sent' : null,
       },
       ptt_line: { ok: pOk, why: pOk ? '' : 'the PTT method in use (rts) has not been confirmed on the dummy-load bench (the bench step, then the PTT line step, made in the engineering kiosk: test-menu choice e12)', written: pOk ? iso(this.pttAt!) : null, ptt: pOk ? 'rts' : null, attested: pOk ? 'agent' : null },
-      first_on_air: { ok: aOk, why: aOk ? '' : 'on-air keying is not enabled: the first on-air key is not recorded on this station (the first on-air step, on the kiosk)', written: aOk ? iso(this.onAirAt!) : null, attested: aOk ? 'agent' : null },
+      first_on_air: { ok: aOk, why: aOk ? '' : 'on-air keying is not enabled: the first on-air key is not recorded on this station (the first on-air step, on the STEPS screen)', written: aOk ? iso(this.onAirAt!) : null, attested: aOk ? 'agent' : null },
       // The first step not done, in table order; on air with the PTT line confirmed, the dummy-load
       // and bench steps are bench work only and skipped (docs/gale-tx.md, "The state reported up").
       next: aOk && pOk ? null : !dOk ? 'dummy_load' : bWhy !== '' ? 'bench' : !pOk ? 'ptt_line' : !aOk ? 'first_on_air' : null,
@@ -202,7 +202,7 @@ export class StubSteps {
       if (!row) return 'this controller has no ALE ANSWER step';
       if (row.applies === false) return String(row.why ?? 'not applicable');
     }
-    if (step === 'bench' && !this.dummyOk()) return 'the dummy load is not confirmed (the dummy-load step, on the kiosk)';
+    if (step === 'bench' && !this.dummyOk()) return 'the dummy load is not confirmed (the dummy-load step, on the STEPS screen)';
     if (step === 'ptt_line' && this.benchWhy()) return this.benchWhy();
     if (step === 'first_on_air') {
       if (this.pttAt === null) return 'the PTT method in use (rts) has not been confirmed on the dummy-load bench (the bench step, then the PTT line step, made in the engineering kiosk: test-menu choice e12)';

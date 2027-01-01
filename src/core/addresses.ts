@@ -33,6 +33,17 @@ export function stationProblem(v: string, what = 'address'): string | null {
   return isStationAddress(v) ? null : t('rule.not-rule', { what, value: v, rule: stationRule() });
 }
 
+/**
+ * A changed station call, by the core's rule (3 to 12, at least one letter, no - first or last, not ALL).
+ * `kept` is the call that the station has: the core keeps it, up to 16, whatever the rule says now.
+ */
+export function stationCallProblem(v: string, kept: string, what: string): string | null {
+  if (v !== '' && v === kept) return stationProblem(v, what);
+  if (v === '') return t('rule.empty', { what });
+  if (v !== v.toUpperCase()) return t('rule.not-capitals', { what, value: v });
+  return RI.test(v) && v !== 'ALL' ? null : t('rule.not-rule', { what, value: v, rule: t('rule.station-call') });
+}
+
 export function riProblem(v: string, what = 'RI'): string | null {
   if (v === '') return t('rule.empty', { what });
   if (v !== v.toUpperCase()) return t('rule.not-capitals', { what, value: v });

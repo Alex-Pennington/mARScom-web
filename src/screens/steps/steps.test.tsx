@@ -364,9 +364,13 @@ describe('the STEPS screen reads "every step is done" from the rows; on air, the
     core.steps.pttAt = null;
     fireEvent.keyDown(window, { key: 'g' });
     await waitFor(() => expect(shown()).toContain(nextLine('ptt_line', true)));
+    // The PTT line step has no row: the line says that it is not done, and where it is made.
+    expect(shown()).toContain(expectedSheetText('steps-next.ptt-step-not-done'));
     core.steps.pttAt = Date.now();
     fireEvent.keyDown(window, { key: 'g' });
     await waitFor(() => expect(shown()).toContain(nextLine('first_on_air')));
+    expect(shown()).toContain(expectedSheetText('steps-next.ptt-step-done'));
+    expect(shown()).not.toContain(expectedSheetText('steps-next.ptt-step-not-done'));
     expect(row('first_on_air')).toContain(nextNotDone());
   });
 

@@ -56,7 +56,7 @@
 import type { CoreReply, CoreRequest } from './types';
 import { StubOpSettings } from './stub-optable';
 import { serviceOfChannel, STATION_LOG, tableOf } from './stub-tables';
-import { bookCallOk, bookKey, charsOk, designatorOk, designatorRule, freqLike, labelRule, labelOk, nameOk, parseDays } from './records';
+import { bookCallOk, bookKey, charsOk, messageCallOk, designatorOk, designatorRule, freqLike, labelRule, labelOk, nameOk, parseDays } from './records';
 
 export interface SchedRec { name: string; days: string; time: string; minutes: number; roster: string[]; exercise: boolean; ncs: string; note: string; auto_open: boolean; channel: string }
 /**
@@ -357,7 +357,7 @@ export class StubSettings {
       case 'book_list': {
         const leaky: BookRec[] = this.leak ? [{ name: 'LEAKY', kind: 'station', call: 'AAM499', ri: '', ale: '', members: [], note: 'calls on 1111 kHz', source: 'local', service: STATION_LOG.service }] : [];
         // Every entry carries `service`; `world` is the same value for one release (docs/api.md, "Services").
-        return { ok: true, entries: [...this.book, ...leaky].sort((a, b) => a.name.localeCompare(b.name)).map((x) => ({ ...x, world: x.service, members: [...x.members] })) };
+        return { ok: true, entries: [...this.book, ...leaky].sort((a, b) => a.name.localeCompare(b.name)).map((x) => ({ ...x, world: x.service, members: [...x.members], messages: x.kind !== 'station' || messageCallOk(x.call) })) };
       }
       case 'book_put': {
         const name = bookKey(req.name);
@@ -385,6 +385,9 @@ export class StubSettings {
         }
         if (ri && (ri.length < 3 || ri.length > 12 || !charsOk(ri, '-'))) return { ok: false, error: 'ri: 3 to 12 letters, digits or -' };
         if (ale && (ale.length > 15 || !charsOk(ale, '@?'))) return { ok: false, error: 'ale: up to 15 letters, digits, @ or ?' };
+        if (kind === 'station' && !messageCallOk(call) && !ale && this.book.find((x) => x.name === name)?.call !== call) {
+          return { ok: false, error: 'call: 3 to 12 of A-Z, 0-9 and -, with at least one letter, no - first or last, not ALL. For ALE calls only, give the ALE address too' };
+        }
         const rec: BookRec = { name, kind: kind as BookRec['kind'], call, ri, ale, members, note: s('note'), source: 'local', service };
         const old = this.book.findIndex((x) => x.name === name);
         if (old >= 0) this.book[old] = rec;

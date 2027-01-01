@@ -332,7 +332,7 @@ describe('RX LOG', () => {
     const c2 = stub();
     c2.rx.files = false;
     setup({ layer: 'station', screen: 'RX-LOG' }, c2);
-    await waitFor(() => expect(screen.getByTestId('rxlog-absent').textContent).toBe(sheetText('radio.not-available', { why: 'no modem-rx folder on the store yet' })));
+    await waitFor(() => expect(screen.getByTestId('rxlog-absent').textContent).toBe(sheetText('radio.not-available', { why: 'no receive log yet: no receiver has written one on this station' })));
   });
   async function closeQuestionThenMain() {
     await screen.findByTestId('radio-state');
