@@ -16,7 +16,7 @@ import { Screen } from './screens/index';
 import { HelpMarks, clearMarks, marksWaiting, subscribeMarks } from './frame/help-marks';
 import { checkNames, keyList } from './frame/key-list';
 import { KeyList, KeyListStore } from './frame/KeyList';
-import { NO_ANSWERS, type Answers } from './confirm/answers';
+import { NO_ANSWERS, passesPanel, type Answers } from './confirm/answers';
 import { rememberScreen } from './frame/screen-snapshot';
 import { frameKey, installDevtoolsGuard, QUESTION_SETTLE_MS, textSizeKey, type KeyCtx } from './keys';
 import { coreScreenId, screenDef } from './screens';
@@ -72,6 +72,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
       show: setConfirm,
       say,
       changed: () => refreshKeys.current(),
+      working: (on) => rawDispatch({ type: 'working', on }),
       where: () => `${stateRef.current.screen}|${stateRef.current.layer}|${stateRef.current.inst}|${stateRef.current.setup}`,
     }),
     [api, transport, say],
@@ -389,8 +390,8 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
 
   const onFKey = useCallback((fkey: string, fromKeyboard = false) => {
     const cmd = fkeyCommand(fkey, guardCtx());
-    // While a send waits for the core, F11 still turns EMCON on (confirm/controller.ts ask).
-    if (cmd.kind === 'emcon' && confirmer.busy && !(confirmer.waitingWrite && emconOf(stateRef.current.status) !== true)) return;
+    // Radio silence goes on at every moment (confirm/controller.ts ask). Under an open question F11 only turns it on.
+    if (cmd.kind === 'emcon' && confirmer.open && emconOf(stateRef.current.status) === true) return;
     if (fromKeyboard && stateRef.current.note) rawDispatch({ type: 'clearNote' });
     switch (cmd.kind) {
       case 'none': return;
@@ -447,6 +448,12 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
         if (by !== null) {
           e.preventDefault();
           rawDispatch({ type: 'scale', by });
+          return;
+        }
+        // Radio silence goes on at every moment (the panel lets that key through).
+        if (passesPanel(e)) {
+          e.preventDefault();
+          onFKey(e.key, true);
           return;
         }
         // Focus has left the panel (it refocuses itself): nothing but Esc counts here.

@@ -146,6 +146,21 @@ export const KEYING_STEPS: readonly string[] = ['bench', 'first_on_air'];
  * The ALE call's waits (the core's docs/api.md, "ALE calls"): ale_calls and the prepare read the
  * controller's status (5 s); the confirm and the release wait on its claim or release (15 s).
  */
+/**
+ * key_confirm answers only when the core has handed the frame on. On the controller link, with the normal controller
+ * time limit of 5 s, that takes at most: 1 s wait for a busy store, 5 s for the controller's `steps`, 5 s for its
+ * send channel, 5 s for its linked stations, 2 s for the payload mode data: 18 s (the core's api_key.cpp and
+ * gale_key.cpp submit_sis). The limit is above that, so a core at work is not given up on. No answer in this time
+ * says nothing about the air (confirm/controller.ts noAnswer).
+ */
+export const KEY_CONFIRM_TIMEOUT_MS = 30_000;
+
+/**
+ * `emcon`: on is on in the core at once, and answered after the core has asked the station controller to revoke its
+ * grants: 5 s or more with a controller that is slow (the core's core.cpp emcon_on, GaleKey revoke).
+ */
+export const EMCON_TIMEOUT_MS = 20_000;
+
 export const ALE_READ_TIMEOUT_MS = 10_000;
 export const ALE_ACT_TIMEOUT_MS = 20_000;
 
@@ -238,7 +253,7 @@ export function makeApi(t: Transport) {
     return isRequest(s) ? t.request(s, timeoutMs) : Promise.resolve(s);
   };
   const call = (cmd: CoreCall, fields?: Fields, timeoutMs?: number): Promise<CoreReply> =>
-    send(encode(cmd, fields), timeoutMs);
+    send(encode(cmd, fields), timeoutMs ?? (cmd === 'emcon' ? EMCON_TIMEOUT_MS : undefined));
   // The core takes one flat JSON object and reads each tuner argument at the top level
   // (src/tuner.cpp, req["port"]); it nests them under `args` only when it forwards to the daemon.
   // A request with `args: {...}` is refused, "request must be one flat JSON object" (walk defect 9).
@@ -494,7 +509,7 @@ export function makeApi(t: Transport) {
     // dropped}. Whatever the core holds for the y stays in the core, bound to this connection
     // (core/client.ts, the one WebSocket).
     key_prepare: (f: { msg_id: string } | { burst: string }) => call('key_prepare', f),
-    key_confirm: (f: { prepare_id: string; confirm: 'Y' }) => call('key_confirm', f),
+    key_confirm: (f: { prepare_id: string; confirm: 'Y' }) => call('key_confirm', f, KEY_CONFIRM_TIMEOUT_MS),
     key_cancel: (prepareId: string) => call('key_cancel', { prepare_id: prepareId }),
     // A mode on, for one service: standing_prepare {mode, service} -> {prepare_id, expires_s,
     // confirm: {kind: standing, mode, service}}, then key_confirm. `service` is required: the core

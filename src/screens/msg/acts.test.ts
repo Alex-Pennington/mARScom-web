@@ -3,14 +3,16 @@
 // or loopback, never in training, and is refused after the y when the route changed. The acts
 // that queue nothing open on any route. Each act's call reaches the core only after the yes.
 import { withYes } from '../../core/yes';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeApi, type Api } from '../../core/api';
 import { STUB_ROUTE, StubCore, StubTransport } from '../../core/stub';
-import { Confirmer, type ConfirmSpec } from '../../confirm/controller';
+import { Confirmer, waitingKey, type ConfirmSpec } from '../../confirm/controller';
 import { t } from '../../sheet';
 import { loopbackPractice, trainingRefused, wavQueued } from '../../confirm/gate';
 import { askCancel, askMarkAll, askQslReceipt, askRelease, askRequeue, askRetransmit, type Ask } from './acts';
 import { doQsl } from './direct';
+import { askRoutingOn } from '../bbs/acts';
+import { rtNote } from '../steps/Steps';
 import { t as sheetT } from '../../sheet';
 
 function rig() {
@@ -300,5 +302,159 @@ describe('B1: mark all and discard all act on exactly the ids the question named
     await r2.asked();
     expect(r2.c.open).toBeNull();
     expect(r2.notes.at(-1)).toMatch(/5000 are waiting, more than one question marks/);
+  });
+});
+
+// A y and its answer (confirm/controller.ts): a late answer is waited for, and no answer is never "not keyed".
+describe('a y whose answer is late or never comes', () => {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  type Request = StubTransport['request'];
+  type Confirm = (req: Parameters<Request>[0], ms: number, core: () => ReturnType<Request>) => ReturnType<Request>;
+  const lost = (ms: number) => ({ ok: false, error: sheetT('core.no-reply-in', { s: ms / 1000 }), delivery: 'unknown' as const });
+  /** The core takes the y `ms` after it was sent; the screen waits its own time limit. */
+  const late = (after: number): Confirm => (_req, ms, core) => new Promise((res) => {
+    const out = setTimeout(() => res(lost(ms)), ms);
+    setTimeout(() => void core().then((r) => { clearTimeout(out); res(r); }), after);
+  });
+  /** The core takes the y and no answer comes back. */
+  const unanswered: Confirm = (_req, ms, core) => new Promise((res) => { void core(); setTimeout(() => res(lost(ms)), ms); });
+  /** The y does not reach the core's key call in the time: the core still holds its question. */
+  const notTaken: Confirm = (_req, ms) => new Promise((res) => { setTimeout(() => res(lost(ms)), ms); });
+
+  function station(confirm?: Confirm) {
+    const core = new StubCore();
+    const tr = new StubTransport(core, 0);
+    if (confirm) {
+      const request = tr.request.bind(tr);
+      tr.request = (req, ms = 5000) => (req.cmd === 'key_confirm' ? confirm(req, ms, () => request(req, ms)) : request(req, ms));
+    }
+    const api = makeApi(tr);
+    const notes: string[] = [];
+    const working: boolean[] = [];
+    const c = new Confirmer({ api, link: () => tr.state, show: () => undefined, say: (x) => notes.push(x), where: () => 'here', working: (on) => working.push(on) });
+    const calls = (cmd: string) => core.calls.filter((x) => x.cmd === cmd && x.prepare_id !== 'gale-web-probe');
+    const ids: string[] = [];
+    const send = async (n = 1) => {
+      const last = c.ask({
+        title: 'send', gate: 'traffic', lines: [], question: 'Send it?', refused: 'not sent', service: { items: ['mars'], what: 'this message' },
+        write: async () => {
+          for (let i = 0; i < n; i++) ids.push(String((await api.compose_send({ template: 'GENADMIN_SIMPLE', service: 'mars', routing: 'AAM492', to: 'AAM492', subj: 'S', remarks: 'T' })).id));
+          return { text: 'queued', ids: [...ids] };
+        },
+      });
+      await vi.advanceTimersByTimeAsync(2000);
+      await last;
+    };
+    const run = async (p: Promise<void>, ms: number) => { await vi.advanceTimersByTimeAsync(ms); await p; };
+    const state = (id: string) => core.outbox.find((m) => m.id === id)!.core_state;
+    return { core, tr, api, c, notes, working, calls, ids, send, run, state };
+  }
+  /** What the line must never say when the result is not known. */
+  const neverSaid = (line: string) => {
+    expect(line).not.toContain(waitingKey());
+    expect(line).not.toContain(sheetT('confirm.not-keyed', { error: '' }).trim());
+  };
+
+  it.each([6_000, 15_000])('an answer after %i ms keys, and the screen says meanwhile that the y is in work', async (ms) => {
+    const r = station(late(ms));
+    await r.send();
+    const done = r.c.yes(r.c.open!);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(r.working).toEqual([true]);
+    await r.run(done, ms);
+    expect(r.working).toEqual([true, false]);
+    expect(r.core.keyAsked).toHaveLength(1);
+    expect(r.notes.at(-1)).toContain(sheetT('confirm.asked-of-gale-key').split('{')[0]!);
+    neverSaid(r.notes.at(-1)!);
+  });
+
+  it('no answer, and the core shows the message written: the result is not known, and OUTBOX is where to look', async () => {
+    const r = station(unanswered);
+    await r.send();
+    await r.run(r.c.yes(r.c.open!), 40_000);
+    const id = r.ids[0]!;
+    expect(r.notes.at(-1)).toBe(`queued. ${sheetT('confirm.result-not-known', { id, why: sheetT('core.no-reply-in', { s: 30 }) })}`);
+    neverSaid(r.notes.at(-1)!);
+    expect(r.calls('get').length).toBeGreaterThan(1);
+  });
+
+  it('no answer, and the core shows the message sent: sent', async () => {
+    const r = station(unanswered);
+    await r.send();
+    const done = r.c.yes(r.c.open!);
+    await vi.advanceTimersByTimeAsync(2000);
+    r.core.deliverKeyResults();
+    await r.run(done, 40_000);
+    expect(r.state(r.ids[0]!)).toBe('sent');
+    expect(r.notes.at(-1)).toBe(`queued. ${sheetT('confirm.result-sent', { id: r.ids[0]! })}`);
+  });
+
+  it('no answer, and the core still held the y: key_cancel drops it, so it is said that nothing keys', async () => {
+    const r = station(notTaken);
+    await r.send();
+    await r.run(r.c.yes(r.c.open!), 40_000);
+    const id = r.ids[0]!;
+    expect(r.calls('key_cancel')).toHaveLength(1);
+    expect(r.core.keyAsked).toHaveLength(0);
+    expect(r.notes.at(-1)).toBe(`queued. ${sheetT('confirm.not-keyed-dropped', { id, why: sheetT('core.no-reply-in', { s: 30 }) })}; ${id} ${waitingKey()}`);
+  });
+
+  it('a y on a release with no answer is not cancelled, since the cancel would hold the message again', async () => {
+    const r = station(notTaken);
+    r.core.writes = false;
+    const composed = withYes(() => r.api.compose_send({ template: 'GENADMIN_SIMPLE', service: 'mars', routing: 'AAM492', to: 'AAM492', subj: 'S', remarks: 'T' }));
+    await vi.advanceTimersByTimeAsync(10);
+    const id = String((await composed).id);
+    r.core.outbox.find((m) => m.id === id)!.core_state = 'held';
+    r.core.writes = true;
+    let last: Promise<void> = Promise.resolve();
+    askRelease((s) => { last = r.c.ask(s); }, r.api, { id, to: 'AAM492', service: 'mars' }, noop);
+    await r.run(last, 20_000);
+    await r.run(r.c.yes(r.c.open!), 40_000);
+    expect(r.calls('key_cancel')).toHaveLength(0);
+    expect(r.notes.at(-1)).toContain(sheetT('confirm.result-not-known', { id, why: sheetT('core.no-reply-in', { s: 30 }) }));
+    neverSaid(r.notes.at(-1)!);
+  });
+
+  it('two messages, the first with no answer: only a refused one is said to wait for the y', async () => {
+    let n = 0;
+    const r = station((req, ms, core) => (n++ === 0 ? unanswered(req, ms, core) : core()));
+    await r.send(2);
+    await r.run(r.c.yes(r.c.open!), 40_000);
+    expect(r.core.keyAsked).toHaveLength(2);
+    expect(r.notes.at(-1)).toContain(sheetT('confirm.result-not-known', { id: r.ids[0]!, why: sheetT('core.no-reply-in', { s: 30 }) }));
+    neverSaid(r.notes.at(-1)!);
+  });
+
+  it('the connection ends while the y is in work: the result is not known', async () => {
+    const r = station();
+    await r.send();
+    r.tr.muteReplies = true;
+    r.tr.muteCmds = ['key_confirm'];
+    const done = r.c.yes(r.c.open!);
+    await vi.advanceTimersByTimeAsync(2000);
+    r.tr.setDown(true);
+    r.c.connectionLost();
+    await r.run(done, 10_000);
+    const line = r.notes.at(-1)!;
+    expect(line).toContain(sheetT('confirm.result-not-known', { id: r.ids[0]!, why: 'core down: connection lost' }));
+    neverSaid(line);
+  });
+
+  it('Run test with no answer is not known, never "not started"', () => {
+    const why = 'no reply from the core';
+    expect(rtNote({ ok: false, error: why, delivery: 'unknown' }).text).toBe(sheetT('rt.not-known', { why }));
+    expect(rtNote({ ok: false, error: why }).text).toBe(sheetT('rt.not-started-why', { why }));
+  });
+
+  it('a mode with no answer: not known, and the screen says to turn it off', async () => {
+    const r = station(unanswered);
+    let last: Promise<void> = Promise.resolve();
+    askRoutingOn((s) => { last = r.c.ask(s); }, r.api, noop);
+    await r.run(last, 20_000);
+    await r.run(r.c.yes(r.c.open!), 40_000);
+    expect(r.notes.at(-1)).toContain(sheetT('confirm.grant-not-known', { why: sheetT('core.no-reply-in', { s: 30 }) }));
   });
 });

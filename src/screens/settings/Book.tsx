@@ -229,7 +229,7 @@ export function askAleEnd(ask: (s: ConfirmSpec) => void, api: Api, c: Pick<AleCa
     act: async () => {
       const r = await api.ale_call_release(c.claim);
       await reload();
-      if (!r.ok) return { text: t('book-ale-end.failed', { to: c.to, err: safeText(r.error ?? t('settings.no-reply')) }), error: true };
+      if (!r.ok) return { text: t(r.delivery === 'unknown' ? 'book-ale-end.not-known' : 'book-ale-end.failed', { to: c.to, err: safeText(r.error ?? t('settings.no-reply')) }), error: true };
       return { text: r.released === true ? t('book-ale-end.ended', { to: c.to }) : t('book-ale-end.ending', { to: c.to, why: safeText(r.why) || t('book-ale-end.under-way') }) };
     },
   });

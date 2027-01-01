@@ -51,9 +51,9 @@ export type FKeyCmd =
   | { kind: 'open'; screen: string }
   | { kind: 'station-only'; fkey: string };
 
-/** What an F-key does now. Under a question nothing; in first start only F12 (theme). */
+/** What an F-key does now. Under a question only radio silence; in first start only F12 (theme). */
 export function fkeyCommand(fkey: string, c: GuardCtx): FKeyCmd {
-  if (c.questionOpen) return { kind: 'none' };
+  if (c.questionOpen) return fkey === keysOf('fkeys').emcon.key && !c.setup ? { kind: 'emcon' } : { kind: 'none' };
   if (fkey === 'F12') return { kind: 'theme' };
   // W4: F1 opens the guide from the first-start screen too.
   if (c.setup) return fkey === 'F1' && c.screen === 'first-run' ? { kind: 'guide' } : { kind: 'none' };

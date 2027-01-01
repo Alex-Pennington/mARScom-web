@@ -1,7 +1,7 @@
 {
  "counts": {
   "files": 164,
-  "operator_strings": 7126
+  "operator_strings": 7234
  },
  "features": [
   {
@@ -25,7 +25,7 @@
      ]
     },
     {
-     "count": 21,
+     "count": 27,
      "name": "Station setup",
      "surfaces": [
       "F-key bar",
@@ -91,7 +91,7 @@
    "id": "outbox",
    "names": [
     {
-     "count": 49,
+     "count": 56,
      "name": "Waiting to send (OUTBOX)",
      "surfaces": [
       "F-key bar",
@@ -223,7 +223,7 @@
    "id": "inbox",
    "names": [
     {
-     "count": 10,
+     "count": 13,
      "name": "Received (INBOX)",
      "surfaces": [
       "F-key help",
@@ -283,7 +283,7 @@
      ]
     },
     {
-     "count": 7,
+     "count": 10,
      "name": "Machine mode / MACHINE MODE",
      "surfaces": [
       "F-key help",
@@ -325,7 +325,7 @@
    "id": "radio-silence",
    "names": [
     {
-     "count": 63,
+     "count": 73,
      "name": "radio silence",
      "surfaces": [
       "F-key help",
@@ -336,7 +336,7 @@
      ]
     },
     {
-     "count": 15,
+     "count": 18,
      "name": "EMCON alone",
      "surfaces": [
       "F-key bar",
@@ -487,7 +487,7 @@
      ]
     },
     {
-     "count": 10,
+     "count": 12,
      "name": "call (alone)",
      "surfaces": [
       "body text",
@@ -529,7 +529,7 @@
      ]
     },
     {
-     "count": 18,
+     "count": 21,
      "name": "Guard list / GUARD LIST",
      "surfaces": [
       "F-key help",
@@ -639,7 +639,7 @@
    "id": "recordings",
    "names": [
     {
-     "count": 41,
+     "count": 44,
      "name": "Recordings",
      "surfaces": [
       "F-key help",
@@ -690,7 +690,7 @@
    "id": "routing",
    "names": [
     {
-     "count": 10,
+     "count": 16,
      "name": "Pass traffic on",
      "surfaces": [
       "F-key bar",
@@ -705,7 +705,7 @@
      ]
     },
     {
-     "count": 34,
+     "count": 37,
      "name": "Routing / ROUTING",
      "surfaces": [
       "F-key help",
@@ -736,7 +736,7 @@
    "id": "scanner",
    "names": [
     {
-     "count": 77,
+     "count": 80,
      "name": "scanner",
      "surfaces": [
       "F-key help",
@@ -815,7 +815,7 @@
    "id": "activity",
    "names": [
     {
-     "count": 10,
+     "count": 13,
      "name": "What happened (ACTIVITY)",
      "surfaces": [
       "F-key help",
@@ -850,7 +850,7 @@
    "id": "book",
    "names": [
     {
-     "count": 46,
+     "count": 48,
      "name": "Station book",
      "surfaces": [
       "body text",
@@ -880,7 +880,7 @@
    "found": "What happened (EVENTS)",
    "found_at": "apps/gale-web/src/screens/msg/View.tsx:38",
    "kind": "cross-reference names a screen with a term that is not its own",
-   "menu_at": "apps/gale-web/lang/en/new/frame.json:410",
+   "menu_at": "apps/gale-web/lang/en/new/frame.json:423",
    "menu_label": "What happened (ACTIVITY)",
    "screen": "MSG-ACTIVITY"
   },
@@ -888,7 +888,7 @@
    "found": "~ (~)",
    "found_at": "apps/gale-web/src/screens/forms/FormEdit.tsx:202",
    "kind": "heading differs from menu/title-bar label",
-   "menu_at": "apps/gale-web/lang/en/new/frame.json:394",
+   "menu_at": "apps/gale-web/lang/en/new/frame.json:407",
    "menu_label": "Fill in a form (FORM)",
    "screen": "FORM-EDIT"
   },
@@ -896,7 +896,7 @@
    "found": "Start|Start",
    "found_at": "apps/gale-web/src/screens/Main.tsx:264",
    "kind": "heading differs from menu/title-bar label",
-   "menu_at": "apps/gale-web/lang/en/new/frame.json:406",
+   "menu_at": "apps/gale-web/lang/en/new/frame.json:419",
    "menu_label": "Start (MAIN)",
    "screen": "MAIN"
   },
@@ -904,7 +904,7 @@
    "found": "{m ? inbound ? `From $~: $~` : `To $~: $~` : `Message $~`}",
    "found_at": "apps/gale-web/src/screens/msg/View.tsx:379",
    "kind": "heading differs from menu/title-bar label",
-   "menu_at": "apps/gale-web/lang/en/new/frame.json:424",
+   "menu_at": "apps/gale-web/lang/en/new/frame.json:437",
    "menu_label": "Read a message (MSG-VIEW)",
    "screen": "MSG-VIEW"
   },
@@ -912,7 +912,7 @@
    "found": "* NO DATA",
    "found_at": "apps/gale-web/src/screens/parity/NoData.tsx:30",
    "kind": "heading differs from menu/title-bar label",
-   "menu_at": "apps/gale-web/lang/en/new/frame.json:428",
+   "menu_at": "apps/gale-web/lang/en/new/frame.json:441",
    "menu_label": "No data (NO DATA)",
    "screen": "NO-DATA"
   },
@@ -920,7 +920,7 @@
    "found": "Guide: ~",
    "found_at": "apps/gale-web/src/screens/guide/Guide.tsx:391",
    "kind": "heading differs from menu/title-bar label",
-   "menu_at": "apps/gale-web/lang/en/new/frame.json:450",
+   "menu_at": "apps/gale-web/lang/en/new/frame.json:463",
    "menu_label": "Guide (GUIDE)",
    "screen": "guide"
   }

@@ -113,8 +113,8 @@ interface RtSummary { run_id?: string; result?: string; text?: string }
 export const rtTitle = () => t('rt.title');
 export const rtLines = () => [t('rt.l1'), t('rt.l2')];
 /** The note after the y: started, or the core's refusal. */
-export const rtNote = (r: { ok: boolean; error?: unknown }) => (r.ok ? { text: t('rt.started') }
-  : { text: t('rt.not-started-why', { why: String(r.error ?? t('rt.refused')) }), error: true });
+export const rtNote = (r: { ok: boolean; error?: unknown; delivery?: unknown }) => (r.ok ? { text: t('rt.started') }
+  : { text: t(r.delivery === 'unknown' ? 'rt.not-known' : 'rt.not-started-why', { why: String(r.error ?? t('rt.refused')) }), error: true });
 
 /** Run test's question: the core holds it (roundtrip_prepare), and the y starts the run with it. */
 export function rtAsk(ask: (s: ConfirmSpec) => void, api: Api, load: () => unknown) {
