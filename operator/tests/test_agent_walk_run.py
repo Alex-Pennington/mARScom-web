@@ -791,10 +791,49 @@ except aw._Interrupted:
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
+    def test_t1_real_core_flag_runs_its_phase_alone(self):
+        seen = {}
+        real = aw.run_t1
+        aw.run_t1 = lambda *a, **k: seen.update(k) or 0
+        try:
+            self.assertEqual(aw.main_tier("t1", ["--real-core"]), 0)
+            self.assertIs(seen["real_core"], True)
+        finally:
+            aw.run_t1 = real
+        tmp = tempfile.mkdtemp(dir=os.environ.get("TMPDIR") or None)
+        self.addCleanup(shutil.rmtree, tmp, True)
+        self._lock_path(tmp)
+        rc, s, stands = self._t1(tmp, real_core=True)
+        self.assertEqual((rc, stands), (0, ["real core"]))
+
+    def test_real_core_run_fails_on_a_spec_that_runs_nowhere(self):
+        """A skipped spec of e2e-real passes its step only where another run of the phase takes it (web#50)."""
+        tmp = tempfile.mkdtemp(dir=os.environ.get("TMPDIR") or None)
+        self.addCleanup(shutil.rmtree, tmp, True)
+        spec = lambda title, status, tags=(): {"title": title, "file": "a.spec.ts", "tags": list(tags),
+                                               "tests": [{"status": status}]}
+        report = {"suites": [{"specs": [spec("runs", "expected")],
+                              "suites": [{"specs": [spec("stand", "skipped", ["controller"])]}]}]}
+
+        def check(label, argv, cwd, rundir, env=None, **kw):
+            with open(env["PLAYWRIGHT_JSON_OUTPUT_FILE"], "w") as f:
+                json.dump(report, f)
+            return aw._step_rec(label, True, 0, [])
+
+        with patch.object(aw, "_check", check):
+            st, tests = aw._real_core_run(tmp, "pair", {}, lambda tags, file: "controller" in tags)
+            self.assertEqual((st["result"], len(tests)), ("pass", 2))
+            st, _ = aw._real_core_run(tmp, "pair", {}, lambda tags, file: False)
+            self.assertEqual(st["result"], "fail")
+            self.assertIn("not run: a.spec.ts: stand", st["evidence"])
+            report["suites"][0].update(specs=[], suites=[])
+            st, _ = aw._real_core_run(tmp, "pair", {}, lambda tags, file: True)
+            self.assertEqual(st["result"], "fail", "a run of no tests is no pass")
+
     def _t1(self, tmp, during=None, out=lambda *_: None, **k):
         """run_t1 with its inputs, its phases and its pair faked: (exit code, summary, run_stand_phase calls)."""
         import t1_inputs
-        names = ("run_appa_tx_phase", "run_m110d_wid0_phase", "run_power_phase", "run_tuner_phase", "run_wwv_clock_phase", "run_stand_phase", "run_aqc_phase", "run_groundzero_phase", "run_payload_mode_phase", "run_station_tables_phase", "start_pair", "_stop", "pair_service",
+        names = ("run_appa_tx_phase", "run_m110d_wid0_phase", "run_power_phase", "run_tuner_phase", "run_wwv_clock_phase", "run_stand_phase", "run_aqc_phase", "run_groundzero_phase", "run_payload_mode_phase", "run_station_tables_phase", "run_real_core_phase", "start_pair", "_stop", "pair_service",
                  "_check", "_fold_roundtrip")
         real = {n: getattr(aw, n) for n in names}
         real_resolve, stands, got = t1_inputs.resolve, [], {}
@@ -809,6 +848,7 @@ except aw._Interrupted:
         aw.run_aqc_phase = lambda s, *a, **kw: stands.append("aqc")
         aw.run_groundzero_phase = lambda s, *a, **kw: stands.append("groundzero")
         aw.run_payload_mode_phase = lambda s, *a, **kw: stands.append("payload modes")
+        aw.run_real_core_phase = lambda s, *a, **kw: stands.append("real core")
         aw.run_station_tables_phase = lambda s, *a, **kw: s["phases"].append(
             {"name": "T1 station tables", "result": "pass", "seconds": 0, "steps": []})
         aw.start_pair = lambda *a, **kw: (None, None)
@@ -922,7 +962,7 @@ except aw._Interrupted:
         try:
             rc, s, stands = self._t1(tmp)
             self.assertIn("T1 station tables", [p["name"] for p in s["phases"]])
-            self.assertEqual(stands, [False, True, "aqc", "groundzero", "payload modes", "wwv clock"],
+            self.assertEqual(stands, [False, True, "real core", "aqc", "groundzero", "payload modes", "wwv clock"],
                              "the controller stand, then the reply-windows stand, then the AQC stand, then Ground Zero, then the payload modes, then the WWV clock")
             self.assertEqual(rc, 0)
         finally:
@@ -934,7 +974,7 @@ except aw._Interrupted:
             self.assertEqual(rc, 0)
             self.assertIn("110D channel measurement", [p["name"] for p in summary["phases"]])
             self.assertNotIn("T1 station tables", [p["name"] for p in summary["phases"]])
-            self.assertEqual(stands, [False, True, "aqc", "groundzero", "payload modes", "wwv clock"])
+            self.assertEqual(stands, [False, True, "real core", "aqc", "groundzero", "payload modes", "wwv clock"])
             with self.assertRaises(aw.WalkError):
                 self._t1(tmp, station_tables=True, skip_station_tables=True)
 

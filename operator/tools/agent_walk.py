@@ -25,7 +25,7 @@ The tiers (ROADMAP 4.1 rule 9, the appliance test protocol). The round trip is a
         no-service-names check (npm ci first when apps/gale-web has no node_modules); then the stub e2e specs
         (apps/gale-web/e2e, playwright.config.ts: the dev server's stub core and the built app), with the
         Playwright browser T1 uses (tools/t1_inputs.py: .t/pw, installed there when it is not)
-    agent_walk.py t1 [--skip-station-tables] [--payload-modes | --standing-routing | --emcon | --frontend | --idle-cpu | --aqc | --lqa | --power | --tuner | --wwv-clock | --groundzero | --appa-tx | --wid0-poor | --channel-gate | --channel-full | --station-tables | --pair | --stand] [--core BIN] [--services-from DIR] [--modem-bin DIR] [--use-running] [--no-build]
+    agent_walk.py t1 [--skip-station-tables] [--payload-modes | --standing-routing | --emcon | --frontend | --idle-cpu | --aqc | --lqa | --power | --tuner | --wwv-clock | --groundzero | --appa-tx | --wid0-poor | --channel-gate | --channel-full | --station-tables | --pair | --stand | --real-core] [--core BIN] [--services-from DIR] [--modem-bin DIR] [--use-running] [--no-build]
                      [--summary-dir DIR] [--slot gate|worker|choice6]
         --slot choice6 is for the local --station-tables half of remote T1 only.
         no flag needed: first it finds or makes every input (tools/t1_inputs.py): gale-web's
@@ -2552,8 +2552,9 @@ def pair_service(services_from):
     return fit[0]
 
 
-def start_pair(core_bin, services_from, rundir, service, out=print):
-    """One appliance-core --loopback-pair (A on 4101/4110, B on 4102/4111) in a fresh scratch dir."""
+def start_pair(core_bin, services_from, rundir, service, out=print, every_service=False):
+    """One appliance-core --loopback-pair (A on 4101/4110, B on 4102/4111) in a fresh scratch dir. every_service:
+    both stations work every table, as the real-core specs need; else service alone."""
     busy = [p for p in RT_PORTS.values() if not _port_free(p)]
     if busy:
         raise DriverError(f'port(s) {busy} already in use: stop what holds them, or give --use-running')
@@ -2567,8 +2568,10 @@ def start_pair(core_bin, services_from, rundir, service, out=print):
     argv = [core_bin, '--loopback-pair', f'{RT_A},{RT_B}', '--loopback-bps', '0', '--db-dir', os.path.join(scratch, 'db'),
             '--api-port', str(RT_PORTS['a_api']), '--web-port', str(RT_PORTS['a_web']),
             '--web-root', os.path.join(GALE_WEB, 'dist'), '--services-dir', svc, '--services-unlocked',
-            # pair_service's service alone: with a service that has an identity file worked, MAIN asks for its call.
-            '--services', service, '--rx-service', service]
+            '--rx-service', service]
+    if not every_service:
+        # pair_service's service alone: with a service that has an identity file worked, MAIN asks for its call.
+        argv += ['--services', service]
     log = open(os.path.join(rundir, 'core.log'), 'wb')
     # cwd: the core writes keying.json where it runs; keep it in the scratch, out of the checkout.
     proc = subprocess.Popen(argv, cwd=scratch, stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
@@ -5452,10 +5455,133 @@ def follow_on_direction(case, x, y, calling, traffic, head, prepare, watch=None,
             mode_table.phase('ale_follow_on', x.k, case.steps[start:], miss=miss, channels=(calling, traffic))
 
 
+REAL_CORE = 'real-core specs'          # T1's phase of apps/gale-web/e2e-real: the screens against a real core
+
+
+def _real_core_report(path):
+    """(name, tags, file, status) of each test in a Playwright JSON report."""
+    with open(path, encoding='utf-8') as f:
+        d = json.load(f)
+    got, left = [], list(d.get('suites', []))
+    while left:
+        suite = left.pop()
+        left += suite.get('suites', [])
+        for spec in suite.get('specs', []):
+            got += [(f'{spec["file"]}: {spec["title"]}', spec.get('tags', []), spec['file'], t.get('status'))
+                    for t in spec.get('tests', [])]
+    return got
+
+
+def _real_core_run(rundir, name, env, may_skip, args=()):
+    """One Playwright run of e2e-real as one step, and its tests. A skipped test fails the step unless
+    may_skip(tags, file) gives it to another run of this phase: no spec runs at no level."""
+    report = os.path.join(rundir, f'report-real-{name}.json')
+    st = _check(f'playwright real core {name}: e2e-real',
+                ['npx', 'playwright', 'test', '-c', 'playwright.real.config.ts', '--reporter', 'list,json',
+                 '--output', os.path.join(rundir, f'real-{name}'), *args],
+                GALE_WEB, rundir, env=dict(env, PLAYWRIGHT_JSON_OUTPUT_FILE=report))
+    try:
+        tests = _real_core_report(report)
+    except (OSError, ValueError) as e:
+        tests = []
+        st['evidence'].append(f'no report: {type(e).__name__}')
+    ran = [t for t in tests if t[3] != 'skipped']
+    lost = [t[0] for t in tests if t[3] == 'skipped' and not may_skip(t[1], t[2])]
+    if not ran:
+        lost.append('no test ran')
+    if lost:
+        st['result'] = 'fail'
+        st['evidence'] += [mask(f'not run: {x}') for x in lost]
+    st['label'] += f' ({len(ran)} run, {len(tests) - len(ran)} left to another run)'
+    return st, tests
+
+
+def run_real_core_phase(summary, rundir, core_bin, services_from, modem_bin, service, out, pw_env):
+    """apps/gale-web/e2e-real against a real core, three ways: the loopback pair; a core in first-run setup
+    (setup.spec.ts); and the controller stand for the specs tagged @controller, whose sends need a station
+    controller. The stand must run exactly the tagged specs the pair left out."""
+    t0, steps = time.time(), []
+    phase = {'name': REAL_CORE, 'result': 'pass', 'seconds': 0, 'steps': steps}
+    summary['phases'].append(phase)
+    base = {k: v for k, v in os.environ.items() if not k.startswith('GALE_') or k == 'GALE_CHROME'}
+    base.update(pw_env or {})
+    proc, scratch = None, None
+    try:
+        proc, scratch = start_pair(core_bin, services_from, rundir, service, out, every_service=True)
+        st, pair_tests = _real_core_run(
+            rundir, 'pair', dict(base, GALE_REAL_MODE='pair', GALE_SERVICE=service),
+            # w3-tuner.spec.ts skips itself: it is of a core without the tuner calls, and this one serves them.
+            lambda tags, file: 'controller' in tags or file in ('setup.spec.ts', 'w3-tuner.spec.ts'))
+        steps.append(st)
+    finally:
+        _stop(proc, group=True)
+        if scratch:
+            shutil.rmtree(scratch, ignore_errors=True)
+    # First-run setup needs a core that no one has set up, and a transmitter that keys nothing.
+    proc, scratch = None, tempfile.mkdtemp(prefix='gale-rt-')
+    try:
+        svc = os.path.join(scratch, 'svc')
+        os.makedirs(svc)
+        for f in sorted(os.listdir(services_from)):
+            if f.endswith('.json'):
+                shutil.copy(os.path.join(services_from, f), svc)
+                os.chmod(os.path.join(svc, f), 0o644)
+        fake = os.path.join(scratch, 'gale-tx')
+        with open(fake, 'w', encoding='utf-8') as f:
+            f.write('#!/bin/sh\nexit 0\n')
+        os.chmod(fake, 0o700)
+        os.makedirs(os.path.join(scratch, 'captures'))
+        with open(os.path.join(rundir, 'core-setup.log'), 'wb') as log:
+            proc = subprocess.Popen(
+                [core_bin, '--db-dir', os.path.join(scratch, 'db'), '--api-port', str(RT_PORTS['a_api']),
+                 '--web-port', str(RT_PORTS['a_web']), '--web-root', os.path.join(GALE_WEB, 'dist'),
+                 # --services: with a table worked that needs an identity file, MAIN asks for its call and that box takes the keys.
+                 '--services-dir', svc, '--services-unlocked', '--services', service, '--rx-service', service, '--tx-mode', '600S',
+                 '--tx-cmd', fake, '--captures', os.path.join(scratch, 'captures')],
+                cwd=scratch, stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
+        if not _wait_connect(RT_PORTS['a_web'], proc, 30, 'the core in first-run setup'):
+            raise DriverError(f'the core in first-run setup stopped before it listened (see {rundir}/core-setup.log)')
+        st, _ = _real_core_run(rundir, 'fresh', dict(base, GALE_REAL_MODE='fresh', GALE_DUMMY_TX='1'),
+                               lambda tags, file: False, ['setup.spec.ts'])
+        steps.append(st)
+    finally:
+        _stop(proc, group=True)
+        shutil.rmtree(scratch, ignore_errors=True)
+    sys.path.insert(0, os.path.join(REPO, 'tests'))
+    import rt_stand
+    stand, up = None, time.time()
+    try:
+        stand = rt_stand.Stand(core_bin, modem_bin, os.path.join(GALE_WEB, 'dist'), out=out)
+        stand.up()
+        a, b = rt_stand.STATIONS
+        env = dict(base, GALE_REAL_MODE='stand', GALE_STATION=a['call'], GALE_PEER=b['call'],
+                   GALE_API=str(a['api']), GALE_PEER_API=str(b['api']), GALE_SERVICE=rt_stand.SERVICE,
+                   GALE_REAL_URL=f'http://127.0.0.1:{a["web"]}')
+        st, stand_tests = _real_core_run(rundir, 'stand', env, lambda tags, file: False, ['--grep', '@controller'])
+        left = sorted({t[0] for t in pair_tests if 'controller' in t[1]} ^ {t[0] for t in stand_tests})
+        if left:
+            st['result'] = 'fail'
+            st['evidence'] += [mask(f'tagged @controller, not run on both sides of the split: {x}') for x in left]
+        steps.append(st)
+    except rt_stand.StandError as e:
+        steps.append(_step_rec('stand up', False, time.time() - up, [mask(str(e))[-1500:]]))
+    finally:
+        if stand:
+            stand.close()
+    phase['seconds'] = round(time.time() - t0, 1)
+    bad = next((x for x in steps if x['result'] == 'fail'), None)
+    if bad:
+        phase['result'] = 'fail'
+        summary['first_failure'] = summary['first_failure'] or {
+            'phase': REAL_CORE, 'walk': None, 'step': bad['label'],
+            'reason': (bad['evidence'] or ['failed'])[0][:300], 'last_event': None}
+
+
 def t1_case(options):
     """Validate the CLI and programmatic T1 switches before taking the slot."""
     names = ('payload_modes', 'standing_routing', 'emcon', 'frontend', 'idle_cpu', 'aqc', 'lqa', 'power',
-             'wwv_clock', 'groundzero', 'tuner', 'appa_tx', 'wid0_poor', 'channel_gate', 'channel_full', 'pair', 'stand', 'station_tables')
+             'wwv_clock', 'groundzero', 'tuner', 'appa_tx', 'wid0_poor', 'channel_gate', 'channel_full', 'pair', 'stand', 'station_tables',
+             'real_core')
     selected = [name.replace('_', '-') for name in names if options[name]]
     if os.environ.get('GALE_T1_RLSU') == '1':
         selected.append('rlsu')
@@ -5472,15 +5598,16 @@ def run_t1(core_bin=None, services_from=None, use_running=False, build=True, sum
            modem_bin=None, payload_modes=False, standing_routing=False, emcon=False, idle_cpu=False, aqc=False, lqa=False,
            frontend=False, power=False, wwv_clock=False, groundzero=False, tuner=False, appa_tx=False, wid0_poor=False,
            channel_gate=False, channel_full=False,
-           pair=False, stand=False, station_tables=False, skip_station_tables=False, guard_core=False):
+           pair=False, stand=False, station_tables=False, skip_station_tables=False, guard_core=False, real_core=False):
     """T1: the round trip on a real core --loopback-pair (screens read, sends by the line API), then on
-    the controller stand (screens send and receipt), then the reply-windows stand (the live ALE and 5066
+    the controller stand (screens send and receipt), then the real-core specs (run_real_core_phase), then the reply-windows stand (the live ALE and 5066
     reply windows, both ways), then the payload-mode case on its own self-receive stand. First every input is given, kept or made (tools/t1_inputs.py). With
     --use-running the two stands cannot run; the reply-windows stand is then a failed step, so T1 never passes
     without it. Then the AQC stand (run_aqc_phase; --aqc: it alone), and the power primitive step (run_power_phase; --power: it alone, with no core and no inputs), and the tuner primitive step (run_tuner_phase; --tuner: it alone). Then the WWV clock phase (run_wwv_clock_phase; --wwv-clock: it alone). 0 pass, 1 fail, 2 bad arguments or an input that cannot be made (all of them named at once),
     3 driver or interrupted. SIGINT and SIGTERM stop whatever it started before it returns.
     The phases the full T1 runs in series each run alone too (tools/harness.py names them as targets): --appa-tx and
-    --wid0-poor on the modem programs only; --pair the round trip on the loopback pair; --stand the controller stand.
+    --wid0-poor on the modem programs only; --pair the round trip on the loopback pair; --stand the controller stand;
+    --real-core the real-core specs.
     The reply-windows stand is no flag: it runs in the full T1 (and alone with the RLSU case, GALE_T1_RLSU=1)."""
     rlsu = os.environ.get('GALE_T1_RLSU') == '1'
     case = t1_case(locals())
@@ -5499,6 +5626,7 @@ def run_t1(core_bin=None, services_from=None, use_running=False, build=True, sum
                             else 'T1 Appendix A transmit loopback' if appa_tx else 'T1 110D WID 0 on ITU Poor' if wid0_poor
                             else 'T1 110D channel measurement' if channel_gate or channel_full
                             else 'T1 station service tables' if station_tables
+                            else 'T1 real-core specs' if real_core
                             else 'T1 round trip on the loopback pair' if pair else 'T1 controller stand' if stand
                             else 'T1 round trip (e2e-roundtrip)')
     if skip_station_tables:
@@ -5553,7 +5681,7 @@ def run_t1(core_bin=None, services_from=None, use_running=False, build=True, sum
     with interrupts_raise(), contextlib.ExitStack() as hold:
         try:
             if not (payload_modes or standing_routing or emcon or frontend or idle_cpu or aqc or lqa or wwv_clock
-                    or groundzero or pair or stand):
+                    or groundzero or pair or stand or real_core):
                 run_appa_tx_phase(summary, rundir, modem_bin, out)
                 run_m110d_wid0_phase(summary, rundir, modem_bin, out)
                 if modem_bin:
@@ -5606,6 +5734,9 @@ def run_t1(core_bin=None, services_from=None, use_running=False, build=True, sum
             if stand:          # the controller stand alone (its round trip, ALE, ARQ and LQA cases)
                 run_stand_phase(summary, rundir, core_bin, modem_bin, out, pw_env)
                 return _tier_end(summary, summary_dir, started, out)
+            if real_core:      # the real-core specs alone
+                run_real_core_phase(summary, rundir, core_bin, services_from, modem_bin, service, out, pw_env)
+                return _tier_end(summary, summary_dir, started, out)
             proc, scratch = None, None
             try:
                 if not use_running:
@@ -5633,6 +5764,9 @@ def run_t1(core_bin=None, services_from=None, use_running=False, build=True, sum
                 skip = _step_rec('not run: --use-running drives cores started elsewhere', True, 0, [])
                 skip['result'] = 'skip'
                 summary['phases'].append({'name': 'controller stand', 'result': 'skip', 'seconds': 0, 'steps': [skip]})
+                skip = _step_rec('not run: --use-running drives cores started elsewhere', True, 0, [])
+                skip['result'] = 'skip'
+                summary['phases'].append({'name': REAL_CORE, 'result': 'skip', 'seconds': 0, 'steps': [skip]})
                 run_reply_windows_not_run(summary, '--use-running drives cores started elsewhere, and the reply '
                                                    'windows need T1\'s own stand')
                 skip = _step_rec('not run: --use-running drives cores started elsewhere', True, 0, [])
@@ -5641,6 +5775,7 @@ def run_t1(core_bin=None, services_from=None, use_running=False, build=True, sum
             else:
                 run_stand_phase(summary, rundir, core_bin, modem_bin, out, pw_env)
                 run_stand_phase(summary, rundir, core_bin, modem_bin, out, pw_env, reply_windows=True)
+                run_real_core_phase(summary, rundir, core_bin, services_from, modem_bin, service, out, pw_env)
                 run_aqc_phase(summary, rundir, core_bin, modem_bin, out, pw_env)
                 run_groundzero_phase(summary, rundir, core_bin, modem_bin, out)
                 run_payload_mode_phase(summary, rundir, core_bin, modem_bin, out, pw_env)
@@ -7875,6 +8010,7 @@ def main_tier(tier, rest):
     modem_bin = None
     payload_modes = standing_routing = emcon = frontend = idle_cpu = aqc = lqa = power = wwv_clock = groundzero = tuner = False
     appa_tx = wid0_poor = channel_gate = channel_full = pair = stand = station_tables = skip_station_tables = False
+    real_core = False
     only = None
     while rest:
         a = rest.pop(0)
@@ -7929,6 +8065,8 @@ def main_tier(tier, rest):
                 pair = True
             elif a == '--stand' and tier == 't1':
                 stand = True
+            elif a == '--real-core' and tier == 't1':
+                real_core = True
             elif a == '--only' and tier == 't0':
                 only = [x for x in rest.pop(0).split(',') if x]
             elif a == '--list' and tier == 't0':
@@ -7988,7 +8126,7 @@ def main_tier(tier, rest):
                       tuner=tuner, appa_tx=appa_tx, wid0_poor=wid0_poor,
                       channel_gate=channel_gate, channel_full=channel_full, pair=pair, stand=stand,
                       station_tables=station_tables, skip_station_tables=skip_station_tables,
-                      guard_core=slot_kind == 'choice6')
+                      guard_core=slot_kind == 'choice6', real_core=real_core)
 
 
 def main(argv):

@@ -25,6 +25,22 @@ export const API = Number(process.env.GALE_API ?? 4110);
 export const PEER_API = Number(process.env.GALE_PEER_API ?? 4111);
 export const ME = process.env.GALE_STATION ?? 'AAM491';
 export const PEER = process.env.GALE_PEER ?? 'AAM492';
+/** The service the two stations work and send in. */
+export const SERVICE = process.env.GALE_SERVICE ?? 'mars';
+
+/**
+ * The two stations are T1's controller stand (tests/rt_stand.py), not a loopback pair: a send goes through each
+ * station's controller and keying service, over simulated air at its real speed. Nothing reaches a radio.
+ */
+export const STAND = process.env.GALE_REAL_MODE === 'stand';
+/** How long a message may take to reach the other station: the stand's air runs in real time. */
+export const AIR_MS = STAND ? 120_000 : 15_000;
+/** What a send's question says of the core's route. */
+/** The tests that confirm a send: they need a station controller. T1 runs them on the stand by this tag. */
+export const CONTROLLER = { tag: '@controller' };
+export const routeWords = (): string => words(STAND ? 'gate.controller-keys' : 'gate.loopback');
+/** The core's name of the route that a standing permission stays on. */
+export const ROUTE = STAND ? 'greybeard-ale station controller over STANAG 5066 SIS (frames to the outbox)' : 'loopback';
 
 /** One request to a core's line API (one JSON object per line). */
 export function line(port: number, req: Record<string, string>): Promise<Record<string, unknown>> {
@@ -56,7 +72,7 @@ export async function releaseEmcon(): Promise<void> {
  * address the book does not hold has no service, and a send to it waits for the operator's pick (screens/compose).
  */
 export async function knowPeer(): Promise<void> {
-  const r = await line(API, { cmd: 'book_put', name: PEER, kind: 'station', call: PEER, service: 'mars' });
+  const r = await line(API, { cmd: 'book_put', name: PEER, kind: 'station', call: PEER, service: SERVICE });
   if (!r.ok) throw new Error(`book_put ${PEER}: ${String(r.error)}`);
 }
 
@@ -66,14 +82,72 @@ export async function knowPeer(): Promise<void> {
  * asserts that). The core is asked, as the screen asks it, so on a stand with a controller the test runs.
  */
 export async function needsController(): Promise<void> {
+  // On the stand the test must run and send: a core that has lost its controller there is a failure, not a skip.
+  if (STAND) return test.setTimeout(8 * 60_000);
   const r = await line(API, { cmd: 'key_cancel', prepare_id: 'gale-web-probe' });
   test.skip(String(r.error ?? '').startsWith('no station controller is set up'),
     'needs a station controller: this core has none, so the screen refuses the send that this test confirms');
 }
 
+/** One held connection to a core's line API: a y is confirmed only on the connection that prepared it. */
+async function held<T>(port: number, use: (ask: (req: Record<string, string>) => Promise<Record<string, unknown>>) => Promise<T>): Promise<T> {
+  const s = net.connect(port, '127.0.0.1');
+  let buf = '';
+  let got: ((r: Record<string, unknown>) => void) | null = null;
+  s.on('data', (d) => {
+    buf += d.toString();
+    const n = buf.indexOf('\n');
+    if (n < 0 || !got) return;
+    const r = JSON.parse(buf.slice(0, n)) as Record<string, unknown>;
+    buf = buf.slice(n + 1);
+    got(r);
+  });
+  try {
+    await new Promise<void>((res, rej) => s.once('connect', res).once('error', rej));
+    return await use((req) => new Promise((res) => {
+      got = res;
+      s.write(JSON.stringify(req) + '\n');
+    }));
+  } finally {
+    s.destroy();
+  }
+}
+
+/**
+ * compose_send by the line API of the station on `port`, and on the stand that station's operator's y for it, as
+ * its own screen asks it (core docs/api.md, key_prepare). The id of the message.
+ */
+export async function send(port: number, fields: Record<string, string>): Promise<string> {
+  const r = await line(port, { cmd: 'compose_send', ...fields });
+  expect(r.ok, String(r.error)).toBe(true);
+  const id = String(r.id);
+  if (STAND) await operatorY(port, id);
+  return id;
+}
+
+/** The operator's y for message `id` at the station on `port`, until its controller has keyed it. */
+async function operatorY(port: number, id: string): Promise<void> {
+  const state = async () => String(((await line(port, { cmd: 'get', id })).messages as { state?: string }[] | undefined)?.[0]?.state);
+  await expect.poll(state, { timeout: AIR_MS }).toBe('written');
+  await held(port, async (ask) => {
+    let p = await ask({ cmd: 'key_prepare', msg_id: id });
+    expect(p.ok, String(p.error)).toBe(true);
+    for (let n = 0; n < 5; n++) {
+      await new Promise((res) => setTimeout(res, 600)); // sooner than 0.5 s after the question, a y is refused
+      const c = await ask({ cmd: 'key_confirm', prepare_id: String(p.prepare_id), confirm: 'Y' });
+      expect(c.ok, String(c.error)).toBe(true);
+      if (c.asked !== false) return;
+      p = c; // the send channel moved: the core asks again
+    }
+    throw new Error(`key_confirm of ${id}: asked again 5 times`);
+  });
+  await expect.poll(state, { timeout: AIR_MS }).toBe('sent');
+}
+
 export async function yes(page: Page, text?: string | RegExp): Promise<void> {
   const q = page.getByTestId('confirm');
-  await expect(q).toBeFocused();
+  // On the stand a send's question waits until the core has the message ready and the channel is quiet.
+  await expect(q).toBeFocused({ timeout: STAND ? AIR_MS : 5000 });
   if (text) await expect(q).toContainText(text);
   await page.waitForTimeout(400);
   await page.keyboard.press(act('confirm', 'yes'));
