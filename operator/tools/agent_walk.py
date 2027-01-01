@@ -5535,7 +5535,7 @@ def run_real_core_phase(summary, rundir, core_bin, services_from, modem_bin, ser
             proc = subprocess.Popen(
                 [core_bin, '--db-dir', os.path.join(scratch, 'db'), '--api-port', str(RT_PORTS['a_api']),
                  '--web-port', str(RT_PORTS['a_web']), '--web-root', os.path.join(GALE_WEB, 'dist'),
-                 # --services: with an amateur table worked, MAIN asks for its call and that box takes the keys.
+                 # --services: with a table worked that needs an identity file, MAIN asks for its call and that box takes the keys.
                  '--services-dir', svc, '--services-unlocked', '--services', service, '--rx-service', service, '--tx-mode', '600S',
                  '--tx-cmd', fake, '--captures', os.path.join(scratch, 'captures')],
                 cwd=scratch, stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
