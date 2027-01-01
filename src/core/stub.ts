@@ -20,7 +20,7 @@ import { StubSteps } from './stub-steps';
 import { StubNets } from './stub-nets';
 import { StubAle } from './stub-ale';
 import { StubRoundtrip } from './stub-roundtrip';
-import { bookKey } from './records';
+import { bookKey, messageCallOk } from './records';
 import { CANCEL_FROM, HOLD_FROM, RELEASE_FROM, REQUEUE_FROM } from './outbox-states';
 import { firstTable, STATION_LOG, TABLES, tableOf } from './stub-tables';
 
@@ -2352,7 +2352,10 @@ export class StubCore {
         const e = this.settings.book.find((b) => b.name === w);
         const call = e?.call ?? '';
         const heading = e && (isRi(call) ? call : e.ri);
-        if (!e) why.set(k, ' A short name works when the station book has a station of that name.');
+        // A typed call, or a name, whose call messages do not take.
+        const bad = this.settings.book.find((b) => b.kind === 'station' && (b.call === w || b.name === w) && !messageCallOk(b.call));
+        if (bad) why.set(k, ` ${bad.name} has the call ${bad.call}, which messages do not take. In BOOK, give ${bad.name} a call of 3 to 12 of A-Z, 0-9 and -, with one letter or more.`);
+        else if (!e) why.set(k, ' A short name works when the station book has a station of that name.');
         else if (e.kind !== 'station') why.set(k, ` ${w} is a collective in the station book, and its name can't go in a heading.`);
         else if (e.service !== service) why.set(k, ` The station book has ${w} for the ${e.service} service, which is not the service of this message.`);
         else if (!heading || !isRi(heading)) why.set(k, ` The station book has no call or routing indicator for ${w} that can go in this heading.`);

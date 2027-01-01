@@ -191,9 +191,9 @@ Rule: pass: a conventional key name (Enter, Esc, Delete, Tab, arrows, Page keys,
 | RADIO | a | Pick a level | none | no word of the label starts with or holds 'a' | apps/gale-web/src/screens/radio/Radio.tsx:111 |
 | RADIO | ] | Level up | none | no word of the label starts with or holds ']' | apps/gale-web/src/screens/radio/Radio.tsx:112 |
 | RADIO | [ | Level down | none | no word of the label starts with or holds '[' | apps/gale-web/src/screens/radio/Radio.tsx:113 |
-| BOOK | t | Address | none | no word of the label starts with or holds 't' | apps/gale-web/src/screens/settings/Book.tsx:329 |
-| BOOK | r | End link | none | no word of the label starts with or holds 'r' | apps/gale-web/src/screens/settings/Book.tsx:346 |
-| BOOK | t | Add heard | none | no word of the label starts with or holds 't' | apps/gale-web/src/screens/settings/Book.tsx:347 |
+| BOOK | t | Address | none | no word of the label starts with or holds 't' | apps/gale-web/src/screens/settings/Book.tsx:331 |
+| BOOK | r | End link | none | no word of the label starts with or holds 'r' | apps/gale-web/src/screens/settings/Book.tsx:348 |
+| BOOK | t | Add heard | none | no word of the label starts with or holds 't' | apps/gale-web/src/screens/settings/Book.tsx:349 |
 | MAIN | i | This station | weak | 'i' is inside 'station' | apps/gale-web/src/screens/Main.tsx:128 |
 | MAIN | u | Pass traffic on | weak | 'u' is inside 'ROUTING' | apps/gale-web/src/screens/Main.tsx:128 |
 | MAIN | e | Parts asked for again | weak | 'e' is inside 'asked' | apps/gale-web/src/screens/Main.tsx:128 |
@@ -237,8 +237,8 @@ Rule: pass: a conventional key name (Enter, Esc, Delete, Tab, arrows, Page keys,
 | RX-LOG | A | Play | weak | 'A' is inside 'Play' | apps/gale-web/src/screens/rxlog/RxLog.tsx:213 |
 | RX-LOG | t | Stop | weak | 't' is inside 'Stop' | apps/gale-web/src/screens/rxlog/RxLog.tsx:214 |
 | RX-LOG | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/rxlog/RxLog.tsx:222 |
-| BOOK | l | ALE call | weak | 'l' is inside 'ALE' | apps/gale-web/src/screens/settings/Book.tsx:345 |
-| BOOK | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/settings/Book.tsx:348 |
+| BOOK | l | ALE call | weak | 'l' is inside 'ALE' | apps/gale-web/src/screens/settings/Book.tsx:347 |
+| BOOK | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/settings/Book.tsx:350 |
 | SCHEDULE | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/settings/Schedule.tsx:147 |
 | STEPS | v | Service | weak | 'v' is inside 'Service' | apps/gale-web/src/screens/steps/Steps.tsx:205 |
 | STEPS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/steps/Steps.tsx:207 |
@@ -481,33 +481,33 @@ Layer: station. File: apps/gale-web/src/screens/settings/Book.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Esc | Close \| Back |  | action bar: Esc Close \| Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:327 |
-| t | Address |  | action bar: t Address | none (no word of the label starts with or holds 't') | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:329 |
-| Enter | Call on it | yes | action bar: Enter Call on it | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:330 |
-| Esc | Close |  | action bar: Esc Close | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:331 |
-| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:332 |
-| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:332 |
-| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:332 |
-| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:332 |
-| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:332 |
-| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:332 |
-| Ctrl+Enter | Import (conditional) | yes | action bar: Ctrl+Enter Import | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:334 |
-| Ctrl+Enter | Save | yes | action bar: Ctrl+Enter Save | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:337 |
-| a | Add | yes | action bar: a Add; body text apps/gale-web/src/screens/settings/Book.tsx:1 | strong (first letter of 'Add') | no | none found | apps/gale-web/src/screens/settings/Book.tsx:340 |
-| Enter | Edit | yes | action bar: Enter Edit | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:341 |
-| Del | Remove | yes | action bar: Del Remove | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:342 |
-| e | Export |  | action bar: e Export | strong (first letter of 'Export') | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:343 |
-| I | Import | yes | action bar: I Import | strong (first letter of 'Import') | no | none found | apps/gale-web/src/screens/settings/Book.tsx:344 |
-| l | ALE call | yes | action bar: l ALE call | weak ('l' is inside 'ALE') | no | none found | apps/gale-web/src/screens/settings/Book.tsx:345 |
-| r | End link | yes | action bar: r End link | none (no word of the label starts with or holds 'r') | no | none found | apps/gale-web/src/screens/settings/Book.tsx:346 |
-| t | Add heard | yes | action bar: t Add heard | none (no word of the label starts with or holds 't') | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:347 |
-| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/settings/Book.tsx:348 |
-| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:350 |
-| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:350 |
-| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:350 |
-| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:350 |
-| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:350 |
-| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:350 |
+| Esc | Close \| Back |  | action bar: Esc Close \| Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:329 |
+| t | Address |  | action bar: t Address | none (no word of the label starts with or holds 't') | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:331 |
+| Enter | Call on it | yes | action bar: Enter Call on it | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:332 |
+| Esc | Close |  | action bar: Esc Close | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:333 |
+| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:334 |
+| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:334 |
+| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:334 |
+| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:334 |
+| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:334 |
+| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:334 |
+| Ctrl+Enter | Import (conditional) | yes | action bar: Ctrl+Enter Import | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:336 |
+| Ctrl+Enter | Save | yes | action bar: Ctrl+Enter Save | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:339 |
+| a | Add | yes | action bar: a Add; body text apps/gale-web/src/screens/settings/Book.tsx:1 | strong (first letter of 'Add') | no | none found | apps/gale-web/src/screens/settings/Book.tsx:342 |
+| Enter | Edit | yes | action bar: Enter Edit | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:343 |
+| Del | Remove | yes | action bar: Del Remove | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:344 |
+| e | Export |  | action bar: e Export | strong (first letter of 'Export') | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:345 |
+| I | Import | yes | action bar: I Import | strong (first letter of 'Import') | no | none found | apps/gale-web/src/screens/settings/Book.tsx:346 |
+| l | ALE call | yes | action bar: l ALE call | weak ('l' is inside 'ALE') | no | none found | apps/gale-web/src/screens/settings/Book.tsx:347 |
+| r | End link | yes | action bar: r End link | none (no word of the label starts with or holds 'r') | no | none found | apps/gale-web/src/screens/settings/Book.tsx:348 |
+| t | Add heard | yes | action bar: t Add heard | none (no word of the label starts with or holds 't') | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:349 |
+| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/settings/Book.tsx:350 |
+| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:352 |
+| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:352 |
+| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:352 |
+| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:352 |
+| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:352 |
+| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:352 |
 
 ### CALLS (Calls heard (CALLS))
 
@@ -1158,7 +1158,7 @@ Layer: both. File: apps/gale-web/src/screens/guide/Guide.tsx.
 | CALLS | Enter | `onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), setFiltering(false), (e.currentTarget as HTMLInput` | apps/gale-web/src/screens/radio/Calls.tsx:125 |
 | RADIO | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/radio/Radio.tsx:176 |
 | RESENDS | Enter | `onChange={(e) => setWhen({ when: 'NET', net: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && (e.prev` | apps/gale-web/src/screens/resends/Resends.tsx:189 |
-| BOOK | Enter | `if (e.key === 'Enter') {` | apps/gale-web/src/screens/settings/Book.tsx:383 |
+| BOOK | Enter | `if (e.key === 'Enter') {` | apps/gale-web/src/screens/settings/Book.tsx:386 |
 | (shared: screens/settings/Identity.tsx) | Enter | `onKeyDown={(e) => { if (e.key === 'Enter' && !e.ctrlKey) { e.preventDefault(); go(); } }} />` | apps/gale-web/src/screens/settings/Identity.tsx:121 |
 | (shared: screens/settings/parts.tsx) | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/settings/parts.tsx:64 |
 | (shared: screens/settings/parts.tsx) | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/settings/parts.tsx:105 |

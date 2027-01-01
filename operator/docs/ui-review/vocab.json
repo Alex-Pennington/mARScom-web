@@ -38,7 +38,7 @@
    "apps/gale-web/src/screens/radio/radios.ts:122",
    "apps/gale-web/src/screens/resends/Resends.tsx:77",
    "apps/gale-web/src/screens/rxlog/rx.ts:165",
-   "apps/gale-web/src/screens/settings/Book.tsx:315",
+   "apps/gale-web/src/screens/settings/Book.tsx:317",
    "apps/gale-web/src/screens/settings/rows.ts:234",
    "apps/gale-web/src/screens/settings/rows.ts:75",
    "apps/gale-web/src/screens/steps/Steps.tsx:117",
@@ -148,20 +148,20 @@
    "apps/gale-web/src/screens/rxlog/rx.ts:166",
    "apps/gale-web/src/screens/rxlog/rx.ts:327",
    "apps/gale-web/src/screens/settings/Book.tsx:119",
-   "apps/gale-web/src/screens/settings/Book.tsx:315",
-   "apps/gale-web/src/screens/settings/acts.ts:306",
-   "apps/gale-web/src/screens/settings/acts.ts:336",
-   "apps/gale-web/src/screens/settings/acts.ts:370",
-   "apps/gale-web/src/screens/settings/acts.ts:523",
-   "apps/gale-web/src/screens/settings/acts.ts:60",
-   "apps/gale-web/src/screens/settings/acts.ts:63",
-   "apps/gale-web/src/screens/settings/acts.ts:70",
+   "apps/gale-web/src/screens/settings/Book.tsx:317",
+   "apps/gale-web/src/screens/settings/acts.ts:307",
+   "apps/gale-web/src/screens/settings/acts.ts:337",
+   "apps/gale-web/src/screens/settings/acts.ts:371",
+   "apps/gale-web/src/screens/settings/acts.ts:524",
+   "apps/gale-web/src/screens/settings/acts.ts:61",
+   "apps/gale-web/src/screens/settings/acts.ts:64",
+   "apps/gale-web/src/screens/settings/acts.ts:71",
    "apps/gale-web/src/screens/settings/rows.ts:234",
    "apps/gale-web/src/screens/settings/rows.ts:75",
    "apps/gale-web/src/screens/settings/rows.ts:76"
   ],
   "warning": [
-   "apps/gale-web/src/screens/settings/acts.ts:60"
+   "apps/gale-web/src/screens/settings/acts.ts:61"
   ],
   "why": [
    "apps/gale-web/src/confirm/controller.ts:877",
@@ -211,7 +211,7 @@
   "BOOK": {
    "internal": 4,
    "operator": 89,
-   "standard": 31
+   "standard": 32
   },
   "CALLS": {
    "internal": 1,
@@ -890,7 +890,7 @@
    "layer": "both"
   }
  },
- "source_digest": "46399771ee05a454b9abaff32ed364ca2820442f0533d824d652d934a7f58ee0",
+ "source_digest": "dc4c0452314b6c1b04cfeaded80a42128985e7e73d67fc7693a6343311c5dc2e",
  "standard_terms": [
   {
    "first_uses": [
@@ -1016,7 +1016,7 @@
    "predecessor_context": "",
    "standard_basis": "MIL-STD-188-141B Appendix A, A.3.1 Terms (Available, Linking, Linked states; a scanning controller scans in the available state and stops when linking), PDF p.55",
    "term": "ALE and its states (available, linking, linked, scanning)",
-   "uses": 103
+   "uses": 104
   },
   {
    "first_uses": [
@@ -1143,7 +1143,7 @@
   },
   {
    "first_uses": [
-    "apps/gale-web/src/screens/settings/acts.ts:134"
+    "apps/gale-web/src/screens/settings/acts.ts:135"
    ],
    "id": "exercise",
    "note": "The interface says TRAINING and 'practice'; the standards say exercise.",
@@ -1350,5 +1350,5 @@
    "word": "Idle"
   }
  ],
- "strings": 4085
+ "strings": 4086
 }

@@ -67,7 +67,7 @@
       "apps/gale-web/src/App.tsx:282",
       "apps/gale-web/src/confirm/other-names.ts:79",
       "apps/gale-web/src/screens/radio/engineering.ts:33",
-      "apps/gale-web/src/screens/settings/acts.ts:31",
+      "apps/gale-web/src/screens/settings/acts.ts:32",
       "apps/gale-web/src/screens/settings/parts.tsx:17"
     ]
   },
@@ -121,7 +121,7 @@
       "why": "a control look-alike with no action"
     }
   ],
-  "source_digest": "3c9fe7b726b5398c",
+  "source_digest": "8793090c3896b09e",
   "standards": {
     "141B-C526": {
       "doc": "MIL-STD-188-141B",

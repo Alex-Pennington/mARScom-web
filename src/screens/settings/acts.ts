@@ -16,6 +16,7 @@ import type { CoreReply } from '../../core/types';
 import type { ConfirmSpec } from '../../confirm/controller';
 import { safeText } from '../rxlog/rx';
 import { callList } from '../../core/addresses';
+import { messageCallOk } from '../../core/records';
 import { servicesOf, shownService } from '../../core/services';
 import { failText, gateWords, settingsOf, valueProblem, valueText, type Setting } from './rows';
 import { t } from '../../sheet';
@@ -269,7 +270,7 @@ export function askBookPut(ask: Ask, api: Api, e: Entry, old: { service: string 
     lines: () => [
       old ? t('act.book.change', { name: e.name }) : t('act.book.add', { name: e.name }),
       t('act.book.who', { who, note: e.note ? t('act.book.note', { note: e.note }) : '' }),
-      t('act.book.service', { service: nameOf(e.service), was: moved ? t('act.book.was', { was: nameOf(old!.service) || t('act.none') }) : '' }),
+      t(e.kind === 'station' && !messageCallOk(e.call || e.name) ? 'act.book.service-no-messages' : 'act.book.service', { call: e.call || e.name, service: nameOf(e.service), was: moved ? t('act.book.was', { was: nameOf(old!.service) || t('act.none') }) : '' }),
     ],
     question: typed ? t('act.type.save', { word: e.name }) : old ? t('act.ask.change') : t('act.ask.add'),
     refused: t('act.refused.saved'),
