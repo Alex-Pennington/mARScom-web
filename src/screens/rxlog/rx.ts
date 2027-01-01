@@ -16,7 +16,7 @@
 
 import type { CoreReply } from '../../core/types';
 import { FREQ, hidePaths } from '../../core/paths';
-import { RESULT_UNCHECKED, resultMark, resultWord } from '../check';
+import { RESULT_UNCHECKED, resultMark, resultWord, shownWhy } from '../check';
 import { fmt, sheet, t } from '../../sheet';
 
 type O = Record<string, unknown>;
@@ -270,8 +270,8 @@ export function lineText(r: RxRow): string {
 }
 
 /** A line's why, for a list: none for a decode with no check (its reason is the burst view's). */
-export function listWhy(r: Pick<RxRow, 'result' | 'why'>): string {
-  return r.why && r.result !== RESULT_UNCHECKED ? safeText(r.why) : '';
+export function listWhy(r: Pick<RxRow, 'result' | 'why'>, short = false): string {
+  return r.why && r.result !== RESULT_UNCHECKED ? shownWhy(safeText(r.why), short) : '';
 }
 
 export interface ReceiverRow {

@@ -99,7 +99,7 @@
     "check.detail-no-result": "{mark} {words}. The check did not end in time. These bytes are not checked.",
     "check.detail-other": "{mark} {words}. The check and the receiver read different bytes. No byte is verified.",
     "check.detail-part": "{mark} {words}. The check did not verify all the bytes.",
-    "check.detail-part.count": "{mark} {words}: the check verified {verified} of {bytes} bytes.",
+    "check.detail-part.count": "{mark} {words}: the check verified {verified} of {bytes} bytes; {limit}.",
     "check.detail-waiting": "{mark} {words}. The mark changes when the check ends.",
     "check.detail-whole": "{mark} {words}; {limit}",
     "check.detail-wrong": "{mark} {words}. Some bytes do not agree with the signal. The station keeps these bytes.",

@@ -77,13 +77,23 @@ export function checkLine(c: LiveCheck): string {
   switch (c.state) {
     case 'good': return t('check.detail-whole', { ...m, limit: CHECK_WORDS.wholeLimit });
     case 'wrong': return t('check.detail-wrong', m);
-    case 'part': return c.verified === undefined || c.bytes === undefined ? t('check.detail-part', m) : t('check.detail-part.count', { ...m, verified: c.verified, bytes: c.bytes });
+    case 'part': return c.verified === undefined || c.bytes === undefined ? t('check.detail-part', m) : t('check.detail-part.count', { ...m, verified: c.verified, bytes: c.bytes, limit: CHECK_WORDS.wholeNot });
     case 'other': return t('check.detail-other', m);
     case 'waiting': return t('check.detail-waiting', m);
     case 'no_result': return t('check.detail-no-result', m);
     default: return noCheckLine(c.why);
   }
 }
+
+/** The modem's own phrase for a whole check (content_check.py, and every log line it has written). */
+export const WHY_WHOLE = 'content check verified every byte';
+
+/**
+ * A log line's why as a screen shows it on one line: that phrase claims more than the check does, so it reads as the
+ * good mark with the short limit (MAIN: the words alone), and whatever the controller put after it stays.
+ */
+export const shownWhy = (why: string, short = false): string => (why.startsWith(WHY_WHOLE)
+  ? `${CHECK_WORDS.whole}${short ? '' : `; ${CHECK_WORDS.wholeNot}`}${why.slice(WHY_WHOLE.length)}` : why);
 
 /** The legend of the in box's marks. */
 export const liveLegend = (): string => t('check.legend-live', { marks: LIVE_STATES.map(liveMark).join(', ') });
