@@ -4,12 +4,14 @@
 // line API afterwards. Machine mode ON and routing ON run on the loopback pair's route, which
 // reaches no radio; each is turned OFF again at the end. Nothing here dials, links or tunes.
 import { expect, test, type Page } from '@playwright/test';
-import { act, actionId, API, fkey, line, literal, ME, open, pattern, PEER_API, releaseEmcon, screenKey, words, wordsLike, yes, needsController } from './core';
+import { act, actionId, API, fkey, line, literal, ME, open, pattern, PEER, PEER_API, releaseEmcon, screenKey, words, wordsLike, yes, needsController, SERVICE, AIR_MS, send, ROUTE, STAND, CONTROLLER } from './core';
 
 test.skip(process.env.GALE_REAL_MODE === 'fresh', 'runs against a loopback pair, not a fresh core');
 
 /** The head and question of the machine-mode save, as the confirm shows them. */
 const saveHead = (): string => literal(words('bbs-acts.save-head'));
+/** A controller's station also takes the mode's standing grant on the same y. */
+const granted = (mode: string): string => words('confirm.granted', { what: words('confirm.standing-grant-for', { mode }) });
 const purgeDays = (): string => literal(words('bbs-field.purge_days'));
 
 async function station(page: Page, id: string): Promise<void> {
@@ -20,6 +22,16 @@ async function station(page: Page, id: string): Promise<void> {
 }
 const help = (page: Page) => page.getByTestId('help-line');
 const bbs = () => line(API, { cmd: 'bbs_get' });
+// Whether the station's log says that its controller keyed the ack of message `id`. The log comes in pages, oldest first.
+async function ackKeyed(id: string): Promise<boolean> {
+  for (let after = 0; ;) {
+    const r = await line(API, { cmd: 'log', after: String(after), limit: '500' });
+    const events = r.events as { id: string; text: string }[];
+    if (!events.length) return false;
+    if (events.some((e) => e.id === id && /^ack to .* keyed by the station controller/.test(e.text))) return true;
+    after = Number(r.last);
+  }
+}
 
 test.beforeAll(async () => {
   await line(API, { cmd: 'training', on: 'N' });
@@ -105,16 +117,19 @@ test('bbs_set carries expect_store on the real core 0fb6c5b: made for the store 
   await line(API, { cmd: 'bbs_set', purge_days: String(before.purge_days) });
 });
 
-test('BBS-SETUP on the real core: machine mode ON is protected, a y turns it on; OFF goes at once', async ({ page }) => {
+test('BBS-SETUP on the real core: machine mode ON is protected, a y turns it on and it acknowledges by itself; OFF goes at once', CONTROLLER, async ({ page }) => {
   await needsController();
   await station(page, 'BBS-SETUP');
   await page.getByTestId('bbs-row-machine_mode').dblclick();
   await expect(page.getByTestId('bbs-machine-on')).toBeVisible();
   await page.getByTestId(actionId('bbs-setup', 'save')).click();
-  await yes(page, new RegExp(`${literal(words('bbs-acts.mm-title'))}.*${literal(words('bbs-acts.mm-route', { modem: 'loopback' }))}.*${literal(words('bbs-acts.mm-question'))}`));
-  await expect(help(page)).toHaveText(words('bbs-acts.mm-done', { practice: '' }));
+  await yes(page, new RegExp(`${literal(words('bbs-acts.mm-title'))}.*${literal(words('bbs-acts.mm-route', { modem: ROUTE }))}.*${literal(words('bbs-acts.mm-question'))}`));
+  await expect(help(page)).toHaveText(`${words('bbs-acts.mm-done', { practice: '' })}; ${granted('machine')}`, { timeout: AIR_MS });
   expect((await bbs()).machine_mode).toBe(true);
   await expect(page.getByTestId('bbs-auto')).toContainText(words('routes-why-not', { why: words('bbs-auto.on') }));
+  // The grant sends: a message from the other station is acknowledged with no further question, and the controller keys it.
+  const asked = await send(PEER_API, { service: SERVICE, template: 'FREE_FORM', routing: ME, to: ME, text: 'PRACTICE MACHINE W3' });
+  await expect.poll(() => ackKeyed(asked), { timeout: 2 * AIR_MS }).toBe(true);
   // OFF goes at once (coordinator ruling on W3, point 2).
   await page.getByTestId('bbs-row-machine_mode').click();
   await page.keyboard.press('Enter');
@@ -168,13 +183,14 @@ test('BBS-GUARD on the real core: add a call, add and remove an alias; the -CM r
   await line(API, { cmd: 'guard_set', items: ME });
 });
 
-test('BBS-ROUTES on the real core: rules added, edited, removed; moved at once with u; routing ON protected, OFF at once; the re-run', async ({ page }) => {
-  await needsController();
+test('BBS-ROUTES on the real core: rules added, edited, removed; moved at once with u; the re-run', async ({ page }) => {
+  // The re-run is a traffic act outside the send's y dialog, which a station controller's route refuses
+  // (src/confirm/gate.ts): it runs on the pair's loopback route.
+  test.skip(STAND, 'the screen refuses a routing re-run on a station controller');
   for (const r of ((await line(API, { cmd: 'route_list' })).rules as { id: number }[])) await line(API, { cmd: 'route_del', id: String(r.id) });
   // A held message for the re-run: AAM492 sends this station one.
-  const sent = await line(PEER_API, { cmd: 'compose_send', service: 'mars', template: 'FREE_FORM', routing: ME, to: ME, text: 'PRACTICE ROUTING W3' });
-  expect(sent.ok, String(sent.error)).toBe(true);
-  await expect.poll(async () => ((await line(API, { cmd: 'list', dir: 'in', include_processed: 'Y', limit: '500' })).messages as { id: string }[]).some((m) => m.id === sent.id), { timeout: 15_000 }).toBe(true);
+  const sent = await send(PEER_API, { service: SERVICE, template: 'FREE_FORM', routing: ME, to: ME, text: 'PRACTICE ROUTING W3' });
+  await expect.poll(async () => ((await line(API, { cmd: 'list', dir: 'in', include_processed: 'Y', limit: '500' })).messages as { id: string }[]).some((m) => m.id === sent), { timeout: AIR_MS }).toBe(true);
 
   await station(page, 'BBS-ROUTES');
   await expect(page.getByTestId('routes-routing')).toHaveText(words('bbs-value.off'));
@@ -184,7 +200,7 @@ test('BBS-ROUTES on the real core: rules added, edited, removed; moved at once w
     await page.getByTestId('f-rule-route').fill('PRACTICE');
     await page.getByTestId('f-rule-ale').fill(ale);
     // No ALE address of the rule is in the Station book, so the operator picks its service.
-    await page.getByTestId('f-rule-service').selectOption('mars');
+    await page.getByTestId('f-rule-service').selectOption(SERVICE);
     await page.getByTestId('f-rule-ale').press('Enter');
     await yes(page, words('bbs-acts.rule-ale'));
     await expect(help(page)).toHaveText(new RegExp(`^${pattern('bbs-acts.rule-done', { id: /\d+/, practice: '' }).source}$`));
@@ -208,22 +224,12 @@ test('BBS-ROUTES on the real core: rules added, edited, removed; moved at once w
   await page.keyboard.press(act('bbs-routes', 'up'));
   await expect(help(page)).toHaveText(movedUp);
   expect((await rules()).map((r) => r.match)).toEqual([ME, 'AAM5*']);
-  // Routing ON: protected, on the pair's loopback route.
-  await page.keyboard.press(act('bbs-routes', 'routing-on'));
-  await yes(page, new RegExp(`${literal(words('bbs-acts.ron-title'))}.*loopback`));
-  await expect(page.getByTestId('routes-routing')).toHaveText(words('bbs-value.on'));
-  expect((await bbs()).routing).toBe(true);
   // The re-run: the real dry run's count, then the real run.
   const dry = await line(API, { cmd: 'route_rerun', dry_run: 'true' });
   expect(Number(dry.count)).toBeGreaterThanOrEqual(1);
   await page.keyboard.press(act('bbs-routes', 'rerun'));
   await yes(page, words('bbs-acts.rerun-match', { count: String(dry.count) }));
   await expect(help(page)).toHaveText(new RegExp(`^${pattern('bbs-acts.rerun-done', { count: /\d+/ }).source}`));
-  // Routing OFF: at once, no question.
-  await page.keyboard.press(act('bbs-routes', 'routing-off'));
-  await expect(page.getByTestId('routes-routing')).toHaveText(words('bbs-value.off'));
-  await expect(page.getByTestId('confirm')).toHaveCount(0);
-  expect((await bbs()).routing).toBe(false);
   // Remove the rules again, by Del.
   const left = (await rules()).length;
   for (let i = 0; i < 2; i++) {
@@ -237,4 +243,41 @@ test('BBS-ROUTES on the real core: rules added, edited, removed; moved at once w
   }
   await expect(page.getByTestId('routes-empty')).toBeVisible();
   expect(await rules()).toEqual([]);
+});
+
+test('BBS-ROUTES on the real core: routing ON is protected and forwards by itself, OFF goes at once', CONTROLLER, async ({ page }) => {
+  await needsController();
+  const third = 'QQ9CCC3';
+  const rule = await line(API, { cmd: 'route_set', service: SERVICE, match: third, route: 'PRACTICE', ale: PEER });
+  expect(rule.ok, String(rule.error)).toBe(true);
+  try {
+    // Routing sends on by itself only with machine mode on: both standing grants, each on its own y.
+    await station(page, 'BBS-SETUP');
+    await page.getByTestId('bbs-row-machine_mode').dblclick();
+    await page.getByTestId(actionId('bbs-setup', 'save')).click();
+    await yes(page, words('bbs-acts.mm-title'));
+    await expect(help(page)).toHaveText(`${words('bbs-acts.mm-done', { practice: '' })}; ${granted('machine')}`, { timeout: AIR_MS });
+    await station(page, 'BBS-ROUTES');
+    await expect(page.getByTestId('routes-routing')).toHaveText(words('bbs-value.off'));
+    await page.keyboard.press(act('bbs-routes', 'routing-on'));
+    await yes(page, new RegExp(`${literal(words('bbs-acts.ron-title'))}.*${literal(ROUTE)}`));
+    await expect(help(page)).toHaveText(`${words('bbs-acts.ron-done', { practice: '' })}; ${granted('routing')}`, { timeout: AIR_MS });
+    await expect(page.getByTestId('routes-routing')).toHaveText(words('bbs-value.on'));
+    expect((await bbs()).routing).toBe(true);
+    // A message for the third call is forwarded with no further question, and the other station receives it.
+    await send(PEER_API, { service: SERVICE, template: 'FREE_FORM', routing: ME, to: third, text: 'PRACTICE FORWARD W3' });
+    const rows = (port: number, dir: string) => line(port, { cmd: 'list', dir, include_processed: 'Y', limit: '500' }).then((r) => r.messages as { id: string; to?: string }[]);
+    const forwarded = async () => (await rows(API, 'out')).find((m) => m.to === third)?.id ?? '';
+    await expect.poll(forwarded, { timeout: AIR_MS }).not.toBe('');
+    const id = await forwarded();
+    await expect.poll(async () => (await rows(PEER_API, 'in')).some((m) => m.id === id), { timeout: 2 * AIR_MS }).toBe(true);
+    // Routing OFF: at once, no question.
+    await page.keyboard.press(act('bbs-routes', 'routing-off'));
+    await expect(page.getByTestId('routes-routing')).toHaveText(words('bbs-value.off'));
+    await expect(page.getByTestId('confirm')).toHaveCount(0);
+    expect((await bbs()).routing).toBe(false);
+  } finally {
+    await line(API, { cmd: 'bbs_set', machine_mode: 'N', routing: 'N' });
+    await line(API, { cmd: 'route_del', id: String(rule.id) });
+  }
 });
