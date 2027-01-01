@@ -40,11 +40,12 @@ const additions = {
 // A book entry whose call messages do not take says why (`book-not-messages`, `act.book.service-no-messages`).
 // A y in work, a y with no answer, EMCON during a y and an EMCON ON not confirmed added their words (mARScom-web#70);
 // no other entry changed.
+// The help of a failed message no longer says that it did not go; no other entry changed.
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
     'sheets/new': 'fb62630cc131da35421bf0b60402985da7ef4d62145695aa30debd093feac853',
-    'lang/en/new': '7e35175592f0591c1bb34e8750a642d190f673d19cb78e8744748838f7527799',
-    'lang/ste/new': '239e33a4b4d5125f1d7fc271370a0b604e708c4dc1e2d70f0ab687f4f5169321',
+    'lang/en/new': '5deb1c84a304f2787d6b6ce1ac7fc2652271e906a2b1596f084bec73d8e3f128',
+    'lang/ste/new': 'a4a69133992e8cb7e089da307d3dcd17bc437bdb289475e069a2e86d6a1afc36',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {
