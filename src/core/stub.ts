@@ -468,7 +468,8 @@ export class StubCore {
     setTimeout(() => {
       const m = this.outbox.find((r) => r.id === id);
       if (m && this.gapLeftS(m) > 0) return this.writeTick(id);
-      if (this.writes && m && m.core_state === 'queued') m.core_state = 'written';
+      // In EMCON the core writes nothing: the message stays queued.
+      if (this.writes && !this.emcon && m && m.core_state === 'queued') m.core_state = 'written';
     }, this.writeTickMs);
   }
 

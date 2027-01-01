@@ -577,7 +577,7 @@
   {
    "code": "if (e.key === 'Enter' && !e.ctrlKey) {",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:206",
+   "loc": "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:208",
    "screens": [
     "BBS-ROUTES"
    ]
@@ -823,7 +823,7 @@
     "apps/gale-web/src/screens/Compose.tsx:722",
     "apps/gale-web/src/screens/Compose.tsx:726",
     "apps/gale-web/src/screens/DevConfirm.tsx:15",
-    "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:190",
+    "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:191",
     "apps/gale-web/src/screens/duty/Duty.tsx:102",
     "apps/gale-web/src/screens/forms/Forms.tsx:97",
     "apps/gale-web/src/screens/forms/Forms.tsx:98",

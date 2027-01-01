@@ -651,6 +651,7 @@
     "bbs-routes.not-saved": "not saved: {why}",
     "bbs-routes.noun-ale": "ALE address",
     "bbs-routes.pick-rule": "pick a rule first: Up and Down move, a click selects",
+    "bbs-routes.rerun-why-controller": "not on a station with a controller",
     "bbs-routes.service-none": "?",
     "bbs-routes.service-of-ale": "the service of the rule's ALE addresses",
     "bbs-routes.service-reading": "wait for the Station book (BOOK) and the services list",

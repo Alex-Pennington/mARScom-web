@@ -218,6 +218,8 @@ export interface ConfirmDeps {
   changed?: () => void;
   /** Tests: how long to wait without a recognized write state (default WRITTEN_WAIT_MS). */
   writtenWaitMs?: number;
+  /** The most a write may stay queued in the core with no turnaround gap reported (QUEUED_WAIT_MS). */
+  queuedWaitMs?: number;
 }
 
 /**
@@ -279,6 +281,14 @@ export class Confirmer {
 
   constructor(private readonly d: ConfirmDeps) {}
 
+  /** The flight that waits for the core to write, or 0. */
+  private writeFlight = 0;
+
+  /** A send waits for the core to write its message: F11 can still turn EMCON on meanwhile. */
+  get waitingWrite(): boolean {
+    return this.inflight && this.writeFlight === this.flight;
+  }
+
   private get inflight(): boolean {
     return this.asking;
   }
@@ -315,6 +325,9 @@ export class Confirmer {
 
   async ask(spec: ConfirmSpec, emconKey?: { training: boolean }): Promise<void> {
     const refused = spec.refused ?? t('confirm.not-done');
+    // Radio silence is never kept waiting: it goes on while a write is waited for, beside that
+    // wait, which then sees EMCON and ends with its own words.
+    if (emconKey && spec.act && this.waitingWrite && !this.down) return this.enterEmcon(spec.act, emconKey);
     const blocked = this.blocked;
     if (blocked === 'busy') {
       this.d.say(t('confirm.refused', { refused, why: oneAtATime() }), true);
@@ -365,13 +378,7 @@ export class Confirmer {
       // The frame bypasses confirmation only to enter EMCON. Keep the store check and
       // stamp the change, without opening a yes window for any send.
       if (emconKey && spec.act) {
-        if (training !== emconKey.training) {
-          this.d.say(storeMoved(emconKey.training), true);
-          return;
-        }
-        if (emconOf(st) === true) return;
-        const done = await sentFor(training, spec.act);
-        this.d.say(done.text, done.error);
+        await this.emconOn(st, spec.act, emconKey);
         return;
       }
       if (spec.gate === 'traffic') {
@@ -485,9 +492,11 @@ export class Confirmer {
         // is already empty (the message is queued) and no question shows until it is written (choice 6,
         // 2026-12-04: the core took 16 s to write a stage-5 send while receiving, and the screen said nothing).
         const writeAbandoned = () => stale() || this.conn !== conn0;
-        const notYet = await this.waitWritten(wr.ids, writeAbandoned, (left, gap) => {
+        this.writeFlight = flight;
+        const notYet = await this.waitWritten(wr.ids, modem ?? '', writeAbandoned, (left, gap) => {
           if (!writeAbandoned()) this.d.say(`${wr.text}; ${writePending(left, gap)}`);
         });
+        this.writeFlight = 0;
         if (stale()) {
           if (flight === this.flight) this.d.say(`${droppedText()}; ${t('confirm.ids-stay-outbox', { ids: wr.ids.join(', ') })}`);
           return;
@@ -632,20 +641,41 @@ export class Confirmer {
     }
   }
 
+  /** F11 with EMCON off: the store is checked, then `act` turns EMCON on. */
+  private async emconOn(st: Awaited<ReturnType<Api['status']>>, act: NonNullable<ConfirmSpec['act']>, emconKey: { training: boolean }): Promise<void> {
+    const training = st.training === true;
+    if (training !== emconKey.training) return this.d.say(storeMoved(emconKey.training), true);
+    if (emconOf(st) === true) return;
+    const done = await sentFor(training, act);
+    this.d.say(done.text, done.error);
+  }
+
+  private async enterEmcon(act: NonNullable<ConfirmSpec['act']>, emconKey: { training: boolean }): Promise<void> {
+    const st = await this.d.api.status();
+    if (!st.ok) return this.d.say(t('confirm.refused-status-unread', { refused: t('act.emcon.on.refused'), error: coreText(st.error ?? noReply()) }), true);
+    return this.emconOn(st, act, emconKey);
+  }
+
   /**
    * Poll each message until it is written, reaches a final state, or stops giving a recognized
-   * write state. A queued message can wait through repeated turnaround gaps.
+   * write state. A queued message can wait through repeated turnaround gaps, as long as the core
+   * reports the gap. EMCON on ends the wait at once (the core writes nothing in it), and
+   * QUEUED_WAIT_MS with no gap reported ends it whatever else holds the message.
    * null when every one is written. pending runs once, with what is not written yet, when the second
    * look (one WRITTEN_POLL_MS on, past the core's usual write tick) still finds any not written.
    */
-  private async waitWritten(ids: string[], stale: () => boolean, pending?: (left: string[], gap: boolean) => void): Promise<string | null> {
+  private async waitWritten(ids: string[], modem: string, stale: () => boolean, pending?: (left: string[], gap: boolean) => void): Promise<string | null> {
     const waitMs = this.d.writtenWaitMs ?? WRITTEN_WAIT_MS;
     const left = new Map(ids.map((id) => [id, Date.now() + waitMs]));
     // The core says a queued write waits for the turnaround gap (held_for_gap_s, docs/api.md queue):
     // the screen learns it from the core, and says so; it is told again when that changes.
     const gapHeld = new Set<string>();
+    const queuedMs = this.d.queuedWaitMs ?? QUEUED_WAIT_MS;
+    let queuedEnd = Date.now() + queuedMs;
     let said: boolean | undefined;
     for (let look = 0; !stale(); look++) {
+      let queued = false;
+      let why = '';
       for (const [id, end] of left) {
         const g = await this.d.api.get({ id });
         if (stale()) return null;
@@ -654,12 +684,25 @@ export class Confirmer {
         if (st === 'written') { left.delete(id); gapHeld.delete(id); }
         else if (st === 'queued') {
           left.set(id, Date.now() + waitMs);
+          queued = true;
+          if (typeof m?.last_error === 'string') why = coreText(m.last_error);
           if (Number(m?.held_for_gap_s) > 0) gapHeld.add(id); else gapHeld.delete(id);
         }
         else if (['failed', 'cancelled', 'expired', 'sent', 'acked', 'held', 'unacked'].includes(st)) return t('confirm.wait-not-written', { id, state: coreText(st) });
         else if (Date.now() >= end) return t('confirm.wait-not-confirmed', { id });
       }
       if (!left.size) return null;
+      // The turnaround gap is a normal wait with its own words: the limit counts only queued time with no gap reported.
+      if (gapHeld.size) queuedEnd = Date.now() + queuedMs;
+      if (look >= 1 && queued) {
+        const s = await this.d.api.status();
+        if (stale()) return null;
+        // On a route that keys on a y, the message waits for EMCON off and then the y; the loopback pair sends by itself.
+        if (s.ok && emconOf(s) === true) return t(modem.startsWith('loopback') ? 'confirm.wait-emcon-loopback' : 'confirm.wait-emcon', { ids: ids.join(', ') });
+        if (Date.now() >= queuedEnd) {
+          return t('confirm.wait-still-queued', { ids: [...left.keys()].join(', '), s: Math.round(queuedMs / 1000), why: why ? ` (${why})` : '' });
+        }
+      }
       if (look >= 1 && said !== gapHeld.size > 0) {
         said = gapHeld.size > 0;
         pending?.([...left.keys()], said);
@@ -818,7 +861,8 @@ export class Confirmer {
               continue;
             }
             if (!k.ok) bad = true;
-            out.push(k.text);
+            // One sentence that says the same of several messages is said once.
+            if (!out.includes(k.text)) out.push(k.text);
             if (k.detail) details.push(k.detail);
           }
           confirmed = true;
@@ -1054,6 +1098,8 @@ const fromTo = (m: { was: string; now: string }) => ({ was: m.was || t('confirm.
 /** How long to wait without a recognized write state, and how often to poll. */
 export const WRITTEN_WAIT_MS = 10_000;
 export const WRITTEN_POLL_MS = 250;
+/** The most a message may stay queued, no turnaround gap reported, before the screen stops waiting and says so. */
+export const QUEUED_WAIT_MS = 60_000;
 
 /** The line while a burst send waits for the core to write what it queued: the question comes after. */
 export function writePending(ids: readonly string[], gap = false): string {
