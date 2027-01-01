@@ -33,7 +33,7 @@ const HOUR_MS = 3600_000;
 export const HEAD_WHY: Record<Exclude<StepName, 'dummy_load' | 'dummy_load_clear' | 'ale_answer'>, string> = {
   bench: 'not on the 857Draws unit: every key on it needs the dummy-load interlock, and a send from COMPOSE is its bench key',
   ptt_line: "not on the 857Draws unit: its PTT is the Pi's DRAWS hardware line, keyed by draws-send, and no gale-key keys it",
-  first_on_air: 'not on the 857Draws unit: it is tested on the dummy load only (Alex, 2026-11-28), so every key on it needs the dummy-load interlock',
+  first_on_air: 'not on the 857Draws unit: it is tested on the dummy load only, so every key on it needs the dummy-load interlock',
 };
 /** The ALE ANSWER row's why on a radio head (gale_rx.py). */
 export const HEAD_ALE_WHY = "not applicable: draws-ssh-hold is not yes in gale-rx.conf: without the held-open connection the 857Draws unit cannot start an answer inside Twr";

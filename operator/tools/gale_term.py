@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """gale-term: the greybeard-ale terminal (milestones M1 and M2, in the concept layout).
 
-The screen follows Alex's UI concept (https://alex-pennington.github.io/pcale-ui-concept/)
+The screen follows the UI concept at https://alex-pennington.github.io/pcale-ui-concept/
 in curses text mode on the Linux console (no X): a header with the state (Idle,
 Scanning, Incoming, No radio, No data; Linked only with stage 6), Incoming and Messages on the left,
 Contacts and Call on the right, the Signal strip, a status line (clock, GPS, health,
