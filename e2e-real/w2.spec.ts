@@ -153,7 +153,7 @@ test('RESENDS on the real core: real rows; s and A send by request id after a y;
   const named = words('resends-acts.all-named', { n: 1, list: words('resends-acts.all-row', { request: r23, row: rowWords('2 3') }), more: '' });
   await yes(page, new RegExp(literal(words('resends-acts.all-head-all', { sends: 2, named }))));
   // Two sends, so the screen says after each that the controller has it.
-  await expect(page.getByTestId('help-line')).toContainText(`${words('resends-acts.all-done', { sent: 2, held: '' })}. ${words('confirm.handed-to-controller')}`, { timeout: AIR_MS });
+  await expect(page.getByTestId('help-line')).toHaveText(`${words('resends-acts.all-done', { sent: 2, held: '' })}. ${words('confirm.handed-to-controller')}`, { timeout: AIR_MS });
   await expect(row(r23)).toContainText(resendState('SENT'));
   // One transmitter on the air at a time: the other station sends again once it has heard both.
   await expect.poll(async () => {

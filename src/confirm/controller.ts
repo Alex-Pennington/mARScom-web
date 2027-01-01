@@ -860,7 +860,8 @@ export class Confirmer {
               continue;
             }
             if (!k.ok) bad = true;
-            out.push(k.text);
+            // One sentence that says the same of several messages is said once.
+            if (!out.includes(k.text)) out.push(k.text);
             if (k.detail) details.push(k.detail);
           }
           confirmed = true;

@@ -264,6 +264,22 @@ describe('a wait for the core to write always ends, with what is true', () => {
     expect(r.c.busy).toBe(false);
     expect(r.notes.at(-1)).toContain(t('confirm.wait-still-queued', { ids: m.id, s: 1, why: '' }));
   });
+  it('two messages handed down by one y: the sentence that says so is said once', async () => {
+    const r = sendRig();
+    const send = () => r.api.compose_send({ template: 'GENADMIN_SIMPLE', service: 'mars', routing: 'AAM492', to: 'AAM492', subj: 'S', remarks: 'T' });
+    r.ask({
+      title: 'two sends', gate: 'traffic', lines: [], question: 'Send them?', refused: 'not sent', service: { items: ['mars'], what: 'these messages' },
+      write: async () => {
+        const a = await send();
+        const b = await send();
+        return { text: 'queued two', ids: [String(a.id), String(b.id)] };
+      },
+    });
+    await r.asked();
+    await r.c.yes(r.c.open!);
+    expect(r.core.keyAsked).toHaveLength(2);
+    expect(r.notes.at(-1)).toBe(`queued two. ${t('confirm.handed-to-controller')}`);
+  });
   it('the App passes F11 to a waiting send: radio silence goes on', async () => {
     const c = new StubCore();
     c.modem = CONTROLLER_ROUTE;
