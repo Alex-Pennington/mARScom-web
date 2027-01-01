@@ -269,6 +269,8 @@ export function Settings() {
   const followOnOffered = sv.known && autoServices(sv, 'ale_follow_on').length > 0;
   // Radio silence, from status (the status strip reads the same).
   const emconOn = emconOf(state.status) === true;
+  // What e does: while the y of a release is in work it turns EMCON on.
+  const pressOff = emconOn && !state.releasing;
   // In Practice traffic that is the practice copy's; the real station's is state.realEmcon (App.tsx).
   const practice = state.training;
   const boxOpen = !!edit || calls || !!want;
@@ -290,9 +292,9 @@ export function Settings() {
     { ...keyed('radio-SETTINGS', aleOn ? 'ale-off' : 'ale-on'), changes: true, run: aleAnswers },
     ...((followOnOffered || followOnOn) ? [{ ...keyed('radio-SETTINGS', followOnOn ? 'follow-on-off' : 'follow-on-on'),
       changes: true, run: () => askAleFollowOnReplies(ask, api, followOnOn, () => void list.load()) }] : []),
-    { ...keyed('radio-SETTINGS', emconOn ? 'emcon-off' : 'emcon-on'), changes: true,
-      ...(practice ? { help: t(emconOn ? 'practice-help.emcon-off' : 'practice-help.emcon-on') } : {}),
-      run: () => askEmcon(ask, api, emconOn, () => { void list.load(); void stepsRead.load(); }, state.training) },
+    { ...keyed('radio-SETTINGS', pressOff ? 'emcon-off' : 'emcon-on'), changes: true,
+      ...(practice ? { help: t(pressOff ? 'practice-help.emcon-off' : 'practice-help.emcon-on') } : {}),
+      run: () => askEmcon(ask, api, pressOff, () => { void list.load(); void stepsRead.load(); }, state.training) },
     { ...keyed('radio-SETTINGS', 'find'), run: () => filterRef.current?.focus() },
     { ...keyed('radio-SETTINGS', 'schedule'), run: go('SCHEDULE') },
     { ...keyed('radio-SETTINGS', 'channels'), run: go('CHANNELS') },

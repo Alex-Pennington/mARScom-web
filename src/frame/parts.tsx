@@ -353,8 +353,11 @@ export function StatusStrip() {
       <Counter testid="st-failed" text={t('strip.failed', { n: st?.failed ?? 0 })} cls={st?.failed ? css.failed : undefined}
         help={t('strip.failed.help')} screen="MSG-OUTBOX" />
       <Counter testid="st-link" text={linkText} help={t('strip.link.help')} />
-      <Counter testid="st-emcon" text={t(training ? (silent ? 'strip.emcon-on-practice' : 'strip.emcon-off-practice') : restarted ? 'strip.emcon-on-restart' : silent ? 'strip.emcon-on' : 'strip.emcon-off')} cls={silent ? css.failed : undefined}
-        help={t(training ? 'strip.emcon.help-practice' : restarted ? 'strip.emcon.help-restart' : 'strip.emcon.help')} />
+      {state.emconSign
+        // Asked and not yet told by the core: never a plain "off" or "on".
+        ? <Counter testid="st-emcon" text={t(state.emconSign === 'practice' ? 'strip.emcon-asked-practice' : 'strip.emcon-asked')} cls={css.unconfirmed} help={t('strip.emcon.help-asked')} />
+        : <Counter testid="st-emcon" text={t(training ? (silent ? 'strip.emcon-on-practice' : 'strip.emcon-off-practice') : restarted ? 'strip.emcon-on-restart' : silent ? 'strip.emcon-on' : 'strip.emcon-off')} cls={silent ? css.failed : undefined}
+          help={t(training ? 'strip.emcon.help-practice' : restarted ? 'strip.emcon.help-restart' : 'strip.emcon.help')} />}
       {keying && keying.state !== 'none' && viaGaleKey && <Counter testid="st-gale-key" text={keying.held ? t('strip.gale-key-held', { state: keying.state, held: keying.held }) : t('strip.gale-key', { state: keying.state })}
         cls={keying.state === 'not answering' || keying.state === 'busy' ? css.failed : undefined}
         help={keying.why ? t('strip.gale-key-why.help', { state: keying.state, why: keying.why, grants: keying.standing.join(', ') || t('strip.grants-none') }) : t('strip.gale-key.help', { state: keying.state, grants: keying.standing.join(', ') || t('strip.grants-none') })} />}

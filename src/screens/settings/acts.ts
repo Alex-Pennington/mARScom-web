@@ -13,7 +13,7 @@
 
 import type { Api } from '../../core/api';
 import type { CoreReply } from '../../core/types';
-import type { ConfirmSpec } from '../../confirm/controller';
+import type { ConfirmSpec, SilenceDone } from '../../confirm/controller';
 import { safeText } from '../rxlog/rx';
 import { callList } from '../../core/addresses';
 import { messageCallOk } from '../../core/records';
@@ -547,14 +547,17 @@ async function practiceEmconDone(api: Api, on: boolean): Promise<Done> {
 
 export function askEmcon(ask: Ask, api: Api, on: boolean, after: () => void, practice = false): void {
   // Only `emcon` in the reply says whether it is on: `ok` is true for a question too.
-  const done = async (r: CoreReply): Promise<Done> => {
+  const answered = (off: boolean) => async (r: CoreReply): Promise<SilenceDone> => {
     after();
     const now = r.ok ? emconOf(r) : null;
-    if (r.ok && now !== !on) return { text: t('confirm.refused', { refused: on ? t('act.emcon.off.refused') : t('act.emcon.on.refused'), why: t('act.emcon.off.no-facts') }), error: true };
-    if (!r.ok) return { text: failText(r, on ? t('act.emcon.off.refused') : t('act.emcon.on.refused'), on ? t('act.emcon.off.what') : t('act.emcon.on.what')), error: true };
-    if (r.training === true) return practiceEmconDone(api, now === true);
-    return { text: t(now ? 'act.emcon.on.done' : 'act.emcon.off.done') };
+    const refused = off ? t('act.emcon.off.refused') : t('act.emcon.on.refused');
+    if (r.ok && now !== !off) return { text: t('confirm.refused', { refused, why: t('act.emcon.off.no-facts') }), error: true };
+    if (!r.ok) return { text: failText(r, refused, off ? t('act.emcon.off.what') : t('act.emcon.on.what')), error: true, ...(r.delivery === 'unknown' ? { unanswered: true } : {}) };
+    const station = now ? { on: r.training === true ? 'practice' as const : 'real' as const } : {};
+    if (r.training === true) return { ...await practiceEmconDone(api, now === true), ...station };
+    return { text: t(now ? 'act.emcon.on.done' : 'act.emcon.off.done'), ...station };
   };
+  const done = answered(on);
   const spec = {
     title: on ? t('act.emcon.off.title') : t('act.emcon.on.title'),
     notTraffic: on
@@ -568,7 +571,7 @@ export function askEmcon(ask: Ask, api: Api, on: boolean, after: () => void, pra
     refused: on ? t('act.emcon.off.refused') : t('act.emcon.on.refused'),
   };
   if (on) return ask({ ...spec, emcon: { result: done } });
-  ask({ ...spec, silence: { training: practice }, act: async () => done(await api.emcon(true)) });
+  ask({ ...spec, silence: { training: practice }, act: async () => answered(false)(await api.emcon(true)) });
 }
 
 /**

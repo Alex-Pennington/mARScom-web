@@ -26,6 +26,17 @@ export interface SocketLike {
 export type SocketFactory = (url: string) => SocketLike;
 
 const OPEN = 1;
+const CONNECTING = 0;
+
+/**
+ * The second socket's address: the core takes the calls of one socket one after the other, so EMCON on has a socket
+ * of its own, which carries nothing else and never waits behind a poll (mARScom-web#70). The core reads the path
+ * before the query, so this is its one WebSocket.
+ */
+export const URGENT_QUERY = '?emcon';
+
+const isEmconOn = (r: CoreRequest): boolean => r.cmd === 'emcon' && r.on === 'Y';
+const isRelease = (r: CoreRequest): boolean => r.cmd === 'emcon' && r.on === 'N' && r.confirm === 'Y';
 
 /** The echoed rid, as a number or a string of digits; anything else is a push. */
 export function ridOf(rid: unknown): number | null {
@@ -39,10 +50,30 @@ interface Pending {
   cmd: string;
   resolve: (r: CoreReply) => void;
   timer: ReturnType<typeof setTimeout>;
+  /** The socket it went out on. */
+  sock: SocketLike;
+}
+
+/** The first reply the core itself gave; with none from either, `a`. */
+function faster(a: Promise<CoreReply>, b: Promise<CoreReply>): Promise<CoreReply> {
+  return new Promise((resolve) => {
+    let none = 0;
+    const take = (r: CoreReply) => {
+      if (r.delivery === undefined) resolve(r);
+      else if (++none === 2) void a.then(resolve);
+    };
+    void a.then(take);
+    void b.then(take);
+  });
 }
 
 export class WsTransport implements Transport {
   private sock: SocketLike | null = null;
+  /** The second socket, for EMCON on alone. */
+  private urgent: SocketLike | null = null;
+  private urgentRetry: ReturnType<typeof setTimeout> | null = null;
+  /** Releases of EMCON on the normal socket that the core has not answered: an EMCON on must also go behind them. */
+  private releases = new Set<number>();
   private nextRid = 1;
   private pending = new Map<number, Pending>();
   private listeners = new Set<(s: LinkState) => void>();
@@ -57,6 +88,7 @@ export class WsTransport implements Transport {
     private readonly reconnectMs: number = RECONNECT_MS,
   ) {
     this.connect();
+    this.connectUrgent();
   }
 
   // The core serves the UPS separately from its WebSocket status reply (docs/gale-power.md).
@@ -86,18 +118,46 @@ export class WsTransport implements Transport {
   }
 
   request(req: CoreRequest, timeoutMs: number = REQUEST_TIMEOUT_MS): Promise<CoreReply> {
+    if (isEmconOn(req)) return this.emconOn(req, timeoutMs);
+    return this.normal(req, timeoutMs);
+  }
+
+  private normal(req: CoreRequest, timeoutMs: number): Promise<CoreReply> {
     if (!this.sock || this.sock.readyState !== OPEN || this._state !== 'up') {
       return Promise.resolve({ ok: false, error: t('core.down-not-connected'), delivery: 'not-sent' });
     }
+    return this.sendOn(this.sock, req, timeoutMs);
+  }
+
+  /**
+   * EMCON on always goes on the normal socket, and also at once on its own socket when that one is open: an open socket
+   * can be dead, so it never carries the request alone. The first reply the core gives counts; two requests do no harm.
+   * A socket that is not open is opened again; nothing waits for it. With a release still unanswered on the normal
+   * socket, the reply from there counts: it is behind the release, so the core ends in EMCON whatever it takes first.
+   */
+  private emconOn(req: CoreRequest, timeoutMs: number): Promise<CoreReply> {
+    const own = this.urgent;
+    const behind = this.releases.size > 0;
+    const usual = this.normal(req, timeoutMs);
+    if (!own || own.readyState !== OPEN) {
+      if (!own || own.readyState !== CONNECTING) this.connectUrgent();
+      return usual;
+    }
+    const second = this.sendOn(own, req, timeoutMs);
+    return behind ? usual : faster(usual, second);
+  }
+
+  private sendOn(sock: SocketLike, req: CoreRequest, timeoutMs: number): Promise<CoreReply> {
     const rid = this.nextRid++;
     return new Promise<CoreReply>((resolve) => {
       const timer = setTimeout(() => {
         this.pending.delete(rid);
         resolve({ ok: false, error: t('core.no-reply-in', { s: Math.round(timeoutMs / 1000) }), delivery: 'unknown' });
       }, timeoutMs);
-      this.pending.set(rid, { cmd: req.cmd, resolve, timer });
+      this.pending.set(rid, { cmd: req.cmd, resolve, timer, sock });
       try {
-        this.sock!.send(JSON.stringify({ ...req, rid }));
+        sock.send(JSON.stringify({ ...req, rid }));
+        if (isRelease(req)) this.releases.add(rid);
       } catch {
         clearTimeout(timer);
         this.pending.delete(rid);
@@ -109,8 +169,43 @@ export class WsTransport implements Transport {
   close(): void {
     this.closed = true;
     if (this.retry) clearTimeout(this.retry);
+    if (this.urgentRetry) clearTimeout(this.urgentRetry);
     this.sock?.close();
+    this.urgent?.close();
     this.failAll('closed');
+  }
+
+  private connectUrgent(): void {
+    if (this.closed) return;
+    if (this.urgentRetry) clearTimeout(this.urgentRetry);
+    this.urgentRetry = null;
+    let sock: SocketLike;
+    try {
+      sock = this.factory(this.url + URGENT_QUERY);
+    } catch {
+      this.urgentLost(null);
+      return;
+    }
+    const old = this.urgent;
+    this.urgent = sock;
+    old?.close();
+    sock.onmessage = (ev) => this.frame(ev.data);
+    sock.onerror = () => undefined;
+    sock.onclose = () => {
+      if (this.urgent === sock) this.urgentLost(sock);
+      else this.failAll(t('core.down-connection-lost'), sock);
+    };
+  }
+
+  private urgentLost(sock: SocketLike | null): void {
+    this.urgent = null;
+    if (sock) this.failAll(t('core.down-connection-lost'), sock);
+    if (!this.closed && !this.urgentRetry) {
+      this.urgentRetry = setTimeout(() => {
+        this.urgentRetry = null;
+        this.connectUrgent();
+      }, this.reconnectMs);
+    }
   }
 
   private setState(s: LinkState): void {
@@ -138,8 +233,10 @@ export class WsTransport implements Transport {
   }
 
   private lost(): void {
+    const sock = this.sock;
     this.sock = null;
-    this.failAll(t('core.down-connection-lost'));
+    this.releases.clear();
+    if (sock) this.failAll(t('core.down-connection-lost'), sock);
     this.setState('down');
     if (!this.closed && !this.retry) {
       this.retry = setTimeout(() => {
@@ -149,8 +246,10 @@ export class WsTransport implements Transport {
     }
   }
 
-  private failAll(why: string): void {
+  /** Every request on `sock`, or every one with none given, ends as unknown. */
+  private failAll(why: string, sock?: SocketLike): void {
     for (const [rid, p] of this.pending) {
+      if (sock && p.sock !== sock) continue;
       clearTimeout(p.timer);
       p.resolve({ ok: false, error: why, delivery: 'unknown' });
       this.pending.delete(rid);
@@ -171,6 +270,7 @@ export class WsTransport implements Transport {
       for (const l of this.pushListeners) l(scrub(obj));
       return;
     }
+    this.releases.delete(rid); // a release the core has answered, late or not
     const p = this.pending.get(rid);
     if (!p) return; // late reply after its timeout: dropped
     clearTimeout(p.timer);

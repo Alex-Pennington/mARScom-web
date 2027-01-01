@@ -1176,7 +1176,7 @@ describe('SETTINGS e: radio silence (EMCON), each way with its own y; on revokes
     expect(spec.notTraffic).toMatch(/keys nothing/);
     expect(lines(spec)).toEqual(emconOnLines());
     expect(core.calls.filter((c) => c.cmd === 'emcon')).toHaveLength(0);
-    expect(await yes(spec)).toEqual({ text: expectedSheetText('act.emcon.on.done') });
+    expect(await yes(spec)).toEqual({ text: expectedSheetText('act.emcon.on.done'), on: 'real' });
     expect(core.calls.filter((c) => c.cmd === 'emcon').map((c) => c.on)).toEqual(['Y']);
     expect(core.emcon).toBe(true);
     expect([...core.standing]).toEqual([]);

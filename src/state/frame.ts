@@ -71,6 +71,10 @@ export interface FrameState {
   note: { text: string; error: boolean; detail?: string } | null;
   /** A y is in work for more than a moment (confirm/controller.ts): the help line says so. */
   working: boolean;
+  /** EMCON on was asked of this station and the core has not told the state since (confirm/controller.ts). */
+  emconSign: 'real' | 'practice' | null;
+  /** The y of a release of EMCON is in work. */
+  releasing: boolean;
   /** Help for the item under the mouse or the focused field. */
   hover: string | null;
   /** The screen the guide was opened from. */
@@ -120,6 +124,8 @@ export const initialFrame: FrameState = {
   status: null,
   note: null,
   working: false,
+  emconSign: null,
+  releasing: false,
   hover: null,
   guideFor: null,
   setup: false,
@@ -150,6 +156,8 @@ export type FrameAction =
   | { type: 'note'; text: string; error?: boolean; detail?: string }
   | { type: 'clearNote' }
   | { type: 'working'; on: boolean }
+  | { type: 'emconSign'; of: FrameState['emconSign'] }
+  | { type: 'releasing'; on: boolean }
   | { type: 'hover'; help: string | null }
   | { type: 'setup'; on: boolean }
   | { type: 'firstStart'; done: FrameState['firstStart'] }
@@ -285,6 +293,10 @@ function step(s: FrameState, a: FrameAction): FrameState {
       return { ...s, note: { text: a.text, error: a.error ?? false, ...(a.detail ? { detail: a.detail } : {}) } };
     case 'clearNote':
       return { ...s, note: null };
+    case 'emconSign':
+      return { ...s, emconSign: a.of };
+    case 'releasing':
+      return { ...s, releasing: a.on };
     case 'working':
       // The line of the y in work takes the place of an older note; a later note shows over it.
       return a.on ? { ...s, working: true, note: null } : { ...s, working: false };

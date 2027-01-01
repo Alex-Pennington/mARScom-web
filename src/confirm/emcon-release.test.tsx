@@ -5,16 +5,18 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
 import { makeApi } from '../core/api';
+import { WsTransport, type SocketLike } from '../core/client';
 import { StubCore, StubTransport } from '../core/stub';
 import type { LinkState } from '../core/types';
 import { askEmcon, emconOffLines } from '../screens/settings/acts';
 import { forgetRemembered } from '../screens/msg/MsgList';
 import { applyScreenRow, setLang, setProfile, t } from '../sheet';
-import { Confirmer, connLost, KEY_PROBE_ID, type OpenConfirm } from './controller';
+import { Confirmer, connLost, KEY_PROBE_ID, waitingKey, type OpenConfirm } from './controller';
 import { CONTROLLER_ROUTE } from './gate';
 import { withYes } from '../core/yes';
 import { askRelease, type Ask } from '../screens/msg/acts';
 import { doHold } from '../screens/msg/direct';
+import { askRoutingOn } from '../screens/bbs/acts';
 
 // jsdom's keys are never trusted, so no key could answer yes here (see key-list.test.tsx): only that flag is given.
 vi.mock('./protected', async (orig) => {
@@ -477,5 +479,418 @@ describe('EMCON goes on while a y is in work', () => {
     expect(r.core.calls.filter((c) => c.cmd === 'emcon' && c.on === 'N')).toEqual([]);
     expect(r.core.emcon).toBe(true);
     await r.answer(1);
+  }, 20_000);
+});
+
+describe('EMCON ON that was asked is never lost, and nothing says more than is known (#70)', () => {
+  beforeEach(() => { cleanup(); applyScreenRow('new:en'); });
+  afterEach(() => { cleanup(); forgetRemembered(); setProfile(null); setLang(null); });
+  type Req = Parameters<StubTransport['request']>[0];
+  type Res = Awaited<ReturnType<StubTransport['request']>>;
+  type Hook = (req: Req, core: () => Promise<Res>) => Promise<Res> | null;
+  const help = () => screen.getByTestId('help-line').textContent!;
+  const strip = () => screen.getByTestId('st-emcon').textContent;
+  const says = (want: string) => waitFor(() => expect(help()).toContain(want), { timeout: 4000 });
+  const pause = (ms: number) => act(async () => { await new Promise((r) => setTimeout(r, ms)); });
+  const f11 = () => fireEvent.keyDown(window, { key: 'F11' });
+  const REFUSAL = 'EMCON was switched on after this question; ask again';
+  const NO_ANSWER: Res = { ok: false, error: 'no reply from the core', delivery: 'unknown' };
+  const REFUSED: Res = { ok: false, error: 'busy' };
+  const failed = (r: Res) => (r.delivery === 'unknown'
+    ? t('settings.fail.unknown', { what: t('act.emcon.on.what'), err: 'no reply from the core' })
+    : t('settings.fail.error', { refused: t('act.emcon.on.refused'), err: 'busy' }));
+
+  function station(initial: { screen: string; layer?: 'station' | 'operate' }, prepare: (c: StubCore) => void = () => undefined) {
+    const core = new StubCore();
+    core.modem = CONTROLLER_ROUTE;
+    prepare(core);
+    const tr = new StubTransport(core, 0);
+    const request = tr.request.bind(tr);
+    const h: { hook: Hook | null; sent: Req[] } = { hook: null, sent: [] };
+    tr.request = (req, ms) => {
+      h.sent.push(req);
+      return h.hook?.(req, () => request(req, ms)) ?? request(req, ms);
+    };
+    render(<App transport={tr} initial={initial} />);
+    const releases = () => h.sent.filter((r) => r.cmd === 'emcon' && r.on === 'N' && r.confirm === 'Y');
+    const ons = () => h.sent.filter((r) => r.cmd === 'emcon' && r.on === 'Y');
+    return { core, h, releases, ons };
+  }
+  /** A request held before the core sees it (or, `done`, after the core has done it) until let go. */
+  function hold(done = false) {
+    let go: () => void = () => undefined;
+    let held = false;
+    const take = (core: () => Promise<Res>, answer?: Res) => {
+      held = true;
+      const early = done ? core() : null;
+      return new Promise<Res>((res) => { go = () => void (answer ? Promise.resolve(answer) : early ?? core()).then(res); });
+    };
+    const waiting = () => waitFor(() => expect(held).toBe(true), { timeout: 4000 });
+    const letGo = async () => {
+      await waiting();
+      await act(async () => { go(); await new Promise((r) => setTimeout(r, 50)); });
+    };
+    return { take, letGo, waiting };
+  }
+  async function compose() {
+    await screen.findByTestId('shown-routing');
+    fireEvent.change(screen.getByTestId('f-to_station'), { target: { value: 'AAM491' } });
+    fireEvent.change(screen.getByTestId('f-subject'), { target: { value: 'WALK TEST' } });
+    fireEvent.change(screen.getByTestId('f-text'), { target: { value: 'ONE LINE' } });
+    fireEvent.keyDown(screen.getByTestId('f-text'), { key: 'Enter', ctrlKey: true });
+  }
+  const question = () => screen.findByTestId('confirm', undefined, { timeout: 4000 });
+  /** The open question, once it takes a y. */
+  async function armed() {
+    const q = await question();
+    await new Promise((r) => setTimeout(r, 450));
+    return q;
+  }
+  async function yes() {
+    fireEvent.keyDown(await armed(), { key: 'y' });
+    await waitFor(() => expect(screen.queryByTestId('confirm')).toBeNull());
+  }
+
+  it.each([['with no answer', NO_ANSWER], ['refused', REFUSED]])(
+    'EMCON ON %s before the y ends: the failure comes first, and the strip keeps the sign until the core tells the state', async (_, answer) => {
+      const r = station({ screen: 'MSG-COMPOSE' });
+      const y = hold();
+      let readable = true;
+      r.h.hook = (req, core) => {
+        if (req.cmd === 'key_confirm') return y.take(core);
+        if (req.cmd === 'emcon') return Promise.resolve(answer);
+        if (req.cmd === 'status' && !readable) return Promise.resolve(NO_ANSWER);
+        return null;
+      };
+      await compose();
+      await yes();
+      await y.waiting();
+      readable = false;
+      f11();
+      await says(failed(answer));
+      expect(strip()).toBe(t('strip.emcon-asked'));
+      await y.letGo();
+      await says(t('confirm.handed-to-controller'));
+      expect(help().startsWith(failed(answer))).toBe(true);
+      expect(strip()).toBe(t('strip.emcon-asked'));
+      readable = true;
+      await waitFor(() => expect(strip()).toBe(t('strip.emcon-off')), { timeout: 4000 });
+      // With the state told, "no reply, it may be on" is no longer true and is left out; a refusal keeps its reason.
+      expect(help().startsWith(answer.delivery === 'unknown' ? `${t('confirm.emcon-not-on')} ` : `${t('confirm.emcon-not-on')} ${failed(answer)}`)).toBe(true);
+      expect(help().includes(failed(answer))).toBe(answer.delivery !== 'unknown');
+      expect(help()).toContain(t('confirm.handed-to-controller'));
+    }, 30_000);
+
+  it('EMCON ON that fails after the y has finished: both are in the line', async () => {
+    const r = station({ screen: 'MSG-COMPOSE' });
+    const y = hold();
+    const on = hold();
+    let readable = true;
+    r.h.hook = (req, core) => {
+      if (req.cmd === 'key_confirm') return y.take(core);
+      if (req.cmd === 'emcon') return on.take(core, REFUSED);
+      return req.cmd === 'status' && !readable ? Promise.resolve(NO_ANSWER) : null;
+    };
+    await compose();
+    await yes();
+    await y.waiting();
+    f11();
+    await says(t('confirm.emcon-asked'));
+    expect(strip()).toBe(t('strip.emcon-asked'));
+    await y.letGo();
+    await says(t('confirm.handed-to-controller'));
+    expect(help().startsWith(t('confirm.emcon-asked'))).toBe(true);
+    // With no status to read, the answer alone must keep both.
+    readable = false;
+    await on.letGo();
+    await says(failed(REFUSED));
+    expect(help()).toContain(t('confirm.handed-to-controller'));
+    readable = true;
+    await says(t('confirm.emcon-not-on'));
+    expect(help()).toContain(failed(REFUSED));
+    expect(help()).toContain(t('confirm.handed-to-controller'));
+  }, 30_000);
+
+  it('EMCON ON with no answer, and the core shows it on: the sign goes, the strip says radio silence is ON', async () => {
+    const r = station({ screen: 'MSG-COMPOSE' });
+    r.h.hook = (req, core) => (req.cmd === 'emcon' ? core().then(() => NO_ANSWER) : null);
+    await compose();
+    await question();
+    f11();
+    await waitFor(() => expect(strip()).toBe(t('strip.emcon-on')), { timeout: 4000 });
+  }, 20_000);
+
+  it('F11 under an open question with EMCON ON unanswered: the strip says that it is asked', async () => {
+    const r = station({ screen: 'MSG-COMPOSE' });
+    const on = hold();
+    r.h.hook = (req, core) => (req.cmd === 'emcon' ? on.take(core) : null);
+    await compose();
+    fireEvent.keyDown(await question(), { key: 'F11' });
+    await waitFor(() => expect(strip()).toBe(t('strip.emcon-asked')), { timeout: 4000 });
+    expect(screen.getByTestId('confirm')).toBeTruthy();
+    await on.letGo();
+    await says(t('confirm.closed-emcon'));
+    await waitFor(() => expect(strip()).toBe(t('strip.emcon-on')), { timeout: 4000 });
+  }, 20_000);
+
+  it('EMCON ON that fails under an open question: the line of the y after it says the failure first', async () => {
+    const r = station({ screen: 'MSG-COMPOSE' });
+    r.h.hook = (req) => (req.cmd === 'emcon' ? Promise.resolve(NO_ANSWER) : null);
+    await compose();
+    const q = await armed();
+    fireEvent.keyDown(q, { key: 'F11' });
+    // The core has told the state (off) before the y, so the sign is down: the y's line still says the failure.
+    await waitFor(() => expect(strip()).toBe(t('strip.emcon-off')), { timeout: 4000 });
+    await pause(700);
+    fireEvent.keyDown(screen.getByTestId('confirm'), { key: 'y' });
+    await says(t('confirm.handed-to-controller'));
+    expect(help().startsWith(t('confirm.emcon-not-on'))).toBe(true);
+    expect(help()).not.toContain(failed(NO_ANSWER));
+  }, 20_000);
+
+  it('y on the open question while EMCON ON is unanswered: the core refuses it for EMCON, never "connection lost"', async () => {
+    const r = station({ screen: 'MSG-COMPOSE' });
+    const on = hold(true);
+    r.h.hook = (req, core) => (req.cmd === 'emcon' ? on.take(core) : null);
+    await compose();
+    const q = await armed();
+    fireEvent.keyDown(q, { key: 'F11' });
+    fireEvent.keyDown(screen.getByTestId('confirm'), { key: 'y' });
+    await says(REFUSAL);
+    expect(help().startsWith(t('confirm.emcon-asked'))).toBe(true);
+    expect(help()).not.toContain(connLost());
+    await on.letGo();
+    await says(t('confirm.emcon-after'));
+    expect(help()).toContain(REFUSAL);
+    expect(r.core.keyAsked).toEqual([]);
+  }, 20_000);
+
+  it('F11 during the y of a standing mode: the mode is not turned on, said with the true reason', async () => {
+    // On the confirmer itself: the stub core's station has no service that lists ALE, so no screen offers it.
+    const core = new StubCore();
+    core.modem = CONTROLLER_ROUTE;
+    const tr = new StubTransport(core, 0);
+    const request = tr.request.bind(tr);
+    const y = hold();
+    tr.request = (req, ms) => (req.cmd === 'key_confirm' ? y.take(() => request(req, ms)) : request(req, ms));
+    const api = makeApi(tr);
+    const notes: string[] = [];
+    const c = new Confirmer({ api, link: () => 'up', show: () => undefined, say: (text) => notes.push(text), where: () => 'here' });
+    let asked: Promise<void> = Promise.resolve();
+    const ask: Ask = (s) => { asked = c.ask(s); };
+    askRoutingOn(ask, api, () => undefined);
+    await asked;
+    const done = c.yes(c.open!);
+    await y.waiting();
+    askEmcon(ask, api, false, () => undefined);
+    await waitFor(() => expect(core.emcon).toBe(true));
+    await y.letGo();
+    await done;
+    expect(notes.at(-1)).toContain(t('confirm.refused', { refused: t('bbs-acts.ron-refused'), why: REFUSAL }));
+    expect(notes.at(-1)).not.toContain(t('confirm.not-keyed', { error: REFUSAL }));
+    expect(notes.at(-1)).not.toContain(connLost());
+    expect([...core.standing]).toEqual([]);
+  }, 20_000);
+
+  /** A station in EMCON whose release has had its y, with the release request held by `hook`. */
+  async function releasing(hook: (k: ReturnType<typeof hold>) => Hook, done = false) {
+    const r = station({ screen: 'MAIN' }, (c) => { c.emcon = true; });
+    await waitFor(() => expect(strip()).toBe(t('strip.emcon-on')), { timeout: 4000 });
+    const k = hold(done);
+    r.h.hook = hook(k);
+    f11();
+    await yes();
+    await k.waiting();
+    return { ...r, k };
+  }
+  const isRelease = (req: Req) => req.cmd === 'emcon' && req.confirm === 'Y';
+
+  it.each([['EMCON ON is taken first', false], ['the release is done first', true]])(
+    'F11 while the y of a release is in work sends EMCON ON at once, and the station ends in it: %s', async (_, done) => {
+      const r = await releasing((k) => (req, core) => (isRelease(req) ? k.take(core) : null), done);
+      f11();
+      await waitFor(() => expect(r.ons()).toHaveLength(1));
+      await says(t('confirm.emcon-asked'));
+      await r.k.letGo();
+      await says(t('act.emcon.on.done'));
+      expect(help()).not.toContain(t('act.emcon.off.done'));
+      expect(r.core.emcon).toBe(true);
+      expect(r.ons()).toHaveLength(2);
+      expect(r.releases()).toHaveLength(1);
+      await waitFor(() => expect(strip()).toBe(t('strip.emcon-on')), { timeout: 4000 });
+    }, 20_000);
+
+  it('a release with no answer and F11 meanwhile: EMCON ON is sent again, and the release never is', async () => {
+    const r = await releasing((k) => (req, core) => (isRelease(req) ? k.take(core, NO_ANSWER) : null));
+    f11();
+    await r.k.letGo();
+    await waitFor(() => expect(r.ons()).toHaveLength(2));
+    expect(r.releases()).toHaveLength(1);
+    expect(r.core.emcon).toBe(true);
+  }, 20_000);
+
+  it('F11 after the y of a release and before the release is sent: it is not sent', async () => {
+    const r = station({ screen: 'MAIN' }, (c) => { c.emcon = true; });
+    await waitFor(() => expect(strip()).toBe(t('strip.emcon-on')), { timeout: 4000 });
+    f11();
+    const q = await armed();
+    const read = hold();
+    let first = true;
+    r.h.hook = (req, core) => {
+      if (req.cmd !== 'status' || !first) return null;
+      first = false;
+      return read.take(core);
+    };
+    fireEvent.keyDown(q, { key: 'y' });
+    await read.waiting();
+    f11();
+    await waitFor(() => expect(r.ons()).toHaveLength(1));
+    await read.letGo();
+    await says(t('act.emcon.on.done'));
+    await pause(200);
+    expect(r.releases()).toEqual([]);
+    expect(r.core.emcon).toBe(true);
+  }, 20_000);
+
+  it('in the practice station, "EMCON is asked" names the practice station', async () => {
+    const r = station({ screen: 'MAIN' }, (c) => { c.handle({ cmd: 'training', on: 'Y' }); c.handle({ cmd: 'emcon', on: 'Y' }); });
+    await waitFor(() => expect(strip()).toBe(t('strip.emcon-on-practice')), { timeout: 4000 });
+    const y = hold();
+    // The press and the one sent again after the release are held apart, so that each is answered.
+    const first = hold();
+    const again = hold();
+    let ons = 0;
+    r.h.hook = (req, core) => {
+      if (isRelease(req)) return y.take(core);
+      if (req.cmd !== 'emcon' || req.on !== 'Y') return null;
+      return (ons++ ? again : first).take(core);
+    };
+    f11();
+    await yes();
+    await y.waiting();
+    f11();
+    await says(t('practice-emcon.asked'));
+    expect(strip()).toBe(t('strip.emcon-asked-practice'));
+    await y.letGo();
+    await first.letGo();
+    await again.letGo();
+    await waitFor(() => expect(strip()).toBe(t('strip.emcon-on-practice')), { timeout: 4000 });
+  }, 20_000);
+
+  it.each([['key_prepare'], ['key_confirm']])('%s refused because the controller has the message: the result is not known, never "waiting for your y"', async (cmd) => {
+    const r = station({ screen: 'MSG-COMPOSE' });
+    r.h.hook = (req) => (req.cmd === cmd ? Promise.resolve({ ok: false, error: 'the controller already has X.wav; its SIS answer decides' }) : null);
+    await compose();
+    if (cmd === 'key_confirm') await yes();
+    await waitFor(() => expect(help()).toContain(t('confirm.result-claimed', { id: String(r.core.outbox.at(-1)!.id) })), { timeout: 4000 });
+    expect(help()).not.toContain(waitingKey());
+  }, 20_000);
+});
+
+describe('EMCON ON through the real transport: its two sockets (#70)', () => {
+  type Req = Record<string, unknown> & { cmd: string; rid: number };
+  let close: () => void = () => undefined;
+  beforeEach(() => { cleanup(); applyScreenRow('new:en'); });
+  afterEach(() => { cleanup(); close(); forgetRemembered(); });
+  const strip = () => screen.getByTestId('st-emcon').textContent;
+  const f11 = () => fireEvent.keyDown(window, { key: 'F11' });
+  const pause = (ms: number) => act(async () => { await new Promise((r) => setTimeout(r, ms)); });
+
+  /** The App on WsTransport, its two sockets served by one stub core. */
+  async function sockets(screenName = 'MAIN') {
+    const core = new StubCore();
+    core.modem = CONTROLLER_ROUTE;
+    const h = {
+      /** The second socket is open for the browser and dead in fact. */
+      urgentDead: false,
+      /** Holds a request before the core sees it, until its entry in `held` is run. */
+      hold: null as null | ((r: Req) => boolean),
+      /** The core acts; its reply never comes. */
+      lose: null as null | ((r: Req) => boolean),
+      held: [] as (() => void)[],
+    };
+    const factory = (url: string): SocketLike => {
+      const urgent = url.endsWith('?emcon');
+      const s: SocketLike = {
+        readyState: 0, onopen: null, onclose: null, onerror: null, onmessage: null,
+        send(d: string) {
+          const r = JSON.parse(d) as Req;
+          if (urgent && h.urgentDead) return;
+          const { rid, ...req } = r;
+          const go = () => {
+            const x = core.handle(req as never);
+            if (!h.lose?.(r)) setTimeout(() => s.onmessage?.({ data: JSON.stringify({ ...x, rid }) }), 1);
+          };
+          if (h.hold?.(r)) h.held.push(go);
+          else setTimeout(go, 1);
+        },
+        close() { (s as { readyState: number }).readyState = 3; },
+      };
+      setTimeout(() => { (s as { readyState: number }).readyState = 1; s.onopen?.({}); }, 0);
+      return s;
+    };
+    const tr = new WsTransport('ws://x/ws', factory);
+    close = () => tr.close();
+    await pause(30);
+    render(<App transport={tr} initial={{ screen: screenName as never }} />);
+    return { core, h };
+  }
+  /** The open question, once it takes a y. */
+  async function armed() {
+    const q = await screen.findByTestId('confirm', undefined, { timeout: 5000 });
+    await pause(450);
+    return q;
+  }
+  async function compose() {
+    await screen.findByTestId('shown-routing', undefined, { timeout: 4000 });
+    fireEvent.change(screen.getByTestId('f-to_station'), { target: { value: 'AAM491' } });
+    fireEvent.change(screen.getByTestId('f-subject'), { target: { value: 'WALK TEST' } });
+    fireEvent.change(screen.getByTestId('f-text'), { target: { value: 'ONE LINE' } });
+    fireEvent.keyDown(screen.getByTestId('f-text'), { key: 'Enter', ctrlKey: true });
+  }
+
+  it('a second socket that is open and dead: F11 still reaches the core at once', async () => {
+    const r = await sockets();
+    await pause(1500);
+    r.h.urgentDead = true;
+    f11();
+    await waitFor(() => expect(r.core.emcon).toBe(true), { timeout: 2000 });
+    await waitFor(() => expect(strip()).toBe(t('strip.emcon-on')), { timeout: 4000 });
+  }, 20_000);
+
+  it('a second socket that is open and dead, a question open: a y after F11 keys nothing', async () => {
+    const r = await sockets('MSG-COMPOSE');
+    await compose();
+    const q = await armed();
+    r.h.urgentDead = true;
+    fireEvent.keyDown(q, { key: 'F11' });
+    await pause(1000);
+    if (screen.queryByTestId('confirm')) fireEvent.keyDown(screen.getByTestId('confirm'), { key: 'y' });
+    await pause(2000);
+    expect(r.core.emcon).toBe(true);
+    expect(r.core.keyAsked).toEqual([]);
+  }, 20_000);
+
+  it('F11 again during a release y, after the watcher of the first has stopped: the sign does not stay for good', async () => {
+    const r = await sockets();
+    await pause(1500);
+    r.h.lose = (x) => x.cmd === 'emcon' && x.on === 'Y';
+    f11();
+    await waitFor(() => expect(strip()).toBe(t('strip.emcon-on')), { timeout: 4000 });
+    f11();
+    const q = await armed();
+    let slow = true;
+    r.h.hold = (x) => slow && x.cmd === 'status';
+    fireEvent.keyDown(q, { key: 'y' });
+    await pause(100);
+    // During the release y, before the release is sent; the first request is still unanswered.
+    f11();
+    await pause(100);
+    slow = false;
+    r.h.lose = null;
+    await act(async () => { r.h.held.splice(0).forEach((go) => go()); });
+    await pause(4000);
+    expect(r.core.emcon).toBe(true);
+    expect(strip()).toBe(t('strip.emcon-on'));
   }, 20_000);
 });
