@@ -627,6 +627,8 @@
     "steps-next.no-service": "no service",
     "steps-next.not-done": "Not done: {steps}.",
     "steps-next.ptt": "PTT line in use: {ptt}.",
+    "steps-next.ptt-step-done": "PTT line step: done.",
+    "steps-next.ptt-step-not-done": "PTT line step: not done. Make it in mARScom Station Setup: \"Test the transmitter into the dummy load\".",
     "steps-next.service": "Steps that key are made in: {service} (v).",
     "steps-rt-title": "Round-trip test (RUN TEST, r)",
     "steps-rt-when": "{which}: {what}",
