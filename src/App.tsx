@@ -389,7 +389,8 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
 
   const onFKey = useCallback((fkey: string, fromKeyboard = false) => {
     const cmd = fkeyCommand(fkey, guardCtx());
-    if (cmd.kind === 'emcon' && confirmer.busy) return;
+    // While a send waits for the core, F11 still turns EMCON on (confirm/controller.ts ask).
+    if (cmd.kind === 'emcon' && confirmer.busy && !(confirmer.waitingWrite && emconOf(stateRef.current.status) !== true)) return;
     if (fromKeyboard && stateRef.current.note) rawDispatch({ type: 'clearNote' });
     switch (cmd.kind) {
       case 'none': return;

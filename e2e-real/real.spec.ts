@@ -209,17 +209,32 @@ test('MSG-OUTBOX on the real core: hold, cancel, send again and release, each se
   await line(API, { cmd: 'emcon', on: 'Y' });
   const first = await write('OUTBOX CANCEL');
   const second = await write('OUTBOX RELEASE');
+  const third = await write('OUTBOX RELEASE UNDER EMCON');
   await open(page);
   await page.keyboard.press(screenKey('MSG-OUTBOX'));
   const row = (id: string) => page.locator(`[data-testid^="outbox-row-"][data-id="${id}"]`);
-  for (const id of [first, second]) {
+  for (const id of [first, second, third]) {
     await row(id).click();
     await page.keyboard.press(act('msg-outbox', 'hold'));
     await expect(page.getByTestId('confirm')).toHaveCount(0); // acts at once (calls.ts DIRECT)
     await expect(row(id)).toContainText(outState('HELD'));
   }
-  // Both are held, so ending radio silence sends neither.
+  // Release under radio silence: the core writes nothing, and the screen says so at once. No question, no send.
+  await row(third).click();
+  await page.keyboard.press(act('msg-outbox', 'release'));
+  await expect(page.getByTestId('help-line')).toContainText(words('confirm.wait-emcon', { ids: third }), { timeout: 10_000 });
+  await expect(page.getByTestId('confirm')).toHaveCount(0);
+  await expect(row(third)).toContainText(outState('QUEUED'));
+  // All are held or wait for a y, so ending radio silence sends none.
   await releaseEmcon();
+  await expect(row(third)).toContainText(outState('WRITTEN'), { timeout: 30_000 });
+  expect(await atPeer(third)).toBe(false);
+  // The y the words promised: it goes on that y and not before.
+  await row(third).click();
+  await page.getByTestId(actionId('msg-outbox', 'sendAgain')).click();
+  await yes(page, words('ask-keywritten.title', { id: third }));
+  await expect(row(third)).toContainText(outState('SENT'), { timeout: AIR_MS });
+  await expect.poll(() => atPeer(third), { timeout: AIR_MS }).toBe(true);
   await row(first).click();
   await page.getByTestId(actionId('msg-outbox', 'cancel')).click();
   await yes(page, words('ask-cancel.title', { id: first }));
