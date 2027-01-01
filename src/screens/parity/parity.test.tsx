@@ -288,7 +288,7 @@ describe('the start screen and the frame, in the App', () => {
       health: { ok: true, stale_after: { clock_s: 28800, gps_s: 10, health_s: 900, engine_s: 60, scanner_s: 120 }, send_queue: { available: false, why: 'this station\'s link has no send queue folder' }, scan_plan: { available: true, labels: 7 }, sources: {} },
     });
     const v = Object.fromEntries(rows.map((r) => [r.key, r]));
-    expect(v.own_addresses).toMatchObject({ value: 'station AAM491; alpha AAM491, AAM492; beta no file', served: true });
+    expect(v.own_addresses).toMatchObject({ value: 'station AAM491; alpha AAM491, AAM492; beta none set', served: true });
     expect(v.stale.value).toBe('clock 8 h 0 min, GPS 10 s, health 15 min, engine 60 s, scanner 2 min');
     expect(v.send_queue).toMatchObject({ value: t('radio.not-available', { why: "this station's link has no send queue folder" }), served: true });
     expect(v.plan_labels.value).toBe(t('set-plan_labels.count', { n: 7 }));

@@ -447,7 +447,7 @@
     "main-log-line": "{time}Z {id}{text}",
     "main-log-notime": "--:--",
     "main-own-entry": "{service} {addresses}",
-    "main-own-no-file": "no file",
+    "main-own-no-file": "none set",
     "main-own-none": "none",
     "main-own-none-listed": "none listed",
     "main-own-sep": ". ",
