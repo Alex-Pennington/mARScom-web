@@ -192,6 +192,33 @@ describe('MSG-COMPOSE on screen', () => {
     await waitFor(() => expect(screen.getByRole('heading').textContent).toBe(sheetT('compose-title')));
     expect((screen.getByTestId('f-to_station') as HTMLInputElement).value).toBe('');
   });
+
+  it('F2 on New message after Esc puts the cursor back in the first field still to fill, and keeps the draft (#69)', async () => {
+    setup({ screen: 'MSG-COMPOSE' });
+    await screen.findByTestId('shown-routing');
+    const field = (k: string) => screen.getByTestId(`f-${k}`) as HTMLInputElement;
+    const escThenF2 = (from: HTMLElement, twice = false) => {
+      fireEvent.keyDown(from, { key: 'Escape' });
+      expect(document.activeElement).toBe(document.body);
+      if (twice) fireEvent.keyDown(window, { key: 'Escape' });
+      fireEvent.keyDown(window, { key: 'F2' });
+    };
+    escThenF2(field('to_station'));
+    expect(document.activeElement).toBe(field('to_station'));
+    fireEvent.change(field('to_station'), { target: { value: 'AAM492' } });
+    escThenF2(field('to_station'));
+    expect(document.activeElement).toBe(field('subject'));
+    // With the leave question open, F2 closes it: nothing is dropped.
+    fireEvent.change(field('subject'), { target: { value: 'NET' } });
+    field('text').focus();
+    escThenF2(field('text'), true);
+    expect(screen.queryByTestId('compose-leave')).toBeNull();
+    expect(document.activeElement).toBe(field('text'));
+    fireEvent.change(field('text'), { target: { value: 'ONE LINE' } });
+    escThenF2(field('text'), true);
+    expect(document.activeElement).toBe(field('text'));
+    expect([field('to_station').value, field('subject').value, field('text').value]).toEqual(['AAM492', 'NET', 'ONE LINE']);
+  });
 });
 
 // Roadmap #18 stage 1, item 6 (the core's docs/api.md, "Services"): a message takes the service of
