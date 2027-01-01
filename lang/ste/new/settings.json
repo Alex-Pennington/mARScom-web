@@ -893,6 +893,7 @@
     "training-ask.unknown-on": "unknown: the core may have turned Practice traffic on ({err}). The title bar shows TRAINING while it is on",
     "training-hint": "Press t to turn Practice traffic on or off. Press R to start the practice again. Each asks first. Press y on the keyboard.",
     "training-not-served": "Practice traffic is not available from this core",
+    "training-old": "These practice messages are from an earlier version of the program. {key:training.again} starts the practice over and makes them new.",
     "training-on.off": "OFF: the station's own store",
     "training-on.on": "ON: the practice store answers. What you do in practice does not go on the air. If the real station is not in radio silence (EMCON), it can still transmit by itself.",
     "training-real.again": " (press {key:msg-outbox.sendAgain} in Messages to send to send them again)",

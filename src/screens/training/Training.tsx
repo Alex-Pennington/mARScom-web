@@ -73,6 +73,7 @@ export function Training() {
           </tbody>
         </table>
       )}
+      {st?.ok && on && st.samples_old === true && <p data-testid="training-old" className={css.errorText} {...tt('training-old')} />}
       <p data-testid="training-hint" className={css.dim} {...tt('training-hint')} />
     </section>
   );

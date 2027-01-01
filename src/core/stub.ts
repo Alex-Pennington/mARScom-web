@@ -351,6 +351,8 @@ export class StubCore {
   training = false;
   /** The practice station (W4): made by `training` on or reload, kept when training goes off. */
   practice: StubCore | null = null;
+  /** The practice store holds an earlier program's messages, until a reload. */
+  samplesOld = false;
   /** W4: the next reload fails, as the real core's can; training is off after it. */
   failReload = false;
   /** The guide (W4): practice pages in the core's shapes (stub-guide.ts). */
@@ -1129,6 +1131,7 @@ export class StubCore {
           this.practice = null;
           return { ok: false, error: "training didn't reload: the practice store couldn't be filled" };
         }
+        if (reload === 'Y') this.samplesOld = false;
         if (!this.practice || reload === 'Y') this.practice = this.makePractice();
         this.training = true;
       }
@@ -1136,6 +1139,7 @@ export class StubCore {
     const on = this.training;
     return {
       ok: true, on, since: on ? STUB_NOW : 0, samples: on && this.practice ? this.practice.inbox.length : on ? 3 : 0, practice_station: 'TRAIN-NCS',
+      ...(on && this.samplesOld ? { samples_old: true } : {}),
       real: { received: this.inbox.length, queued: this.outbox.filter((m) => m.core_state === 'queued').length, unacked: 0, emcon: this.emcon },
     };
   }

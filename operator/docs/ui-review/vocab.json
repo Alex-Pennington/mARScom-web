@@ -37,7 +37,7 @@
    "apps/gale-web/src/screens/radio/radios.ts:122",
    "apps/gale-web/src/screens/resends/Resends.tsx:77",
    "apps/gale-web/src/screens/rxlog/rx.ts:165",
-   "apps/gale-web/src/screens/settings/Book.tsx:312",
+   "apps/gale-web/src/screens/settings/Book.tsx:315",
    "apps/gale-web/src/screens/settings/rows.ts:234",
    "apps/gale-web/src/screens/settings/rows.ts:75",
    "apps/gale-web/src/screens/steps/Steps.tsx:117",
@@ -48,10 +48,10 @@
   "label": [
    "apps/gale-web/src/screens/Station.tsx:107",
    "apps/gale-web/src/screens/Station.tsx:99",
-   "apps/gale-web/src/screens/steps/Steps.tsx:169",
-   "apps/gale-web/src/screens/steps/Steps.tsx:170",
    "apps/gale-web/src/screens/steps/Steps.tsx:171",
-   "apps/gale-web/src/screens/steps/Steps.tsx:174"
+   "apps/gale-web/src/screens/steps/Steps.tsx:172",
+   "apps/gale-web/src/screens/steps/Steps.tsx:173",
+   "apps/gale-web/src/screens/steps/Steps.tsx:176"
   ],
   "lines": [
    "apps/gale-web/src/screens/msg/View.tsx:266"
@@ -146,7 +146,7 @@
    "apps/gale-web/src/screens/rxlog/rx.ts:166",
    "apps/gale-web/src/screens/rxlog/rx.ts:327",
    "apps/gale-web/src/screens/settings/Book.tsx:119",
-   "apps/gale-web/src/screens/settings/Book.tsx:312",
+   "apps/gale-web/src/screens/settings/Book.tsx:315",
    "apps/gale-web/src/screens/settings/acts.ts:306",
    "apps/gale-web/src/screens/settings/acts.ts:336",
    "apps/gale-web/src/screens/settings/acts.ts:370",
@@ -182,7 +182,7 @@
    "apps/gale-web/src/screens/rxlog/RxLog.tsx:319",
    "apps/gale-web/src/screens/rxlog/rx.ts:166",
    "apps/gale-web/src/screens/settings/rows.ts:76",
-   "apps/gale-web/src/screens/steps/Steps.tsx:169"
+   "apps/gale-web/src/screens/steps/Steps.tsx:171"
   ]
  },
  "counts_by_surface": {
@@ -208,8 +208,8 @@
   },
   "BOOK": {
    "internal": 4,
-   "operator": 88,
-   "standard": 30
+   "operator": 89,
+   "standard": 31
   },
   "CALLS": {
    "internal": 1,
@@ -238,7 +238,7 @@
   },
   "CORE-TEXT": {
    "internal": 15,
-   "operator": 167,
+   "operator": 171,
    "standard": 30
   },
   "DETAILS": {
@@ -397,8 +397,8 @@
    "standard": 28
   },
   "STEPS": {
-   "internal": 3,
-   "operator": 69,
+   "internal": 4,
+   "operator": 70,
    "standard": 1
   },
   "TITLE-BAR": {
@@ -408,7 +408,7 @@
   },
   "TRAINING": {
    "internal": 5,
-   "operator": 29,
+   "operator": 31,
    "standard": 5
   },
   "TUNER": {
@@ -604,16 +604,16 @@
   },
   {
    "category": "process name",
-   "hits": 11,
+   "hits": 12,
    "in_guide": 0,
    "on_every_screen": 0,
    "on_operate": 5,
    "proposal": "Keep on Station setup and HEALTH screens; drop from Operate text.",
    "purpose": "Names the program or host that did a thing; it is how a technician finds the log.",
    "rule": "proc-other",
-   "score": 26,
+   "score": 27,
    "standard_basis": "none found",
-   "station_only": 6
+   "station_only": 7
   },
   {
    "category": "screen code",
@@ -888,7 +888,7 @@
    "layer": "both"
   }
  },
- "source_digest": "4c5e2b4466357bb93a90c6374b30bb99a09918b672b2dd897711f9be197eeaa4",
+ "source_digest": "71f53f40063e46afc2d016880e8e3396c4e2f855b457ca44a250eb705e4fcfb5",
  "standard_terms": [
   {
    "first_uses": [
@@ -1014,14 +1014,14 @@
    "predecessor_context": "",
    "standard_basis": "MIL-STD-188-141B Appendix A, A.3.1 Terms (Available, Linking, Linked states; a scanning controller scans in the available state and stops when linking), PDF p.55",
    "term": "ALE and its states (available, linking, linked, scanning)",
-   "uses": 102
+   "uses": 103
   },
   {
    "first_uses": [
-    "apps/gale-web/src/screens/settings/Book.tsx:148",
-    "apps/gale-web/src/screens/settings/Book.tsx:208",
+    "apps/gale-web/src/screens/settings/Book.tsx:150",
     "apps/gale-web/src/screens/settings/Book.tsx:210",
-    "apps/gale-web/src/screens/settings/Book.tsx:217",
+    "apps/gale-web/src/screens/settings/Book.tsx:212",
+    "apps/gale-web/src/screens/settings/Book.tsx:219",
     "apps/gale-web/src/confirm/controller.ts:566"
    ],
    "id": "lqa",
@@ -1106,7 +1106,7 @@
     "apps/gale-web/src/confirm/other-names.ts:119",
     "apps/gale-web/src/core/ale.ts:57",
     "apps/gale-web/src/core/emcon.ts:54",
-    "apps/gale-web/src/core/records.ts:57"
+    "apps/gale-web/src/core/records.ts:60"
    ],
    "id": "net",
    "note": "No AM 6 or ACP document read defines a 'net open / net due / next net' display.",
@@ -1348,5 +1348,5 @@
    "word": "Idle"
   }
  ],
- "strings": 4069
+ "strings": 4079
 }

@@ -144,3 +144,31 @@ describe('when training flips, every open screen reads again from the store now 
     await waitFor(() => expect((screen.getByTestId('f-subject') as HTMLInputElement).value).toBe(''));
   });
 });
+
+describe('practice messages of an earlier program', () => {
+  it('the screen says so while practice is on, and not after it is off', async () => {
+    const core = new StubCore();
+    core.samplesOld = true;
+    setup({}, core);
+    key('F8');
+    key('t');
+    await waitFor(() => expect(screen.getByTestId('training-on')).toBeTruthy());
+    expect(screen.queryByTestId('training-old')).toBeNull();
+    await flip(core, true);
+    cleanup();
+    setup({}, core);
+    key('F8');
+    key('t');
+    await waitFor(() => expect(screen.getByTestId('training-old').textContent).toMatch(/earlier version/));
+  });
+
+  it('says nothing for a store that this program filled', async () => {
+    const core = new StubCore();
+    core.handle({ cmd: 'training', on: 'Y' });
+    setup({}, core);
+    key('F8');
+    key('t');
+    await waitFor(() => expect(screen.getByTestId('training-on')).toBeTruthy());
+    expect(screen.queryByTestId('training-old')).toBeNull();
+  });
+});
