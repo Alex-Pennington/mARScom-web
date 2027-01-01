@@ -3,6 +3,7 @@
 // parse_days; src/channels.cpp valid_designator). The screens check with these before they ask,
 // and the stub core answers with them. The core checks again; its word stands.
 
+import { riProblem } from './addresses';
 import { t } from '../sheet';
 
 /** The core's book_key: capitals, runs of white space as one space, trimmed. */
@@ -33,6 +34,8 @@ export const nameOk = (v: string): boolean => v.length >= 1 && v.length <= 64 &&
 
 /** A book station's call: 2 to 12 of A-Z, 0-9 and - (the core's valid_call in ops.cpp). */
 export const bookCallOk = (v: string): boolean => v.length >= 2 && v.length <= 12 && charsOk(v, '-');
+/** A call that a message can go to (the core's rule): 3 to 12, a letter, no - first or last, not ALL. */
+export const messageCallOk = (v: string): boolean => riProblem(v) === null && v !== 'ALL';
 
 const DAY_NAMES = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 const DAY_FULL = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
