@@ -852,7 +852,7 @@ describe('EMCON ON through the real transport: its two sockets (#70)', () => {
       core.writes = false;
       await withYes(() => makeApi(new StubTransport(core, 0)).compose_send({ template: 'GENADMIN_SIMPLE', service: 'mars', routing: 'AAM492', to: 'AAM492', subj: 'S', remarks: 'T' }));
     }
-    render(<App transport={tr} initial={{ screen: screenName as never,layer: screenName === 'SETTINGS' ? 'station' : 'operate' }} />);
+    render(<App transport={tr} initial={{ screen: screenName as never, layer: screenName === 'SETTINGS' ? 'station' : 'operate' }} />);
     const dropNormal = () => act(() => { (normal as unknown as { readyState: number }).readyState = 3; normal!.onclose?.({}); });
     return { core, h, dropNormal };
   }
@@ -1083,15 +1083,42 @@ describe('EMCON ON through the real transport: its two sockets (#70)', () => {
     expect(r.core.emcon).toBe(true);
   }, 30_000);
 
-  it('SETTINGS e with a release unanswered asks to turn EMCON on, not for a second release', async () => {
+  const eLabel = () => screen.getByTestId('action-e').textContent;
+  const onLabel = () => keysOf('radio-SETTINGS')['emcon-on'].label;
+
+  it('SETTINGS e with a release unanswered sends EMCON ON at once, with no read first and no second release', async () => {
     const r = await unansweredRelease('SETTINGS');
-    expect(screen.getByTestId('action-e').textContent).toContain(keysOf('radio-SETTINGS')['emcon-on'].label);
+    expect(eLabel()).toContain(onLabel());
+    // The core takes one request after the other: a read waits behind the held release.
+    r.h.hold = (x) => x.cmd === 'status';
     fireEvent.keyDown(window, { key: 'e' });
-    const q = await armed();
-    expect(q.textContent).toContain(t('act.emcon.on.ask'));
-    fireEvent.keyDown(q, { key: 'y' });
-    await waitFor(() => expect(r.h.ons).toContain('normal'));
-    expect(r.h.held).toHaveLength(1);
+    await waitFor(() => expect(r.h.ons).toContain('urgent'), { timeout: 2000 });
+    expect(screen.queryByTestId('confirm')).toBeNull();
     expect(r.core.emcon).toBe(true);
+  }, 30_000);
+
+  it('SETTINGS e with the link down sends EMCON ON on the second socket, as F11 does', async () => {
+    const r = await sockets('SETTINGS');
+    await pause(1500);
+    r.dropNormal();
+    await waitFor(() => expect(screen.getByTestId('coredown-band')).toBeTruthy());
+    fireEvent.keyDown(window, { key: 'e' });
+    await waitFor(() => expect(r.core.emcon).toBe(true), { timeout: 2000 });
+    expect(r.h.ons).toEqual(['urgent']);
+    expect(screen.queryByTestId('confirm')).toBeNull();
+  }, 20_000);
+
+  it('SETTINGS e asks for no release while its label still says EMCON on', async () => {
+    const r = await unansweredRelease('SETTINGS');
+    // The core does the held release and answers late, and no status read has told the page: the label is the old one.
+    r.h.hold = (x) => x.cmd === 'status';
+    await act(async () => { r.h.held.shift()!(); await new Promise((res) => setTimeout(res, 20)); });
+    expect(eLabel()).toContain(onLabel());
+    fireEvent.keyDown(window, { key: 'e' });
+    r.h.hold = null;
+    await act(async () => { r.h.held.splice(0).forEach((go) => go()); });
+    const q = await screen.findByTestId('confirm', undefined, { timeout: 4000 });
+    expect(q.textContent).toContain(t('act.emcon.on.ask'));
+    expect(q.textContent).not.toContain(t('act.emcon.off.ask'));
   }, 30_000);
 });

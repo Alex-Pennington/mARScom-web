@@ -55,6 +55,8 @@ export interface FrameCtx {
   setActions: (actions: Action[]) => void;
   /** Whether a press of F11 or SETTINGS e asks for a release of EMCON now; else it turns EMCON on. */
   emconReleases: () => boolean;
+  /** `ask` for EMCON on: with no question, as F11, where the question cannot work. */
+  askSilence: (spec: ConfirmSpec) => void;
   say: (text: string, error?: boolean, detail?: string) => void;
   /**
    * Run this screen's action for `key` through the frame's checks (question open, layer,

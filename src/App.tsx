@@ -110,6 +110,12 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
   }, []);
 
   const ask = useCallback((spec: ConfirmSpec) => void confirmer.ask(spec), [confirmer]);
+  // EMCON on where its question cannot work (the link down, a release the core still holds, which the question's
+  // reads wait behind) goes as F11 sends it: at once, on the second socket too.
+  const askSilence = useCallback((spec: ConfirmSpec) => {
+    const atOnce = transport.state !== 'up' || transport.releaseUnanswered?.();
+    void confirmer.ask(spec, atOnce ? { training: stateRef.current.training } : undefined);
+  }, [confirmer, transport]);
 
   // When the last question closed (keys.ts QUESTION_SETTLE_MS): a screen letter on MAIN as the first
   // key after it, such as a double-tapped y, is swallowed rather than opening a screen.
@@ -546,7 +552,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
   }, [runAction]);
   // This showing's keypress: made when the screen is shown (state.inst), not on every render.
   const shown = useMemo<Keypress>(() => Object.freeze({ training: stateRef.current.training }), [state.inst]);
-  const ctx: FrameCtx = { state, dispatch, api, ask, emconReleases: f11Releases,setActions, say, runKey, questionOpen: confirm !== null, shown };
+  const ctx: FrameCtx = { state, dispatch, api, ask, emconReleases: f11Releases, askSilence, setActions, say, runKey, questionOpen: confirm !== null, shown };
 
   return (
     <FrameContext.Provider value={ctx}>

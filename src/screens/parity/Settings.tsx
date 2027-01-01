@@ -184,7 +184,7 @@ export function settingRows(r: { status: O | null; feed: O | null; heard: O | nu
 
 
 export function Settings() {
-  const { api, ask, dispatch, say, state, emconReleases } = useFrame();
+  const { api, ask, askSilence, dispatch, say, state, emconReleases } = useFrame();
   const filterRef = useRef<HTMLInputElement>(null);
   const [filter, setFilter] = useState('');
   // ALE answers, from the controller's ALE ANSWER row in steps: a grant the step made is the controller's
@@ -292,9 +292,14 @@ export function Settings() {
     { ...keyed('radio-SETTINGS', aleOn ? 'ale-off' : 'ale-on'), changes: true, run: aleAnswers },
     ...((followOnOffered || followOnOn) ? [{ ...keyed('radio-SETTINGS', followOnOn ? 'follow-on-off' : 'follow-on-on'),
       changes: true, run: () => askAleFollowOnReplies(ask, api, followOnOn, () => void list.load()) }] : []),
-    { ...keyed('radio-SETTINGS', emconOn ? 'emcon-off' : 'emcon-on'), changes: true,
+    // EMCON on is not refused with the link down, as F11 is not; a release is. A press asks for a release only
+    // where the label says so too.
+    { ...keyed('radio-SETTINGS', emconOn ? 'emcon-off' : 'emcon-on'), changes: emconOn,
       ...(practice ? { help: t(emconOn ? 'practice-help.emcon-off' : 'practice-help.emcon-on') } : {}),
-      run: () => askEmcon(ask, api, emconReleases(), () => { void list.load(); void stepsRead.load(); }, state.training) },
+      run: () => {
+        const off = emconOn && emconReleases();
+        askEmcon(off ? ask : askSilence, api, off, () => { void list.load(); void stepsRead.load(); }, state.training);
+      } },
     { ...keyed('radio-SETTINGS', 'find'), run: () => filterRef.current?.focus() },
     { ...keyed('radio-SETTINGS', 'schedule'), run: go('SCHEDULE') },
     { ...keyed('radio-SETTINGS', 'channels'), run: go('CHANNELS') },
