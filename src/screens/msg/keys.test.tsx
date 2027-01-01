@@ -10,6 +10,7 @@ import { SCREENS } from '../../screens';
 import { forgetRemembered } from './MsgList';
 import { SCREEN_KEYS, type KeyDef } from './keys';
 import { qslTitle, receiptQuestion, sendQuestion, sendTitle } from './text';
+import { setLang } from '../../sheet';
 
 afterEach(() => {
   cleanup();
@@ -111,5 +112,17 @@ describe('the round-trip screens draw their keys from keys.ts', () => {
     expect(sendTitle('NET CHECK', 'AAM492')).toBe(expectedSheetText('send-title', { subject: 'NET CHECK', to: 'AAM492' }));
     expect(sendTitle('RE: X', 'AAM492', 'AAM492-3')).toBe(expectedSheetText('send-title.reply', { replyTo: 'AAM492-3', subject: 'RE: X', to: 'AAM492' }));
     expect(qslTitle('AAM493-7')).toBe(expectedSheetText('qsl-title', { id: 'AAM493-7' }));
+  });
+
+  it('web#67: a message with no subject is titled in words, never with empty quotes', () => {
+    try {
+      for (const l of ['en', 'ste']) {
+        setLang(l);
+        expect(sendTitle('', 'NEXT')).toBe('send a message with no subject to NEXT');
+        expect(sendTitle('', 'NEXT', 'AAM492-3')).toBe('Reply to AAM492-3: send a message with no subject to NEXT');
+      }
+    } finally {
+      setLang(null);
+    }
   });
 });

@@ -11,6 +11,7 @@ export const receiptQuestion = (): string => t('receipt-question');
 
 /** The send question's title: the subject and To, and the message a reply answers. */
 export function sendTitle(subject: string, to: string, replyTo?: string): string {
+  if (!subject) return replyTo ? t('send-title.reply-no-subject', { to, replyTo }) : t('send-title.no-subject', { to });
   return replyTo ? t('send-title.reply', { subject, to, replyTo }) : t('send-title', { subject, to });
 }
 
