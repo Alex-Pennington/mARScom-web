@@ -1,5 +1,6 @@
-// OUTBOX "send again" on the row of the second station of a message to a collective: the question
-// before y names the station of that row, and that station gets the message.
+// OUTBOX "send again" on the rows of a message to a collective: the question before y names the
+// station of the row. On the second station's row, y sends and that station gets the message; on the
+// first row the question is answered n.
 //
 // Needs a core that names our own message's station in its list row: mARScom-apps 3396d99 or later.
 // Needs a station controller (the station tree's tests/rt_stand.py, GALE_REAL_MODE=stand); a
@@ -31,7 +32,7 @@ const CASES: { name: string; send: (mark: string) => Record<string, string> }[] 
 ];
 
 for (const c of CASES) {
-  test(`OUTBOX send again names the station of the row: ${c.name}`, CONTROLLER, async ({ page }) => {
+  test(`OUTBOX send again names the station of each row: ${c.name}`, CONTROLLER, async ({ page }) => {
     await needsController();
     await releaseEmcon();
     await knowPeer();
@@ -47,20 +48,28 @@ for (const c of CASES) {
     const sent = await line(API, { cmd: 'compose_send', hold: 'Y', service: SERVICE, ...c.send(mark) });
     expect(sent.ok, String(sent.error)).toBe(true);
     const [first, second] = sent.ids as string[];
+    expect((await line(API, { cmd: 'get', id: first })).messages).toMatchObject([{ to: ABSENT }]);
     expect((await line(API, { cmd: 'get', id: second })).messages).toMatchObject([{ to: PEER }]);
 
     await open(page);
     await page.keyboard.press(screenKey('MSG-OUTBOX'));
-    await page.locator(`[data-testid^="outbox-row-"][data-id="${second}"]`).click();
-    await page.keyboard.press(act('msg-outbox', 'sendAgain'));
     const question = page.getByTestId('confirm');
-    await expect(question).toBeFocused({ timeout: AIR_MS });
-    await expect(question).toContainText(words('ask-requeue.line-held', { id: second, to: PEER }));
-    await expect(question).not.toContainText(ABSENT);
+    const sendAgain = async (id: string, to: string, other: string) => {
+      await page.locator(`[data-testid^="outbox-row-"][data-id="${id}"]`).click();
+      await page.keyboard.press(act('msg-outbox', 'sendAgain'));
+      await expect(question).toBeFocused({ timeout: AIR_MS });
+      await expect(question).toContainText(words('ask-requeue.line-held', { id, to }));
+      await expect(question).not.toContainText(other);
+    };
+    await sendAgain(second, PEER, ABSENT);
     await expect(question).not.toContainText(PAIR);
     await yes(page, words('ask-requeue.title', { id: second }));
     await expect.poll(() => atPeer(mark), { timeout: AIR_MS }).toBe(true);
-    // The other copy does not stay in the outbox of the stand.
+    await sendAgain(first, ABSENT, PEER);
+    await expect(question).not.toContainText(PAIR);
+    await page.keyboard.press(act('confirm', 'no'));
+    await expect(question).toHaveCount(0);
+    // The first copy does not stay in the outbox of the stand.
     const cancelled = await line(API, { cmd: 'cancel', id: first });
     expect(cancelled.ok, String(cancelled.error)).toBe(true);
   });

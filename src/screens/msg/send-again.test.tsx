@@ -43,6 +43,7 @@ async function asksAndSends(core: StubCore, id: string, to: string) {
   expect(calls(core, 'retransmit_prepare')[0].to).toBe(to);
   await waitFor(() => expect(calls(core, 'retransmit')).toHaveLength(1), WAIT);
   expect(calls(core, 'retransmit')[0].to).toBe(to);
+  expect(calls(core, 'retransmit_prepare').map((c) => c.to)).toEqual([to]);
   await waitFor(() => expect(screen.getByTestId('confirm').textContent).toContain(sheetText('ask-retransmit.title', { id, to })), WAIT);
 }
 
