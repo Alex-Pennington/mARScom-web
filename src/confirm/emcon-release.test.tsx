@@ -918,6 +918,27 @@ describe('EMCON ON through the real transport: its two sockets (#70)', () => {
     expect(screen.getByTestId('help-line').textContent).toBe(t('act.emcon.on.done'));
   }, 20_000);
 
+  it('a release with the core, the link down, F11 on the second socket: the core does the release late and EMCON stays on', async () => {
+    const r = await sockets();
+    await pause(1500);
+    f11();
+    await waitFor(() => expect(strip()).toBe(t('strip.emcon-on')), { timeout: 4000 });
+    f11();
+    const q = await armed();
+    r.h.hold = (x) => x.cmd === 'emcon' && x.on === 'N' && x.confirm === 'Y';
+    fireEvent.keyDown(q, { key: 'y' });
+    await pause(100);
+    r.dropNormal();
+    await waitFor(() => expect(screen.getByTestId('coredown-band')).toBeTruthy());
+    expect(r.h.held).toHaveLength(1);
+    r.h.ons.length = 0;
+    f11();
+    await waitFor(() => expect(r.h.ons).toEqual(['urgent']));
+    await pause(300);
+    await act(async () => { r.h.held.splice(0).forEach((go) => go()); });
+    expect(r.core.emcon).toBe(true);
+  }, 20_000);
+
   it('the link down while the screen still shows EMCON on: F11 sends ON, never a release (#70)', async () => {
     const r = await sockets();
     await pause(1500);
