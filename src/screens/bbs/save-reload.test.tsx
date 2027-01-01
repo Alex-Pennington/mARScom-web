@@ -45,6 +45,7 @@ function frame() {
     dispatch: () => {},
     api: wrapped,
     ask: (spec) => { asked.push(spec); },
+    emconReleases: () => false,
     setActions: (a) => { actions = a; },
     say: (text) => { notes.push(text); },
     runKey: (k) => actions.find((x) => x.key === k)?.run({ training: false }),

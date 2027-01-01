@@ -339,7 +339,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
       sawField.current = key.inField;
       const a = answersRef.current.of === confirmer.open ? answersRef.current.ask() : NO_ANSWERS;
       keyStore.put(screen, keyList({
-        state: stateRef.current, actions: actionsRef.current, key, guard: guardCtx(), askBlocked: confirmer.blocked !== null, marks: marksWaiting(screen),
+        state: stateRef.current, actions: actionsRef.current, key, guard: guardCtx(), askBlocked: confirmer.blocked !== null, releases: f11Releases(), marks: marksWaiting(screen),
         ...(confirmer.open ? { answers: { ...a, yes: a.yes && !confirmer.down } } : {}),
       }));
       // A letter on MAIN is swallowed for a moment after a question: the list is worked out again when that ends.
@@ -391,7 +391,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
     a.run(k);
   }, [guardCtx, confirmer]);
 
-  // F11 asks for a release only where EMCON is told on and nothing can still change that. Else it turns EMCON on:
+  // F11 (and SETTINGS e) asks for a release only where EMCON is told on and nothing can still change that. Else it turns EMCON on:
   // also with the link down, and while a release is in work or the core has not answered it.
   const f11Releases = useCallback(() => {
     const s = stateRef.current;
@@ -546,7 +546,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
   }, [runAction]);
   // This showing's keypress: made when the screen is shown (state.inst), not on every render.
   const shown = useMemo<Keypress>(() => Object.freeze({ training: stateRef.current.training }), [state.inst]);
-  const ctx: FrameCtx = { state, dispatch, api, ask, setActions, say, runKey, questionOpen: confirm !== null, shown };
+  const ctx: FrameCtx = { state, dispatch, api, ask, emconReleases: f11Releases,setActions, say, runKey, questionOpen: confirm !== null, shown };
 
   return (
     <FrameContext.Provider value={ctx}>

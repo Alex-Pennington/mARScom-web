@@ -10,7 +10,7 @@ import { StubCore, StubTransport } from '../core/stub';
 import type { LinkState } from '../core/types';
 import { askEmcon, emconOffLines } from '../screens/settings/acts';
 import { forgetRemembered } from '../screens/msg/MsgList';
-import { applyScreenRow, setLang, setProfile, t } from '../sheet';
+import { applyScreenRow, keysOf, setLang, setProfile, t } from '../sheet';
 import { Confirmer, connLost, KEY_PROBE_ID, waitingKey, type OpenConfirm } from './controller';
 import { CONTROLLER_ROUTE } from './gate';
 import { withYes } from '../core/yes';
@@ -798,11 +798,14 @@ describe('EMCON ON through the real transport: its two sockets (#70)', () => {
 
   /** The App on WsTransport, its two sockets served by one stub core. */
   async function sockets(screenName = 'MAIN') {
+    // MSG-OUTBOX lists one queued message: otherQuestion cancels it.
     const core = new StubCore();
     core.modem = CONTROLLER_ROUTE;
     const h = {
       /** The second socket is open for the browser and dead in fact. */
       urgentDead: false,
+      /** This many of the second sockets, counted from the first, are dead; one opened later is not. */
+      deadUrgents: 0,
       /** Holds a request before the core sees it, until its entry in `held` is run. */
       hold: null as null | ((r: Req) => boolean),
       /** The core acts; its reply never comes. */
@@ -813,13 +816,15 @@ describe('EMCON ON through the real transport: its two sockets (#70)', () => {
       stores: [] as string[],
     };
     let normal: SocketLike | null = null;
+    let urgents = 0;
     const factory = (url: string): SocketLike => {
       const urgent = url.endsWith('?emcon');
+      const nth = urgent ? ++urgents : 0;
       const s: SocketLike = {
         readyState: 0, onopen: null, onclose: null, onerror: null, onmessage: null,
         send(d: string) {
           const r = JSON.parse(d) as Req;
-          if (urgent && h.urgentDead) return;
+          if (urgent && (h.urgentDead || nth <= h.deadUrgents)) return;
           const { rid, ...req } = r;
           if (r.cmd === 'emcon' && r.on === 'Y') {
             h.ons.push(urgent ? 'urgent' : 'normal');
@@ -843,7 +848,11 @@ describe('EMCON ON through the real transport: its two sockets (#70)', () => {
     const tr = new WsTransport('ws://x/ws', factory);
     close = () => tr.close();
     await pause(30);
-    render(<App transport={tr} initial={{ screen: screenName as never }} />);
+    if (screenName === 'MSG-OUTBOX') {
+      core.writes = false;
+      await withYes(() => makeApi(new StubTransport(core, 0)).compose_send({ template: 'GENADMIN_SIMPLE', service: 'mars', routing: 'AAM492', to: 'AAM492', subj: 'S', remarks: 'T' }));
+    }
+    render(<App transport={tr} initial={{ screen: screenName as never,layer: screenName === 'SETTINGS' ? 'station' : 'operate' }} />);
     const dropNormal = () => act(() => { (normal as unknown as { readyState: number }).readyState = 3; normal!.onclose?.({}); });
     return { core, h, dropNormal };
   }
@@ -995,6 +1004,94 @@ describe('EMCON ON through the real transport: its two sockets (#70)', () => {
     await waitFor(() => expect(r.h.ons.length).toBeGreaterThan(0));
     await pause(500);
     expect(screen.queryByTestId('confirm')).toBeNull();
+    expect(r.core.emcon).toBe(true);
+  }, 30_000);
+
+  it('the link down and a dead second socket: no reply after 20 s, and the next F11 reaches the core on a new one', async () => {
+    const r = await sockets();
+    await pause(1500);
+    r.h.deadUrgents = 1;
+    r.dropNormal();
+    await waitFor(() => expect(screen.getByTestId('coredown-band')).toBeTruthy());
+    vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      f11();
+      await act(async () => { await vi.advanceTimersByTimeAsync(21_000); });
+    } finally {
+      vi.useRealTimers();
+    }
+    await pause(100);
+    expect(r.core.emcon).toBe(false);
+    expect(strip()).toBe(t('strip.emcon-asked'));
+    const help = screen.getByTestId('help-line').textContent;
+    expect(help).toContain(t('core.no-reply-in', { s: 20 }));
+    expect(help).not.toContain(t('core.down-not-connected'));
+    f11();
+    await waitFor(() => expect(r.core.emcon).toBe(true), { timeout: 2000 });
+  }, 30_000);
+
+  /** MSG-OUTBOX: ask to cancel a queued message, a question that holds nothing in the core and stays with the link down. */
+  async function otherQuestion() {
+    await waitFor(() => expect(screen.getByTestId('outbox-row-0')).toBeTruthy(), { timeout: 4000 });
+    fireEvent.keyDown(window, { key: 'ArrowDown' });
+    fireEvent.keyDown(window, { key: 'x' });
+    await screen.findByTestId('confirm', undefined, { timeout: 4000 });
+  }
+
+  /** EMCON on, then a release that the core holds and does not answer, until the screen has given up on it. */
+  async function unansweredRelease(screenName: string) {
+    const r = await sockets(screenName);
+    await pause(1500);
+    f11();
+    await waitFor(() => expect(strip()).toBe(t('strip.emcon-on')), { timeout: 4000 });
+    f11();
+    const q = await armed();
+    r.h.lose = (x) => x.cmd === 'emcon' && x.on === 'N';
+    r.h.hold = (x) => x.cmd === 'emcon' && x.on === 'N' && x.confirm === 'Y';
+    vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      fireEvent.keyDown(q, { key: 'y' });
+      await act(async () => { await vi.advanceTimersByTimeAsync(21_000); });
+    } finally {
+      vi.useRealTimers();
+    }
+    await pause(1500);
+    r.h.lose = null;
+    r.h.ons.length = 0;
+    return r;
+  }
+
+  it('F11 under another question with the link down sends EMCON ON', async () => {
+    const r = await sockets('MSG-OUTBOX');
+    await pause(1500);
+    f11();
+    await waitFor(() => expect(strip()).toBe(t('strip.emcon-on')), { timeout: 4000 });
+    await otherQuestion();
+    r.dropNormal();
+    await waitFor(() => expect(screen.getByTestId('coredown-band')).toBeTruthy());
+    expect(screen.getByTestId('confirm')).toBeTruthy();
+    r.h.ons.length = 0;
+    f11();
+    await waitFor(() => expect(r.h.ons).toEqual(['urgent']));
+  }, 20_000);
+
+  it('F11 under another question with a release unanswered sends EMCON ON', async () => {
+    const r = await unansweredRelease('MSG-OUTBOX');
+    await otherQuestion();
+    f11();
+    await waitFor(() => expect(r.h.ons).toContain('normal'));
+    expect(r.core.emcon).toBe(true);
+  }, 30_000);
+
+  it('SETTINGS e with a release unanswered asks to turn EMCON on, not for a second release', async () => {
+    const r = await unansweredRelease('SETTINGS');
+    expect(screen.getByTestId('action-e').textContent).toContain(keysOf('radio-SETTINGS')['emcon-on'].label);
+    fireEvent.keyDown(window, { key: 'e' });
+    const q = await armed();
+    expect(q.textContent).toContain(t('act.emcon.on.ask'));
+    fireEvent.keyDown(q, { key: 'y' });
+    await waitFor(() => expect(r.h.ons).toContain('normal'));
+    expect(r.h.held).toHaveLength(1);
     expect(r.core.emcon).toBe(true);
   }, 30_000);
 });

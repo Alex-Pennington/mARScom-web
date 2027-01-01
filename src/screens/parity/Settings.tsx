@@ -184,7 +184,7 @@ export function settingRows(r: { status: O | null; feed: O | null; heard: O | nu
 
 
 export function Settings() {
-  const { api, ask, dispatch, say, state } = useFrame();
+  const { api, ask, dispatch, say, state, emconReleases } = useFrame();
   const filterRef = useRef<HTMLInputElement>(null);
   const [filter, setFilter] = useState('');
   // ALE answers, from the controller's ALE ANSWER row in steps: a grant the step made is the controller's
@@ -269,8 +269,8 @@ export function Settings() {
   const followOnOffered = sv.known && autoServices(sv, 'ale_follow_on').length > 0;
   // Radio silence, from status (the status strip reads the same).
   const silent = emconOf(state.status) === true;
-  // What e does: while the y of a release is in work it turns EMCON on.
-  const emconOn = silent && !state.releasing;
+  // What e does is what F11 does: ask for a release, or turn EMCON on (App.tsx).
+  const emconOn = emconReleases();
   // In Practice traffic that is the practice copy's; the real station's is state.realEmcon (App.tsx).
   const practice = state.training;
   const boxOpen = !!edit || calls || !!want;
@@ -294,7 +294,7 @@ export function Settings() {
       changes: true, run: () => askAleFollowOnReplies(ask, api, followOnOn, () => void list.load()) }] : []),
     { ...keyed('radio-SETTINGS', emconOn ? 'emcon-off' : 'emcon-on'), changes: true,
       ...(practice ? { help: t(emconOn ? 'practice-help.emcon-off' : 'practice-help.emcon-on') } : {}),
-      run: () => askEmcon(ask, api, emconOn, () => { void list.load(); void stepsRead.load(); }, state.training) },
+      run: () => askEmcon(ask, api, emconReleases(), () => { void list.load(); void stepsRead.load(); }, state.training) },
     { ...keyed('radio-SETTINGS', 'find'), run: () => filterRef.current?.focus() },
     { ...keyed('radio-SETTINGS', 'schedule'), run: go('SCHEDULE') },
     { ...keyed('radio-SETTINGS', 'channels'), run: go('CHANNELS') },
