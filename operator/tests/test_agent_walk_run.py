@@ -1148,6 +1148,56 @@ except aw._Interrupted:
             self.assertEqual(summary["phases"][1]["result"], "fail")
             self.assertEqual(calls, [])
 
+    def test_relay_waits_for_a_message_that_is_with_the_transmitter(self):
+        if HERE not in sys.path:
+            sys.path.insert(0, HERE)
+        dest = "QQ9CCC"
+        refusal = "A-1 is already with the transmitter and can be on the air. Wait for its result."
+
+        def relay(ends, refuse=refusal):
+            """One written relay submission that is with the transmitter; ends: the states the core reads next."""
+            row = dict(id="A-1", service="amateur", to=dest, direction="out", state="written")
+            seen, said = [], []
+
+            class Station:
+                def api(self, cmd, **req):
+                    if cmd == "queue":
+                        return {"ok": True, "messages": [dict(row)]}
+                    if cmd == "cancel":
+                        seen.append((cmd, row["state"]))
+                        if row["state"] in ("written", "acked"):
+                            return {"ok": False, "error": refuse}
+                        row["state"] = "cancelled"
+                        return {"ok": True}
+                    if cmd == "get":
+                        row["state"] = ends.pop(0) if ends else row["state"]
+                        return {"ok": True, "messages": [dict(row)]}
+                    if cmd == "status":
+                        return {"ok": True, "queued": 0, "written": int(row["state"] == "written"),
+                                "keying": {"standing": [], "grants": []}}
+                    raise AssertionError(cmd)
+
+            def run():
+                return aw.finish_relay(Station(), "amateur", dest, out=said.append)
+            return run, row, seen, said
+
+        with patch.object(aw, "WRITTEN_POLL_S", 0):
+            run, row, seen, said = relay(["written", "written", "sent"])
+            self.assertEqual(run(), ["A-1"])
+            self.assertEqual((row["state"], seen), ("cancelled", [("cancel", "written"), ("cancel", "sent")]))
+            self.assertEqual(len(said), 1)
+            self.assertIn(f'wait up to {aw.WRITTEN_END_S} s for the end of "written"', said[0])
+            run, row, seen, said = relay(["acked"])
+            self.assertEqual(run(), [], "it went out: nothing is left to go")
+            run, row, seen, said = relay([])
+            with patch.object(aw, "WRITTEN_END_S", -1), self.assertRaisesRegex(RuntimeError, "could not cancel"):
+                run()
+            self.assertEqual(row["state"], "written", "a message that stays behind is a failure")
+            run, row, seen, said = relay(["sent"], refuse="no such thing")
+            with self.assertRaisesRegex(RuntimeError, "could not cancel"):
+                run()
+            self.assertEqual((len(seen), said), (1, []), "another refusal fails at once, with no wait")
+
     def test_the_reply_windows_run_both_ways_after_an_earlier_phase_failed(self):
         tmp = tempfile.mkdtemp(dir=os.environ.get("TMPDIR") or None)
         try:

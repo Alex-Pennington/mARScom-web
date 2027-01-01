@@ -2709,7 +2709,44 @@ def run_reply_windows_not_run(summary, why):
         summary['first_failure'] = {'phase': T1_RW_STAND, 'walk': None, 'step': label, 'reason': why, 'last_event': None}
 
 
-def finish_relay(station, service, dest):
+# A message with the transmitter is "written" until its result is in, and the core refuses its cancel for some
+# of that time. The longest the result takes: its time to live (600 s), the controller's answer (270 s) and the
+# status reads after that (270 s), and 10 s.
+WRITTEN_END_S = 1150
+WRITTEN_POLL_S = 1.0
+# The core's words when it refuses the cancel for this (docs of the core: Core::cancel).
+WITH_TRANSMITTER = 'is already with the transmitter'
+
+
+def _relay_state(station, mid):
+    g = station.api(cmd='get', id=mid)
+    if g.get('ok') is not True:
+        raise RuntimeError(f"A's relay submission {mid} could not be read")
+    return str(((g.get('messages') or [{}])[0]).get('state') or '')
+
+
+def _cancel_relay(station, mid, out):
+    """True when mid is cancelled, False when it went out while the step waited for it."""
+    said = station.api(cmd='cancel', id=mid)
+    if said.get('ok') is True:
+        return True
+    if WITH_TRANSMITTER not in str(said.get('error') or ''):
+        raise RuntimeError(f"could not cancel relay submission {mid}")
+    out(f'     relay: {mid} is with the transmitter: wait up to {WRITTEN_END_S} s for the end of "written", '
+        'then cancel it again')
+    end = time.time() + WRITTEN_END_S
+    while (state := _relay_state(station, mid)) == 'written':
+        if time.time() >= end:
+            break
+        time.sleep(WRITTEN_POLL_S)
+    if station.api(cmd='cancel', id=mid).get('ok') is True:
+        return True
+    if state in ('acked', 'delivered'):   # it went out and the far station has it: nothing is left to go
+        return False
+    raise RuntimeError(f"could not cancel relay submission {mid} (it reads {state or 'nothing'})")
+
+
+def finish_relay(station, service, dest, out=print):
     """Only the routing walk sends to C on this disposable stand. Never cancel A/B traffic."""
     import emcon_leg
     queue = station.api(cmd='queue', limit=1000)
@@ -2719,9 +2756,8 @@ def finish_relay(station, service, dest):
     for row in queue.get('messages') or []:
         if (row.get('direction') == 'out' and row.get('service') == service and row.get('to') == dest
                 and row.get('state') in ('queued', 'written')):
-            if station.api(cmd='cancel', id=row['id']).get('ok') is not True:
-                raise RuntimeError(f"could not cancel relay submission {row['id']}")
-            cancelled.append(row['id'])
+            if _cancel_relay(station, row['id'], out):
+                cancelled.append(row['id'])
     status = station.api(cmd='status')
     keying = status.get('keying') or {}
     if status.get('ok') is not True or status.get('written') != 0 or status.get('queued') != 0:
