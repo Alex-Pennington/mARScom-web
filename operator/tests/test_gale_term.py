@@ -4707,10 +4707,25 @@ class Training(TrainingBase):
         self.assertFalse(self.fc.training)
         self.enter()
         self.assertEqual(self.fc.cmds("training")[-1], {"cmd": "training", "on": "Y"})
-        self.assertIn("86 sample", self.a._msg)
+        self.assertIn("sample traffic: 86, others can show", self.a._msg)
         for sid in self.every_screen():
             out = self.screen()
             self.assertIn("TRAINING: nothing is sent", "\n".join(out.splitlines()[:2]), sid)
+
+    def test_no_sample_traffic_is_not_an_empty_store(self):
+        answer = self.fc.answer
+
+        def none_played(req):
+            r = answer(req)
+            return dict(r, samples=0) if req.get("cmd") == "training" else r
+
+        self.fc.answer = none_played
+        self.enter()
+        self.assertNotIn("0 sample messages", self.a._msg)
+        self.assertIn("sample traffic: 0, others can show", self.a._msg)
+        # The message line is 78 columns wide on an 80 column screen: the refusal at its end stays.
+        self.assertLessEqual(len(self.a._msg), 78)
+        self.assertTrue(self.a._msg.endswith(gale_term.TRAINING_REFUSED))
 
     def test_leave(self):
         self.enter()

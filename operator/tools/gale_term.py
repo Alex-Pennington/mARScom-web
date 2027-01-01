@@ -6855,7 +6855,7 @@ def training_answer(a, k):
                   else "training: " + r["error"])
         return
     on = training_now(a)
-    a._msg = (f"training on: {printable(r.get('samples') or 0)} sample messages; {TRAINING_REFUSED}" if on
+    a._msg = (f"training on: sample traffic: {printable(r.get('samples') or 0)}, others can show; {TRAINING_REFUSED}" if on
               else "training off: the station's own store")
     if on != c["on"]:
         a._msg = "training: the core's status still says " + ("on" if on else "off")
