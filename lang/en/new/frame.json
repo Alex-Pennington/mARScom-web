@@ -209,7 +209,6 @@
     "confirm.undone-receipt": "{id}: the receipt is cancelled and never goes, and the QSL mark K set is cleared",
     "confirm.unknown": "?",
     "confirm.unknown-send": "unknown: check Waiting to send (OUTBOX)",
-    "confirm.wait-busy-channel": "the radio channel is busy",
     "confirm.wait-emcon": "not sent: EMCON is on, and nothing is on the air. In Waiting to send (OUTBOX): {ids}. To send: turn EMCON off ({key:fkeys.emcon}), then press {key:msg-outbox.sendAgain} on the message there. The y question comes then, and nothing goes without your y",
     "confirm.wait-emcon-loopback": "not sent: EMCON is on. In Waiting to send (OUTBOX): {ids}. On this loopback route it goes when EMCON is turned off ({key:fkeys.emcon})",
     "confirm.wait-not-confirmed": "the station program did not confirm {id} ready to send; it stays in Waiting to send (OUTBOX), and nothing is prepared",

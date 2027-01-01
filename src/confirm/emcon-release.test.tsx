@@ -254,6 +254,14 @@ describe('a wait for the core to write always ends, with what is true', () => {
     expect(r.ops()).toEqual([]);
     expect(r.c.busy).toBe(false);
   });
+  it('a turnaround gap longer than the limit still ends in the y question', async () => {
+    const r = sendRig(CONTROLLER_ROUTE, 600);
+    const m = await held(r);
+    r.core.gapHeldUntil = Date.now() + 1_800;
+    askRelease(r.ask, r.api, m, noop);
+    await r.asked();
+    expect(r.c.open?.written).toEqual([m.id]);
+  });
   it('a message the core never writes: the wait ends and names it, with the reason the core gives', async () => {
     const r = sendRig(CONTROLLER_ROUTE, 600);
     const m = await held(r);

@@ -1,10 +1,10 @@
 {
  "core_fields": {
   "error": [
-   "apps/gale-web/src/confirm/controller.ts:1188",
+   "apps/gale-web/src/confirm/controller.ts:1189",
    "apps/gale-web/src/confirm/controller.ts:374",
    "apps/gale-web/src/confirm/controller.ts:655",
-   "apps/gale-web/src/confirm/controller.ts:779",
+   "apps/gale-web/src/confirm/controller.ts:780",
    "apps/gale-web/src/confirm/gate.ts:28",
    "apps/gale-web/src/confirm/store.ts:48",
    "apps/gale-web/src/confirm/store.ts:64",
@@ -58,7 +58,7 @@
    "apps/gale-web/src/screens/msg/View.tsx:266"
   ],
   "reason": [
-   "apps/gale-web/src/confirm/controller.ts:965"
+   "apps/gale-web/src/confirm/controller.ts:966"
   ],
   "source": [
    "apps/gale-web/src/frame/radio-state.ts:154",
@@ -67,17 +67,17 @@
    "apps/gale-web/src/screens/radio/Health.tsx:61"
   ],
   "via coreText()": [
-   "apps/gale-web/src/confirm/controller.ts:1140",
-   "apps/gale-web/src/confirm/controller.ts:1188",
+   "apps/gale-web/src/confirm/controller.ts:1141",
+   "apps/gale-web/src/confirm/controller.ts:1189",
    "apps/gale-web/src/confirm/controller.ts:241",
    "apps/gale-web/src/confirm/controller.ts:253",
    "apps/gale-web/src/confirm/controller.ts:374",
    "apps/gale-web/src/confirm/controller.ts:539",
    "apps/gale-web/src/confirm/controller.ts:655",
    "apps/gale-web/src/confirm/controller.ts:691",
-   "apps/gale-web/src/confirm/controller.ts:779",
-   "apps/gale-web/src/confirm/controller.ts:951",
-   "apps/gale-web/src/confirm/controller.ts:965",
+   "apps/gale-web/src/confirm/controller.ts:780",
+   "apps/gale-web/src/confirm/controller.ts:952",
+   "apps/gale-web/src/confirm/controller.ts:966",
    "apps/gale-web/src/screens/compose/reference.ts:43",
    "apps/gale-web/src/screens/compose/reference.ts:44",
    "apps/gale-web/src/screens/radio/trim.ts:24"
@@ -164,7 +164,7 @@
    "apps/gale-web/src/screens/settings/acts.ts:60"
   ],
   "why": [
-   "apps/gale-web/src/confirm/controller.ts:876",
+   "apps/gale-web/src/confirm/controller.ts:877",
    "apps/gale-web/src/core/steps.ts:290",
    "apps/gale-web/src/core/steps.ts:292",
    "apps/gale-web/src/core/steps.ts:293",
@@ -235,7 +235,7 @@
   },
   "CONFIRM-PANEL": {
    "internal": 49,
-   "operator": 104,
+   "operator": 103,
    "standard": 9
   },
   "CORE-TEXT": {
@@ -890,11 +890,11 @@
    "layer": "both"
   }
  },
- "source_digest": "e8651d51dc23d2d757ab09251b90c1fe3abd4314ddeacf839e8bc0eb6a3c5b95",
+ "source_digest": "46399771ee05a454b9abaff32ed364ca2820442f0533d824d652d934a7f58ee0",
  "standard_terms": [
   {
    "first_uses": [
-    "apps/gale-web/src/confirm/controller.ts:1137",
+    "apps/gale-web/src/confirm/controller.ts:1138",
     "apps/gale-web/src/screens/msg/Outbox.tsx:96",
     "apps/gale-web/src/screens/msg/View.tsx:399",
     "apps/gale-web/src/screens/msg/View.tsx:401",
@@ -939,9 +939,9 @@
   {
    "first_uses": [
     "apps/gale-web/src/App.tsx:545",
-    "apps/gale-web/src/confirm/controller.ts:699",
-    "apps/gale-web/src/confirm/controller.ts:699",
-    "apps/gale-web/src/confirm/controller.ts:1120",
+    "apps/gale-web/src/confirm/controller.ts:701",
+    "apps/gale-web/src/confirm/controller.ts:701",
+    "apps/gale-web/src/confirm/controller.ts:1121",
     "apps/gale-web/src/confirm/gate.ts:55"
    ],
    "id": "emcon",
@@ -1198,7 +1198,7 @@
   },
   {
    "first_uses": [
-    "apps/gale-web/lang/en/new/frame.json:240",
+    "apps/gale-web/lang/en/new/frame.json:239",
     "apps/gale-web/sheets/new/frame.json:26",
     "apps/gale-web/src/screens/msg/Reports.tsx:26",
     "apps/gale-web/src/screens/msg/Reports.tsx:27",
@@ -1350,5 +1350,5 @@
    "word": "Idle"
   }
  ],
- "strings": 4086
+ "strings": 4085
 }

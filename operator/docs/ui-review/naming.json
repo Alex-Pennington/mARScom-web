@@ -1,7 +1,7 @@
 {
  "counts": {
   "files": 164,
-  "operator_strings": 7125
+  "operator_strings": 7124
  },
  "features": [
   {
@@ -876,7 +876,7 @@
    "found": "What happened (EVENTS)",
    "found_at": "apps/gale-web/src/screens/msg/View.tsx:38",
    "kind": "cross-reference names a screen with a term that is not its own",
-   "menu_at": "apps/gale-web/lang/en/new/frame.json:411",
+   "menu_at": "apps/gale-web/lang/en/new/frame.json:410",
    "menu_label": "What happened (ACTIVITY)",
    "screen": "MSG-ACTIVITY"
   },
@@ -884,7 +884,7 @@
    "found": "~ (~)",
    "found_at": "apps/gale-web/src/screens/forms/FormEdit.tsx:202",
    "kind": "heading differs from menu/title-bar label",
-   "menu_at": "apps/gale-web/lang/en/new/frame.json:395",
+   "menu_at": "apps/gale-web/lang/en/new/frame.json:394",
    "menu_label": "Fill in a form (FORM)",
    "screen": "FORM-EDIT"
   },
@@ -892,7 +892,7 @@
    "found": "Start|Start",
    "found_at": "apps/gale-web/src/screens/Main.tsx:264",
    "kind": "heading differs from menu/title-bar label",
-   "menu_at": "apps/gale-web/lang/en/new/frame.json:407",
+   "menu_at": "apps/gale-web/lang/en/new/frame.json:406",
    "menu_label": "Start (MAIN)",
    "screen": "MAIN"
   },
@@ -900,7 +900,7 @@
    "found": "{m ? inbound ? `From $~: $~` : `To $~: $~` : `Message $~`}",
    "found_at": "apps/gale-web/src/screens/msg/View.tsx:379",
    "kind": "heading differs from menu/title-bar label",
-   "menu_at": "apps/gale-web/lang/en/new/frame.json:425",
+   "menu_at": "apps/gale-web/lang/en/new/frame.json:424",
    "menu_label": "Read a message (MSG-VIEW)",
    "screen": "MSG-VIEW"
   },
@@ -908,7 +908,7 @@
    "found": "* NO DATA",
    "found_at": "apps/gale-web/src/screens/parity/NoData.tsx:30",
    "kind": "heading differs from menu/title-bar label",
-   "menu_at": "apps/gale-web/lang/en/new/frame.json:429",
+   "menu_at": "apps/gale-web/lang/en/new/frame.json:428",
    "menu_label": "No data (NO DATA)",
    "screen": "NO-DATA"
   },
@@ -916,7 +916,7 @@
    "found": "Guide: ~",
    "found_at": "apps/gale-web/src/screens/guide/Guide.tsx:391",
    "kind": "heading differs from menu/title-bar label",
-   "menu_at": "apps/gale-web/lang/en/new/frame.json:451",
+   "menu_at": "apps/gale-web/lang/en/new/frame.json:450",
    "menu_label": "Guide (GUIDE)",
    "screen": "guide"
   }
