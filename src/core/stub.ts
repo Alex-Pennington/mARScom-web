@@ -20,7 +20,7 @@ import { StubSteps } from './stub-steps';
 import { StubNets } from './stub-nets';
 import { StubAle } from './stub-ale';
 import { StubRoundtrip } from './stub-roundtrip';
-import { bookKey } from './records';
+import { bookKey, messageCallOk } from './records';
 import { CANCEL_FROM, HOLD_FROM, RELEASE_FROM, REQUEUE_FROM } from './outbox-states';
 import { firstTable, STATION_LOG, TABLES, tableOf } from './stub-tables';
 
@@ -351,6 +351,8 @@ export class StubCore {
   training = false;
   /** The practice station (W4): made by `training` on or reload, kept when training goes off. */
   practice: StubCore | null = null;
+  /** The practice store holds an earlier program's messages, until a reload. */
+  samplesOld = false;
   /** W4: the next reload fails, as the real core's can; training is off after it. */
   failReload = false;
   /** The guide (W4): practice pages in the core's shapes (stub-guide.ts). */
@@ -466,7 +468,8 @@ export class StubCore {
     setTimeout(() => {
       const m = this.outbox.find((r) => r.id === id);
       if (m && this.gapLeftS(m) > 0) return this.writeTick(id);
-      if (this.writes && m && m.core_state === 'queued') m.core_state = 'written';
+      // In EMCON the core writes nothing: the message stays queued.
+      if (this.writes && !this.emcon && m && m.core_state === 'queued') m.core_state = 'written';
     }, this.writeTickMs);
   }
 
@@ -1129,6 +1132,7 @@ export class StubCore {
           this.practice = null;
           return { ok: false, error: "training didn't reload: the practice store couldn't be filled" };
         }
+        if (reload === 'Y') this.samplesOld = false;
         if (!this.practice || reload === 'Y') this.practice = this.makePractice();
         this.training = true;
       }
@@ -1136,6 +1140,7 @@ export class StubCore {
     const on = this.training;
     return {
       ok: true, on, since: on ? STUB_NOW : 0, samples: on && this.practice ? this.practice.inbox.length : on ? 3 : 0, practice_station: 'TRAIN-NCS',
+      ...(on && this.samplesOld ? { samples_old: true } : {}),
       real: { received: this.inbox.length, queued: this.outbox.filter((m) => m.core_state === 'queued').length, unacked: 0, emcon: this.emcon },
     };
   }
@@ -2347,7 +2352,10 @@ export class StubCore {
         const e = this.settings.book.find((b) => b.name === w);
         const call = e?.call ?? '';
         const heading = e && (isRi(call) ? call : e.ri);
-        if (!e) why.set(k, ' A short name works when the station book has a station of that name.');
+        // A typed call, or a name, whose call messages do not take.
+        const bad = this.settings.book.find((b) => b.kind === 'station' && (b.call === w || b.name === w) && !messageCallOk(b.call));
+        if (bad) why.set(k, ` ${bad.name} has the call ${bad.call}, which messages do not take. In BOOK, give ${bad.name} a call of 3 to 12 of A-Z, 0-9 and -, with one letter or more.`);
+        else if (!e) why.set(k, ' A short name works when the station book has a station of that name.');
         else if (e.kind !== 'station') why.set(k, ` ${w} is a collective in the station book, and its name can't go in a heading.`);
         else if (e.service !== service) why.set(k, ` The station book has ${w} for the ${e.service} service, which is not the service of this message.`);
         else if (!heading || !isRi(heading)) why.set(k, ` The station book has no call or routing indicator for ${w} that can go in this heading.`);

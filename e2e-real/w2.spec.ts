@@ -5,7 +5,7 @@
 // AAM492 asks for parts again in signed requests (the cards are exchanged first), so the
 // queue's rows are the real core's. Nothing reaches a radio: the pair is wired back to back.
 import { expect, test } from '@playwright/test';
-import { act, actionId, API, fkey, lead, line, literal, ME, open, PEER, PEER_API, releaseEmcon, screenKey, words, yes, knowPeer, needsController } from './core';
+import { act, actionId, API, fkey, lead, line, literal, ME, open, PEER, PEER_API, releaseEmcon, screenKey, words, yes, knowPeer, needsController, SERVICE, AIR_MS, routeWords, send, CONTROLLER } from './core';
 
 test.skip(process.env.GALE_REAL_MODE === 'fresh', 'runs against a loopback pair, not a fresh core');
 
@@ -23,8 +23,7 @@ async function cards(): Promise<void> {
 /** This station sends the peer parts 1..n of a practice tape, by name. */
 async function sendParts(tag: string, n: number): Promise<void> {
   for (let i = 1; i <= n; i++) {
-    const r = await line(API, { cmd: 'compose_send', service: 'mars', template: 'FREE_FORM', routing: PEER, to: PEER, text: `PART ${i} OF ${n} PNA TAPE ${tag}\nPRACTICE PART LINE ${i}\nEND PART ${i} OF ${n}` });
-    expect(r.ok, String(r.error)).toBe(true);
+    await send(API, { service: SERVICE, template: 'FREE_FORM', routing: PEER, to: PEER, text: `PART ${i} OF ${n} PNA TAPE ${tag}\nPRACTICE PART LINE ${i}\nEND PART ${i} OF ${n}` });
   }
 }
 
@@ -41,13 +40,11 @@ async function station(page: import('@playwright/test').Page, id: string): Promi
 
 /** A message from the peer; resolves with its id once this station holds it. */
 async function peerSends(text: string, template = 'FREE_FORM'): Promise<string> {
-  const r = await line(PEER_API, { cmd: 'compose_send', service: 'mars', template, routing: ME, to: ME, text });
-  expect(r.ok, String(r.error)).toBe(true);
-  const id = String(r.id);
+  const id = await send(PEER_API, { service: SERVICE, template, routing: ME, to: ME, text });
   await expect.poll(async () => {
     const l = await line(API, { cmd: 'list', dir: 'in', include_processed: 'Y', limit: '500' });
     return (l.messages as { id: string }[]).some((m) => m.id === id);
-  }, { timeout: 15_000 }).toBe(true);
+  }, { timeout: AIR_MS }).toBe(true);
   return id;
 }
 
@@ -122,7 +119,7 @@ test('MSG-REPORTS on the real core: station log, COMTRAFSTAT, COMTRAFICSUM as a 
   expect(after.length).toBe(before.length);
 });
 
-test('RESENDS on the real core: real rows; s and A send by request id after a y; d drops; EMCON refuses now', async ({ page }) => {
+test('RESENDS on the real core: real rows; s and A send by request id after a y; d drops; EMCON refuses now', CONTROLLER, async ({ page }) => {
   await needsController();
   // Requests left open by an earlier run on this core are dropped first, so A names only this run's.
   const old = await line(API, { cmd: 'parts_queue', limit: '1000' });
@@ -145,16 +142,24 @@ test('RESENDS on the real core: real rows; s and A send by request id after a y;
   // s on the part-1 request, by click and a keyboard y.
   await row(r1).click();
   await page.getByTestId(actionId('resends', 'send')).click();
-  await yes(page, new RegExp(literal(words('gate.loopback') + words('resends-acts.send-resend', { row: rowWords('1'), request: r1 }))));
-  await expect(page.getByTestId('help-line')).toHaveText(words('resends-acts.result', { what: words('resends-acts.what-request', { request: r1 }), sends: 1, stations: 1 }));
+  await yes(page, new RegExp(literal(routeWords() + words('resends-acts.send-resend', { row: rowWords('1'), request: r1 }))));
+  await expect(page.getByTestId('help-line')).toHaveText(`${words('resends-acts.result', { what: words('resends-acts.what-request', { request: r1 }), sends: 1, stations: 1 })}. ${words('confirm.handed-to-controller')}`, { timeout: AIR_MS });
   await expect(row(r1)).toContainText(resendState('SENT'));
 
   // A names exactly the other request, then sends it by id.
+  const ids = (port: number, dir: string) => line(port, { cmd: 'list', dir, include_processed: 'Y', limit: '500' }).then((l) => (l.messages as { id: string }[]).map((m) => m.id));
+  const before = new Set(await ids(API, 'out'));
   await page.keyboard.press(act('resends', 'send-all'));
   const named = words('resends-acts.all-named', { n: 1, list: words('resends-acts.all-row', { request: r23, row: rowWords('2 3') }), more: '' });
   await yes(page, new RegExp(literal(words('resends-acts.all-head-all', { sends: 2, named }))));
-  await expect(page.getByTestId('help-line')).toHaveText(words('resends-acts.all-done', { sent: 2, held: '' }));
+  // Two sends, so the screen says after each that the controller has it.
+  await expect(page.getByTestId('help-line')).toHaveText(`${words('resends-acts.all-done', { sent: 2, held: '' })}. ${words('confirm.handed-to-controller')}`, { timeout: AIR_MS });
   await expect(row(r23)).toContainText(resendState('SENT'));
+  // One transmitter on the air at a time: the other station sends again once it has heard both.
+  await expect.poll(async () => {
+    const heard = new Set(await ids(PEER_API, 'in'));
+    return (await ids(API, 'out')).filter((id) => !before.has(id) && heard.has(id)).length;
+  }, { timeout: AIR_MS }).toBeGreaterThanOrEqual(2);
 
   // d: a new request for part 2 (sent once: it waits), dropped after a y.
   const again = await peerSends(`PNA PARTS REQUEST TAPE ${TAG}\nMISSING 2\nEND REQUEST`);

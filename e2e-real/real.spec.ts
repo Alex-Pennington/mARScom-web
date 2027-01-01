@@ -3,19 +3,17 @@
 // section 8 walk. AAM492 (GALE_PEER_API) sends traffic to AAM491, whose screen this is.
 // Nothing here reaches a radio: the pair is wired back to back inside one process.
 import { expect, test, type Page } from '@playwright/test';
-import { act, actionId, API, fkey, inState, line, ME, open, outState, pattern, PEER, PEER_API, prec, releaseEmcon, screenKey, words, wordsLike, yes, knowPeer, needsController } from './core';
+import { act, actionId, API, fkey, inState, line, ME, open, outState, pattern, PEER, PEER_API, prec, releaseEmcon, screenKey, words, wordsLike, yes, knowPeer, needsController, SERVICE, AIR_MS, routeWords, send, CONTROLLER } from './core';
 
 test.skip(process.env.GALE_REAL_MODE === 'fresh', 'runs against a loopback pair, not a fresh core');
 
 /** A message from the peer to this station; resolves with its id once this station holds it. */
 async function peerSends(subj: string, prec = 'R'): Promise<string> {
-  const r = await line(PEER_API, { cmd: 'compose_send', service: 'mars', template: 'GENADMIN_SIMPLE', prec, routing: ME, to: ME, subj, remarks: `PRACTICE ${subj}` });
-  expect(r.ok, String(r.error)).toBe(true);
-  const id = String(r.id);
+  const id = await send(PEER_API, { service: SERVICE, template: 'GENADMIN_SIMPLE', prec, routing: ME, to: ME, subj, remarks: `PRACTICE ${subj}` });
   await expect.poll(async () => {
     const l = await line(API, { cmd: 'list', dir: 'in', include_processed: 'Y', limit: '200' });
     return (l.messages as { id: string }[]).some((m) => m.id === id);
-  }, { timeout: 15_000 }).toBe(true);
+  }, { timeout: AIR_MS }).toBe(true);
   return id;
 }
 
@@ -79,7 +77,7 @@ test('served by the core: CSP meta holds, fonts load, the WebSocket is up, rid c
   expect(outside).toEqual([]);
 });
 
-test('section 8 walk on the real core: a first-time member sends one message in the Operate layer, under 10 keystrokes', async ({ page }) => {
+test('section 8 walk on the real core: a first-time member sends one message in the Operate layer, under 10 keystrokes', CONTROLLER, async ({ page }) => {
   await needsController();
   const pressed: string[] = [];
   const press = async (k: string) => {
@@ -105,7 +103,7 @@ test('section 8 walk on the real core: a first-time member sends one message in 
   await press('Tab');
   await page.keyboard.type('ALL WELL HERE');
   await press(act('compose', 'send'));
-  await expect(page.getByTestId('confirm')).toContainText(words('gate.loopback'));
+  await expect(page.getByTestId('confirm')).toContainText(routeWords());
   await expect(page.getByTestId('confirm')).not.toContainText(words('gate.will-key', { route: '' }).replace(/ \.$/, ''));
   await page.waitForTimeout(400);
   await press(act('confirm', 'yes'));
@@ -119,12 +117,12 @@ test('section 8 walk on the real core: a first-time member sends one message in 
   await expect.poll(async () => {
     const l = await line(PEER_API, { cmd: 'list', dir: 'in', include_processed: 'Y', limit: '200' });
     return (l.messages as { from: string; serial: string }[]).some((m) => m.from === ME);
-  }, { timeout: 15_000 }).toBe(true);
+  }, { timeout: AIR_MS }).toBe(true);
   const out = await line(API, { cmd: 'list', dir: 'out', limit: '200' });
   expect((out.messages as { id: string }[]).map((m) => m.id)).toContain(id);
 });
 
-test('MSG-INBOX and MSG-VIEW on the real core: arrival without a key, read on open, QSL, tabs, send again, done and undo', async ({ page }) => {
+test('MSG-INBOX and MSG-VIEW on the real core: arrival without a key, read on open, QSL, tabs, send again, done and undo', CONTROLLER, async ({ page }) => {
   await needsController();
   await open(page);
   await page.keyboard.press(screenKey('MSG-INBOX'));
@@ -157,7 +155,7 @@ test('MSG-INBOX and MSG-VIEW on the real core: arrival without a key, read on op
   await page.keyboard.press(act('msg-view', 'sendAgain'));
   await expect(page.getByTestId('f-tx-to')).toHaveValue(PEER);
   await page.keyboard.press(act('msg-view', 'sendItAgain'));
-  await yes(page, words('gate.loopback'));
+  await yes(page, routeWords());
   await expect(page.getByTestId('help-line')).toContainText(pattern('ask-retransmit.queued', { out: new RegExp(`${ME}-\\d+`), to: PEER }));
   await page.mouse.click(700, 300, { button: 'right' });
   await expect(page.getByTestId('screen-id')).toHaveText('MSG-INBOX');
@@ -203,34 +201,60 @@ test('B1 on the real core: a Flash that arrives never moves the selection; mark 
   expect((p.pending as { id: string }[]).map((m) => m.id)).toEqual([late]);
 });
 
-test('MSG-OUTBOX on the real core: hold, release, cancel, requeue under radio silence', async ({ page }) => {
+test('MSG-OUTBOX on the real core: hold, cancel, send again and release, each sent on the y', CONTROLLER, async ({ page }) => {
   await needsController();
-  await line(API, { cmd: 'emcon', on: 'Y' }); // nothing leaves: the message stays in the queue for the screen
-  try {
-    const r = await line(API, { cmd: 'compose_send', service: 'mars', template: 'GENADMIN_SIMPLE', routing: PEER, to: PEER, subj: 'OUTBOX PRACTICE', remarks: 'PRACTICE' });
-    const id = String(r.id);
-    await open(page);
-    await page.keyboard.press(screenKey('MSG-OUTBOX'));
-    const row = page.locator(`[data-testid^="outbox-row-"][data-id="${id}"]`);
-    await expect(row).toContainText(outState('QUEUED'));
-    await row.click();
+  // Under radio silence the core writes nothing to the controller, so a message is still queued and can be held.
+  const write = async (subj: string) => String((await line(API, { cmd: 'compose_send', service: SERVICE, template: 'GENADMIN_SIMPLE', routing: PEER, to: PEER, subj, remarks: 'PRACTICE' })).id);
+  const atPeer = async (id: string) => ((await line(PEER_API, { cmd: 'list', dir: 'in', include_processed: 'Y', limit: '500' })).messages as { id: string }[]).some((m) => m.id === id);
+  await line(API, { cmd: 'emcon', on: 'Y' });
+  const first = await write('OUTBOX CANCEL');
+  const second = await write('OUTBOX RELEASE');
+  const third = await write('OUTBOX RELEASE UNDER EMCON');
+  await open(page);
+  await page.keyboard.press(screenKey('MSG-OUTBOX'));
+  const row = (id: string) => page.locator(`[data-testid^="outbox-row-"][data-id="${id}"]`);
+  for (const id of [first, second, third]) {
+    await row(id).click();
     await page.keyboard.press(act('msg-outbox', 'hold'));
     await expect(page.getByTestId('confirm')).toHaveCount(0); // acts at once (calls.ts DIRECT)
-    await expect(row).toContainText(outState('HELD'));
-    await page.keyboard.press(act('msg-outbox', 'release'));
-    await yes(page, words('gate.loopback'));
-    await expect(row).toContainText(outState('QUEUED'));
-    await page.getByTestId(actionId('msg-outbox', 'cancel')).click();
-    await yes(page, words('ask-cancel.title', { id }));
-    await expect(row).toContainText(outState('CANCELLED'));
-    await page.getByTestId(actionId('msg-outbox', 'sendAgain')).click();
-    await yes(page, words('ask-requeue.title', { id }));
-    await expect(row).toContainText(outState('QUEUED'));
-    await row.dblclick();
-    await expect(page.getByTestId('view-state')).toHaveText(outState('QUEUED'));
-  } finally {
-    await releaseEmcon();
+    await expect(row(id)).toContainText(outState('HELD'));
   }
+  // Release under radio silence: the core writes nothing, and the screen says so at once. No question, no send.
+  await row(third).click();
+  await page.keyboard.press(act('msg-outbox', 'release'));
+  await expect(page.getByTestId('help-line')).toContainText(words('confirm.wait-emcon', { ids: third }), { timeout: 10_000 });
+  await expect(page.getByTestId('confirm')).toHaveCount(0);
+  await expect(row(third)).toContainText(outState('QUEUED'));
+  // All are held or wait for a y, so ending radio silence sends none.
+  await releaseEmcon();
+  await expect(row(third)).toContainText(outState('WRITTEN'), { timeout: 30_000 });
+  expect(await atPeer(third)).toBe(false);
+  // The y the words promised: it goes on that y and not before.
+  await row(third).click();
+  await page.getByTestId(actionId('msg-outbox', 'sendAgain')).click();
+  await yes(page, words('ask-keywritten.title', { id: third }));
+  await expect(row(third)).toContainText(outState('SENT'), { timeout: AIR_MS });
+  await expect.poll(() => atPeer(third), { timeout: AIR_MS }).toBe(true);
+  await row(first).click();
+  await page.getByTestId(actionId('msg-outbox', 'cancel')).click();
+  await yes(page, words('ask-cancel.title', { id: first }));
+  await expect(row(first)).toContainText(outState('CANCELLED'));
+  expect(await atPeer(first)).toBe(false);
+  // Send again: one y, and the other station holds it.
+  await page.getByTestId(actionId('msg-outbox', 'sendAgain')).click();
+  await yes(page, words('ask-requeue.title', { id: first }));
+  await expect(row(first)).toContainText(outState('SENT'), { timeout: AIR_MS });
+  await expect.poll(() => atPeer(first), { timeout: AIR_MS }).toBe(true);
+  // Release: it asks the y, and sends.
+  await row(second).click();
+  await expect(row(second)).toContainText(outState('HELD'));
+  expect(await atPeer(second)).toBe(false);
+  await page.keyboard.press(act('msg-outbox', 'release'));
+  await yes(page, routeWords());
+  await expect(row(second)).toContainText(outState('SENT'), { timeout: AIR_MS });
+  await expect.poll(() => atPeer(second), { timeout: AIR_MS }).toBe(true);
+  await row(second).dblclick();
+  await expect(page.getByTestId('view-state')).toContainText(outState('SENT'));
 });
 
 test('EMCON off on the real core: F11 asks with what waits, n keeps it on, a message queued meanwhile is asked again, y releases', async ({ page }) => {
@@ -247,7 +271,7 @@ test('EMCON off on the real core: F11 asks with what waits, n keeps it on, a mes
     expect(await on()).toBe(true);
     await page.keyboard.press(fkey('emcon'));
     await expect(q).toContainText(words('act.emcon.off.ask'));
-    expect((await line(API, { cmd: 'compose_send', service: 'mars', template: 'GENADMIN_SIMPLE', routing: PEER, to: PEER, subj: 'EMCON PRACTICE', remarks: 'PRACTICE' })).ok).toBe(true);
+    expect((await line(API, { cmd: 'compose_send', service: SERVICE, template: 'GENADMIN_SIMPLE', routing: PEER, to: PEER, subj: 'EMCON PRACTICE', remarks: 'PRACTICE' })).ok).toBe(true);
     await page.waitForTimeout(400);
     await page.keyboard.press(act('confirm', 'yes'));
     await expect(q).toContainText(words('act.emcon.off.changed'));

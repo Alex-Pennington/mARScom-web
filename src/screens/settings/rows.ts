@@ -9,7 +9,7 @@
 
 import type { CoreReply } from '../../core/types';
 import { freqNotShown, looksLikeFreq, safeText, unknownCmd } from '../rxlog/rx';
-import { stationProblem } from '../../core/addresses';
+import { stationCallProblem } from '../../core/addresses';
 import { t } from '../../sheet';
 
 type O = Record<string, unknown>;
@@ -205,7 +205,7 @@ export function valueProblem(s: Setting, value: string): string | null {
   // A value that looks like a frequency is never sent from here, nor from any screen.
   if (looksLikeFreq(value) || looksLikeFreq(s.unit ? `${value} ${s.unit}` : value)) return freqNotShown();
   // The core's address rules (core/addresses.ts).
-  if (s.type === 'call' || canonKey(s.key) === 'station') return stationProblem(value, t('settings.station-call'));
+  if (s.type === 'call' || canonKey(s.key) === 'station') return stationCallProblem(value, s.value, t('settings.station-call'));
   if (s.type === 'int') {
     if (!/^-?\d+$/.test(value) || !Number.isSafeInteger(Number(value))) return t('settings.range.int');
     const n = Number(value);

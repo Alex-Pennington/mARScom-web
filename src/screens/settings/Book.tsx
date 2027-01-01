@@ -36,7 +36,7 @@ import { moveActions } from '../msg/common';
 import { MsgList, useRemembered, type Column } from '../msg/MsgList';
 import { useBackoffPolled } from '../rxlog/poll';
 import { safeText } from '../rxlog/rx';
-import { bookCallOk, bookKey, charsOk, freqLike, nameOk } from '../../core/records';
+import { bookCallOk, bookKey, charsOk, freqLike, messageCallOk, nameOk } from '../../core/records';
 import { askBookImport, askBookPut, askBookRemove, askSet, type Entry } from './acts';
 import { RecordPanel, SETTINGS_POLL_MS, useSettingsList, type FieldDef } from './parts';
 import { availability, canonKey, lockedWhy, otherChoice, settingsOf, valueText } from './rows';
@@ -50,7 +50,7 @@ import type { ConfirmSpec } from '../../confirm/controller';
 export const ALE_POLL_MS = 2_000;
 
 /** service: as the core gave it (`service`, or `world` for one release); '' when it gave none (review should-fix 9). */
-type Row = Entry & { id: string; source: string };
+type Row = Entry & { id: string; source: string; messages: boolean };
 
 /**
  * The option t turns on and off (ask 30), as the core would key it. The core's table at 18d33ed
@@ -72,7 +72,7 @@ export function entryRows(r: { ok: boolean; entries?: unknown } | null): Row[] {
     if (!name) continue;
     out.push({
       id: name, name, kind: safeText(o.kind) === 'collective' ? 'collective' : 'station', call: safeText(o.call), ri: safeText(o.ri), ale: safeText(o.ale),
-      members: list(o.members), note: safeText(o.note), source: safeText(o.source), service: itemService(o),
+      members: list(o.members), note: safeText(o.note), source: safeText(o.source), service: itemService(o), messages: o.messages !== false,
     });
   }
   return out;
@@ -83,7 +83,7 @@ const kindWord = (k: string): string => (k === 'collective' ? t('book-kind.colle
 const COLS = (): Column<Row>[] => [
   { head: t('book-col.name'), cell: (r) => r.name },
   { head: t('book-col.kind'), cell: (r) => kindWord(r.kind) },
-  { head: t('book-col.call'), cell: (r) => r.call || t('settings.none') },
+  { head: t('book-col.call'), cell: (r) => (r.messages ? r.call || t('settings.none') : t('book-col.call-no-messages', { call: r.call })) },
   { head: t('book-col.ri'), cell: (r) => r.ri || t('settings.none') },
   { head: t('book-col.ale'), cell: (r) => r.ale || t('settings.none') },
   { head: t('book-col.members'), cell: (r) => r.members.split(';').filter(Boolean).join(', ') || t('settings.none') },
@@ -109,7 +109,7 @@ const FIELDS = (isNew: boolean, kind: string, services: readonly ServiceRow[], s
 ];
 
 /** The boxes as an entry, or why not: the core's own rules (core/records.ts). The core checks again. */
-export function entryOf(v: Record<string, string>, services: readonly ServiceRow[]): Entry | string {
+export function entryOf(v: Record<string, string>, services: readonly ServiceRow[], kept = ''): Entry | string {
   const name = bookKey(v.name);
   if (!nameOk(name)) return t('book-problem.name');
   const kind = v.kind === 'collective' ? 'collective' : 'station';
@@ -132,6 +132,8 @@ export function entryOf(v: Record<string, string>, services: readonly ServiceRow
   if (ri && (ri.length < 3 || ri.length > 12 || !charsOk(ri, '-'))) return t('book-problem.ri');
   const ale = bookKey(v.ale);
   if (ale && (ale.length > 15 || !charsOk(ale, '@?'))) return t('book-problem.ale');
+  // A shorter call is for ALE only (with its ALE address), or the one the entry has already.
+  if (!messageCallOk(call) && !ale && call !== kept) return t('book-problem.call-messages', { call });
   return { name, kind, call, ri, ale, members: '', note, service };
 }
 
@@ -266,6 +268,8 @@ export function Book() {
   const ale = aleView(aleRead.reply);
   const after = () => void list.load();
   const cur = sel >= 0 ? rows[sel] : undefined;
+  // The marked entry that is picked or open (never a new one): why no message goes to it, and what to do.
+  const marked = !edit?.isNew && cur && !cur.messages ? cur : undefined;
   const aleCall = async () => {
     if (!cur) return none();
     // Resolve the names of book members in order and in this service.
@@ -295,7 +299,8 @@ export function Book() {
   const none = () => say(t('book-say.pick'), true);
   const save = () => {
     if (!edit) return;
-    const e = entryOf(edit.values, sv.list);
+    const kept = edit.isNew ? '' : rows.find((r) => r.name === bookKey(edit.values.name))?.call;
+    const e = entryOf(edit.values, sv.list, kept);
     if (typeof e === 'string') return say(t('book-say.not-saved', { why: e }), true);
     if (edit.isNew && rows.some((r) => r.name === e.name)) return say(t('book-say.exists', { name: e.name }), true);
     const old = edit.isNew ? null : rows.find((r) => r.name === e.name) ?? null;
@@ -353,6 +358,7 @@ export function Book() {
       {edit && <RecordPanel testid="book-edit" title={edit.isNew ? t('book-edit.new') : t('book-edit.of', { name: edit.values.name })}
         fields={FIELDS(edit.isNew, edit.values.kind ?? 'station', sv.list, edit.values.service ?? '')}
         values={edit.values} onChange={(values) => setEdit({ ...edit, values })} onEnter={save} />}
+      {marked && <p className={css.errorText} data-testid="book-not-messages" {...tt('book-not-messages', { name: marked.name, call: marked.call })} />}
       {csvPane && (
         <div className={css.panel} data-testid={`book-${csvPane.kind}`}>
           <div data-testid="book-csv-title" className={css.panelTitle} {...(csvPane.kind === 'export' ? tt('book-csv-title.export') : tt('book-csv-title.import'))} />

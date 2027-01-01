@@ -10,7 +10,11 @@ import type { LinkState } from '../core/types';
 import { askEmcon, emconOffLines } from '../screens/settings/acts';
 import { forgetRemembered } from '../screens/msg/MsgList';
 import { applyScreenRow, setLang, setProfile, t } from '../sheet';
-import { Confirmer, connLost, type OpenConfirm } from './controller';
+import { Confirmer, connLost, KEY_PROBE_ID, type OpenConfirm } from './controller';
+import { CONTROLLER_ROUTE } from './gate';
+import { withYes } from '../core/yes';
+import { askRelease, type Ask } from '../screens/msg/acts';
+import { doHold } from '../screens/msg/direct';
 
 function rig({ practice = false } = {}) {
   const core = new StubCore();
@@ -194,5 +198,110 @@ describe.each(['en', 'ste'])('the screens after a start of the station, new:%s',
     await shows('st-emcon', t('strip.emcon-on-practice'));
     expect(core.practice!.emcon).toBe(true);
     expect(core.emcon).toBe(true);
+  });
+});
+
+/** A station on `modem` (the controller route unless said), out of EMCON, as the send tests want it. */
+function sendRig(modem = CONTROLLER_ROUTE, queuedWaitMs?: number) {
+  const core = new StubCore();
+  core.modem = modem;
+  const api = makeApi(new StubTransport(core, 0));
+  const notes: string[] = [];
+  let last: Promise<void> = Promise.resolve();
+  const c = new Confirmer({ api, link: () => 'up', show: () => undefined, say: (x) => notes.push(x), where: () => 'here', queuedWaitMs });
+  const ask: Ask = (spec) => { last = c.ask(spec); };
+  const ops = () => core.calls.filter((x) => (x.cmd.startsWith('key_') || x.cmd === 'standing_prepare') && x.prepare_id !== KEY_PROBE_ID).map((x) => x.cmd);
+  return { core, api, c, ask, asked: () => last, notes, ops };
+}
+const noop = () => undefined;
+
+/** A message of ours, held, on a rig that is then in EMCON or not. */
+async function held(r: ReturnType<typeof sendRig>) {
+  r.core.writes = false;
+  const q = await withYes(() => r.api.compose_send({ template: 'GENADMIN_SIMPLE', service: 'mars', routing: 'AAM492', to: 'AAM492', subj: 'S', remarks: 'T' }));
+  await doHold(r.api, { training: r.core.training }, { id: String(q.id) }, (x) => r.notes.push(x), noop);
+  r.core.writes = true;
+  return { id: String(q.id), to: 'AAM492', service: 'mars' };
+}
+
+describe('a wait for the core to write always ends, with what is true', () => {
+  it.each([
+    [CONTROLLER_ROUTE, 'confirm.wait-emcon'],
+    ['loopback (practice pair)', 'confirm.wait-emcon-loopback'],
+  ])('a release under EMCON on %s: said at once, no question, nothing handed down', async (modem, text) => {
+    const r = sendRig(modem);
+    const m = await held(r);
+    r.core.emcon = true;
+    askRelease(r.ask, r.api, m, noop);
+    await r.asked();
+    expect(r.c.open).toBeNull();
+    expect(r.c.busy).toBe(false);
+    expect(r.ops()).toEqual([]);
+    expect(r.notes.at(-1)).toContain(t(text, { ids: m.id }));
+    expect(r.core.outbox.find((x) => x.id === m.id)!.core_state).toBe('queued');
+  });
+  it('F11 turns EMCON on while a send waits for the core, and the wait then says so', async () => {
+    const r = sendRig();
+    const m = await held(r);
+    r.core.writes = false;
+    askRelease(r.ask, r.api, m, noop);
+    await waitFor(() => expect(r.c.waitingWrite).toBe(true));
+    const waiting = r.asked();
+    askEmcon((s) => void r.c.ask(s, { training: false }), r.api, false, noop);
+    await waiting;
+    expect(r.core.emcon).toBe(true);
+    expect(r.notes.at(-1)).toContain(t('confirm.wait-emcon', { ids: m.id }));
+    expect(r.ops()).toEqual([]);
+    expect(r.c.busy).toBe(false);
+  });
+  it('a turnaround gap longer than the limit still ends in the y question', async () => {
+    const r = sendRig(CONTROLLER_ROUTE, 600);
+    const m = await held(r);
+    r.core.gapHeldUntil = Date.now() + 1_800;
+    askRelease(r.ask, r.api, m, noop);
+    await r.asked();
+    expect(r.c.open?.written).toEqual([m.id]);
+  });
+  it('a message the core never writes: the wait ends and names it, with the reason the core gives', async () => {
+    const r = sendRig(CONTROLLER_ROUTE, 600);
+    const m = await held(r);
+    r.core.writes = false;
+    askRelease(r.ask, r.api, m, noop);
+    await r.asked();
+    expect(r.c.open).toBeNull();
+    expect(r.c.busy).toBe(false);
+    expect(r.notes.at(-1)).toContain(t('confirm.wait-still-queued', { ids: m.id, s: 1, why: '' }));
+  });
+  it('two messages handed down by one y: the sentence that says so is said once', async () => {
+    const r = sendRig();
+    const send = () => r.api.compose_send({ template: 'GENADMIN_SIMPLE', service: 'mars', routing: 'AAM492', to: 'AAM492', subj: 'S', remarks: 'T' });
+    r.ask({
+      title: 'two sends', gate: 'traffic', lines: [], question: 'Send them?', refused: 'not sent', service: { items: ['mars'], what: 'these messages' },
+      write: async () => {
+        const a = await send();
+        const b = await send();
+        return { text: 'queued two', ids: [String(a.id), String(b.id)] };
+      },
+    });
+    await r.asked();
+    await r.c.yes(r.c.open!);
+    expect(r.core.keyAsked).toHaveLength(2);
+    expect(r.notes.at(-1)).toBe(`queued two. ${t('confirm.handed-to-controller')}`);
+  });
+  it('the App passes F11 to a waiting send: radio silence goes on', async () => {
+    const c = new StubCore();
+    c.modem = CONTROLLER_ROUTE;
+    c.writes = false;
+    render(<App transport={new StubTransport(c, 0)} initial={{ screen: 'MSG-COMPOSE' }} />);
+    await screen.findByTestId('shown-routing');
+    fireEvent.change(screen.getByTestId('f-to_station'), { target: { value: 'AAM491' } });
+    fireEvent.change(screen.getByTestId('f-subject'), { target: { value: 'WALK TEST' } });
+    fireEvent.change(screen.getByTestId('f-text'), { target: { value: 'ONE LINE' } });
+    fireEvent.keyDown(screen.getByTestId('f-text'), { key: 'Enter', ctrlKey: true });
+    await waitFor(() => expect(screen.getByTestId('help-line').textContent).toContain(t('confirm.write-pending', { ids: c.outbox.at(-1)?.id ?? '-' })));
+    fireEvent.keyDown(window, { key: 'F11' });
+    await waitFor(() => expect(screen.getByTestId('help-line').textContent).toContain(t('confirm.wait-emcon', { ids: c.outbox.at(-1)!.id })));
+    expect(c.emcon).toBe(true);
+    expect(screen.queryByTestId('confirm')).toBeNull();
   });
 });

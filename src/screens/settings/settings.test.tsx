@@ -350,7 +350,7 @@ describe('acts.ts: each change by its gate', () => {
     expect(Object.keys(ch.record as Record<string, unknown>).sort()).toEqual(['count', 'loaded_at', 'refused', 'state']);
     expect(JSON.stringify(ch)).not.toMatch(STUB_FREQ);
     const book = await api.book_list();
-    expect(Object.keys((book.entries as Record<string, unknown>[])[0]).sort()).toEqual(['ale', 'call', 'kind', 'members', 'name', 'note', 'ri', 'service', 'source', 'world']);
+    expect(Object.keys((book.entries as Record<string, unknown>[])[0]).sort()).toEqual(['ale', 'call', 'kind', 'members', 'messages', 'name', 'note', 'ri', 'service', 'source', 'world']);
     // The replies: sched_put gives the saved schedule; book_put, the removes: ok alone; channel_put: its label entry, no frequency, no mode (34bf6ef).
     const put = await api.sched_put({ name: 'x net', days: 'tue,thu', time: '1900', channel: 'prac-a' });
     expect(put).toMatchObject({ ok: true, schedules: [{ name: 'X NET', days: 'TUE,THU', minutes: 60, channel: 'PRAC-A' }] });
@@ -407,6 +407,11 @@ describe('acts.ts: each change by its gate', () => {
     const svc = servicesOf(await api.services_list());
     const name = (k: string) => svc.find((x) => x.service === k)?.name ?? k;
     expect(entryOf({ name: 'x', call: 'bad call!', service: 'mars' }, svc)).toBe(t('book-problem.call', { call: 'BAD CALL!' }));
+    // A new call is one that messages take; a shorter one needs an ALE address, or is the entry's own already.
+    for (const call of ['AB', '1234', '-AB', 'ALL']) expect(entryOf({ name: 'x', call, service: 'mars' }, svc)).toBe(t('book-problem.call-messages', { call }));
+    expect(typeof entryOf({ name: 'x', call: 'AB', ale: 'AB', service: 'mars' }, svc)).toBe('object');
+    expect(typeof entryOf({ name: 'x', call: 'AB', service: 'mars' }, svc, 'AB')).toBe('object');
+    expect(entryRows({ ok: true, entries: [{ name: 'Q', call: 'AB', messages: false }, { name: 'R', call: 'ABC' }] }).map((r) => r.messages)).toEqual([false, true]);
     expect(entryOf({ name: 'x', kind: 'collective', service: 'mars' }, svc)).toBe(t('book-problem.members-none'));
     expect(entryOf({ name: 'x', call: 'AAM499', note: 'on 7345 kHz', service: 'mars' }, svc)).toBe(t('book-problem.note-freq'));
     const e = entryOf({ name: 'prac three', call: 'prac-3', ri: 'prac3', ale: 'prac3@', service: 'mars', note: '' }, svc) as Entry;
@@ -729,6 +734,36 @@ describe('the screens', () => {
     key('Delete');
     await waitFor(() => expect(screen.getByTestId('confirm').textContent).toMatch(/Remove the net PRACTICE NET/));
   });
+  it('BOOK: the list marks a call that no message can go to, and no other', async () => {
+    const core = new StubCore();
+    core.settings.book.push({ name: 'AA SHORT', kind: 'station', call: 'AB', ri: '', ale: 'AB', members: [], note: '', source: 'local', service: 'mars' });
+    setup({ screen: 'BOOK' }, core);
+    await waitFor(() => expect(body()).toContain(t('book-col.call-no-messages', { call: 'AB' })));
+    expect(body()).not.toContain(t('book-col.call-no-messages', { call: 'PRAC-NCS' }));
+    // The picked entry says why and what to do; another entry says nothing.
+    const why = t('book-not-messages', { name: 'AA SHORT', call: 'AB' });
+    for (let i = 0; i < 8 && !body().includes(why); i++) key('ArrowDown');
+    await waitFor(() => expect(screen.getByTestId('book-not-messages').textContent).toBe(why));
+    key('Enter'); // its edit keeps saying it
+    await waitFor(() => expect(screen.getByTestId('book-edit')).toBeTruthy());
+    expect(screen.getByTestId('book-not-messages').textContent).toBe(why);
+    key('Escape');
+    await waitFor(() => expect(screen.queryByTestId('book-edit')).toBeNull());
+    key('a'); // a new entry is not that one
+    await waitFor(() => expect(screen.getByTestId('book-edit')).toBeTruthy());
+    expect(screen.queryByTestId('book-not-messages')).toBeNull();
+  });
+
+  it('BOOK: the question on an entry whose call messages do not take says that none goes to it', async () => {
+    const core = new StubCore();
+    const api = makeApi(new StubTransport(core, 0));
+    const { asked, ask } = asker();
+    const e: Entry = { name: 'TWO', kind: 'station', call: 'AB', ri: '', ale: 'AB', members: '', note: '', service: 'mars' };
+    askBookPut(ask, api, e, null, () => 'MARS', () => {});
+    expect(lines(asked[0])).toContain(t('act.book.service-no-messages', { call: 'AB', service: 'MARS', was: '' }));
+    expect(lines(asked[0])).not.toContain(t('act.book.service', { service: 'MARS', was: '' }));
+  });
+
   it('BOOK: the entries in the core\'s fields; the add-heard row not in this core; Enter prefilled; t sends nothing', async () => {
     const { core } = setup({ screen: 'BOOK' });
     await waitFor(() => expect(screen.getByTestId('book-row-0').textContent).toMatch(/PRACTICE ALL.*collective.*PRACTICE NCS, PRACTICE TWO.*mars/));

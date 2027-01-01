@@ -147,6 +147,8 @@ export function Steps() {
   // A grant (ALE ANSWER) is not a step keying needs: it is never counted here.
   const allDone = view.ok && view.rows.length === STEP_NAMES.length && view.rows.every((r) => r.ok || !r.applies || GRANTS.includes(r.step));
   const air = onAir(view);
+  // The PTT line step has no row here: this line says whether it is done, from the controller's own row.
+  const pttStep = view.rows.find((r) => r.step === 'ptt_line');
   // On air, the dummy-load and bench steps are bench work only: they are not named as not done.
   // Every step is counted, the engineering kiosk's too: they are named with where they are made.
   const notDone = view.rows.filter((r) => !r.ok && r.applies && !GRANTS.includes(r.step) && !(air && BENCH_ONLY.includes(r.step))).map((r) => stepNamed(r.step)).join(', ');
@@ -223,6 +225,7 @@ export function Steps() {
           {air && t('steps-next.air')}
           {next ? t('steps-next.next', { step: stepNamed(next) }) : allDone ? t('steps-next.all-done') : notDone ? t('steps-next.not-done', { steps: notDone }) : t('steps-next.holds')}
           {benchOnly && t('steps-next.bench', { steps: benchOnly })} {t('steps-next.ptt', { ptt: view.ptt || t('settings.none') })}
+          {pttStep?.applies && ` ${t(pttStep.ok ? 'steps-next.ptt-step-done' : 'steps-next.ptt-step-not-done')}`}
           {' '}{t('steps-next.service', { service: service ? (sv.find((x) => x.service === service)?.name ?? shownService(service)) : t('steps-next.no-service') })}
         </p>
       )}

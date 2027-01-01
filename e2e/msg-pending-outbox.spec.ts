@@ -160,7 +160,7 @@ test('B1: arrivals never move the selection, and mark all marks only the ids it 
 // mARScom-web#59: a refusal after "Send it?" ends with the place that corrects it, so no part of it may be cut.
 const REFUSALS = {
   'PTT line step': 'not keyed: the PTT method in use (rts) has not been confirmed on the dummy-load bench (the bench step, then the PTT line step: in mARScom Station Setup, "Test the transmitter into the dummy load")',
-  'first on air': 'not keyed: on-air keying is not enabled: the first on-air key is not recorded on this station (the first on-air step, on the kiosk). On the station screen open SETTINGS, then STEPS, and do FIRST ON AIR',
+  'first on air': 'not keyed: on-air keying is not enabled: the first on-air key is not recorded on this station (the first on-air step, on the STEPS screen). On the station screen open SETTINGS, then STEPS, and do FIRST ON AIR',
 };
 
 for (const size of [{ width: 1280, height: 720 }, { width: 1024, height: 768 }]) {

@@ -37,11 +37,12 @@ const additions = {
 // `heard` in their names) and reworded the check's sentences; no key entry changed.
 // The first start's call help says the rule of a new call (mARScom-apps#57); no other entry changed.
 // The GUIDE topic keys show as Left and Right, the names on the keyboard; no words changed.
+// A book entry whose call messages do not take says why (`book-not-messages`, `act.book.service-no-messages`).
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
     'sheets/new': 'fb62630cc131da35421bf0b60402985da7ef4d62145695aa30debd093feac853',
-    'lang/en/new': 'c8f6b05e3a95aadd4eb393b684e7f88b47689980a75f9e1f90dbff1cecff7f33',
-    'lang/ste/new': '6858f4b5b7b2e73fedfad3d6dc1db6dff4330b6aac4f5c412b51b283f5bbfcf5',
+    'lang/en/new': '47f3120979df4900e0f205881422686b99ea6bc39012cf3924a468b84a7f5d80',
+    'lang/ste/new': '3e8a209e8beabee1dc5c7f318cf65b6f1c12c1cf0c4203c7d10795c8f194281c',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {
