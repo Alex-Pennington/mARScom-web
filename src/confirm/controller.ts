@@ -1093,7 +1093,9 @@ export class Confirmer {
       const msg = c.written[c.prepareIds.indexOf(id)];
       // Claimed by an earlier y whose answer never came: it does not wait for a y.
       if (msg && raw.startsWith(CLAIMED)) return { ok: false, lost: false, unsure: true, text: t('confirm.result-claimed', { id: msg }) };
-      return { ok: false, lost: CORE_DIALOG_GONE_ERRORS.some((g) => raw.startsWith(g)), text: t('confirm.not-keyed', { error: e }),
+      // The line says `not keyed` once, also when the core's words begin with it.
+      const why = raw.startsWith(NOT_KEYED) ? coreText(raw.slice(NOT_KEYED.length)) : e;
+      return { ok: false, lost: CORE_DIALOG_GONE_ERRORS.some((g) => raw.startsWith(g)), text: t('confirm.not-keyed', { error: why }),
         ...(raw === EMCON_SINCE || raw.startsWith('EMCON is on') ? { emcon: e } : {}) };
     }
     // `controller` is the station controller's reply; for one release the core gives the same object as `gale_key`.
