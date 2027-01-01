@@ -13,6 +13,8 @@ afterEach(() => {
   forgetRemembered();
 });
 
+// The full set runs under load: each wait ends on its event, and the limit is only for a screen that never gets there.
+const WAIT = { timeout: 10_000 };
 const key = (k: string) => fireEvent.keyDown(window, { key: k });
 const calls = (core: StubCore, cmd: string) => core.calls.filter((c) => c.cmd === cmd);
 const field = () => screen.getByTestId('f-tx-to') as HTMLInputElement;
@@ -27,22 +29,24 @@ function own(core: StubCore, to: string, rowTo = to): string {
 
 async function openSendAgain(core: StubCore, id: string) {
   render(<App transport={new StubTransport(core, 0)} initial={{ screen: 'MSG-VIEW', msg: id }} />);
-  await screen.findByTestId('view-head');
-  await waitFor(() => expect(screen.getByTestId('station').textContent).toBe(core.station));
+  await screen.findByTestId('view-head', {}, WAIT);
+  await waitFor(() => expect(screen.getByTestId('station').textContent).toBe(core.station), WAIT);
   key('a');
-  await screen.findByTestId('panel-transmit');
+  await screen.findByTestId('panel-transmit', {}, WAIT);
 }
 
 /** Ctrl+Enter: the question and the requests name `to`. */
 async function asksAndSends(core: StubCore, id: string, to: string) {
   fireEvent.keyDown(field(), { key: 'Enter', ctrlKey: true });
-  await waitFor(() => expect(calls(core, 'retransmit')).toHaveLength(1));
-  expect(calls(core, 'retransmit_prepare').map((c) => c.to)).toEqual([to]);
+  // The first request is read as soon as it is there: a wrong station fails here, and is not waited for.
+  await waitFor(() => expect(calls(core, 'retransmit_prepare')).toHaveLength(1), WAIT);
+  expect(calls(core, 'retransmit_prepare')[0].to).toBe(to);
+  await waitFor(() => expect(calls(core, 'retransmit')).toHaveLength(1), WAIT);
   expect(calls(core, 'retransmit')[0].to).toBe(to);
-  await waitFor(() => expect(screen.getByTestId('confirm').textContent).toContain(sheetText('ask-retransmit.title', { id, to })));
+  await waitFor(() => expect(screen.getByTestId('confirm').textContent).toContain(sheetText('ask-retransmit.title', { id, to })), WAIT);
 }
 
-describe('send again: the To field', () => {
+describe('send again: the To field', { timeout: 60_000 }, () => {
   it('own message to one station: its recipient', async () => {
     const core = new StubCore();
     const id = own(core, 'AAM492');
@@ -74,7 +78,7 @@ describe('send again: the To field', () => {
     await openSendAgain(core, id);
     expect(field().value).toBe('');
     fireEvent.keyDown(field(), { key: 'Enter', ctrlKey: true });
-    await waitFor(() => expect(screen.getByTestId('help-line').textContent).toContain(sheetText('ask-retransmit.no-recipient')));
+    await waitFor(() => expect(screen.getByTestId('help-line').textContent).toContain(sheetText('ask-retransmit.no-recipient')), WAIT);
     expect(calls(core, 'retransmit_prepare')).toHaveLength(0);
     expect(calls(core, 'retransmit')).toHaveLength(0);
   });
