@@ -11,5 +11,5 @@
     "resolveJsonModule": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "playwright.config.ts", "playwright.real.config.ts", "playwright.noradio.config.ts", "e2e", "e2e-real", "e2e-noradio"]
+  "include": ["vite.config.ts", "playwright.config.ts", "playwright.real.config.ts", "playwright.noradio.config.ts", "playwright.newbuild.config.ts", "e2e", "e2e-real", "e2e-noradio", "e2e-newbuild"]
 }
