@@ -3126,6 +3126,14 @@ def ale_emcon_steps(A, B, station_b, b_addr, record, walked):
             return False
         return end_link(f'{label}; then the link ends', time.time())
 
+    def release(label):
+        t0 = time.time()
+        ask = B.api({'cmd': 'emcon', 'on': 'N'})
+        yes = B.api({'cmd': 'emcon', 'on': 'N', 'prepare_id': ask.get('prepare_id'), 'confirm': 'Y'})
+        return record(label, ask.get('released') is False and ask.get('emcon') is True and yes.get('emcon') is False, t0,
+                      [f"prepare: emcon {ask.get('emcon')}, released {ask.get('released')}",
+                       f"yes: ok {yes.get('ok')}, emcon {yes.get('emcon')}"])
+
     def silent(label, n):
         """The call that B must hear and not answer; n: the length of B's key record from which nothing may come."""
         t0, n_log = time.time(), _log_len(b_log)
@@ -3164,23 +3172,18 @@ def ale_emcon_steps(A, B, station_b, b_addr, record, walked):
     record("EMCON: on at B takes B's standing grants away", gone, t0, [said])
     # The call is made also when a check above failed: it shows what B keys.
     silent('EMCON: on at B: A calls B, B hears the call, keys nothing, and A has no answer', n)
-    t0 = time.time()
-    ask = B.api({'cmd': 'emcon', 'on': 'N'})
-    yes = B.api({'cmd': 'emcon', 'on': 'N', 'prepare_id': ask.get('prepare_id'), 'confirm': 'Y'})
-    if not record('EMCON: off at B by its two steps (prepare, yes)',
-                  ask.get('released') is False and ask.get('emcon') is True and yes.get('emcon') is False, t0,
-                  [f"prepare: emcon {ask.get('emcon')}, released {ask.get('released')}",
-                   f"yes: ok {yes.get('ok')}, emcon {yes.get('emcon')}"]):
+    if not release('EMCON: off at B by its two steps (prepare, yes)'):
         return
     silent('EMCON: off again, no new permission: A calls B, B hears the call and keys nothing', _log_len(b_keys))
     if not grant('EMCON: B grants ALE ANSWER again by keys'):
         return
     answered('EMCON: off and granted again: A calls B, B answers, the link is up')
-    # B had no ALE grant before these steps: the later cases find it so.
+    # B had no ALE grant and EMCON was off before these steps: the later cases find it so. EMCON takes the grant.
     t0 = time.time()
-    rep = B.api({'cmd': 'standing_off', 'mode': 'ale'})
+    B.api({'cmd': 'emcon', 'on': 'Y'})
     gone, said = grants_gone()
-    record("EMCON: B's ALE answers are turned off again", rep.get('ok') is True and gone, t0, [said])
+    record("EMCON: on once more at B takes the new grant away", gone, t0, [said])
+    release('EMCON: off at B again, for the cases that follow')
 
 
 def run_ale_case(summary, rundir, stand, env, rt_out, out=print):
