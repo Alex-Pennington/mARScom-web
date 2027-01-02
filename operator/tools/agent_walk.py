@@ -2326,8 +2326,6 @@ def _run_group(argv, cwd, env=None, timeout=1800, cancel=None):
 def _check(label, argv, cwd, rundir, env=None, timeout=1800, cancel=None):
     """One command as one step: pass on exit 0; its whole output in the run's directory."""
     t0 = time.time()
-    if label == T0_E2E:
-        return T0_E2E_ID
     log_label = label if label.startswith('ui audit:') else label.split(':')[0]
     log = os.path.join(rundir, re.sub(r'[^a-z0-9]+', '-', log_label.lower()).strip('-') + '.log')
     try:

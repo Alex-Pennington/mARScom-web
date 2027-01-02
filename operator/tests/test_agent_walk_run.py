@@ -354,6 +354,12 @@ class Tiers(unittest.TestCase):
         self.assertEqual((label, argv[:3]), (aw.T0_E2E, ["npx", "playwright", "test"]))
         self.assertNotIn("GALE_TASK_WALK_CHECK", env)
 
+    def test_the_replay_e2e_step_is_a_step_record_with_a_log_named_by_its_id(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(aw, "_run_group", return_value=(0, "12 passed\n")):
+            st = aw._check(aw.T0_E2E, ["npx", "playwright", "test"], ROOT, tmp)
+            self.assertEqual((st["label"], st["result"]), (aw.T0_E2E, "pass"))
+            self.assertTrue(os.path.exists(os.path.join(tmp, aw.T0_E2E_ID + ".log")))
+
     def test_t0_pool_width_and_standalone_defaults(self):
         plan = [("independent", [], ROOT)]
         for env, width in [({}, 4), ({"GALE_UNIT_WORKERS": "2"}, 2)]:
