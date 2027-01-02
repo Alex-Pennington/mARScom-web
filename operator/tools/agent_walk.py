@@ -22,7 +22,9 @@ The tiers (ROADMAP 4.1 rule 9, the appliance test protocol). The round trip is a
         --list prints each check's id; --only runs those checks alone (unit-tests takes build with it), its summary in
         local/test-results/T0-only, never standing in for T0 (tools/harness.py names these as targets)
         the static checks: core-api.json, testids, tsc, vite build, vitest, this runner's tests and the
-        no-service-names check (npm ci first when apps/gale-web has no node_modules)
+        no-service-names check (npm ci first when apps/gale-web has no node_modules); then the replay e2e specs
+        (apps/gale-web/e2e, playwright.config.ts: the dev server and the built app; recorded core replies through
+        routeWebSocket, no core and no stub), with the Playwright browser T1 uses (tools/t1_inputs.py: .t/pw, installed there when it is not)
     agent_walk.py t1 [--skip-station-tables] [--payload-modes | --standing-routing | --emcon | --frontend | --idle-cpu | --aqc | --lqa | --power | --tuner | --wwv-clock | --groundzero | --appa-tx | --wid0-poor | --channel-gate | --channel-full | --station-tables | --pair | --stand | --real-core] [--core BIN] [--services-from DIR] [--modem-bin DIR] [--use-running] [--no-build]
                      [--summary-dir DIR] [--slot gate|worker|choice6]
         --slot choice6 is for the local --station-tables half of remote T1 only.
@@ -2246,6 +2248,12 @@ T0_CHECKS = (
     ('STE check tests: tests/test_ste_check.py', [sys.executable, '-I', 'tests/test_ste_check.py'], REPO),
     (T0_STE_LABEL, [sys.executable, '-I', 'tools/ste_check.py'], REPO),
 )
+# After T0_CHECKS: the replay e2e specs (apps/gale-web/e2e, playwright.config.ts), with T1's browser (t1_inputs, use_running:
+# the gale-web dependencies and the Playwright browser only). They replay recorded core replies through routeWebSocket; no core
+# and no hand-written stand-in. first-send.spec.ts is live-station only (it needs GALE_WEB_URL) and is excluded here: first_send_live
+# runs it. Its two web servers take ports 5173 and 4173.
+T0_E2E = 'replay e2e: playwright test (apps/gale-web/e2e)'
+T0_E2E_TIMEOUT_S = 1200
 T1_APPA_TX = 'Appendix A transmit loopback: tests/test_appa_tx.py --modem-bin'
 T1_WID0_POOR = '110D WID 0 on ITU Poor at -1 dB: tests/test_m110d_wid0_poor.py --modem-bin'
 RT_A, RT_B = 'AAM491', 'AAM492'        # made-up calls of the pair (the core's own test fixtures use them)
@@ -2318,6 +2326,8 @@ def _run_group(argv, cwd, env=None, timeout=1800, cancel=None):
 def _check(label, argv, cwd, rundir, env=None, timeout=1800, cancel=None):
     """One command as one step: pass on exit 0; its whole output in the run's directory."""
     t0 = time.time()
+    if label == T0_E2E:
+        return T0_E2E_ID
     log_label = label if label.startswith('ui audit:') else label.split(':')[0]
     log = os.path.join(rundir, re.sub(r'[^a-z0-9]+', '-', log_label.lower()).strip('-') + '.log')
     try:
@@ -2340,8 +2350,9 @@ T0_NPM_CI = ('dependencies: npm ci (gale-web has no node_modules; install from p
 
 
 # Each T0 check's id: its log file's stem (_check), so `t0 --only ID` and tools/harness.py name a check by the file its
-# output goes to. The vitest step reads the built dist/, so --only unit-tests runs
+# output goes to. The replay e2e step's id is T0_E2E_ID. The vitest step reads the built dist/, so --only unit-tests runs
 # the build first (T0_ONLY_NEEDS).
+T0_E2E_ID = 'replay-e2e'
 T0_ONLY_NEEDS = {'unit-tests': ('build',)}
 
 
@@ -2352,8 +2363,8 @@ def t0_check_id(label):
 
 
 def t0_ids():
-    """Every T0 check's id, in T0's order."""
-    return [t0_check_id(c[0]) for c in T0_CHECKS]
+    """Every T0 check's id, in T0's order, the replay e2e last."""
+    return [t0_check_id(c[0]) for c in T0_CHECKS] + [T0_E2E_ID]
 
 
 def t0_only(only):
@@ -2469,11 +2480,41 @@ def run_t0(summary_dir=None, out=print, only=None):
     if not summary['first_failure']:
         for step in t0_checks(plan, rundir, settings):
             record(step)
+        if only is None or T0_E2E_ID in only:
+            settings.wait()
+            record(run_t0_e2e(rundir, out))
     steps.append({'line': None, 'kind': 'check', 'label': 'lint: gale-web has no lint config (no eslint), so none runs',
                   'result': 'skip', 'seconds': 0, 'evidence': []})
     summary['phases'].append({'name': 'T0', 'result': 'fail' if any(x['result'] == 'fail' for x in steps) else 'pass',
                               'seconds': round(time.time() - started, 1), 'steps': steps})
     return _tier_end(summary, summary_dir, started, out)
+
+
+def run_t0_e2e(rundir, out=print):
+    """T0's replay e2e step: the browser T1 uses (t1_inputs.resolve, use_running: no core, no modem), then every spec of
+    apps/gale-web/e2e the T0 project runs. A browser that cannot be had fails the step, naming why. A run that finds no
+    test fails: the step never passes on zero."""
+    import t1_inputs
+    t0 = time.time()
+    try:
+        got = t1_inputs.resolve(use_running=True, logdir=rundir, out=lambda *_: None)
+    except t1_inputs.InputsMissing as e:
+        return {'line': None, 'kind': 'check', 'label': T0_E2E, 'result': 'fail', 'seconds': round(time.time() - t0, 1),
+                'evidence': [mask(f'no Playwright browser: {e}'), f'log: {rundir}']}
+    # TMPDIR keeps the browser's scratch under local/, never /tmp.
+    tmp = os.path.join(REPO, 'local', 'tmp')
+    os.makedirs(tmp, exist_ok=True)
+    env = dict(os.environ, **got['env'], TMPDIR=tmp)
+    with t0_e2e_ports_lock(out):   # the fixed ports 5173 and 4173: another T0 run on this host waits its turn
+        listed = subprocess.run(['npx', 'playwright', 'test', '--list'], cwd=GALE_WEB, env=env, capture_output=True,
+                                text=True, timeout=300)
+        found = re.search(r'Total: (\d+) tests? in', listed.stdout)
+        if listed.returncode or not found or int(found.group(1)) == 0:
+            return {'line': None, 'kind': 'check', 'label': T0_E2E, 'result': 'fail', 'seconds': round(time.time() - t0, 1),
+                    'evidence': [mask('the replay e2e lists no test (a step that runs nothing is a failure): '
+                                      + (listed.stdout + listed.stderr).strip()[-300:]), f'log: {rundir}']}
+        return _check(T0_E2E, ['npx', 'playwright', 'test', '--output', os.path.join(rundir, 'e2e')], GALE_WEB, rundir,
+                      env=env, timeout=T0_E2E_TIMEOUT_S)
 
 
 def _api_up(port, timeout=30):
@@ -2596,6 +2637,14 @@ class interrupts_raise:
 T1_LOCK = os.path.join(os.path.expanduser('~'), '.local', 'state', 'greybeard-ale', 't1-ports.lock')
 
 
+# T0's replay e2e (apps/gale-web/playwright.config.ts) serves on the fixed ports 5173 and 4173 (--strictPort): two T0 runs
+# on one host take turns there as T1's stands do (2026-12-10: two T0 runs on saga collided on 5173 and choice 6 stopped
+# at its T0 step). T1 serves on 4100 and 4101, so the two locks are apart.
+T0_E2E_LOCK = os.path.join(os.path.expanduser('~'), '.local', 'state', 'greybeard-ale', 't0-e2e-ports.lock')
+
+
+
+
 class t1_ports_lock:
     """An exclusive flock on T1_LOCK for the length of the block: the stands use fixed ports, so two T1 runs
     on one host take turns. Reports elapsed time while waiting. The lock goes when the block ends, however it
@@ -2627,6 +2676,15 @@ class t1_ports_lock:
             os.close(self.fd)
             self.fd = None
         return False
+
+
+class t0_e2e_ports_lock(t1_ports_lock):
+    """The same turn-taking on T0_E2E_LOCK, around T0's replay e2e step (ports 5173 and 4173)."""
+    WHAT = "the T0 replay e2e ports lock"
+    WHO = "another T0 run's replay e2e holds ports 5173 and 4173"
+
+    def path(self):
+        return T0_E2E_LOCK
 
 
 # T1's second phase: the controller stand (tests/rt_stand.py), two stations of the station's own

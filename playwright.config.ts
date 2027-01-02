@@ -5,7 +5,8 @@ import { defineConfig, devices } from '@playwright/test';
 // Only the station step supplies the tunneled origin. Keep page diagnostics out of its logs.
 const live = process.env.GALE_WEB_URL;
 export default defineConfig({
-  ...(live && { testMatch: '**/first-send.spec.ts', outputDir: process.env.GALE_FIRST_SEND_OUTPUT }),
+  // first-send.spec.ts is live-station only (it throws without GALE_WEB_URL): T0's replay e2e leaves it out, first_send_live runs it.
+  ...(live ? { testMatch: '**/first-send.spec.ts', outputDir: process.env.GALE_FIRST_SEND_OUTPUT } : { testIgnore: '**/first-send.spec.ts' }),
   testDir: 'e2e',
   fullyParallel: false,
   workers: 1,
