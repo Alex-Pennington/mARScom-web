@@ -1,14 +1,17 @@
 // BUNDLE_MAKE and BUNDLE_LOAD on the page against a real appliance-core: a --loopback-pair AAM491,AAM492 on one
 // machine with the tests, the app loaded from the core's web port, which serves one station (AAM491). A bundle is
 // one service's, and the core refuses both calls with none. Runs with one service on and with more: the core's
-// services_list says which. Nothing reaches a radio.
+// services_list says which. The BUNDLE_SEND test keys the send, so it needs a station controller: it runs on T1's
+// controller stand (tests/rt_stand.py, simulated air) and is skipped on the loopback pair; the others run on the
+// pair. Nothing reaches a radio.
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { act, AIR_MS, API, fkey, line, ME, open, PEER, PEER_API, releaseEmcon, screenKey, SERVICE, STAND, words, yes, knowPeer } from './core';
+import { act, AIR_MS, API, CONTROLLER, fkey, line, ME, needsController, open, PEER, PEER_API, releaseEmcon, screenKey, SERVICE, STAND, words, yes, knowPeer } from './core';
 
-test.skip(STAND || process.env.GALE_REAL_MODE === 'fresh', 'runs against a loopback pair');
+test.skip(process.env.GALE_REAL_MODE === 'fresh', 'runs against a pair of stations');
+const PAIR = 'runs against a loopback pair';
 
 const RUN = Date.now().toString(36).toUpperCase().slice(-5);
 const DIR = mkdtempSync(join(tmpdir(), 'bundle-'));
@@ -69,6 +72,7 @@ test.beforeAll(async () => {
 });
 
 test('BUNDLE_MAKE on the page makes a bundle of one service, which the other station loads', async ({ page }) => {
+  test.skip(STAND, PAIR);
   const name = `MK${RUN}`;
   const out = join(DIR, 'page.pnb');
   await entry(API, name);
@@ -92,6 +96,7 @@ test('BUNDLE_MAKE on the page makes a bundle of one service, which the other sta
 });
 
 test('BUNDLE_LOAD on the page loads the other station\'s bundle from a file', async ({ page }) => {
+  test.skip(STAND, PAIR);
   const name = `LF${RUN}`;
   await entry(PEER_API, name);
   const made = await line(PEER_API, { cmd: 'bundle_make', service: SERVICE });
@@ -112,6 +117,7 @@ test('BUNDLE_LOAD on the page loads the other station\'s bundle from a file', as
 });
 
 test('BUNDLE_LOAD on the page loads a bundle that came in, and warns of another service than its message\'s', async ({ page }) => {
+  test.skip(STAND, PAIR);
   const name = `LM${RUN}`;
   await entry(PEER_API, name);
   const sent = await line(PEER_API, { cmd: 'bundle_send', to: ME, service: SERVICE });
@@ -140,4 +146,32 @@ test('BUNDLE_LOAD on the page loads a bundle that came in, and warns of another 
   await done(page, 'bundle_load');
   await loaded(page);
   expect(await booked(API, name)).toBe(true);
+});
+
+test('BUNDLE_SEND on the page sends a bundle after a y, and the other station loads it', CONTROLLER, async ({ page }) => {
+  await needsController();
+  const name = `SD${RUN}`;
+  await entry(API, name);
+  await open(page);
+  await page.keyboard.press(fkey('layer-station'));
+  await page.keyboard.press(screenKey('FORMS'));
+  await page.getByTestId('forms-list').getByText('BUNDLE_SEND', { exact: true }).dblclick();
+  await page.getByTestId('ff-to').selectOption([PEER]);
+  await expect(page.getByTestId('form-service')).toContainText(nameOf(SERVICE));
+  await submit(page);
+  await yes(page, nameOf(SERVICE));
+  await done(page, 'bundle_send');
+  await expect(page.getByTestId('form-result')).toContainText(words('form-edit.result-items', { k: 'failed', n: '0' }));
+  let id = '';
+  await expect.poll(async () => {
+    const list = await line(PEER_API, { cmd: 'list', dir: 'in', include_processed: 'Y', limit: '50' });
+    for (const m of list.messages as { id: string }[]) {
+      const got = (await line(PEER_API, { cmd: 'get', id: m.id })).messages as { body?: string }[] | undefined;
+      if (got?.[0]?.body?.includes(`BOOK ${name}`)) id = m.id;
+    }
+    return id;
+  }, { timeout: AIR_MS }).not.toBe('');
+  const r = await line(PEER_API, { cmd: 'bundle_load', id, service: SERVICE });
+  expect(r.ok, String(r.error)).toBe(true);
+  expect(await booked(PEER_API, name)).toBe(true);
 });
