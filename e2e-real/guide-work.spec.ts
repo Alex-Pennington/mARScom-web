@@ -49,13 +49,18 @@ test('GUIDE navigates the core index and keeps a cancelled page edit out of stor
   await key('start');
   const screen = page.getByTestId('screen-id');
   await expect(screen).toHaveText('MAIN');
+  const reopened = checkpoint();
   await page.keyboard.press(fkey('guide'));
+  expect((await reopened('guide_start')).next_screen).toBe(start.next_screen);
+  await expect(page.getByTestId(actionId('guide', 'next'))).toBeVisible();
   await expect(card).toHaveAttribute('data-page', 'MAIN');
   await key('topic-next');
   await expect(page.getByTestId('guide-steps')).toBeVisible();
   // The pair's next step is a form guide page. Stay in the reader.
   expect(start.next_screen).toMatch(/^FORM-/);
+  const next = checkpoint();
   await key('next');
+  expect(await next('guide_get', { id: start.next_screen })).toMatchObject({ found: true });
   await expect(screen).toHaveText('guide');
   await expect(card).toHaveAttribute('data-page', String(start.next_screen));
 });

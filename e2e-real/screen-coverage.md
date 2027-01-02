@@ -65,7 +65,7 @@ The comparison includes the deletions in `git diff --name-status 2f77f11...0a68c
 | KEYS | parity | **parity** accept, accept-go, check, check-go | — | S again, back, refuse, install, load, open, remove, typing-close, zeroize / Z tape-close, tape-install, tape-load, tape-open, tape-zeroize |
 | HELP | parity | **parity** back | — | — |
 | NO-DATA | missing-store | **missing-store** back, go-on | — | — |
-| guide | w4 | **w4** back, edit, put-back, save-page, open, start / **guide-work** ask-leave, ask-next, ask-send, back-page, close-editor, down, end, new-conversation, next, page-down, page-up, related, step, top, topic-next, topic-prev, up | NO UNIT (help choices require an installed help unit) — ask-choice / NO UNIT (reference PDFs absent from dist) — auxfog, nifog / UNBOUND — training | — |
+| guide | w4 | **w4** back, edit, put-back, save-page, open, start / **guide-work** ask-leave, ask-next, ask-send, back-page, close-editor, down, end, new-conversation, next, page-down, page-up, related, step, top, topic-next, topic-prev, up / **guide-panels** auxfog and nifog frame requests and return (both files absent, HTTP 404) | NO UNIT (help choices require an installed help unit) — ask-choice / UNBOUND — training | — |
 | first-run | Z | — | — | Z set |
 | list navigation | — | **real** undo / **message-work** down, end, home, pageDown, pageUp, up | — | — |
 | frame | — | **parity** help / **real** yes / **guide-work** back, colour, guide, layer, start, text-size | — | — |
@@ -85,18 +85,18 @@ The comparison includes the deletions in `git diff --name-status 2f77f11...0a68c
 
 ## Element ledger
 
-[Audit 9](https://github.com/Alex-Pennington/mARScom-audit/issues/9) lists 485 IDs in two blocks against Web `f12f132`. **172 tested, 3 gone, 310 open.** The order below matches the issue. Cases run against the assembled appliance core in a browser. A positive lookup, direct interaction or checked child scoped by the ID counts. An absence-only assertion, an unchecked string, a keyboard shortcut without a button lookup and a red test do not count. The original 32 cases at `c791f29` covered 28 literal and 7 other IDs by this rule. The separate missing-store run is required for `nodata-why` and the closed local help endpoint for `guide-ask-not-reachable`.
+[Audit 9](https://github.com/Alex-Pennington/mARScom-audit/issues/9) lists 485 IDs in two blocks against Web `f12f132`. **202 tested, 3 gone, 280 open.** The order below matches the issue. Cases run against the assembled appliance core in a browser. A positive lookup, direct interaction or checked child scoped by the ID counts. An absence-only assertion, an unchecked string, a keyboard shortcut without a button lookup and a red test do not count. The original 32 cases at `c791f29` covered 28 literal and 7 other IDs by this rule. The separate missing-store run is required for `nodata-why` and the closed local help endpoint for `guide-ask-not-reachable`.
 
 The linked line identifies the lookup, and the case line identifies the Playwright test. The MAIN navigation helper clicks each named button and checks the destination. Guide entry checks use a loop over three explicit pages. Pending label checks observe the rendered element before a fast reply removes it. The PDF checks verify frame URLs only. No reference documents are installed. Reserved items stay in the count until verified in a passing test or shown to be gone.
 
 ### Literal IDs
 
-108 tested, 0 gone, **197 open**.
+121 tested, 0 gone, **184 open**.
 
 | ID | State | Evidence or reason |
 | --- | --- | --- |
 | `activity-q` | tested | [lookup-work L114](lookup-work.spec.ts#L114), case L76 |
-| `alias-pane` | tested | [guide-work L138](guide-work.spec.ts#L138), case L87 |
+| `alias-pane` | tested | [guide-work L143](guide-work.spec.ts#L143), case L92 |
 | `atab-io` | tested | [lookup-work L105](lookup-work.spec.ts#L105), case L76 |
 | `atab-msg` | tested | [lookup-work L106](lookup-work.spec.ts#L106), case L76 |
 | `bbs-changed` | tested | [retention L36](retention.spec.ts#L36), case L7 |
@@ -145,10 +145,10 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `contact` | open | Separate controller history work. No corresponding call or heard station in the empty pair. |
 | `coredown-band` | open | No disconnect after the healthy WebSocket opens in these walks. |
 | `decode-tag` | open | No matching receive, decode or check record in these walks. The practice list exercises MSG rows. |
-| `details-calls` | open | Station details and health tables need their own checks against the real snapshot. |
+| `details-calls` | tested | [detail-panels L19](detail-panels.spec.ts#L19), case L8 |
 | `details-gps` | open | No receiver counters or GPS source. Equipment inputs are assigned separately. |
-| `details-health` | open | Station details and health tables need their own checks against the real snapshot. |
-| `details-lqa` | open | Station details and health tables need their own checks against the real snapshot. |
+| `details-health` | tested | [detail-panels L24](detail-panels.spec.ts#L24), case L8 |
+| `details-lqa` | tested | [detail-panels L20](detail-panels.spec.ts#L20), case L8 |
 | `f-ant_rx` | tested | [record-work L168](record-work.spec.ts#L168), case L157 |
 | `f-ant_tx` | tested | [record-work L169](record-work.spec.ts#L169), case L157 |
 | `f-broadcast` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
@@ -171,9 +171,9 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `form-service` | open | This picker is conditional on a traffic form. The template test opens BOOK. |
 | `guide-ask-answer` | open | No answering help service on the pair. The two refusal paths cannot prove an answer or choices. |
 | `guide-ask-choices` | open | No answering help service on the pair. The two refusal paths cannot prove an answer or choices. |
-| `guide-ask-error` | tested | [guide-work L80](guide-work.spec.ts#L80), case L63 |
+| `guide-ask-error` | tested | [guide-work L85](guide-work.spec.ts#L85), case L68 |
 | `guide-ask-help` | tested | [guide-panels L199](guide-panels.spec.ts#L199), case L173 |
-| `guide-ask-input` | tested | [guide-work L68](guide-work.spec.ts#L68), case L63 |
+| `guide-ask-input` | tested | [guide-work L73](guide-work.spec.ts#L73), case L68 |
 | `guide-ask-marks` | open | No answering help service on the pair. The two refusal paths cannot prove an answer or choices. |
 | `guide-ask-not-reachable` | tested | [guide-panels L200](guide-panels.spec.ts#L200), case L173 |
 | `guide-ask-pick` | open | No answering help service on the pair. The two refusal paths cannot prove an answer or choices. |
@@ -194,14 +194,14 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `guide-see` | tested | [guide-panels L38](guide-panels.spec.ts#L38), case L27 |
 | `guide-served` | tested | [guide-panels L152](guide-panels.spec.ts#L152), case L140 |
 | `guide-steps` | tested | [guide-work L30](guide-work.spec.ts#L30), case L7 |
-| `health-check` | open | Station details and health tables need their own checks against the real snapshot. |
-| `health-clock` | open | Station details and health tables need their own checks against the real snapshot. |
-| `health-engine` | open | Station details and health tables need their own checks against the real snapshot. |
+| `health-check` | tested | [detail-panels L39](detail-panels.spec.ts#L39), case L8 |
+| `health-clock` | tested | [detail-panels L38](detail-panels.spec.ts#L38), case L8 |
+| `health-engine` | tested | [detail-panels L40](detail-panels.spec.ts#L40), case L8 |
 | `health-gps` | open | No receiver counters or GPS source. Equipment inputs are assigned separately. |
 | `health-no-scanner` | open | Station details and health tables need their own checks against the real snapshot. |
 | `health-radio` | open | Station details and health tables need their own checks against the real snapshot. |
-| `health-radios` | open | Station details and health tables need their own checks against the real snapshot. |
-| `health-scanlog` | open | Station details and health tables need their own checks against the real snapshot. |
+| `health-radios` | tested | [detail-panels L47](detail-panels.spec.ts#L47), case L8 |
+| `health-scanlog` | tested | [detail-panels L42](detail-panels.spec.ts#L42), case L8 |
 | `heard-source` | open | Separate controller history work. No corresponding call or heard station in the empty pair. |
 | `help-frame` | tested | [guide-panels L233](guide-panels.spec.ts#L233), case L223 |
 | `help-from` | tested | [guide-panels L229](guide-panels.spec.ts#L229), case L223 |
@@ -306,8 +306,8 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `s-serial` | tested | [lookup-work L31](lookup-work.spec.ts#L31), case L23 |
 | `screen-BBS-SETUP` | tested | [retention L15](retention.spec.ts#L15), case L7 |
 | `screen-CAPTURES` | open | Reserved capture inputs and playback. No recorded source on the ordinary pair. |
-| `screen-DETAILS` | open | Station details and health tables need their own checks against the real snapshot. |
-| `screen-HEALTH` | open | Station details and health tables need their own checks against the real snapshot. |
+| `screen-DETAILS` | tested | [detail-panels L14](detail-panels.spec.ts#L14), case L8 |
+| `screen-HEALTH` | tested | [detail-panels L35](detail-panels.spec.ts#L35), case L8 |
 | `screen-MSG-COMPOSE` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
 | `screen-MSG-OUTBOX` | open | Separate OUTBOX work. The existing real-core return from the untouched draft is red. |
 | `screen-MSG-PENDING` | open | Separate PENDING work. Existing row selection does not check this element. |
@@ -329,11 +329,11 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `settings-emcon-restart` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
 | `settings-filter` | tested | [record-work L226](record-work.spec.ts#L226), case L216 |
 | `settings-find-none` | tested | [frame-panels L105](frame-panels.spec.ts#L105), case L72 |
-| `settings-fixed-title` | open | Station details and health tables need their own checks against the real snapshot. |
+| `settings-fixed-title` | tested | [detail-panels L25](detail-panels.spec.ts#L25), case L8 |
 | `settings-keying` | tested | [frame-panels L95](frame-panels.spec.ts#L95), case L72 |
 | `settings-rows` | tested | [record-work L230](record-work.spec.ts#L230), case L216 |
 | `settings-services` | tested | [selection-work L23](selection-work.spec.ts#L23), case L13 |
-| `settings-table` | open | Station details and health tables need their own checks against the real snapshot. |
+| `settings-table` | tested | [detail-panels L26](detail-panels.spec.ts#L26), case L8 |
 | `settings-why` | open | settings_list succeeds on this pair, so no refusal reason appears. |
 | `shown-caption` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
 | `shown-class` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
@@ -351,7 +351,7 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `st-failed` | tested | [frame-panels L36](frame-panels.spec.ts#L36), case L9 |
 | `st-gale-key` | open | The pair reports no keying service. Only the missing-unit explanation is drawn. |
 | `st-link` | tested | [frame-panels L38](frame-panels.spec.ts#L38), case L9 |
-| `st-net` | open | The net walk does not assert the active net counter. |
+| `st-net` | tested | [operator-work L132](operator-work.spec.ts#L132), case L104 |
 | `st-queued` | tested | [frame-panels L35](frame-panels.spec.ts#L35), case L9 |
 | `st-scanner` | tested | [frame-panels L39](frame-panels.spec.ts#L39), case L9 |
 | `st-services` | tested | [frame-panels L101](frame-panels.spec.ts#L101), case L72 |
@@ -403,39 +403,39 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 
 ### Other IDs
 
-64 tested, 3 gone, **113 open**.
+81 tested, 3 gone, **96 open**.
 
 | ID | State | Evidence or reason |
 | --- | --- | --- |
 | `action-/` | tested | [message-work L73](message-work.spec.ts#L73), case L45 |
 | `action-2` | tested | [frame-panels L60](frame-panels.spec.ts#L60), case L54 |
 | `action-A` | open | Shortcut on a separately owned equipment or status panel. No proven button lookup here. |
-| `action-D` | open | The letter is reused. No passing case here verifies that particular button. |
-| `action-Delete` | tested | [guide-work L157](guide-work.spec.ts#L157), case L87 |
+| `action-D` | open | The keys used by message view and pending walks do not verify their buttons. The inbox D chip has its own toggle-D tag. |
+| `action-Delete` | tested | [guide-work L162](guide-work.spec.ts#L162), case L92 |
 | `action-E` | tested | [station-work L209](station-work.spec.ts#L209), case L192 |
 | `action-Enter` | tested | [message-work L85](message-work.spec.ts#L85), case L45 |
-| `action-Escape` | tested | [guide-work L151](guide-work.spec.ts#L151), case L87 |
+| `action-Escape` | tested | [guide-work L156](guide-work.spec.ts#L156), case L92 |
 | `action-K` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
 | `action-P` | tested | [retention L24](retention.spec.ts#L24), case L7 |
 | `action-R` | open | Training panel inputs are assigned separately. The store switch in setup is insufficient evidence. |
-| `action-X` | open | The letter is reused. No passing case here verifies that particular button. |
+| `action-X` | open | The keys used by message view and pending walks do not verify their buttons. The inbox D chip has its own toggle-D tag. |
 | `action-a` | tested | [frame-panels L64](frame-panels.spec.ts#L64), case L54 |
-| `action-d` | open | Shortcut on a separately owned equipment or status panel. No proven button lookup here. |
+| `action-d` | open | The keys used by message view and pending walks do not verify their buttons. The inbox D chip has its own toggle-D tag. |
 | `action-e` | tested | [message-work L82](message-work.spec.ts#L82), case L45 |
 | `action-g` | tested | [frame-panels L67](frame-panels.spec.ts#L67), case L54 |
-| `action-h` | open | Shortcut on a separately owned equipment or status panel. No proven button lookup here. |
+| `action-h` | tested | [detail-panels L50](detail-panels.spec.ts#L50), case L8 |
 | `action-l` | open | Shortcut on a separately owned equipment or status panel. No proven button lookup here. |
 | `action-m` | tested | [frame-panels L58](frame-panels.spec.ts#L58), case L54 |
-| `action-q` | open | Back is exercised, but the alternate Start button has no passing lookup. |
+| `action-q` | tested | [detail-panels L67](detail-panels.spec.ts#L67), case L54 |
 | `action-r` | tested | [frame-panels L65](frame-panels.spec.ts#L65), case L54 |
 | `action-s` | tested | [frame-panels L63](frame-panels.spec.ts#L63), case L54 |
 | `action-t` | tested | [frame-panels L68](frame-panels.spec.ts#L68), case L54 |
-| `action-u` | open | Undo runs by keyboard. No assertion on its button. |
+| `action-u` | tested | [detail-panels L70](detail-panels.spec.ts#L70), case L54 |
 | `action-v` | open | Shortcut on a separately owned equipment or status panel. No proven button lookup here. |
 | `action-w` | tested | [frame-panels L66](frame-panels.spec.ts#L66), case L54 |
 | `action-x` | tested | [frame-panels L69](frame-panels.spec.ts#L69), case L54 |
-| `action-y` | open | Shortcut on a separately owned equipment or status panel. No proven button lookup here. |
-| `alias-empty` | tested | [guide-work L138](guide-work.spec.ts#L138), case L87 |
+| `action-y` | open | The keys used by message view and pending walks do not verify their buttons. The inbox D chip has its own toggle-D tag. |
+| `alias-empty` | tested | [guide-work L143](guide-work.spec.ts#L143), case L92 |
 | `bbs-row-accept` | tested | [retention L20](retention.spec.ts#L20), case L7 |
 | `bbs-row-ack` | tested | [retention L21](retention.spec.ts#L21), case L7 |
 | `bbs-val-accept` | tested | [retention L20](retention.spec.ts#L20), case L7 |
@@ -444,7 +444,7 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `bbs-val-purge_days` | tested | [retention L22](retention.spec.ts#L22), case L7 |
 | `bbs-val-zee_multi` | tested | [retention L19](retention.spec.ts#L19), case L7 |
 | `book-row-0` | tested | [record-work L60](record-work.spec.ts#L60), case L27 |
-| `book-row-1` | open | The edit and restore walk never verifies this additional indexed row. |
+| `book-row-1` | tested | [list-panels L44](list-panels.spec.ts#L44), case L9 |
 | `calls-list-empty` | tested | [station-work L95](station-work.spec.ts#L95), case L78 |
 | `calls-list-row-0` | open | Separate controller history work. No corresponding call or heard station in the empty pair. |
 | `calls-list-row-1` | open | Separate controller history work. No corresponding call or heard station in the empty pair. |
@@ -453,9 +453,9 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `captures-list-row-1` | open | Reserved capture inputs and playback. No recorded source on the ordinary pair. |
 | `captures-list-row-3` | open | Reserved capture inputs and playback. No recorded source on the ordinary pair. |
 | `channels-row-0` | tested | [record-work L196](record-work.spec.ts#L196), case L157 |
-| `channels-row-2` | open | The edit and restore walk never verifies this additional indexed row. |
-| `channels-row-3` | open | The edit and restore walk never verifies this additional indexed row. |
-| `channels-row-4` | open | The edit and restore walk never verifies this additional indexed row. |
+| `channels-row-2` | tested | [list-panels L51](list-panels.spec.ts#L51), case L9 |
+| `channels-row-3` | tested | [list-panels L52](list-panels.spec.ts#L52), case L9 |
+| `channels-row-4` | tested | [list-panels L53](list-panels.spec.ts#L53), case L9 |
 | `errors-row-0` | tested | [message-work L211](message-work.spec.ts#L211), case L188 |
 | `f-call` | tested | [record-work L36](record-work.spec.ts#L36), case L27 |
 | `f-minutes` | tested | [record-work L120](record-work.spec.ts#L120), case L89 |
@@ -469,18 +469,18 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `ff-fingerprint` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
 | `ff-passphrase` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
 | `ff-text` | open | Generated by a form field key in FormEdit.tsx. No matching field in the BOOK template walk. |
-| `fkey-F1` | open | Keyboard navigation alone does not exercise the function row button. |
-| `fkey-F10` | tested | [frame-panels L50](frame-panels.spec.ts#L50), case L9 |
+| `fkey-F1` | tested | [detail-panels L64](detail-panels.spec.ts#L64), case L54 |
+| `fkey-F10` | tested | [frame-panels L50](frame-panels.spec.ts#L50), case L54 |
 | `fkey-F11` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
-| `fkey-F12` | open | Keyboard navigation alone does not exercise the function row button. |
+| `fkey-F12` | tested | [detail-panels L60](detail-panels.spec.ts#L60), case L54 |
 | `fkey-F3` | tested | [frame-panels L59](frame-panels.spec.ts#L59), case L54 |
-| `fkey-F4` | open | Keyboard navigation alone does not exercise the function row button. |
-| `fkey-F5` | open | Keyboard navigation alone does not exercise the function row button. |
+| `fkey-F4` | open | Separate PENDING and OUTBOX walks. Keyboard navigation alone does not exercise the function row button. |
+| `fkey-F5` | open | Separate PENDING and OUTBOX walks. Keyboard navigation alone does not exercise the function row button. |
 | `fkey-F6` | tested | [frame-panels L62](frame-panels.spec.ts#L62), case L54 |
 | `fkey-F8` | tested | [frame-panels L41](frame-panels.spec.ts#L41), case L9 |
 | `fkey-F9` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
 | `forms-list-row-0` | tested | [station-work L206](station-work.spec.ts#L206), case L192 |
-| `guard-row-1` | open | The edit and restore walk never verifies this additional indexed row. |
+| `guard-row-1` | tested | [list-panels L72](list-panels.spec.ts#L72), case L63 |
 | `guide-ask-choice-1` | open | No answering help service on the pair. The two refusal paths cannot prove an answer or choices. |
 | `guide-ask-choice-3` | open | No answering help service on the pair. The two refusal paths cannot prove an answer or choices. |
 | `guide-entry-FORM-KEY_OPEN` | tested | [guide-panels L90](guide-panels.spec.ts#L90), case L27 |
@@ -490,7 +490,7 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `guide-step-KEYS` | tested | [guide-panels L83](guide-panels.spec.ts#L83), case L27 |
 | `guide-step-SETUP` | tested | [guide-panels L82](guide-panels.spec.ts#L82), case L27 |
 | `guide-steps-cell-done` | tested | [guide-panels L81](guide-panels.spec.ts#L81), case L27 |
-| `guide-topic-ask` | tested | [guide-work L67](guide-work.spec.ts#L67), case L63 |
+| `guide-topic-ask` | tested | [guide-work L72](guide-work.spec.ts#L72), case L68 |
 | `guide-topic-screen` | tested | [guide-panels L37](guide-panels.spec.ts#L37), case L27 |
 | `heard-list-row-0` | open | Separate controller history work. No corresponding call or heard station in the empty pair. |
 | `heard-list-row-1` | open | Separate controller history work. No corresponding call or heard station in the empty pair. |
@@ -536,7 +536,7 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `radio-receiver-rsp2-state` | open | Separate radio panel work. The controller-free pair provides no fitted radios. |
 | `radio-receiver-rsp2-why` | open | Separate radio panel work. The controller-free pair provides no fitted radios. |
 | `rail-BBS-SETUP` | tested | [retention L14](retention.spec.ts#L14), case L7 |
-| `rail-DETAILS` | open | Shortcut on a separately owned equipment or status panel. No proven button lookup here. |
+| `rail-DETAILS` | tested | [detail-panels L13](detail-panels.spec.ts#L13), case L8 |
 | `rail-MSG-COMPOSE` | tested | [frame-panels L56](frame-panels.spec.ts#L56), case L54 |
 | `rail-MSG-INBOX` | tested | [frame-panels L57](frame-panels.spec.ts#L57), case L54 |
 | `rail-RADIO` | open | Shortcut on a separately owned equipment or status panel. No proven button lookup here. |
@@ -557,18 +557,18 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `rxlog-list-row-1` | open | Reserved receive input work. No receiver has written a log on this pair. |
 | `rxlog-list-row-2` | open | Reserved receive input work. No receiver has written a log on this pair. |
 | `schedule-row-0` | tested | [record-work L112](record-work.spec.ts#L112), case L89 |
-| `schedule-row-1` | open | The edit and restore walk never verifies this additional indexed row. |
+| `schedule-row-1` | tested | [list-panels L47](list-panels.spec.ts#L47), case L9 |
 | `screen-DEV-CONFIRM` | gone | No DEV-CONFIRM screen in src/screens.ts or src/screens/index.tsx. Placeholder renders only registered IDs. |
 | `search-empty` | tested | [lookup-work L39](lookup-work.spec.ts#L39), case L23 |
 | `search-row-2` | tested | [lookup-work L63](lookup-work.spec.ts#L63), case L23 |
 | `services-rows-row-0` | tested | [frame-panels L96](frame-panels.spec.ts#L96), case L72 |
 | `services-rows-row-1` | tested | [frame-panels L97](frame-panels.spec.ts#L97), case L72 |
-| `set-favourite_count` | open | Station details and health tables need their own checks against the real snapshot. |
-| `set-own_addresses` | open | Station details and health tables need their own checks against the real snapshot. |
-| `set-plan_labels` | open | Station details and health tables need their own checks against the real snapshot. |
-| `set-route` | open | Station details and health tables need their own checks against the real snapshot. |
-| `set-send_queue` | open | Station details and health tables need their own checks against the real snapshot. |
-| `set-stale` | open | Station details and health tables need their own checks against the real snapshot. |
+| `set-favourite_count` | tested | [detail-panels L29](detail-panels.spec.ts#L29), case L8 |
+| `set-own_addresses` | tested | [detail-panels L28](detail-panels.spec.ts#L28), case L8 |
+| `set-plan_labels` | tested | [detail-panels L31](detail-panels.spec.ts#L31), case L8 |
+| `set-route` | open | Routing is assigned separately, including the send-route setting. |
+| `set-send_queue` | tested | [detail-panels L32](detail-panels.spec.ts#L32), case L8 |
+| `set-stale` | tested | [detail-panels L30](detail-panels.spec.ts#L30), case L8 |
 | `setup-f-net_word` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
 | `shown-area` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
 | `shown-country` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |

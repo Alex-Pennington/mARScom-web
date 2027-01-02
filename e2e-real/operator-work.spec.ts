@@ -127,6 +127,9 @@ test('NET opens an exercise, checks a member in and out and closes the same net'
   const current = async () => (await read('net_status', { net: String(id) })).net;
   expect(await current()).toMatchObject([{ id, open: true, exercise: true, roster: [PEER], missing: [PEER] }]);
   await expect(page.getByTestId('net-missing')).toContainText(PEER);
+  const status = await read('status');
+  expect(status.net).toBeTruthy();
+  await expect(page.getByTestId('st-net')).toContainText(words('strip.net-open', { net: String(status.net) }));
   await net('check-in');
   await page.getByTestId('f-station').fill(PEER);
   await page.getByTestId('f-traffic').fill('2');
