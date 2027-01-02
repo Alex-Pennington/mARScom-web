@@ -32,6 +32,7 @@ function asked(): { id: string; at: string }[] {
     ...files(join(ROOT, 'src'), /\.test\.tsx?$/),
     ...files(join(ROOT, 'e2e'), /\.ts$/),
     ...files(join(ROOT, 'e2e-real'), /\.ts$/),
+    ...files(join(ROOT, 'e2e-noradio'), /\.ts$/),
   ];
   const res = [
     /\b(?:get|query|find)(?:All)?ByTestId\(\s*'([^'$`]+)'/g,
