@@ -43,7 +43,7 @@ function rowCheck(api: Api, s: Setting, value: string) {
 const appliesLine = (s: Setting) => t(s.applies === 'now' ? 'act.applies.now' : 'act.applies.restart');
 
 const setLines = (s: Setting, value: string) => [
-  t('act.set.becomes', { label: s.label, now: valueText(s), next: valueText({ value, unit: s.unit }) }),
+  t('act.set.becomes', { label: s.label, now: valueText(s), next: valueText({ key: s.key, value, unit: s.unit }) }),
   appliesLine(s),
   // A gated row's warning, in the core's own words (settings_list's `warning`).
   ...(s.warning && s.gate !== 'none' ? [t('act.core-says', { warning: s.warning })] : []),

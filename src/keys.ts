@@ -8,7 +8,7 @@ import { keyTable } from './screens/msg/keys';
  * The keys that a box, a field or the frame takes, which no screen's action owns: the sheet's `box` table.
  * The handlers read them here, and help texts name them by {key:box.<name>}. `keys` is pressed with Shift.
  */
-export const BOX_KEYS = keyTable('box', { enter: {}, keys: {}, leave: {}, next: {} });
+export const BOX_KEYS = keyTable('box', { down: {}, enter: {}, keys: {}, leave: {}, next: {}, up: {} });
 
 export interface KeyIn {
   key: string;

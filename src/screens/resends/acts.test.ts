@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { servicesOf } from '../../core/services';
 import { t } from '../../sheet';
-import { cameInOf, failedSends, goesTo, sendsFor, settleStations, snapshot, within, type ResendRow, type ServiceOf } from './acts';
+import { bookAddrs } from '../compose/service';
+import { cameInOf, failedSends, goesTo, sendsFor, serviceOfStation, settleStations, snapshot, within, type ResendRow, type ServiceOf } from './acts';
 
 // The service and destination rules as pure functions of one parts_queue reply and the get replies.
 describe('RESENDS: one pooled send to ALL', () => {
@@ -21,8 +23,33 @@ describe('RESENDS: one pooled send to ALL', () => {
   });
 
   it('refuses two services on one part, also from one row', () => {
+    servicesOf({ ok: true, services: [{ service: 'mars', display_name: 'MARS' }, { service: 'amateur', display_name: 'ARS' }] });
     expect(settleStations([X], q, came('mars', 'amateur'), byMessage)).toEqual({
-      why: t('resends-acts.two-services', { stations: 'AAA, BBB', services: 'MARS, ARS' }), request: 'AAA-1',
+      why: t('resends-acts.two-services', { stations: 'AAA, BBB', services: 'mars, ARS' }), request: 'AAA-1',
+    });
+  });
+
+  it('says that the book differs when one request is in another service than the station\'s book entry', () => {
+    const services = servicesOf({ ok: true, services: [{ service: 'mars', display_name: 'MARS' }, { service: 'amateur', display_name: 'ARS' }] });
+    const book = bookAddrs({ ok: true, entries: [{ name: 'a', call: 'AAA', service: 'mars' }] });
+    const one = { ok: true, rows: [X], items: [{ ...items[0], asked_by: ['AAA'] }] };
+    const cameOf = new Map([['AAA-1', cameInOf({ ok: true, messages: [{ service: 'amateur' }] }, 'AAA-1')]]);
+    expect(settleStations([X], one, cameOf, serviceOfStation({ book, services }, ''))).toEqual({
+      why: t('resends-acts.book-differs', { station: 'AAA', asked: 'ARS', book: 'mars' }), request: 'AAA-1',
+    });
+  });
+
+  it('keeps "two services" for one station with two requests in two services', () => {
+    const services = servicesOf({ ok: true, services: [{ service: 'mars', display_name: 'MARS' }, { service: 'amateur', display_name: 'ARS' }] });
+    const book = bookAddrs({ ok: true, entries: [{ name: 'a', call: 'AAA', service: 'mars' }] });
+    const Y = row('AAA-2', 'AAA');
+    const both = { ok: true, rows: [X, Y], items: [{ ...items[0], asked_by: ['AAA'] }] };
+    const cameOf = new Map([
+      ['AAA-1', cameInOf({ ok: true, messages: [{ service: 'mars' }] }, 'AAA-1')],
+      ['AAA-2', cameInOf({ ok: true, messages: [{ service: 'amateur' }] }, 'AAA-2')],
+    ]);
+    expect(settleStations([X], both, cameOf, serviceOfStation({ book, services }, ''))).toEqual({
+      why: t('resends-acts.two-services', { stations: 'AAA', services: 'mars, ARS' }), request: 'AAA-1',
     });
   });
 
