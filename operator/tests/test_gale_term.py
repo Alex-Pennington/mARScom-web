@@ -2645,6 +2645,14 @@ class FakeFormsCore:
                     "undecided": [{"station": u["station"], "fingerprint": u["fingerprint"], "question": u["question"]}
                                   for u in self.keymasters["undecided"]],
                     "next": "FAKEUND wants to be your keymaster: answer it first."}
+        if cmd == "book_list":
+            return {"ok": True, "entries": []}
+        if cmd == "services_list":
+            return {"ok": True, "services": [{"service": "mars", "worked": True, "transmit": True}]}
+        if cmd == "parts_list":
+            return {"ok": True, "sets": [{"id": "FAKEB-7", "from": "FAKEB"}], "requests": []}
+        if cmd == "get":
+            return {"ok": True, "messages": [{"id": req.get("id"), "from": "FAKEB"}]}
         return {"ok": False, "error": "unknown cmd"}
 
 
@@ -3527,15 +3535,16 @@ class RealCoreProbes(FormsBase):
     held at A. A's gale-tx is a stand-in named gale-tx that makes nothing, so the route
     check passes and every No is proved on the core's own queue and keymaster list."""
 
-    def start(self, name):
+    def start(self, name, services=False):
         d = os.path.join(self.d, name)
         os.makedirs(os.path.join(d, "cap"))
+        opts = core_services(d)[0] if services else []
         port = gale_term_free_port()
         log = open(os.path.join(d, "core.log"), "w")
         self.logs.append(log)
         p = subprocess.Popen([os.environ["PNA_CORE_BIN"], "--db-dir", os.path.join(d, "db"), "--api-port", str(port),
-                              "--tx-mode", "600S", "--captures", os.path.join(d, "cap"), "--tx-cmd", self.gale_tx],
-                             stdout=log, stderr=subprocess.STDOUT)
+                              "--tx-mode", "600S", "--captures", os.path.join(d, "cap"), "--tx-cmd", self.gale_tx,
+                              *opts], stdout=log, stderr=subprocess.STDOUT)
         self.procs.append(p)
         gm = gale_term.gale_msg
         for _ in range(50):
@@ -3589,6 +3598,9 @@ class RealCoreProbes(FormsBase):
         self.assertTrue(gale_term.burst_route(self.a)[0], self.gm.status(self.port).get("modem"))
 
     def test_probe1_net_tape_send_cleared(self):
+        port, _ = self.start("FAKEC", services=True)  # a send needs a service that is on
+        self.port = port
+        self.a = gale_term.parse_args(["--dir", os.path.join(self.d, "term-c"), "--once", "--core-port", str(port)])
         gale_term.form_load(self.a, "NET_TAPE")
         self.a._view = "forms"
         self.setv("net", "PROBENET")
@@ -6213,6 +6225,152 @@ class RealCoreResendPool(unittest.TestCase):
             self.assertIsNone(a._mm["confirm"], a._mm["msg"])
             self.assertIn("two services", a._mm["msg"])
         self.assertEqual(len(self.waiting(side_a)), 2)
+
+
+@unittest.skipUnless(os.environ.get("PNA_CORE_BIN") and os.access(os.environ.get("PNA_CORE_BIN", ""), os.X_OK),
+                     "PNA_CORE_BIN (an appliance-core binary) not given")
+class RealCoreFormService(FormsBase):
+    """The forms that send, on two real cores on a loopback pair with two services on: the question
+    names where the traffic goes and in which service, and the core takes it. Nothing keys."""
+    free_pair = RealCoreMessages.free_pair
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp(prefix="gale_formsvc_real_")
+        self.addCleanup(shutil.rmtree, self.d)
+        port = self.free_pair()
+        err = open(os.path.join(self.d, "core.stderr"), "w")
+        self.addCleanup(err.close)
+        core_opts, term_opts = core_services(self.d, second=True)
+        p = subprocess.Popen([os.environ["PNA_CORE_BIN"], "--loopback-pair", "FAKEA1,FAKEB1", "--db-dir", self.d,
+                              "--api-port", str(port), *core_opts], stdout=subprocess.DEVNULL, stderr=err)
+
+        def stop():
+            p.terminate()
+            try:
+                p.wait(10)
+            except subprocess.TimeoutExpired:
+                p.kill()
+        self.addCleanup(stop)
+        self.gm = gm = gale_term.gale_msg
+        for _ in range(200):
+            if gm.status(port).get("ok") and gm.status(port + 1).get("ok"):
+                break
+            time.sleep(0.1)
+        core_ready(port, ["FAKEB1"])
+        core_ready(port + 1, ["FAKEA1"])
+        self.port_a, self.port_b = port, port + 1
+        for sender, receiver, to in ((port, port + 1, "FAKEB1"), (port + 1, port, "FAKEA1")):
+            mid = self.call(sender, cmd="card_send", to=to, service="mars")["id"]
+            self.until(f"{mid} never arrived", lambda: gm.request(receiver, {"cmd": "get", "id": mid}).get("ok"))
+            card = self.call(receiver, cmd="card_import", id=mid)
+            self.call(receiver, cmd="card_check", station=card["station"], fingerprint=card["fingerprint"])
+        self.a = gale_term.parse_args(["--dir", os.path.join(self.d, "ta"), "--once", "--core-port", str(port),
+                                       *term_opts])
+
+    def tearDown(self):
+        pass
+
+    def call(self, where, **req):
+        r = self.gm.request(where, req)
+        self.assertTrue(r.get("ok"), (req["cmd"], r))
+        return r
+
+    def until(self, what, f):
+        for _ in range(150):
+            got = f()
+            if got:
+                return got
+            time.sleep(0.1)
+        self.fail(what)
+
+    def sent(self):
+        """{id: service} of what A's core has queued or sent."""
+        rows = self.call(self.port_a, cmd="list", limit=200)["messages"]
+        ids = [m["id"] for m in rows if m.get("direction") == "out"]
+        return {i: gale_term.item_service(self.call(self.port_a, cmd="get", id=i)["messages"][0]) for i in ids}
+
+    def load(self, form, **values):
+        self.a._frm["box"] = None
+        self.a._view = "forms"
+        self.assertTrue(gale_term.form_load(self.a, form), self.a._frm["msg"])
+        for key, value in values.items():
+            self.goto(key)
+            gale_term.form_set(self.a, gale_term.form_current(self.a), value)
+
+    def yes(self, before, *lines):
+        """The open question holds these lines; y: something new goes, all of it in mars."""
+        c = self.a._frm["confirm"]
+        self.assertIsNotNone(c, self.a._frm["msg"])
+        for line in lines:
+            self.assertTrue(any(x.startswith(line) for x in c["lines"]), (line, c["lines"]))
+        self.assertEqual(self.sent(), before)  # nothing went before the y
+        self.key("y")
+        box = self.a._frm["box"]
+        self.assertEqual((box or {}).get("kind"), "done", (self.a._frm["msg"], box))
+        new = {i: s for i, s in self.sent().items() if i not in before}
+        self.assertTrue(new, box["lines"])
+        self.assertEqual(set(new.values()), {"mars"}, new)
+
+    def unbook(self):
+        self.call(self.port_a, cmd="book_remove", name="FAKEB1")
+
+    def ask_again(self, tag):
+        body = f"PNA PARTS REQUEST BUNDLE {tag}\nMISSING 1\nEND REQUEST\n"
+        self.call(self.port_b, cmd="compose_send", template="FREE_FORM", procedure="ACP127_PLAINDRESS",
+                  service="mars", prec="R", routing="FAKEA1", to="FAKEA1", to_station="FAKEA1", text=body)
+
+        def waiting():
+            rows = self.call(self.port_a, cmd="parts_queue", limit=100).get("rows") or []
+            return [r for r in rows if r.get("state") == "WAIT"]
+        return self.until("the request never reached the resend queue", waiting)[0]["request"]
+
+    def test_card_send_takes_the_book_s_service_or_the_operator_s(self):
+        before = self.sent()
+        self.load("CARD_SEND", to="FAKEB1")
+        self.key("s")
+        self.assertEqual(self.last_ask.plain, [])
+        self.yes(before, "Goes to FAKEB1.", "Service mars (from the Station book)")
+        self.unbook()
+        before = self.sent()
+        self.load("CARD_SEND", to="FAKEB1")
+        self.key("s", "")
+        self.assertIsNone(self.a._frm["confirm"])
+        self.assertIn("pick its service", self.a._frm["msg"])
+        self.key("s", "mars")
+        self.yes(before, "Goes to FAKEB1.", "Service mars (picked)")
+
+    def test_bundle_send(self):
+        before = self.sent()
+        self.load("BUNDLE_SEND", to="FAKEB1")
+        self.key("s")
+        self.yes(before, "Goes to FAKEB1.", "Service mars (from the Station book)")
+
+    def test_parts_repeat_and_the_resend_queue(self):
+        r = self.call(self.port_a, cmd="bundle_send", to="FAKEB1", service="mars")
+        self.assertEqual(r["failed"], [])
+        tag, first = r["sent"][0]["tag"], r["sent"][0]["ids"][0]
+        self.until("the bundle never arrived",
+                   lambda: self.gm.request(self.port_b, {"cmd": "get", "id": first}).get("ok"))
+        rid = self.ask_again(tag)
+        self.unbook()  # two services are on: the operator must choose
+        before = self.sent()
+        self.load("PARTS_REPEAT", id=rid)
+        if any(f["key"] == "service" for f in gale_term.form_fields(self.a)):  # the core whose form has the box
+            self.key("s")
+            self.assertEqual(self.last_ask.plain, [])
+            self.assertIn("Service field", self.a._frm["msg"])
+            self.load("PARTS_REPEAT", id=rid, service="mars")
+            self.key("s")
+            self.assertEqual(self.last_ask.plain, [])
+            self.yes(before, "Goes to FAKEB1.", "Service mars (from the form)")
+        else:
+            self.key("s", "mars")
+            self.yes(before, "Goes to FAKEB1.", "Service mars (picked)")
+        self.ask_again(tag)
+        before = self.sent()
+        self.load("PARTS_QUEUE", queue="ALL")
+        self.key("s", "mars")
+        self.yes(before, "Goes to FAKEB1.", "Service mars (picked)")
 
 
 # ---- TUNER (l): the LDG AT-200PC, through the core, against the real simulator ---------------

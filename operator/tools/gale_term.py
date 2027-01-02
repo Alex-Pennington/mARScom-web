@@ -2795,9 +2795,9 @@ def draw_compose(a, m, w, h):
 #
 # What gale-term asks the member before a submit, one question per submit, default No:
 #  - a call that queues traffic for the air (bundle_send, card_send, parts_request,
-#    parts_resend, net_tape with send=Y): only when the core's status names the gale-tx
-#    burst route (or the loopback practice pair), and it says it is queued as a WAV, not
-#    keyed;
+#    parts_resend, parts_queue_send, net_tape with send=Y): only when the core's status
+#    names the gale-tx burst route (or the loopback practice pair), and it says it is
+#    queued as a WAV, not keyed, where it goes and in which service (form_goes);
 #  - a keymaster acceptance (keymaster_accept; card_check with any value that reads as yes,
 #    whatever its name), naming the one keymaster;
 #  - a template change (form_template_put, form_template_reset).
@@ -2805,7 +2805,7 @@ def draw_compose(a, m, w, h):
 # template reading and defaults, ported below), never on what was typed. Keys typed ahead
 # are dropped before each question, and the route is asked again after a yes.
 
-TRAFFIC_ACTIONS = ("bundle_send", "card_send", "parts_request", "parts_resend")
+TRAFFIC_ACTIONS = ("bundle_send", "card_send", "parts_request", "parts_resend", "parts_queue_send")
 FREE_KINDS = ("text", "textblock", "time", "pattern")  # typed, not picked from a list
 BLIND_NOTE = "Template unreadable: every typed field is hidden, as a secret."
 TEMPLATE_ACTIONS = ("form_template_put", "form_template_reset")
@@ -3378,7 +3378,72 @@ def confirm_values(a):
     return [redact(a, x) for x in out]
 
 
-def form_submit_start(a):
+def form_goes(a, ask, act, rq):
+    """Where a form's traffic goes and in which service, before its question: (goes, None) or (None, why).
+    goes: "lines" for the question; "send", the service form_submit carries (None: the form's own field
+    names it); "pool", what the resend queue would send (PARTS_QUEUE), read again after the y.
+
+    The one route function's rule (the core's docs/api.md): form_submit passes its service to the call
+    the form runs. A form with a Service field of its own is not asked a second time."""
+    fields = form_fields(a)
+    has_field = any(f["key"] == "service" or f.get("_as") == "service" for f in fields)
+    fixed = next((x.get("value") for x in (a._frm["form"] or {}).get("fixed") or []
+                  if isinstance(x, dict) and x.get("key") == "service"), "")
+    own = core_trim(str(rq.get("service") or fixed or "")).lower()
+    ask_one = None if has_field else ask  # the form's own field is the place to choose
+    rid = str(rq.get("id") or "")
+    stations, lines, pool, message = [], [], None, None
+    if act == "parts_queue_send":
+        sends, requests, why = resend_pool(a)
+        if why:
+            return None, why
+        pool, pool_read = (sends, sorted(x["request"] for x in requests)), (sends, requests)
+        lines = resend_goes_to(sends)
+    elif rid and act in ("parts_request", "parts_resend"):  # the station of a part or of a request
+        r = gale_msg.request(a.core_port, {"cmd": "parts_list"})
+        rows = r.get("sets" if act == "parts_request" else "requests") or []
+        who = next((str(x.get("from") or "") for x in rows if isinstance(x, dict) and str(x.get("id")) == rid), "")
+        if not who:
+            return None, (f"the station of {printable(rid)} can't be read "
+                          f"({mm_err(r) if not r.get('ok') else 'not in the parts list'})")
+        stations = [who]
+        if act == "parts_request":  # the core sends the ask in the service of the part, whatever is named
+            message, why = asked_service(a, rid)
+            if why:
+                return None, why
+    else:
+        named = rq.get("members" if act == "net_tape" else "to") or ""
+        stations = [x for x in re.split(r"[\s,;]+", str(named).upper()) if x]
+    if stations:
+        lines = ["Goes to " + ", ".join(printable(x) for x in stations) + "."]
+    send = None
+    box = next((core_trim(str(form_resolved(a).get(f["key"]) or "")).lower() for f in fields
+                if f["key"] == "service" or f.get("_as") == "service"), "")
+    other = message or own
+    if box and other and box != other:  # the core would send in `other`, and the screen shows both
+        return None, (f"the Service field says {printable(box)}, but this goes in the {printable(other)} service: "
+                      "clear the field")
+    if message:
+        service, words, send = message, f"service {printable(message)} (of the message)", message
+    elif own:
+        service, words = own, f"service {printable(own)} (from the form)"
+    else:
+        if pool is not None:
+            service, words = resend_service(a, ask_one, *pool_read)
+        elif act == "parts_resend" and rid:
+            service, words = resend_service(a, ask_one, [], [{"request": rid, "station": stations[0]}])
+        else:
+            service, words = message_service(a, ask_one, " ".join(stations))
+        if service is None:
+            return None, (words or "nothing waits in the resend queue") + (
+                ": choose it in the Service field" if has_field else "")
+        send = service
+    call = str(gale_msg.status(a.core_port).get("station") or "")
+    lines.append(words[0].upper() + words[1:] + (f", from {printable(call)}" if call else "") + ".")
+    return {"lines": lines, "send": send, "pool": pool}, None
+
+
+def form_submit_start(a, ask=None):
     """s: check, then ask the one question this submit needs (if any), then submit."""
     fr = a._frm
     form_check(a)
@@ -3408,11 +3473,16 @@ def form_submit_start(a):
         if not ok:
             forms_say(a, "not submitted: " + modem, True)
             return
+        # the destination and the service, before the question
+        goes, why = form_goes(a, ask, act, res if rq is None else rq)
+        if why:
+            forms_say(a, "not submitted: " + redact(a, why), True)
+            return
         lines = [f"{title}: {act} queues traffic for the air.", WAV_NOT_KEYED + "."]
-        lines += confirm_values(a)
+        lines += goes["lines"] + confirm_values(a)
         lines.append("  parts: the core splits anything over 6000 bytes into numbered parts")
         set_confirm(a, {"kind": "traffic", "title": "Queue traffic", "lines": lines, "question": "Queue it?",
-                        "modem": modem})
+                        "modem": modem, "send": goes["send"], "pool": goes["pool"]})
         return
     # card_check with keymaster=Y accepts a keymaster. Fail closed: any value the request
     # carries that reads as yes, under any name, takes the question; so does a template
@@ -3442,10 +3512,23 @@ def set_confirm(a, c):
     a._frm["confirm"] = c
 
 
-def form_submit_now(a):
-    """form_submit; the reply in a box, secrets dropped after it."""
+def submit_refused(r):
+    """(why lines, whether anything went) from a submit's reply: the call's own "failed" list, and a net
+    tape's members that got an error. ([], ...) when nothing was refused."""
+    res = r.get("result") if isinstance(r.get("result"), dict) else {}
+    failed = [str(f) for f in res.get("failed") or [] if not isinstance(f, (dict, list))]
+    rows = [x for k in ("sent", "resent", "members", "sealed") for x in res.get(k) or [] if isinstance(x, dict)]
+    failed += [f"{x.get('station')}: {x['error']}" for x in rows if x.get("error")]
+    return failed, any(not x.get("error") and (x.get("ids") or x.get("id")) for x in rows)
+
+
+def form_submit_now(a, service=None):
+    """form_submit; the reply in a box, secrets dropped after it. service: the one the question named."""
     fr = a._frm
-    r = gale_msg.form_submit(a.core_port, form_id(a), form_values(a))
+    values = form_values(a)
+    if service:
+        values["service"] = service
+    r = gale_msg.form_submit(a.core_port, form_id(a), values)
     if not r.get("ok"):
         if isinstance(r.get("problems"), list) and r["problems"]:
             fr["check"] = {"ok": True, "ready": False, "problems": r["problems"]}
@@ -3456,6 +3539,14 @@ def form_submit_now(a):
         fr["box"] = {"title": f"{printable(form_id(a))}: not done", "lines": lines, "top": 0, "kind": "result"}
         return
     lines = result_lines(a, r)
+    failed, some = submit_refused(r)
+    if failed:  # the call ran, and refused some or all of what it was to send: never under "done"
+        word = "not all sent" if some else "not sent"
+        fr["box"] = {"title": f"{printable(form_id(a))}: {word}", "lines": [redact(a, f) for f in failed] + lines,
+                     "top": 0, "kind": "result"}
+        forms_say(a, f"{printable(form_id(a))} {word}: " + redact(a, failed[0]), True)
+        forms_wipe(a)
+        return
     nxt = [str(n.get("form")) for n in (r.get("next_forms") or []) if isinstance(n, dict) and n.get("form")]
     fr["box"] = {"title": f"{printable(form_id(a))}: done ({printable(r.get('action', ''))})", "lines": lines,
                  "top": 0, "kind": "done", "next": nxt}
@@ -3745,7 +3836,12 @@ def confirm_yes(a):
             forms_say(a, "not queued: the core's route changed since the question" if ok
                       else "not queued: " + modem, True)
             return
-        form_submit_now(a)
+        if c.get("pool") is not None:  # a station may have asked since the question
+            sends, requests, why = resend_pool(a)
+            if why or (sends, sorted(x["request"] for x in requests)) != c["pool"]:
+                forms_say(a, "not queued: " + (why or "the resend queue changed since the question: ask again"), True)
+                return
+        form_submit_now(a, c.get("send"))
     elif c["kind"] in ("keymaster", "template"):
         form_submit_now(a)
     elif c["kind"] == "km_accept":
@@ -3885,7 +3981,7 @@ def forms_key(a, k, ask, ask_secret):
         elif k == ord("h"):  # ? is the guide on every screen
             form_help(a)
         elif k == ord("s"):
-            form_submit_start(a)
+            form_submit_start(a, ask)
         elif k == ord("x"):
             f = form_current(a)
             if f:
