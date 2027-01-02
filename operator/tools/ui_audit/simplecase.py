@@ -378,11 +378,11 @@ def core_counts(src: Source) -> dict:
     text = " ".join(ls)
     settings = len(re.findall(r"\b(?:op|num|pick)\(\"[a-z0-9-]+\",\s*\"[^\"]+\",\s*\"[^\"]+\"", text))
     tables = []
-    for name in ("mars", "amateur"):
-        t = CORE.text(f"tests/fixtures/services/{name}.json")
-        if t is None:
-            raise SystemExit(f"simplecase: the core has no tests/fixtures/services/{name}.json at {CORE.sha[:8]}")
-        tables.append(json.loads(t))
+    for name in CORE.names("tests/fixtures/services"):
+        if name.endswith(".json"):
+            tables.append(json.loads(CORE.text(f"tests/fixtures/services/{name}")))
+    if not tables:
+        raise SystemExit(f"simplecase: the core has no service table in tests/fixtures/services at {CORE.sha[:8]}")
     worked = [t["service"].upper() for t in tables if t.get("worked") and t.get("transmit")][:1]
     return {
         "inbox_rows": ROUTINE_INBOX_ROWS,
