@@ -272,9 +272,11 @@ export function openItems(r: CoreReply, fields: readonly FormField[] = []): stri
   const read = (o: Record<string, unknown>) => {
     if (o.loaded === false) {
       if (o.needs_yes === true) out.push(t('forms-open.needs-yes', { field: fields.find((f) => f.key === 'accept')?.label ?? 'accept' }));
+      else if (o.dropped === true) out.push(t('forms-open.parts-dropped', { from: String(o.from ?? '?') }));
       else out.push(t('forms-open.parts', { parts: list(o.missing_parts).join(' '), of: String(o.parts ?? '?') }));
     }
-    if (o.waiting_on_member === true) out.push(t('forms-open.waiting'));
+    // An alternate keymaster can wait with the tape already open (api_server.cpp handout import).
+    if (o.waiting_on_member === true) out.push(t(o.tape_opened === true ? 'forms-open.other-keymaster' : 'forms-open.waiting'));
     else if (o.tape_opened === false) out.push(t('forms-open.no-tape', { why: hidePaths(String(o.next ?? '')) }));
     if (list(o.refused).length) out.push(t('forms-open.refused', { list: list(o.refused).join(', ') }));
     if (list(o.not_found).length) out.push(t('forms-open.not-found', { list: list(o.not_found).join(' ') }));
@@ -294,7 +296,13 @@ export function openItems(r: CoreReply, fields: readonly FormField[] = []): stri
     for (const x of Array.isArray(o.sealed) ? (o.sealed as { station?: unknown; error?: unknown }[]) : []) {
       if (x?.error) out.push(t('forms-open.not-done', { list: `${String(x.station ?? '?')}: ${hidePaths(String(x.error))}` }));
     }
-    for (const h of Array.isArray(o.handouts) ? (o.handouts as unknown[]) : []) if (h && typeof h === 'object') read(h as Record<string, unknown>);
+    for (const h of Array.isArray(o.handouts) ? (o.handouts as unknown[]) : []) {
+      if (!h || typeof h !== 'object') continue;
+      const row = h as Record<string, unknown>;
+      // net_tape: a handout file that could not be written.
+      if (row.problem) out.push(t('forms-open.no-handout', { station: String(row.station ?? '?'), why: hidePaths(String(row.problem)) }));
+      read(row);
+    }
   };
   read(res);
   const missed = typeof r.not_done === 'string' ? (r.not_done ? [r.not_done] : []) : list(r.not_done);
@@ -359,6 +367,8 @@ export function askSubmit(ask: Ask, api: Api, p: {
   service?: string;
   /** The service as the screen shows it (its name, and where it came from). */
   serviceText?: string;
+  /** The field that names the part a parts_request asks about (`source` @parts_waiting). */
+  partKey?: string;
   /** The field that names the message which carries a bundle (`source` @msg_bundles), when the form has one. */
   messageKey?: string;
   after: (r: CoreReply) => void;
@@ -408,6 +418,16 @@ export function askSubmit(ask: Ask, api: Api, p: {
       const m = await api.get({ id });
       const got = m.ok && Array.isArray(m.messages) ? (m.messages[0] as Record<string, unknown> | undefined) : undefined;
       other = serviceKey(got?.service) || serviceKey(got?.world);
+    }
+    // The core sends a parts_request in the service of the part that came in, whatever the request
+    // names (api_server.cpp parts_request): the question never names a different one.
+    const partId = g.action === 'parts_request' && p.partKey ? (sent[p.partKey] ?? '').trim() : '';
+    if (partId) {
+      const m = await api.get({ id: partId });
+      const got = m.ok && Array.isArray(m.messages) ? (m.messages[0] as Record<string, unknown> | undefined) : undefined;
+      if (!got) return { ok: false as const, text: t('forms-gates.not-run', { why: hidePaths(m.error ?? t('bbs.no-reply')) }) };
+      const of = serviceKey(got.service) || serviceKey(got.world);
+      if (of && of !== service) return { ok: false as const, text: t('forms-gates.part-service', { form: p.form, of: shownService(of), picked: shownService(service ?? '') }) };
     }
     const r = await api.form_check(req);
     if (!r.ok) return { ok: false as const, text: t('forms-gates.not-run', { why: hidePaths(r.error ?? t('bbs.no-reply')) }) };
