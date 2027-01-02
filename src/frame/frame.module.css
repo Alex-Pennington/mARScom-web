@@ -688,6 +688,13 @@ select.input option {
   margin-top: -0.3em;
 }
 
+/* A remark on a field whose value can go as it is: never the red of a fault. */
+.remark {
+  color: var(--dim);
+  grid-column: 2;
+  margin-top: -0.3em;
+}
+
 .preview {
   white-space: pre-wrap;
   word-break: break-all;
