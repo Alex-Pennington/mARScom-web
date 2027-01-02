@@ -4624,7 +4624,7 @@ def run_payload_mode_phase(summary, rundir, core_bin, modem_bin, out, extra_env)
                                     'reason': next(iter(bad.get('evidence', [])), 'failed'), 'last_event': None}
 
 
-def run_power_phase(summary, rundir, out=print):
+def run_power_phase(summary, rundir, out=print, core_bin=None):
     """Run the reading checks and the guarded stub station with a recorded poweroff."""
     sys.path.insert(0, os.path.join(REPO, 'tools'))
     import power_primitive
@@ -4639,7 +4639,7 @@ def run_power_phase(summary, rundir, out=print):
         fails = [f'{type(e).__name__}: {e}']
     st = _step_rec(label, not fails, time.time() - t0, [mask(x) for x in fails or lines])
     station = _check('power: guarded stub station', [sys.executable, '-I', os.path.join(REPO, 'tests', 'power_station.py')],
-                     REPO, rundir, timeout=60)
+                     REPO, rundir, env=dict(os.environ, GALE_REHEARSE_CORE=core_bin) if core_bin else None, timeout=60)
     summary['phases'].append({'name': 'T1 power primitive', 'result': 'fail' if fails else station['result'],
                               'seconds': st['seconds'] + station['seconds'], 'steps': [st, station]})
     if station['result'] == 'fail':
@@ -5553,7 +5553,7 @@ def run_t1(core_bin=None, services_from=None, use_running=False, build=True, sum
     the controller stand (screens send and receipt), then the real-core specs (run_real_core_phase), then the reply-windows stand (the live ALE and 5066
     reply windows, both ways), then the payload-mode case on its own self-receive stand. First every input is given, kept or made (tools/t1_inputs.py). With
     --use-running the two stands cannot run; the reply-windows stand is then a failed step, so T1 never passes
-    without it. Then the AQC stand (run_aqc_phase; --aqc: it alone), and the power primitive step (run_power_phase; --power: it alone, with no core and no inputs), and the tuner primitive step (run_tuner_phase; --tuner: it alone). Then the WWV clock phase (run_wwv_clock_phase; --wwv-clock: it alone). 0 pass, 1 fail, 2 bad arguments or an input that cannot be made (all of them named at once),
+    without it. Then the AQC stand (run_aqc_phase; --aqc: it alone), and the power primitive step (run_power_phase; --power: it alone, with the real message core and no stand), and the tuner primitive step (run_tuner_phase; --tuner: it alone). Then the WWV clock phase (run_wwv_clock_phase; --wwv-clock: it alone). 0 pass, 1 fail, 2 bad arguments or an input that cannot be made (all of them named at once),
     3 driver or interrupted. SIGINT and SIGTERM stop whatever it started before it returns.
     The phases the full T1 runs in series each run alone too (tools/harness.py names them as targets): --appa-tx and
     --wid0-poor on the modem programs only; --pair the round trip on the loopback pair; --stand the controller stand;
@@ -5587,8 +5587,13 @@ def run_t1(core_bin=None, services_from=None, use_running=False, build=True, sum
     os.makedirs(rundir, exist_ok=True)
     summary['logs'] = [rundir]
     started = time.time()
-    if power:                  # the power primitive needs no core and no stand: its own simulator only
-        run_power_phase(summary, rundir, out)
+    if power:                  # the real message core and the simulators; no stand
+        import t1_inputs
+        try:
+            got = t1_inputs.resolve(core_bin, services_from, modem_bin, logdir=rundir, out=out, core_only=True)
+        except t1_inputs.InputsMissing as e:
+            raise WalkError(f'{e}\n  logs: {rundir}') from None
+        run_power_phase(summary, rundir, out, core_bin=got['core_bin'])
         return _tier_end(summary, summary_dir, started, out)
     if tuner:                  # the tuner primitive needs no core and no stand: its own simulator only
         run_tuner_phase(summary, rundir, out)
@@ -5636,7 +5641,7 @@ def run_t1(core_bin=None, services_from=None, use_running=False, build=True, sum
                 run_m110d_wid0_phase(summary, rundir, modem_bin, out)
                 if modem_bin:
                     run_channel_phase(summary, rundir, modem_bin, out)
-                run_power_phase(summary, rundir, out)
+                run_power_phase(summary, rundir, out, core_bin=core_bin)
                 run_tuner_phase(summary, rundir, out)
                 if not use_running and not skip_station_tables:
                     run_station_tables_phase(summary, rundir, core_bin, out)
