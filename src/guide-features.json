@@ -6,7 +6,7 @@
   {"pages": ["FIRST-RUN", "MONTHLY", "SETTINGS"], "table": "box", "actions": ["enter"]},
   {"pages": ["HELP"], "table": "box", "actions": ["keys"]},
   {"pages": ["DUTY", "FORM-EDIT", "FORMS", "GUIDE", "MAIN", "SETTINGS"], "table": "box", "actions": ["leave"]},
-  {"pages": [], "table": "box", "actions": ["next"]},
+  {"pages": [], "table": "box", "actions": ["down", "next", "up"]},
   {"pages": ["BOOK"], "table": "book", "actions": ["add", "add-heard", "ale-call", "back", "close", "edit", "end-link", "export", "import", "import-save", "pick-ask", "pick-close", "pick-to", "remove", "reread", "save"]},
   {"pages": ["CHANNELS"], "table": "channels", "actions": ["add", "back", "close", "edit", "reload", "remove", "reread", "save"]},
   {"pages": ["CHAT"], "table": "chat", "actions": ["back", "read-again", "send"]},

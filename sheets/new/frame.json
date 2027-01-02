@@ -8,6 +8,10 @@
       }
     },
     "box": {
+      "down": {
+        "key": "ArrowDown",
+        "show": "Down"
+      },
       "enter": {
         "key": "Enter"
       },
@@ -21,6 +25,10 @@
       },
       "next": {
         "key": "Tab"
+      },
+      "up": {
+        "key": "ArrowUp",
+        "show": "Up"
       }
     },
     "confirm": {

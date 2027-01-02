@@ -67,6 +67,11 @@ export function shiftDay(v: string, days: number, months = 0): string {
   return ymd(new Date(d.getTime() + days * 86_400_000));
 }
 
+/** How a key in a day box moves the day, as [days, months]; undefined for a key that does not. */
+export function dayStep(key: string): number[] | undefined {
+  return { [BOX_KEYS.up.key]: [-1, 0], [BOX_KEYS.down.key]: [1, 0], [REPORTS_KEYS.pageUp.key]: [0, -1], [REPORTS_KEYS.pageDown.key]: [0, 1] }[key];
+}
+
 /** The month of a day as weeks of day numbers, Monday first; 0 is outside the month. */
 export function monthGrid(v: string): number[][] {
   const d = parseDay(v);
@@ -182,7 +187,7 @@ export function Reports() {
           onFocus={() => { setFocus(which); hover(t('reports-day-help', { label })); }}
           onBlur={() => hover(null)}
           onKeyDown={(e) => {
-            const step = { ArrowUp: [-1, 0], ArrowDown: [1, 0], PageUp: [0, -1], PageDown: [0, 1] }[e.key];
+            const step = dayStep(e.key);
             if (step && !e.ctrlKey && !e.altKey && !e.metaKey) {
               e.preventDefault();
               move(step[0], step[1]);

@@ -6,8 +6,8 @@ import { fillKeys, keysOf, sheet } from './sheet';
 
 describe('the box keys (web#36)', () => {
   it('are the keys that the boxes, fields and the frame took before, and texts show them by name', () => {
-    expect([BOX_KEYS.enter.key, BOX_KEYS.leave.key, BOX_KEYS.next.key, BOX_KEYS.keys.key]).toEqual(['Enter', 'Escape', 'Tab', 'F1']);
-    expect(fillKeys('{key:box.enter} {key:box.leave} {key:box.next} {key:box.keys}', sheet().keys)).toBe('Enter Esc Tab Shift+F1');
+    expect([BOX_KEYS.enter.key, BOX_KEYS.leave.key, BOX_KEYS.next.key, BOX_KEYS.keys.key, BOX_KEYS.up.key, BOX_KEYS.down.key]).toEqual(['Enter', 'Escape', 'Tab', 'F1', 'ArrowUp', 'ArrowDown']);
+    expect(fillKeys('{key:box.enter} {key:box.leave} {key:box.next} {key:box.keys} {key:box.up} {key:box.down}', sheet().keys)).toBe('Enter Esc Tab Shift+F1 Up Down');
   });
   it('the one Ctrl+Enter that the FORM-EDIT help names is the key of both of its actions', () => {
     expect(keysOf('form-edit').run.key).toBe(keysOf('form-edit').queue.key);

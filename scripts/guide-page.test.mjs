@@ -66,11 +66,12 @@ const additions = {
 // The day box help names its month keys, and the tick box help names no key (web#36).
 // The day box help says Up and Down again; a request that differs from the Station book and a bundle form with
 // no service have their own words.
+// The box table holds Up and Down for the day box, and its help names them by token (web#36).
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
-    'sheets/new': '9a2baa3cce664b8f2ecbd5526ca81a42d6f6a7efe6659cac3c60cccdf8841d68',
-    'lang/en/new': '1b4c6465d414d771eedd5bd4e39d72dba7d4e809c598b238653f8c360d6105ab',
-    'lang/ste/new': 'd132d3ab1bfcfc24f8d023088fb4a6f984985b9de844ebca77c57fd20e3c24d0',
+    'sheets/new': '9a313bdd104238658b2959735d7238d7f31566462b1fedbdc81ce594af064f0c',
+    'lang/en/new': '75d2c144e7a8050a837bc9bffd5c48acb5dd1ea05c59cab59ea3eff88e4226d5',
+    'lang/ste/new': '4f80c0ad6355b779536607f1378780ef50054e4e49aa688380689d315dc938e5',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {

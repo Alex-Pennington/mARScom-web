@@ -291,7 +291,7 @@
     "report-title": "{title}   {span}   {pages} page(s)",
     "report-title.now": "as of now",
     "report-title.span": "{from} to {to}",
-    "reports-day-help": "{label}: YYYY-MM-DD. Up a day earlier, Down a day later, {key:msg-reports.pageUp}/{key:msg-reports.pageDown} a month, the wheel a day per notch.",
+    "reports-day-help": "{label}: YYYY-MM-DD. {key:box.up} a day earlier, {key:box.down} a day later, {key:msg-reports.pageUp}/{key:msg-reports.pageDown} a month, the wheel a day per notch.",
     "reports-help-comtrafstat": "{label}: status now (the days are not used).",
     "reports-help-comtrafsum": "{label}: opens in New message (COMPOSE) as a draft; nothing is sent from here. {note}.",
     "reports-help-station_log": "{label} for the days picked.",
