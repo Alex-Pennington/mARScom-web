@@ -64,6 +64,14 @@ export function addressService(to: string, book: readonly BookAddr[]): AddrServi
   return services.length === 1 ? { kind: 'book', service: services[0] } : { kind: 'mixed', services };
 }
 
+/** The addresses of To that the book holds under no name, as the operator reads them. ALL is no one station. */
+export function notInBook(to: string, book: readonly BookAddr[]): string[] {
+  const holds = (a: string) => book.some((e) => [e.name, e.call, e.ri, e.ale].includes(a));
+  const whole = bookKey(to);
+  if (holds(whole)) return [];
+  return [...new Set(whole.split(/[\s,;]+/))].filter((a) => a && a !== 'ALL' && !holds(a));
+}
+
 /**
  * To as the screens name it: a station's short name from the book shows as its call, with the name
  * after it (the core's docs/api.md, "A short name in To"). A name that is itself an RI stays as
