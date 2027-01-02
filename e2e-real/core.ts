@@ -1,5 +1,6 @@
 // Helpers for the real-core walks: one request to a core's line API, the screen opened from the
 // core's own web port, and a trusted keyboard y on the open question.
+import { randomInt } from 'node:crypto';
 import net from 'node:net';
 import { expect, test, type Page } from '@playwright/test';
 import { guideLines } from '../src/guide-page.mjs';
@@ -175,6 +176,25 @@ export async function operatorY(port: number, id: string): Promise<void> {
   });
   await expect.poll(state, { timeout: AIR_MS }).toBe('sent');
 }
+
+export const stateOf = async (port: number, id: string): Promise<string> =>
+  String(((await line(port, { cmd: 'get', id })).messages as { state?: string }[] | undefined)?.[0]?.state);
+
+/** The ids of a station's messages, sent (`out`) or received (`in`). */
+export async function ids(port: number, dir: 'in' | 'out'): Promise<string[]> {
+  const r = await line(port, { cmd: 'list', dir, include_processed: 'Y', limit: '500' });
+  expect(r.ok, String(r.error)).toBe(true);
+  return (r.messages as { id: string }[]).map((m) => m.id);
+}
+
+/** A message from the station on `port` that the station on `to` holds: its id. */
+export async function delivered(port: number, to: number, fields: Record<string, string>): Promise<string> {
+  const id = await send(port, { service: SERVICE, template: 'GENADMIN_SIMPLE', ...fields });
+  await expect.poll(async () => (await ids(to, 'in')).includes(id), { timeout: AIR_MS }).toBe(true);
+  return id;
+}
+
+export const letters = (): string => Array.from({ length: 3 }, () => String.fromCharCode(65 + randomInt(26))).join('');
 
 export async function yes(page: Page, text?: string | RegExp): Promise<void> {
   const q = page.getByTestId('confirm');
