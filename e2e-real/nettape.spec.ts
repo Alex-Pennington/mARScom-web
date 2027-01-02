@@ -71,7 +71,7 @@ test('NET_TAPE on the page does not say done for a member the core refuses, nor 
   await page.getByTestId('ff-net').fill(`${NET}R`);
   await page.getByTestId('ff-members').selectOption([PEER, NO_CARD]);
   await page.getByTestId('ff-days').fill('1');
-  await expect(page.getByTestId('form-service')).toBeVisible();
+  await expect(page.getByTestId('form-service')).not.toContainText(words('form-edit.service-reading'));
   // The book changes after the page read it: the core now refuses the copy to PEER (a crossing).
   expect((await line(API, { cmd: 'book_put', name: PEER, kind: 'station', call: PEER, service: other! })).ok).toBe(true);
   try {
