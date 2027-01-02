@@ -8,6 +8,7 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { shownName } from '../src/core/services';
 import { act, AIR_MS, API, CONTROLLER, fkey, line, ME, needsController, open, PEER, PEER_API, releaseEmcon, screenKey, SERVICE, STAND, words, yes, knowPeer } from './core';
 
 test.skip(process.env.GALE_REAL_MODE === 'fresh', 'runs against a pair of stations');
@@ -172,7 +173,9 @@ test('BUNDLE_LOAD on the page loads a bundle that came in, and warns of another 
   await form(page, 'BUNDLE_LOAD');
   await page.getByTestId('ff-id').selectOption(first);
   const other = on.find((s) => s.service !== SERVICE);
-  const warning = (into: string) => words('forms-gates.bundle-other', { of: nameOf(SERVICE), into: nameOf(into) });
+  // The warning names each service as shownName does: a display_name that differs from the id only in capitals is the id.
+  const shown = (s: string) => shownName(s, nameOf(s));
+  const warning = (into: string) => words('forms-gates.bundle-other', { of: shown(SERVICE), into: shown(into) });
   if (other) {
     await service(page, other.service);
     await submit(page);
@@ -207,13 +210,14 @@ test('BUNDLE_SEND on the page sends a bundle after a y, and the other station lo
   await done(page, 'bundle_send');
   await expect(page.getByTestId('form-result')).toContainText(words('form-edit.result-items', { k: 'failed', n: '0' }));
   // The message from this station, received. The other station also keeps the decoder's raw copy of the same burst
-  // (from UNKNOWN, state unverified), which is not the message and which bundle_load refuses.
+  // (from UNKNOWN, core_state unverified), which is not the message and which bundle_load refuses. `state` is the
+  // operator's word for the row (NEW, READ), core_state is what the core holds.
   let ids: string[] = [];
   await expect.poll(async () => {
     const list = await line(PEER_API, { cmd: 'list', dir: 'in', include_processed: 'Y', limit: '50' });
     const found: string[] = [];
-    for (const m of list.messages as { id: string; from: string; state: string }[]) {
-      if (m.from !== ME || m.state !== 'received') continue;
+    for (const m of list.messages as { id: string; from: string; core_state: string }[]) {
+      if (m.from !== ME || m.core_state !== 'received') continue;
       const got = (await line(PEER_API, { cmd: 'get', id: m.id })).messages as { body?: string }[] | undefined;
       if (got?.[0]?.body?.includes(`BOOK ${name}`)) found.push(m.id);
     }
