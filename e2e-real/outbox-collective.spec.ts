@@ -36,10 +36,11 @@ for (const c of CASES) {
     await needsController();
     await releaseEmcon();
     await knowPeer();
-    for (const req of [
+    const entries: Record<string, string>[] = [
       { cmd: 'book_put', name: ABSENT, kind: 'station', call: ABSENT, service: SERVICE },
       { cmd: 'book_put', name: PAIR, kind: 'collective', members: `${ABSENT},${PEER}`, service: SERVICE },
-    ]) {
+    ];
+    for (const req of entries) {
       const put = await line(API, req);
       expect(put.ok, String(put.error)).toBe(true);
     }
