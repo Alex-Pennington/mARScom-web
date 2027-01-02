@@ -133,6 +133,10 @@ test('no transmitter: the question before y and the line after it say so', async
   await releaseEmcon((f) => line(API, { cmd: 'emcon', ...f }));
   const put = await line(API, { cmd: 'book_put', name: PEER, kind: 'station', call: PEER, service: SERVICE });
   expect(put.ok, String(put.error)).toBe(true);
+  // The core asks for the y only on a channel of its own plan. The installer puts the channels there with this call.
+  const { receive } = JSON.parse(readFileSync(join(dir, 'services', `${SERVICE}.json`), 'utf8')) as { receive: { park_channel: string } };
+  const planned = await line(API, { cmd: 'channel_put', name: receive.park_channel, service: SERVICE });
+  expect(planned.ok, String(planned.error)).toBe(true);
 
   await page.goto('/');
   await expect(page.getByTestId('st-core')).toHaveText(words('strip.core-up'));
