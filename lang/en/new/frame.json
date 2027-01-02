@@ -294,6 +294,7 @@
     "mode.auto_qsl": "auto-QSL",
     "mode.machine": "machine mode",
     "mode.routing": "routing",
+    "note.new-build": "This page is older than the station software. Load the page again, or start the computer again.",
     "note.station-only": "{what} is under Station setup: press F8 first",
     "note.unavailable": "{label}: {why}",
     "others.found": "ANOTHER SERVICE'S NAME IN THIS {send} SEND: {names}",
