@@ -164,8 +164,8 @@ export interface ConfirmSpec {
    */
   emcon?: { result: (r: CoreReply) => Promise<{ text: string; error?: boolean }> };
   /**
-   * EMCON on (F11 and SETTINGS e), with the store it was asked in. While anything else is asked, open or in work it
-   * passes at once, with no question and beside it: radio silence is never kept waiting.
+   * EMCON on (F11 and SETTINGS e), with the store it was asked in. It goes at once, with no question and no read
+   * before it, beside anything asked, open or in work: radio silence is never kept waiting.
    */
   silence?: { training: boolean };
   /**
@@ -371,12 +371,11 @@ export class Confirmer {
     return !!this.silence?.pending && !!this.silence.behind;
   }
 
-  async ask(spec: ConfirmSpec, emconKey?: { training: boolean }): Promise<void> {
+  async ask(spec: ConfirmSpec): Promise<void> {
     const refused = spec.refused ?? t('confirm.not-done');
-    // Radio silence is never kept waiting: it goes on beside a question that is asked, open or in work.
-    const silence = emconKey ?? (this.busy ? spec.silence : undefined);
-    // F11 goes with the link down too: EMCON on has a socket of its own (core/client.ts).
-    if (silence && spec.act && (!this.down || emconKey)) return this.enterEmcon(spec.act, silence);
+    // Radio silence is never kept waiting: no question, and no read first. It goes with the link down too:
+    // EMCON on has a socket of its own (core/client.ts).
+    if (spec.silence && spec.act) return this.enterEmcon(spec.act, spec.silence);
     const blocked = this.blocked;
     if (blocked === 'busy') {
       this.d.say(t('confirm.refused', { refused, why: oneAtATime() }), true);
@@ -391,8 +390,7 @@ export class Confirmer {
     const where = this.d.where();
     const flight = ++this.flight;
     this.inflight = true;
-    // EMCON applies to the whole station, even if the operator moves to another screen.
-    const stale = () => flight !== this.flight || (!emconKey && this.d.where() !== where);
+    const stale = () => flight !== this.flight || this.d.where() !== where;
     // Second review should-fix 2: the connection this question was probed on. A reconnect (a core
     // restart) before the write refuses it: the core it would write to was never probed.
     const conn0 = this.conn;
@@ -893,7 +891,6 @@ export class Confirmer {
     if (this.current !== c) return; // not the question on screen: nothing
     this.current = null;
     this.d.show(null);
-    if (c.spec.silence && c.spec.act && !this.down) return this.enterEmcon(c.spec.act, c.spec.silence);
     // An EMCON request not answered yet, not told by the core yet, or failed under this question, is this y's too.
     const pending = this.silence?.pending ? this.silence : null;
     const failed = this.failedUnder?.seq === c.seq ? this.failedUnder.silence : this.signed;

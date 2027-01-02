@@ -55,14 +55,14 @@ const additions = {
 // shown, and a bad signature no longer advises a new card; no key entry changed.
 // The bundle forms name and choose the service of the bundle: seven added entries; one RESENDS entry moved into order.
 // A form reply that leaves something open or refused no longer says done: its words are added, one old entry is gone.
-// A core that does not answer added its words
+// A core that does not answer added its words, and SETTINGS e says that radio silence goes on with no question
 // (web#78); no key entry changed.
 // Our own message has its own words for its text, not "as received" (web#79).
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
-    'sheets/new': '517cd2b0d341da9f58e37af4647e4aa47fdd0f593891f6af8eefde93985924d5',
-    'lang/en/new': 'a33f72b9ca1ded634f0251264db5ec1fb507cc326888012138e882d02efb125c',
-    'lang/ste/new': 'fcf65c8a3e24f170fad2d99358c3f0088db1c2ca55bc937afacc5630a8b554fe',
+    'sheets/new': 'd6915d2434bc607b432d42747aee3aefe7df420c04765ecf92b018aa95749275',
+    'lang/en/new': '038c6e15161f06c0829a41dab8db7bc613cf6a31c77e06d1a9a4551037526b02',
+    'lang/ste/new': '78d6528ac4f1058f98c08c876a73bcb591fc998f30aec9528460d5d65289a166',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {

@@ -371,7 +371,7 @@
         "label": "Radio silence OFF"
       },
       "emcon-on": {
-        "help": "Turn radio silence (EMCON) on: nothing is sent, and every standing grant is revoked (asks first).",
+        "help": "Turn radio silence (EMCON) on: nothing is sent, and every standing grant is revoked (at once, with no question).",
         "key": "e",
         "label": "Radio silence ON"
       },

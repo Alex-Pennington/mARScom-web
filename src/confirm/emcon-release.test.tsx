@@ -258,7 +258,7 @@ describe('a wait for the core to write always ends, with what is true', () => {
     askRelease(r.ask, r.api, m, noop);
     await waitFor(() => expect(r.c.waitingWrite).toBe(true));
     const waiting = r.asked();
-    askEmcon((s) => void r.c.ask(s, { training: false }), r.api, false, noop);
+    askEmcon((s) => void r.c.ask(s), r.api, false, noop);
     await waiting;
     expect(r.core.emcon).toBe(true);
     expect(r.notes.at(-1)).toContain(t('confirm.wait-emcon', { ids: m.id }));
@@ -1160,8 +1160,8 @@ describe('EMCON ON through the real transport: its two sockets (#70)', () => {
     fireEvent.keyDown(window, { key: 'e' });
     r.h.hold = null;
     await act(async () => { r.h.held.splice(0).forEach((go) => go()); });
-    const q = await screen.findByTestId('confirm', undefined, { timeout: 4000 });
-    expect(q.textContent).toContain(t('act.emcon.on.ask'));
-    expect(q.textContent).not.toContain(t('act.emcon.off.ask'));
+    await waitFor(() => expect(r.core.emcon).toBe(true), { timeout: 4000 });
+    expect(screen.queryByTestId('confirm')).toBeNull();
+    expect(r.releases()).toHaveLength(1);
   }, 30_000);
 });

@@ -61,16 +61,15 @@ test('SETTINGS e: radio silence ON revokes every standing grant, shown on screen
   await expectHolds(page.getByTestId('routes-standing'), 'mode.routing');
   expect(await standing(page)).toEqual(['machine', 'routing']);
 
-  // SETTINGS e: asked first; nothing is sent before the y.
+  // SETTINGS e: on at once, with no question, as F11.
   await openByRail(page, 'SETTINGS');
   await expect(page.getByTestId('screen-id')).toHaveText('SETTINGS');
   await expect(page.getByTestId('settings-emcon')).toContainText(words('settings-emcon.before') + words('settings-emcon.off'));
   await expectEntry(page.getByTestId('st-emcon'), 'strip.emcon-off');
   await page.keyboard.press('e');
-  await expect(page.locator('[data-testid="confirm-line"][data-text-id="act.emcon.on.l2"]')).toHaveText(words('act.emcon.on.l2'));
-  expect(await emconCalls(page)).toEqual([]);
-  await yes(page, { id: 'act.emcon.on.ask' });
   await expectEntry(help(page), 'act.emcon.on.done');
+  await expect(page.getByTestId('confirm')).toHaveCount(0);
+  expect(await emconCalls(page)).toEqual(['Y']);
   await expect(page.getByTestId('settings-emcon')).toContainText(words('settings-emcon.before') + words('settings-emcon.on'));
   await expectEntry(page.getByTestId('st-emcon'), 'strip.emcon-on');
   expect(await standing(page)).toEqual([]);

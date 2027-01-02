@@ -111,12 +111,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
     setActionsState(a);
   }, []);
 
-  // EMCON on (spec.silence) where its question cannot work (the link down, a release the core still holds, which the
-  // question's reads wait behind) goes as F11 sends it: at once, on the second socket too.
-  const ask = useCallback((spec: ConfirmSpec) => {
-    const atOnce = !!spec.silence && (transport.state !== 'up' || !!transport.releaseUnanswered?.());
-    void confirmer.ask(spec, atOnce ? spec.silence : undefined);
-  }, [confirmer, transport]);
+  const ask = useCallback((spec: ConfirmSpec) => void confirmer.ask(spec), [confirmer]);
 
   // When the last question closed (keys.ts QUESTION_SETTLE_MS): a screen letter on MAIN as the first
   // key after it, such as a double-tapped y, is swallowed rather than opening a screen.
@@ -402,10 +397,10 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
   }, [guardCtx, confirmer]);
 
   // F11 (and SETTINGS e) asks for a release only where EMCON is told on and nothing can still change that. Else it turns EMCON on:
-  // also with the link down, and while a release is in work or the core has not answered it.
+  // also with the link down or a core that does not answer, and while a release is in work or the core has not answered it.
   const f11Releases = useCallback(() => {
     const s = stateRef.current;
-    return emconOf(s.status) === true && !s.releasing && !transport.releaseUnanswered?.() && !confirmer.onBehindRelease && transport.state === 'up';
+    return emconOf(s.status) === true && !s.noAnswer && !s.releasing && !transport.releaseUnanswered?.() && !confirmer.onBehindRelease && transport.state === 'up';
   }, [transport, confirmer]);
 
   const onFKey = useCallback((fkey: string, fromKeyboard = false) => {
@@ -417,9 +412,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
       case 'none': return;
       case 'emcon': {
         const { training } = stateRef.current;
-        const on = f11Releases();
-        const ask = (spec: ConfirmSpec) => void confirmer.ask(spec, on ? undefined : { training });
-        return askEmcon(ask, api, on, () => {
+        return askEmcon(ask, api, f11Releases(), () => {
           void api.status().then((st) => { if (st.ok) rawDispatch({ type: 'status', status: st }); });
         }, training);
       }
@@ -431,7 +424,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
       case 'station-only':
         return dispatch({ type: 'note', text: t('note.station-only', { what: cmd.fkey }), error: false });
     }
-  }, [guardCtx, dispatch, api, confirmer, f11Releases]);
+  }, [guardCtx, dispatch, api, ask, confirmer, f11Releases]);
 
   // gale-key (api.md 270063f): a y dialog belongs to the WebSocket that opened it, and the core
   // drops it when that connection closes. The link leaving 'up' (down, or reconnecting) closes an

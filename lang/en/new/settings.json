@@ -418,7 +418,7 @@
     "practice-emcon.question-off": "Continue, and turn radio silence (EMCON) OFF in the practice copy only?",
     "practice-emcon.question-on": "Turn radio silence (EMCON) ON in the practice copy only?",
     "practice-help.emcon-off": "Practice copy only: turn radio silence (EMCON) off (asks first). The real station does not change.",
-    "practice-help.emcon-on": "Practice copy only: turn radio silence (EMCON) on (asks first). The real station does not change.",
+    "practice-help.emcon-on": "Practice copy only: turn radio silence (EMCON) on (at once, with no question). The real station does not change.",
     "practice-help.f11": "Practice copy only: turn on radio silence (EMCON) now. Press {key:fkeys.emcon} again and confirm with y to turn it off. The real station does not change.",
     "rt-say.no-dummy": "Round-trip test: not started: the dummy load is not confirmed on this station: confirm it first (Dummy load confirmed, Enter)",
     "rt-say.running": "Round-trip test: one is already running: its summary shows below when it ends",

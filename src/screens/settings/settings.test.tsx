@@ -1162,8 +1162,8 @@ describe('SETTINGS a: ALE answers, the standing grant of ale (Alex, 2026-11-30)'
   });
 });
 
-describe('SETTINGS e: radio silence (EMCON), each way with its own y; on revokes every standing grant', () => {
-  it('ON is asked, sends nothing before the y, and its act is emcon Y; the stub core then holds no standing mode', async () => {
+describe('SETTINGS e: radio silence (EMCON): on at once, off with its own y; on revokes every standing grant', () => {
+  it('ON carries the act emcon Y, which the confirm flow runs at once; the stub core then holds no standing mode', async () => {
     const core = new StubCore();
     for (const m of ['machine', 'auto_qsl', 'routing', 'ale']) core.standing.add(m);
     const api = makeApi(new StubTransport(core, 0));
@@ -1208,16 +1208,15 @@ describe('SETTINGS e: radio silence (EMCON), each way with its own y; on revokes
     askEmcon(ask, api, false, () => undefined);
     expect(await yes(asked[0])).toEqual({ text: t('confirm.refused', { refused: t('act.emcon.on.refused'), why: 'refused here' }), error: true });
   });
-  it('the screen says radio silence off, e asks, and nothing is sent before the y; the line follows status', async () => {
+  it('the screen says radio silence off, e turns it on with no question; the line follows status', async () => {
     const core = new StubCore();
     setup({ screen: 'SETTINGS' }, core);
     await waitFor(() => expect(screen.getByTestId('settings-emcon').querySelector('[data-text-id="settings-emcon.off"]')).not.toBeNull());
     expect(screen.getByTestId('settings-emcon').textContent).toContain('(e turns it on');
     key('e');
-    await waitFor(() => expect(screen.getByTestId('confirm').textContent).toContain(expectedSheetText('act.emcon.on.ask')));
-    expect(core.calls.filter((c) => c.cmd === 'emcon')).toHaveLength(0);
-    key('Escape');
-    core.emcon = true;
+    await waitFor(() => expect(core.emcon).toBe(true));
+    expect(screen.queryByTestId('confirm')).toBeNull();
+    expect(core.calls.filter((c) => c.cmd === 'emcon').map((c) => c.on)).toEqual(['Y']);
     await waitFor(() => expect(screen.getByTestId('settings-emcon').querySelector('[data-text-id="settings-emcon.on"]')).not.toBeNull(), { timeout: 8000 });
   });
 });

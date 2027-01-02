@@ -228,13 +228,8 @@ export async function silence(w: TaskWalk) {
   await w.act('screens', 'SETTINGS', { id: 'settings' });
   await w.read('settings-emcon', words('settings-emcon.before') + words('settings-emcon.off'));
   await w.act('radio-SETTINGS', 'emcon-on', { id: 'emcon-on' });
-  await w.entry('confirm-question', 'act.emcon.on.ask');
-  await w.read('confirm', words('act.emcon.on.ask'), { standards: [STD.acp167Emcon] });
-  await w.entry('confirm-line', 'act.emcon.on.l2');
-  await w.read('confirm', pattern('act.emcon.on.l2'));
-  await w.confirm('confirm-emcon');
   await w.entry('help-line', 'act.emcon.on.done');
-  await w.read('help-line', words('act.emcon.on.done'));
+  await w.read('help-line', words('act.emcon.on.done'), { standards: [STD.acp167Emcon] });
   await w.read('settings-emcon', words('settings-emcon.before') + words('settings-emcon.on'));
   await w.entry('st-emcon', 'strip.emcon-on');
   await w.read('st-emcon', words('strip.emcon-on'), { note: 'the status strip shows it on every screen' });

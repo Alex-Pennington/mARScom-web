@@ -313,7 +313,7 @@
         "label": "Radio silence OFF"
       },
       "emcon-on": {
-        "help": "Turn radio silence (EMCON) on. The station sends nothing, and the core revokes every standing grant. The core asks first.",
+        "help": "Turn radio silence (EMCON) on. The station sends nothing, and the core revokes every standing grant. This occurs immediately, with no question.",
         "label": "Radio silence ON"
       },
       "find": {
