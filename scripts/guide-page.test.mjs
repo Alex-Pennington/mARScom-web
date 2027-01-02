@@ -53,6 +53,7 @@ const additions = {
 // A request asked for again is a plain WAIT row: the entries for a flagged request left the language sheets.
 // Unchecked requests: the drop and the refusal say that the name is not proven, a count of the ones not
 // shown, and a bad signature no longer advises a new card; no key entry changed.
+// The bundle forms name and choose the service of the bundle: seven added entries; one RESENDS entry moved into order.
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
     'sheets/new': '517cd2b0d341da9f58e37af4647e4aa47fdd0f593891f6af8eefde93985924d5',
