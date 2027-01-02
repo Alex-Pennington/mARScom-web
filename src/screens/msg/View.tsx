@@ -24,7 +24,7 @@ import css from '../../frame/frame.module.css';
 import { askQslReceipt, askRetransmit, sendsText, type RetransmitValues } from './acts';
 import { undoAction } from './common';
 import { inStore } from '../../confirm/store';
-import { doCorrect, doExport, doMark, doQsl, doTag, type Undo } from './direct';
+import { doCorrect, doExport, doMark, doQsl, doTag, type Say, type Undo } from './direct';
 import { setClip } from './clip';
 import { t, textIdOf, tt } from '../../sheet';
 import { publishedKeys, type PublishedKey } from '../../core/published';
@@ -187,8 +187,8 @@ export function View() {
   const [published, setPublished] = useState<PublishedKey[]>([]);
   const pane = useRef<HTMLPreElement>(null);
   const live = useRef(true);
-  const [undo, setUndo] = useState<Undo | null>(null);
-  const took = (p: Promise<Undo | null>) => void p.then((u) => live.current && setUndo(u));
+  // Bind Undo at dispatch, before the core replies or React redraws the help.
+  const { took, undoKey } = useViewUndo(id, say);
 
   /** The newest read asked: an older reply that arrives after it is dropped. */
   const reads = useRef(0);
@@ -318,7 +318,7 @@ export function View() {
         { ...VIEW_KEYS.discard, run: need((x, k) => took(doMark(api, k, x, 'discarded', say, after))) },
       ] as Action[] : []),
       { ...VIEW_KEYS.export, run: need((x, k) => took(doExport(api, k, x, say))) },
-      undoAction(undo, setUndo, say),
+      undoKey,
       { ...VIEW_KEYS.copyGroups, run: copyGroups },
       { ...VIEW_KEYS.sendAgain, run: () => void openTransmit() },
       // The tag and the corrected copy are in-box marks: the core keeps them for messages received
@@ -481,4 +481,40 @@ export function View() {
       <pre ref={pane} className={css.pane} data-testid="view-pane" data-tab={cur} data-text-id="core">{lines.join('\n')}</pre>
     </section>
   );
+}
+
+function useViewUndo(id: string | null, say: Say) {
+  const latest = useRef<Promise<Undo | null> | null>(null);
+  const generation = useRef(0);
+  const [help, setHelp] = useState<Undo | null>(null);
+  useEffect(() => {
+    setHelp(null);
+    return () => { generation.current++; latest.current = null; };
+  }, [id]);
+
+  const took = (write: Promise<Undo | null>) => {
+    generation.current++;
+    latest.current = write;
+    setHelp(null);
+    void write.then(u => {
+      if (latest.current === write) setHelp(u);
+    });
+  };
+  const undoKey: Action = {
+    ...undoAction(help, setHelp, say),
+    run: (k: Keypress) => {
+      const write = latest.current;
+      if (!write) return say(t('undo.nothing'));
+      const owner = generation.current;
+      latest.current = null;
+      setHelp(null);
+      // Consume once. Keep the Undo keypress for the existing store check.
+      void write.then(u => {
+        if (generation.current !== owner) return;
+        if (u) void u.run(k);
+        else say(t('undo.nothing'));
+      });
+    },
+  };
+  return { took, undoKey };
 }
