@@ -269,7 +269,8 @@ describe('no key is typed by hand next to what it does', () => {
 
 /** web#36: the shapes of a key typed by hand (as in screens/guide/pages.test.ts). a and i are also words:
  * they are seen only in "press a to", "press a.", "(a)" and "a = ". Not seen: a or i in other forms, Delete,
- * Insert, PgUp, PgDn, and texts other than a key help and a screen help. */
+ * Insert, PgUp, PgDn, and texts other than a key help and a help text (a tag that ends in .help or
+ * .help-<case>). */
 const TYPED = [
   /\b(?:Ctrl|Control|Alt|Shift)(?:\+[A-Za-z0-9=-]+)+/g,
   /\bF(?:1[0-2]|[1-9])\b/g,
@@ -292,7 +293,8 @@ const TYPED_LEFT: Record<string, Record<string, number>> = {
   'sheets/new/msg.json': { 'msg-activity.down': 1, 'msg-activity.up': 1, 'msg-list.down': 1, 'msg-list.up': 1 },
   'sheets/new/radio.json': { 'radio-RADIO.hold': 1, 'radio-TUNER.full': 1, 'radio-TUNER.memory': 1 },
   'sheets/new/settings.json': { 'book.end-link': 1 },
-  'lang/ste/new/bbs.json': { 'guide.down': 1, 'guide.page-down': 1, 'guide.page-up': 1, 'guide.up': 1 },
+  'lang/en/new/bbs.json': { 'bbs-field.duty_s.help': 1 },
+  'lang/ste/new/bbs.json': { 'bbs-field.duty_s.help': 1, 'guide.down': 1, 'guide.page-down': 1, 'guide.page-up': 1, 'guide.up': 1 },
   'lang/ste/new/compose.json': { 'duty.off': 1 },
   'lang/ste/new/msg.json': { 'msg-activity.down': 1, 'msg-activity.up': 1, 'msg-list.down': 1, 'msg-list.up': 1 },
   'lang/ste/new/radio.json': { 'radio-RADIO.hold': 1, 'radio-TUNER.full': 1, 'radio-TUNER.memory': 1 },
@@ -309,7 +311,7 @@ function typedKeys(s: string): number {
   return spans.length;
 }
 
-describe('a key help or screen help names a key by its {key:table.action} token', () => {
+describe('a key help or help text names a key by its {key:table.action} token', () => {
   it('no text names more keys by hand than web#36 left', () => {
     const bad: string[] = [];
     const see = (at: string, id: string, s: string) => { if (typedKeys(s) > (TYPED_LEFT[at]?.[id] ?? 0)) bad.push(`${at} ${id}: ${s}`); };
@@ -317,7 +319,7 @@ describe('a key help or screen help names a key by its {key:table.action} token'
       for (const f of readdirSync(dir).filter((n) => n.endsWith('.json'))) {
         const j = JSON.parse(readFileSync(`${dir}/${f}`, 'utf8')) as { keys?: Record<string, Record<string, { help?: string }>>; text?: Record<string, string> };
         for (const [table, acts] of Object.entries(j.keys ?? {})) for (const [name, e] of Object.entries(acts)) if (e.help) see(`${dir}/${f}`, `${table}.${name}`, e.help);
-        for (const [tag, s] of Object.entries(j.text ?? {})) if (tag.startsWith('screen-') && tag.endsWith('.help')) see(`${dir}/${f}`, tag, s);
+        for (const [tag, s] of Object.entries(j.text ?? {})) if (/\.help(-[\w-]+)?$/.test(tag)) see(`${dir}/${f}`, tag, s);
       }
     }
     expect(bad).toEqual([]);

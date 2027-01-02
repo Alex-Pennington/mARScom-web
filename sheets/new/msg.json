@@ -407,7 +407,8 @@
       "nextTab": {
         "help": "Next tab.",
         "key": "ArrowRight",
-        "label": "Next tab"
+        "label": "Next tab",
+        "show": "Right"
       },
       "pageDown": {
         "help": "Scroll a page down.",
@@ -422,7 +423,8 @@
       "previousTab": {
         "help": "Previous tab.",
         "key": "ArrowLeft",
-        "label": "Previous tab"
+        "label": "Previous tab",
+        "show": "Left"
       },
       "reply": {
         "help": "A reply to its sender, in New message (COMPOSE): To, Subject and Urgency (PRECEDENCE) filled in for you.",

@@ -60,11 +60,13 @@ const additions = {
 // Our own message has its own words for its text, not "as received" (web#79).
 // A form result names the OUTBOX and claims no y and no time. Twelve STE entries say what the English says;
 // no key label changed.
+// Help texts outside key and screen helps name their keys by token too (web#36). MSG-VIEW's tab keys show as
+// Left and Right, as MSG-ACTIVITY's do.
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
-    'sheets/new': '517cd2b0d341da9f58e37af4647e4aa47fdd0f593891f6af8eefde93985924d5',
-    'lang/en/new': '9d066b3537b6f107b5e3f354c32f7e6f3d0ffbacab34bf9c3ba4eff32449231a',
-    'lang/ste/new': '2232fed3f85a3d0c1c1e2b2897b58e73d0405945cce6489a0074db9bb46b770c',
+    'sheets/new': 'bcdaa44e5b47a9fcdc8494f52c8843ad2b19d2ed0eb1f9c1dd35a36609c7d0f8',
+    'lang/en/new': 'c4a5d78873be261e9ef5a80d9cb79fb4eb86983cb9945951e8916ed2d54f4021',
+    'lang/ste/new': '7732af2e26ecfcfcf3a988d1bb9c3f22aaafa7a07bce3dd0f151f9c80d5509c8',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {
