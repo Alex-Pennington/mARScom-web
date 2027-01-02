@@ -852,10 +852,22 @@ except aw._Interrupted:
             st, _ = aw._real_core_run(tmp, "pair", {}, lambda tags, file: True)
             self.assertEqual(st["result"], "fail", "a run of no tests is no pass")
 
+    def test_the_terminal_s_real_core_check_fails_without_a_core(self):
+        for core in (None, "/no/such/core"):
+            s = {"phases": [], "first_failure": None}
+            aw.run_terminal_core_phase(s, "/run/d", core, out=lambda *_: None)
+            self.assertEqual(s["phases"][0]["result"], "fail", "no core is a failure, never a skip")
+            self.assertIn("PNA_CORE_BIN", s["first_failure"]["reason"])
+
+    def test_default_t1_runs_the_terminal_s_real_core_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _, summary, _ = self._t1(tmp)
+            self.assertIn("T1 terminal on the real core", [p["name"] for p in summary["phases"]])
+
     def _t1(self, tmp, during=None, out=lambda *_: None, **k):
         """run_t1 with its inputs, its phases and its pair faked: (exit code, summary, run_stand_phase calls)."""
         import t1_inputs
-        names = ("run_appa_tx_phase", "run_m110d_wid0_phase", "run_power_phase", "run_tuner_phase", "run_wwv_clock_phase", "run_stand_phase", "run_aqc_phase", "run_groundzero_phase", "run_payload_mode_phase", "run_station_tables_phase", "run_real_core_phase", "start_pair", "_stop", "pair_service",
+        names = ("run_appa_tx_phase", "run_m110d_wid0_phase", "run_power_phase", "run_tuner_phase", "run_wwv_clock_phase", "run_stand_phase", "run_aqc_phase", "run_groundzero_phase", "run_payload_mode_phase", "run_station_tables_phase", "run_terminal_core_phase", "run_real_core_phase", "start_pair", "_stop", "pair_service",
                  "_check", "_fold_roundtrip")
         real = {n: getattr(aw, n) for n in names}
         real_resolve, stands, got = t1_inputs.resolve, [], {}
@@ -873,6 +885,8 @@ except aw._Interrupted:
         aw.run_real_core_phase = lambda s, *a, **kw: stands.append("real core")
         aw.run_station_tables_phase = lambda s, *a, **kw: s["phases"].append(
             {"name": "T1 station tables", "result": "pass", "seconds": 0, "steps": []})
+        aw.run_terminal_core_phase = lambda s, *a, **kw: s["phases"].append(
+            {"name": "T1 terminal on the real core", "result": "pass", "seconds": 0, "steps": []})
         aw.start_pair = lambda *a, **kw: (None, None)
         aw._stop = lambda *a, **kw: None
         aw.pair_service = lambda *a: "svc"
