@@ -20,31 +20,42 @@ decoder and its check. Station A is a station with a scanner and a tuner. Statio
 
 ## The elements of these screens
 
-60 of the 305 belong to these eight screens. "Red" is the reason in the last part.
+59 of the 305 belong to these eight screens. [station-units-count.mjs](station-units-count.mjs) counts them by name.
 
 | Screen | Element | Test, or the reason why none can reach it |
 | --- | --- | --- |
-| TUNER | screen-TUNER, tuner-body, tuner-channel | units-tuner |
-| TUNER | panel-tune | units-tuner |
+| TUNER | screen-TUNER, tuner-body, tuner-channel, panel-tune | units-tuner |
 | TUNER | tuner-not-fitted | units-tuner, at station B |
 | RADIO | screen-RADIO, radio-state, radio-plan, radio-window, radio-channels, radio-hold, radio-radios, radio-audio, radio-incoming | units-radio |
 | RADIO | radio-eng-decoder, radio-eng-visits | units-radio, with the engineering setting on |
-| RADIO | radio-no-scanner | units-radio, at station B |
 | RADIO | radio-stale | units-radio, the scanner stops answering |
 | RADIO | radio-radios-why, radio-audio-error | units-radio, the controller stops answering |
-| RADIO | radio-not-served | NONE: only for a core that does not know the scanner call. This core knows it |
-| RADIO | radio-receivers | NONE: only for a core that does not send the table of radios. This core sends it |
-| RADIO | radio-store | NONE yet: needs a station whose data store is not mounted. That is the separate missing-store start of draft 84 |
+| RADIO | radio-no-scanner, radio-store | units-radio, at station B: no scanner, and its data disk is not there |
+| RADIO | radio-not-served | NONE. Only for a core that does not know the scanner call. This core knows it |
+| RADIO | radio-receivers | NONE. Only for a core that does not send the table of radios. This core always sends it |
 | HEARD | heard-source | units-heard |
 | CALLS | calls-detail, calls-detail-title, calls-filter, calls-incoming | units-heard |
 | CAPTURES | screen-CAPTURES, captures-list, captures-folder, captures-folders, captures-playing | units-captures |
-| CAPTURES | captures-no-source | units-captures, if the core can lose the name of the radio |
+| CAPTURES | captures-no-source | units-captures, the core starts again while the controller does not answer |
 | RX-LOG | screen-RX-LOG, rxlog-title, rxlog-filters, rxlog-stream, rxlog-result, rxlog-count, rxlog-list, rxlog-mark | units-rxlog |
 | RX-LOG | rxlog-burst, rxlog-burst-title, rxlog-burst-detail, rxlog-burst-capture, rxlog-burst-play | units-rxlog |
 | RX-LOG | rxlog-absent | units-rxlog, at station B |
-| STEPS | screen-STEPS, steps, steps-next | units-steps |
+| STEPS | screen-STEPS, steps, steps-next, roundtrip, rt-unit | units-steps |
 | STEPS | steps-head, steps-note | units-steps, at station B |
 | STEPS | steps-why | units-steps, the controller stops answering |
-| STEPS | roundtrip, rt-unit | needs a computer whose system manager knows the round-trip service |
 | TRAINING | training-state, training-real | units-training |
-| TRAINING | training-old | needs a practice store that an earlier release filled |
+| TRAINING | training-old | units-training, at station B: a core of an earlier release filled its practice store |
+
+Draft 84 leaves some receiver parts of MAIN and HEALTH open because its pair has no receiver. units-main asks for them too:
+main-decode, main-decode-view, main-decode-close, main-received-heard, main-trim, inc-call, inc-detail, inc-scanning and
+health-no-scanner. They are counted by themselves. Not reached: inc-noradio (only the start script of a real receiver
+writes that state), health-radio (only for a core without the table of radios), health-gps (no time receiver here),
+main-ale-up (needs a link, and that is a transmission).
+
+## Actions of these screens that no walk takes
+
+| Screen | Action | Why |
+| --- | --- | --- |
+| TUNER | recall | The key is pressed. The screen always answers that it does not know the channel's value, so nothing is recalled |
+| TUNER | ask-again | Only for a core without the tuner calls |
+| STEPS | make, for first on air and ALE ANSWER | The first keys the radio. The second lets the station answer calls by itself |
