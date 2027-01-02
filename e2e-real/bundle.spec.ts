@@ -29,8 +29,12 @@ async function cards(check: boolean): Promise<void> {
   }
 }
 
+/** The Station book entries of this file: they go from both books at its end, so the next files do not see them. */
+const entered: string[] = [];
+
 /** A Station book entry of the station on `port`, so a bundle holds something only that station had. */
 async function entry(port: number, name: string): Promise<void> {
+  entered.push(name);
   const r = await line(port, { cmd: 'book_put', name, kind: 'station', call: name, service: SERVICE });
   expect(r.ok, String(r.error)).toBe(true);
 }
@@ -69,6 +73,12 @@ test.beforeAll(async () => {
   await cards(false);
   on = ((await line(API, { cmd: 'services_list' })).services as Row[]).filter((s) => s.worked);
   expect(on.map((s) => s.service)).toContain(SERVICE);
+});
+
+test.afterAll(async () => {
+  for (const port of [API, PEER_API]) {
+    for (const name of entered) if (await booked(port, name)) expect((await line(port, { cmd: 'book_remove', name })).ok).toBe(true);
+  }
 });
 
 // First in the file: it needs the other station's card not yet checked here.
@@ -151,7 +161,9 @@ test('BUNDLE_LOAD on the page loads a bundle that came in, and warns of another 
   await cards(true);
   const name = `LM${RUN}`;
   await entry(PEER_API, name);
-  const sent = await line(PEER_API, { cmd: 'bundle_send', to: ME, service: SERVICE });
+  // The pair holds no private frequency plan, and without one the core makes no member copy in an enciphered service.
+  // directory_only asks for the copy without frequencies (core docs/api.md, Startup bundles).
+  const sent = await line(PEER_API, { cmd: 'bundle_send', to: ME, service: SERVICE, directory_only: 'Y' });
   expect(sent.ok, String(sent.error)).toBe(true);
   expect(sent.failed).toEqual([]);
   const first = (sent.sent as { station: string; ids: string[] }[])[0].ids[0];
