@@ -269,8 +269,8 @@ test.describe('practice samples', () => {
     await expect(first).toContainText(words('keys.head.accepted'));
     await expect(first).toContainText(station);
   });
-
-  test('OUTBOX distinguishes arrival marks on two held practice messages', async ({ page }) => {
+  // Held records require a dedicated store that is still in restart silence.
+  if (process.env.GALE_RESTART_FIXTURE === '1') test('OUTBOX distinguishes arrival marks on two held practice messages', async ({ page }) => {
     // Held, only in the practice store, under radio silence. No release, keying or retry.
     const checkpoint = observe(page);
     expect(await read('status')).toMatchObject({ training: true, emcon: true });
