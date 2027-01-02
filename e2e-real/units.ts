@@ -43,11 +43,20 @@ export async function headStation(page: Page, id: string): Promise<void> {
   await page.goto(process.env.GALE_PEER_URL!);
   await expect(page.getByTestId('st-core')).toHaveText(words('strip.core-up'));
   await expect(page.getByTestId('station')).toHaveText(PEER);
+  // Its data disk is not there (station-units.py), so the first screen is NO-DATA. The operator goes on.
+  await at(page, 'NO-DATA');
+  await page.keyboard.press(act('radio-NO-DATA', 'go-on'));
+  await at(page, 'MAIN');
   await page.keyboard.press(fkey('layer-station'));
   await page.keyboard.press(screenKey(id));
   await at(page, id);
 }
 export const head = (cmd: string, fields: Record<string, string> = {}) => core(cmd, fields, PEER_API);
+
+/** This station's core started again, as after a power cut. It is in EMCON then, and sends nothing. */
+export function restartCore(): void {
+  execFileSync('systemctl', ['--user', 'restart', `${process.env.GALE_UNITS}a-core.service`]);
+}
 
 /** A key of a screen of sheets/new/radio.json. */
 export const press = (page: Page, screen: string, name: string) => page.keyboard.press(act(`radio-${screen}`, name));

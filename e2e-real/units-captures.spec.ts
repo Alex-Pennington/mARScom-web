@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test';
 import { words } from './core';
 import { observe } from './replies';
-import { core, DECODE_MS, DIAL, help, press, recorded, station, unitsOnly, type Row } from './units';
+import { core, DECODE_MS, DIAL, frozen, help, press, recorded, restartCore, station, unitsOnly, type Row } from './units';
 
 unitsOnly();
 
@@ -52,4 +52,19 @@ test('CAPTURES plays the picked recording with its real sound, and stops it', as
   await press(page, 'CAPTURES', 'stop');
   await expect(page.getByTestId('captures-playing')).toHaveCount(0);
   await expect(help(page)).toHaveText(words('radio.stopped'));
+});
+
+test('CAPTURES says why it can not name the radio when the core started again and the controller does not answer', async ({ page }) => {
+  test.setTimeout(120_000);
+  await station(page, 'CAPTURES');
+  await expect(page.getByTestId('captures-list-row-0')).toBeVisible();
+  await expect(page.getByTestId('captures-no-source')).toHaveCount(0);
+  await frozen('rx', async () => {
+    restartCore();
+    await expect(page.getByTestId('captures-no-source')).toBeVisible({ timeout: 60_000 });
+    const reply = await core('captures_list');
+    expect((reply.captures as Row[])[0].source).toBeNull();
+    await expect(page.getByTestId('captures-no-source')).toHaveText(words('captures-no-source.why', { why: String(reply.source_why) }));
+  });
+  await expect(page.getByTestId('captures-no-source')).toHaveCount(0, { timeout: 60_000 });
 });

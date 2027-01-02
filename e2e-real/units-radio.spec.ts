@@ -2,7 +2,7 @@
 // card. Each order is proved by what the scanner or the sound card says after it. None of them transmits.
 import { expect, test } from '@playwright/test';
 import { act, actionId, SERVICE, words, wordsLike, yes } from './core';
-import { at, core, DECODE_MS, DIAL, frozen, headStation, help, press, station, unitsOnly, type Row } from './units';
+import { at, core, DECODE_MS, DIAL, frozen, head, headStation, help, press, station, unitsOnly, type Row } from './units';
 
 unitsOnly();
 const scanner = async () => (await core('scanner_status')).scanner as Row;
@@ -169,8 +169,11 @@ test('RADIO says so when the station controller stops answering, for the radios 
   await expect(page.getByTestId('radio-audio-error')).toHaveCount(0, { timeout: 45_000 });
 });
 
-test('RADIO at the radio head: no scanner, only the table of radios', async ({ page }) => {
+test('RADIO at the radio head: no data disk, no scanner, only the table of radios', async ({ page }) => {
   await headStation(page, 'RADIO');
+  const store = (await head('scanner_status')).store as Row;
+  expect(store.mounted).toBe(false);
+  await expect(page.getByTestId('radio-store')).toHaveText(words('radio.store.not-mounted.why', { why: String(store.why) }));
   await expect(page.getByTestId('radio-no-scanner')).toHaveText(wordsLike('radio-no-scanner'));
   await expect(page.getByTestId('radio-radios')).toBeVisible();
   await expect(page.getByTestId('radio-state')).toHaveCount(0);

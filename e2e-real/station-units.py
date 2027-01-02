@@ -3,7 +3,7 @@
 recording or a heard station (e2e-real/units-*.spec.ts), and runs the tests against them.
 
   python3 -I e2e-real/station-units.py --station TREE --core FILE --stand-bin DIR --scan-bin DIR
-      --rx-bin DIR --web DIST --out DIR [-- COMMAND ...]
+      --rx-bin DIR --web DIST --out DIR [--earlier-core FILE SERVICES] [-- COMMAND ...]
 
 It is the station repository's own two-station stand (tests/rt_stand.py), used as it is. On station A it
 adds the programs that the stand leaves out, each one the real program:
@@ -21,6 +21,9 @@ Only the hardware and the air are simulated, by the simulators that the reposito
 
 No reply, recording, log line or heard station is written here. This file writes settings and the made
 signals only. Nothing opens a device or leaves this computer. Use it in an environment with no radio.
+
+Station B has a store root that is not there, as a station whose data disk is not mounted. With
+--earlier-core, a core of an earlier release fills station B's practice store before the station starts.
 
 With a COMMAND it runs it with the addresses in its environment, and stops everything after it. Without
 one it waits for SIGTERM or Ctrl+C. Run it as an ordinary user on a computer where systemd runs: the
@@ -136,10 +139,29 @@ def narrow(path):
         f.write("\n".join(keep) + "\n")
 
 
+def earlier_practice(core, tables, x):
+    """Station x's practice store, filled by the core of an earlier release: it starts on the station's own
+    folders, with the test service tables of its own release, practice goes on and off, and it stops."""
+    argv = [tables if a == x.p("etc/services") else a for a in x.core_argv[1:]]
+    with open(x.p("earlier-core.log"), "w", encoding="utf-8") as log:
+        p = subprocess.Popen([core, *argv], cwd=x.p("st", "local"), env=dict(os.environ, **x.env),
+                             stdin=subprocess.DEVNULL, stdout=log, stderr=log)
+        try:
+            x.wait(lambda: x.api(cmd="training_status").get("ok"), "the earlier core")
+            for on in ("Y", "N"):
+                r = x.api(cmd="training", on=on)
+                if not r.get("ok"):
+                    raise SystemExit(f"the earlier core: training {on}: {r.get('error')}")
+        finally:
+            p.terminate()
+            p.wait(timeout=30)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for name in ("station", "core", "stand-bin", "scan-bin", "rx-bin", "web", "out"):
         ap.add_argument("--" + name, required=True, type=os.path.abspath)
+    ap.add_argument("--earlier-core", nargs=2, type=os.path.abspath, metavar=("FILE", "SERVICES"))
     ap.add_argument("command", nargs="*")
     o = ap.parse_args()
     sys.path[:0] = [os.path.join(o.station, "tests"), os.path.join(o.station, "tools")]
@@ -170,6 +192,7 @@ def main():
                 self.rx_conf["tuner-socket"] = self.tuner
             else:
                 self.rx_conf["draws-dry-run"] = "yes"  # B keys nothing, and its STEPS screen says so
+                self.extra += ["--store-root", p("no-disk")]
             self.write_rx_conf()
             with open(p("gk/gale-key.conf"), "a", encoding="utf-8") as f:  # the stand's tables, not this computer's
                 f.write(f"radio-table = {p('etc/radios.json')}\nchannels-dir = {p('etc/channels')}\n"
@@ -195,6 +218,13 @@ def main():
                                           "--conf", conf, "serve", "--simulate"], a.d, a.env)
             a.wait(lambda: os.path.exists(a.tuner), "the tuner service")
         a.build = with_tuner
+        if o.earlier_core:
+            plain = b.build
+
+            def with_earlier_practice():
+                plain()
+                earlier_practice(*o.earlier_core, b)
+            b.build = with_earlier_practice
         stand.up()
 
         # On a station it runs as root. Here this user stands for root, by the program's own test setting.

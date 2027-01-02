@@ -1,7 +1,7 @@
 // TRAINING on a station with its programs: the practice store, and the station's own traffic that stays outside it.
 import { expect, test, type Page } from '@playwright/test';
 import { act, words, yes } from './core';
-import { core, station, unitsOnly, type Row } from './units';
+import { core, head, headStation, station, unitsOnly, type Row } from './units';
 
 unitsOnly();
 const press = (page: Page, name: string) => page.keyboard.press(act('training', name));
@@ -28,4 +28,19 @@ test('TRAINING shows the station traffic outside, and goes on and off after y', 
   await yes(page, words('training-ask.off.ask'));
   await expect.poll(async () => (await core('training_status')).on, { timeout: 20_000 }).toBe(false);
   await expect(page.getByTestId('training-on')).toHaveText(words('training-on.off'));
+});
+
+test('TRAINING says so when an earlier release filled the practice store', async ({ page }) => {
+  await headStation(page, 'TRAINING');
+  await expect(page.getByTestId('training-state')).toBeVisible();
+  await expect(page.getByTestId('training-old')).toHaveCount(0);
+  await press(page, 'enter');
+  await yes(page, words('training-ask.on.ask'));
+  try {
+    await expect.poll(async () => (await head('training_status')).on, { timeout: 20_000 }).toBe(true);
+    expect((await head('training_status')).samples_old, 'start station-units.py with --earlier-core').toBe(true);
+    await expect(page.getByTestId('training-old')).toHaveText(words('training-old'));
+  } finally {
+    await head('training', { on: 'N' });
+  }
 });
