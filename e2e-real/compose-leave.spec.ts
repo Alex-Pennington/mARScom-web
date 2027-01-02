@@ -189,3 +189,25 @@ test('COMPOSE on a station with one service names a To call that is not in the S
     if (!held) expect((await line(API, { cmd: 'book_remove', name: PEER })).ok).toBe(true);
   }
 });
+
+test('COMPOSE never says that a call is not in the Station book when it could not read the book', async ({ page }) => {
+  // The real core has the book; the page's request for it is not sent on, so it gets no reply.
+  let asked = 0;
+  await page.routeWebSocket(/\/ws$/, (ws) => {
+    const core = ws.connectToServer();
+    ws.onMessage((m) => {
+      if (String(m).includes('"cmd":"book_list"')) asked++;
+      else core.send(m);
+    });
+  });
+  await open(page);
+  await page.keyboard.press(fkey('compose'));
+  await expect(page.getByTestId('f-to_station')).toBeFocused();
+  await page.keyboard.type('QQ9CCC5');
+  await expect(page.getByTestId('compose-not-held')).toHaveText(words('compose-not-held-unreadable'), { timeout: 30_000 });
+  expect(asked).toBeGreaterThan(0);
+  await expect(page.getByTestId('f-service')).toBeVisible();
+  await expect(page.getByTestId('compose-service-label')).toHaveText(words('shown-service-label'));
+  await expect(page.getByTestId('screen-MSG-COMPOSE')).not.toContainText(words('compose-not-held', { to: 'QQ9CCC5' }));
+  await expect(page.getByTestId('screen-MSG-COMPOSE')).not.toContainText(words('compose-service-label', { to: 'QQ9CCC5' }));
+});
