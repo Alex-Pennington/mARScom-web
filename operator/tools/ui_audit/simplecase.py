@@ -43,7 +43,9 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parent))
@@ -373,24 +375,47 @@ def el(src: Source, rel: str, anchor: str, eid: str, kind: str, n: int | None, t
 ROUTINE_INBOX_ROWS = 3
 
 
+@lru_cache(maxsize=1)
+def service_tables(core: coreref.Core) -> list[dict]:
+    """List the tables once for all eight routes, at the same commit as the settings."""
+    folder = "tests/fixtures/services"
+    listing = subprocess.run(["git", "-C", core.repo, "ls-tree", "-z", "--name-only",
+                              f"{core.sha}:{coreref.CORE_DIR}/{folder}"], capture_output=True, text=True)
+    if listing.returncode:
+        raise SystemExit(f"simplecase: cannot list {folder} at {core.sha[:8]}")
+    tables = []
+    for name in listing.stdout.split("\0"):
+        if name.endswith(".json"):
+            text = core.text(f"{folder}/{name}")
+            if text is None:
+                raise SystemExit(f"simplecase: the core has no {folder}/{name} at {core.sha[:8]}")
+            tables.append(json.loads(text))
+    return tables
+
+
+def routine_service(tables: list[dict]) -> str:
+    # As in agent_walk.pair_service, the routine station needs no identity prompt on MAIN.
+    if len(tables) < 2:
+        raise SystemExit("simplecase: the routine fixture requires both service tables")
+    names = [t["service"] for t in tables
+             if t["worked"] is True and t["transmit"] is True and t["keying"]["identity_file"] is None]
+    if len(names) != 1:
+        raise SystemExit("simplecase: expected one worked service that can send without an identity file")
+    return names[0].upper()
+
+
 def core_counts(src: Source) -> dict:
     ls = src.lines("core:src/settings.cpp")
     text = " ".join(ls)
     settings = len(re.findall(r"\b(?:op|num|pick)\(\"[a-z0-9-]+\",\s*\"[^\"]+\",\s*\"[^\"]+\"", text))
-    tables = []
-    for name in ("mars", "amateur"):
-        t = CORE.text(f"tests/fixtures/services/{name}.json")
-        if t is None:
-            raise SystemExit(f"simplecase: the core has no tests/fixtures/services/{name}.json at {CORE.sha[:8]}")
-        tables.append(json.loads(t))
-    worked = [t["service"].upper() for t in tables if t.get("worked") and t.get("transmit")][:1]
+    tables = service_tables(CORE)
     return {
         "inbox_rows": ROUTINE_INBOX_ROWS,
         "inbox_basis": "the routine case's three messages in (this audit's fixture: the in box is run-time data)",
         "settings_rows": settings,
         "settings_basis": src.cite("core:src/settings.cpp", 'op("tx-mode"'),
         "services": len(tables),
-        "worked_names": worked,
+        "worked_names": [routine_service(tables)],
         "services_basis": f"phoenix_nest_mars:src/appliance-core/tests/fixtures/services/ ({len(tables)} tables, {CORE.sha[:8]})",
     }
 

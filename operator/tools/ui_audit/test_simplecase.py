@@ -15,12 +15,30 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 SCRIPT = HERE / "simplecase.py"
 
+sys.path.insert(0, str(HERE))
+import coreref  # noqa: E402
+import simplecase  # noqa: E402
+
 
 def run(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run([sys.executable, "-I", str(SCRIPT), *args], cwd=ROOT, capture_output=True, text=True, timeout=120)
 
 
 class SimpleCase(unittest.TestCase):
+    def test_routine_service_from_pinned_tables(self):
+        ref = coreref.default_ref(ROOT / "docs" / "ui-review" / "simplecase.json")
+        core = coreref.Core(coreref.DEFAULT_REPO, ref)
+        tables = simplecase.service_tables(core)
+        self.assertEqual(len(tables), 2)
+        expected, = [t["service"].upper() for t in tables if t["keying"]["identity_file"] is None]
+        self.assertEqual(simplecase.routine_service(tables), expected)
+        self.assertEqual(simplecase.routine_service(tables[::-1]), expected)
+        for incomplete in ([], tables[:1], tables[1:]):
+            with self.assertRaisesRegex(SystemExit, "both service tables"):
+                simplecase.routine_service(incomplete)
+        with self.assertRaisesRegex(SystemExit, "expected one worked service"):
+            simplecase.routine_service(tables + tables)
+
     def test_runs_and_is_deterministic(self):
         a, b = run("--stdout"), run("--stdout")
         self.assertEqual(a.returncode, 0, a.stderr)
