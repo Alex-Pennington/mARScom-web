@@ -283,7 +283,7 @@ export function View() {
     // Our own message goes again to the recipient of its row (one station or ALL), never to its
     // sender, which is this station. With no recipient in the row the operator types it.
     const to = inbound ? m.from : m.to === unknown() ? '' : m.to;
-    setTx({ to, de: retransmitFrom(services.list, m, String(state.status?.station ?? '')), ale: '', key: '', compress: false, lines: '' });
+    setTx({ to, de: retransmitFrom(services.list, m, String(state.status?.station ?? ''), state.training), ale: '', key: '', compress: false, lines: '' });
     setPanel('transmit');
     const r = await api.keys_list();
     // The nets of the keys held (keys_list's KeyRow has no name: its net is what a send names).
@@ -306,7 +306,7 @@ export function View() {
     ];
   } else if (panel === 'transmit') {
     actions = [
-      { ...VIEW_KEYS.sendItAgain, run: need((x) => { askRetransmit(ask, api, x, tx, after, Boolean(m?.corrected)); closePanel(); }) },
+      { ...VIEW_KEYS.sendItAgain, run: need((x) => { askRetransmit(ask, api, x, tx, after, Boolean(m?.corrected), !inbound); closePanel(); }) },
       { ...VIEW_KEYS.close3, run: closePanel },
     ];
   } else {

@@ -17,6 +17,11 @@ describe('RETRANSMIT proposes From', () => {
     expect(retransmitFrom(list, { service: 'mars' }, 'AAM491')).toBe('AAM491');
     expect(retransmitFrom(list, {}, 'AAM491')).toBe('AAM491');
   });
+  it('without the "@" of an identity file, and as the station\'s call in Practice traffic', () => {
+    const at = servicesOf({ ok: true, services: [{ service: 'amateur', display_name: 'ARS', identity: true, addresses: ['TESTZ@'] }] });
+    expect(retransmitFrom(at, { service: 'amateur' }, 'AAM491')).toBe('TESTZ');
+    expect(retransmitFrom(at, { service: 'amateur' }, 'AAM491', true)).toBe('AAM491');
+  });
   it("and never as the station's call for a service that has its own identity and no address", () => {
     expect(retransmitFrom(list, { service: 'shares' }, 'AAM491')).toBe('');
   });

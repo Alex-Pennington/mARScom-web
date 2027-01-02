@@ -138,14 +138,16 @@ export function sendsText(corrected: boolean, own = false): string {
 /**
  * The From that RETRANSMIT proposes: this station's address in the message's service, as the core takes `de`
  * (docs/api.md, "retransmit"). A service with an identity of its own has its own address, or none; else the
- * station's call. "" sends as that address too.
+ * station's call. "" sends as that address too. An "@" (ALE's fill) in the identity file is not part of the
+ * address the core sends under. The practice core accepts only the station's call.
  */
-export function retransmitFrom(list: readonly ServiceRow[], m: unknown, station: string): string {
+export function retransmitFrom(list: readonly ServiceRow[], m: unknown, station: string, practice = false): string {
   const row = list.find((x) => x.service === itemService(m));
-  return row?.identity ? (row.addresses[0] ?? '') : station;
+  if (practice || !row?.identity) return station;
+  return (row.addresses[0] ?? '').replace(/@/g, '').toUpperCase();
 }
 
-export function askRetransmit(ask: Ask, api: Api, m: Msg, v: RetransmitValues, after: () => void, corrected = false): void {
+export function askRetransmit(ask: Ask, api: Api, m: Msg, v: RetransmitValues, after: () => void, corrected = false, own = false): void {
   const to = v.to.trim().toUpperCase();
   const de = v.de.trim().toUpperCase();
   const ale = v.ale.trim().toUpperCase();
@@ -159,7 +161,7 @@ export function askRetransmit(ask: Ask, api: Api, m: Msg, v: RetransmitValues, a
     service: { items: [m], what: `${m.id}`, text: () => [to, de, ale, lines].join(' ') },
     lines: (modem) => [
       keyingLine(modem ?? ''),
-      sendsText(corrected, m.direction === 'out'),
+      sendsText(corrected, own),
       t('ask-retransmit.route', { modem: String(modem), to, de: de || t('ask-retransmit.this-station') }),
       t('ask-retransmit.values', {
         ale: ale || t('msg.none'), key: key || t('msg.none'), compressed: t(v.compress ? 'msg.yes' : 'msg.no'),
