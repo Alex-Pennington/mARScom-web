@@ -5955,9 +5955,9 @@ class RealCoreResendService(unittest.TestCase):
         err = open(os.path.join(d, "core.stderr"), "w")
         self.addCleanup(err.close)
         core_opts, term_opts = core_services(d, second=True)
+        # no --rx-service: a request then holds no service, and the Station book or the operator names it
         p = subprocess.Popen([os.environ["PNA_CORE_BIN"], "--loopback-pair", "FAKEA1,FAKEB1", "--db-dir", d,
-                              "--api-port", str(port), *core_opts, "--rx-service", "mars"],
-                             stdout=subprocess.DEVNULL, stderr=err)
+                              "--api-port", str(port), *core_opts], stdout=subprocess.DEVNULL, stderr=err)
 
         def stop():
             p.terminate()
@@ -6021,7 +6021,8 @@ class RealCoreResendService(unittest.TestCase):
             a._mm["resends"]["sel"] = [r["request"] for r in a._mm["resends"]["rows"]].index(rows[0]["request"])
             gale_term.mm_key(a, ord(pressed), lambda t, n: "")
             self.assertIsNotNone(a._mm["confirm"], a._mm["msg"])
-            self.assertIn("Service mars (of the message).", a._mm["confirm"]["lines"])  # two are on
+            self.assertIn("Service mars (from the Station book).", a._mm["confirm"]["lines"])  # two are on
+            self.assertIn("Goes to FAKEB1.", a._mm["confirm"]["lines"])
             gale_term.key(a, None, ord("y"))
             self.assertIn("1 send(s)", a._mm["msg"])
 
