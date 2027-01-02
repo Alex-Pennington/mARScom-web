@@ -2,25 +2,14 @@
  * Key tapes from the page on the real core: a tape made here at run time is loaded, used for one message, and wiped;
  * a wrong tape is refused. No key is in this file, and only yes or no about a key reaches a report.
  */
-import { createHash, randomBytes, randomInt } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import {
-  act, AIR_MS, API, compose, CONTROLLER, fkey, ids, knowPeer, line, needsController, open, PEER, PEER_API, releaseEmcon,
-  screenKey, words, yes,
+  act, AIR_MS, API, compose, CONTROLLER, fkey, ids, knowPeer, letters, line, needsController, open, PEER, PEER_API,
+  releaseEmcon, screenKey, tape, words, yes,
 } from './core';
 
 test.skip(process.env.GALE_REAL_MODE === 'fresh', 'runs against a loopback pair or the stand, not a fresh core');
-
-const letters = (): string => Array.from({ length: 3 }, () => String.fromCharCode(65 + randomInt(26))).join('');
-const when = (ms: number): string => `${new Date(ms).toISOString().replace(/\D/g, '').slice(0, 12)}Z`;
-
-/** A key tape as core src/keys.cpp reads it, with one key that is current now. */
-function tape(id: string, hex = randomBytes(32).toString('hex')): string {
-  const now = Date.now();
-  const body = ['PNA KEY TAPE 1', 'net T1 TEST', `tape ${id}`, `made ${when(now)}`, 'period-hours 24',
-    `key ${id}01 ${when(now - 3_600_000)} ${when(now + 82_800_000)} ${hex}`, ''].join('\n');
-  return `${body}end ${createHash('sha256').update(body).digest('hex')}\n`;
-}
 
 const held = async (port: number): Promise<string[]> =>
   ((await line(port, { cmd: 'keys_list' })).keys as { indicator: string }[]).map((k) => k.indicator).sort();
@@ -79,8 +68,22 @@ test('KEYS on the real core: a wrong tape is refused with its reason, a good one
   // key tape" and "`key_zeroize {which}`: wipes one key (`QXR01`) or a whole tape (`QXR`)."
   await load(page, good);
   await expect.poll(() => held(API)).toEqual([...before, `${id}01`].sort());
+  // The head of the screen is the core's: the keys held, today's, the cipher, the station and the published keys.
+  await expect(page.getByTestId('keys-tape')).toContainText(`${id}01`);
+  await expect(page.getByTestId('keys-tape')).toContainText('T1 TEST');
+  const rally = (await line(API, { cmd: 'rally_status' })) as { ok: boolean; fingerprint?: string; keys_now?: { indicator: string }[] };
+  expect(rally.ok).toBe(true);
+  expect(rally.keys_now!.map((k) => k.indicator)).toContain(`${id}01`);
+  await expect(page.getByTestId('keys-rally')).toContainText(rally.fingerprint!);
+  await expect(page.getByTestId('keys-now')).toContainText(`${id}01`);
+  const cipher = await line(API, { cmd: 'cipher_status' });
+  await expect(page.getByTestId('keys-cipher')).toContainText(String(cipher.name));
+  const published = ((await line(API, { cmd: 'keys_list' })).published ?? []) as { indicator: string }[];
+  await expect(page.getByTestId('keys-published')).toHaveCount(published.length ? 1 : 0);
+  for (const k of published) await expect(page.getByTestId('keys-published')).toContainText(k.indicator);
   await wipe(page, id);
   await expect.poll(() => held(API)).toEqual(before);
+  await expect(page.getByTestId('keys-tape')).not.toContainText(`${id}01`);
 });
 
 test('a loaded key enciphers one message that the other station reads; wiped, the next send is refused', CONTROLLER, async ({ page }) => {
@@ -132,5 +135,29 @@ test('a loaded key enciphers one message that the other station reads; wiped, th
   } finally {
     await line(API, { cmd: 'key_zeroize', which: id });
     await line(PEER_API, { cmd: 'key_zeroize', which: id });
+  }
+});
+
+/** The other station's card, loaded from its text: no message and no air. The mark comes off again. */
+test('KEYS: the other station is accepted as keymaster with the fingerprint typed and how it was checked', async ({ page }) => {
+  const card = (await line(PEER_API, { cmd: 'station_card' })) as unknown as { station: string; fingerprint: string; card: string };
+  expect(await line(API, { cmd: 'card_import', text: card.card, source: 'T1' })).toMatchObject({ ok: true });
+  const accepted = async () => ((await line(API, { cmd: 'keymaster_list' })).accepted as { station: string }[]).map((k) => k.station);
+  try {
+    await keysScreen(page);
+    await page.getByTestId('keys-list').locator(`[data-id="card-${card.station}"]`).click();
+    await page.keyboard.press(act('keys', 'accept'));
+    await expect(page.getByTestId('f-fingerprint')).toBeFocused();
+    await page.keyboard.type(card.fingerprint);
+    await page.getByTestId('f-how').selectOption('in person');
+    expect(await accepted()).not.toContain(card.station);
+    await page.keyboard.press(act('keys', 'accept-go'));
+    await yes(page, card.station);
+    await expect.poll(accepted).toContain(card.station);
+    // core docs/api.md, keymaster_accept: "`how` is `by voice` or `in person`, for the log".
+    const log = (await line(API, { cmd: 'log', stream: 'app', limit: '50' })).events as { text: string }[];
+    expect(log.map((e) => e.text).join('\n')).toContain(`accepted ${card.station} as a keymaster after a check in person`);
+  } finally {
+    await line(API, { cmd: 'keymaster_refuse', station: card.station });
   }
 });
