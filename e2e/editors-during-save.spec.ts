@@ -3,6 +3,7 @@ import { matchingReplies, recording } from '../tests/net-replay';
 import { expect, test, type Page } from '@playwright/test';
 import { openStub, yes } from './helpers';
 import { expectEntry } from './sheet';
+import type { CoreRequest } from '../src/core/types';
 
 async function holdSave(page: Page, command: string) {
   await page.evaluate((cmd) => {
@@ -160,9 +161,10 @@ test('NET keeps the next check-in draft on refresh', async ({ page }) => {
 });
 
 test('DUTY keeps the next log draft on refresh', async ({ page }) => {
-  const fixture = new URL('../tests/fixtures/core-fdf8b9b4db77/duty-log.jsonl', import.meta.url);
+  const fixture = new URL('../tests/fixtures/core-637017c07a54/duty-log.jsonl', import.meta.url);
   const pairs = recording(readFileSync(fixture, 'utf8'));
   let log = 1;
+  const unexpected: CoreRequest[] = [];
   let release!: () => void;
   const pending = new Promise<void>((resolve) => { release = resolve; });
   await page.routeWebSocket('ws://127.0.0.1:4101/ws', (socket) => {
@@ -171,10 +173,7 @@ test('DUTY keeps the next log draft on refresh', async ({ page }) => {
       const index = request.cmd === 'station_log' ? log : request.cmd === 'duty_status' ? 1 : 0;
       const reply = matchingReplies(pairs, request)[index];
       if (!reply) {
-        if (['duty_status', 'station_log', 'log_add'].includes(request.cmd)) {
-          throw new Error(`Unrecorded duty request: ${request.cmd}`);
-        }
-        socket.send(JSON.stringify({ ok: false, error: 'Not in the duty recording', rid }));
+        unexpected.push(request);
         return;
       }
       if (request.cmd === 'log_add') {
@@ -199,4 +198,5 @@ test('DUTY keeps the next log draft on refresh', async ({ page }) => {
   release();
   await expect(page.getByText('PRACTICE NOTE', { exact: true })).toBeVisible();
   await expect(note).toHaveValue('Next draft');
+  expect(unexpected).toEqual([]);
 });
