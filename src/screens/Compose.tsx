@@ -53,7 +53,7 @@ import css from '../frame/frame.module.css';
 import { ReferenceLogPane } from './compose/ReferenceLog';
 import { referenceServices } from './compose/reference';
 import { worked, shownService } from '../core/services';
-import { addressService, bookAddrs, namedTo, sendable, servicesOf, type BookAddr, type ServiceRow } from './compose/service';
+import { addressService, bookAddrs, namedTo, notInBook, sendable, servicesOf, type BookAddr, type ServiceRow } from './compose/service';
 
 export const TEMPLATE = 'GENADMIN_SIMPLE';
 /** Where a service does not offer the usual template, the one a new message starts as. */
@@ -380,6 +380,12 @@ export function Compose() {
   const formService = service || (listsRead && only && usualTemplate?.services && !usualTemplate.services.includes(only) ? only : '');
   const serviceName = (sv: string) => (services ?? []).find((x) => x.service === sv)?.name ?? sv;
   const notHeld = book === null ? t('compose-not-held-unreadable') : t('compose-not-held', { to: toTyped });
+  // The line under To. Where the service field shows, its label says it of all of To (compose-service-label).
+  const missing = notInBook(toTyped, book ?? []);
+  const remark = !listsRead || !missing.length || (addr.kind === 'unlisted' && canSend.length > 1) ? ''
+    : book === null ? notHeld
+    : missing.length > 1 ? t('form-edit.not-held-pl', { dest: missing.join(' ') })
+    : t('compose-not-held', { to: missing[0] });
   const serviceText = !listsRead ? t('compose-service-loading')
     : addr.kind === 'empty' ? t('compose-service-empty')
     : addr.kind === 'mixed' ? t('compose-service-mixed', { services: addr.services.map(shownService).join(', ') })
@@ -784,10 +790,7 @@ export function Compose() {
           value={vals.to_station} onFocus={focusHelp('to_station')} onBlur={() => void checkTyped()}
           onChange={(e) => set('to_station', e.target.value.toUpperCase())} />
         {issueLine('to_station')}
-        {/* With more than one service the label of the service field says it. ALL is no one station. */}
-        {listsRead && addr.kind === 'unlisted' && canSend.length < 2 && toTyped !== 'ALL' && (
-          <div className={css.issue} data-testid="compose-not-held" data-text-id={textIdOf(notHeld)}>{notHeld}</div>
-        )}
+        {remark && <div className={book === null ? css.issue : css.remark} data-testid="compose-not-held" data-text-id={textIdOf(remark)}>{remark}</div>}
       </>
     ),
     'service': (

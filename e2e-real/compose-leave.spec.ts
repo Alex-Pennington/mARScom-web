@@ -128,6 +128,10 @@ test('COMPOSE names a To call that is not in the Station book before any questio
     await expect(page.getByTestId('shown-service-value')).toHaveText(words('compose-service-book', { name: row.display_name || service! }));
     await expect(label).toHaveCount(0);
     await expect(screen).not.toContainText(words('compose-not-held', { to: PEER }));
+    // One in the book and one not: the service comes from the book, and the line under To names the other.
+    await to.fill(`${PEER} ${call}`);
+    await expect(page.getByTestId('compose-not-held')).toHaveText(words('compose-not-held', { to: call }));
+    await to.fill('');
 
     expect((await read('queue')).messages).toEqual(queue);
     expect((await read('list', { dir: 'out' })).messages).toEqual(out);
@@ -162,10 +166,23 @@ test('COMPOSE on a station with one service names a To call that is not in the S
     await expect(remark).toHaveText(words('compose-not-held', { to: call }));
     await expect(page.getByTestId('f-service')).toHaveCount(0);
     await expect(page.getByTestId('shown-service')).toHaveCount(0);
+    // The message can go, so the line is a remark, never the red of a field that is wrong.
+    const red = await page.evaluate(() => {
+      const probe = document.body.appendChild(Object.assign(document.createElement('i'), { style: 'color: var(--red)' }));
+      const colour = getComputedStyle(probe).color;
+      probe.remove();
+      return colour;
+    });
+    expect(await remark.evaluate((e) => getComputedStyle(e).color)).not.toBe(red);
     for (const known of [PEER, 'ALL']) {
       await to.fill(known);
       await expect(remark).toHaveCount(0);
     }
+    await to.fill(`${call} QQ9CCC6`);
+    await expect(remark).toHaveText(words('form-edit.not-held-pl', { dest: `${call} QQ9CCC6` }));
+    // One in the book and one not: the line names the one that is not.
+    await to.fill(`${PEER} ${call}`);
+    await expect(remark).toHaveText(words('compose-not-held', { to: call }));
     expect((await read('queue')).messages).toEqual(queue);
   } finally {
     await set(before);
