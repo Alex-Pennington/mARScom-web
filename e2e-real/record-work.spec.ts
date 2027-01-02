@@ -43,7 +43,7 @@ test('BOOK adds, cancels an edit, changes a note, exports, removes and imports t
   await yes(page, name);
   const entry = { name, kind: 'station', call: PEER, service: SERVICE };
   await expect.poll(saved).toMatchObject({ ...entry, note: 'First' });
-  const row = page.getByTestId('book').locator('tr[data-id]').filter({ hasText: name });
+  const row = page.getByTestId('book').locator(`tr[data-id="${name}"]`);
   await row.click();
   await key('edit');
   await expect(note).toHaveValue('First');
@@ -57,7 +57,8 @@ test('BOOK adds, cancels an edit, changes a note, exports, removes and imports t
   await yes(page, name);
   await expect.poll(saved).toMatchObject({ ...entry, note: 'Revised' });
   await expect(row).toContainText('Revised');
-  await expect(page.getByTestId('book-row-0')).toContainText(name);
+  await expect(row).toContainText(name);
+  await expect(row).toHaveAttribute('data-testid', /^book-row-\d+$/); // another station can stand before it
   const again = checkpoint();
   await key('reread');
   expect((await again('book_list')).entries).toEqual(await entries());
