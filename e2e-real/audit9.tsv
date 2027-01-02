@@ -1,0 +1,486 @@
+element	class	source	evidence
+activity-q	PROVED	952b7c8 lookup-work.spec.ts:76	Lookup L114 on the integration pair.
+alias-pane	PROVED	952b7c8 guide-work.spec.ts:93	Lookup L144 on the integration pair.
+atab-io	PROVED	952b7c8 lookup-work.spec.ts:76	Lookup L105 on the integration pair.
+atab-msg	PROVED	952b7c8 lookup-work.spec.ts:76	Lookup L106 on the integration pair.
+bbs-changed	PROVED	952b7c8 retention.spec.ts:7	Lookup L36 on the integration pair.
+bbs-error	PROVED	03250d7 audit-status.spec.ts:61	L83–96 close only the browser socket. Check warnings during the outage, the station through the line API and the new real WebSocket reply after recovery.
+bbs-standing	PROVED	952b7c8 retention.spec.ts:7	Lookup L17 on the integration pair.
+blind-note	PROVED	03250d7 forms-ledger.spec.ts:137	L157. COMPOSE shows the real listen-only compose_form refusal, the payload choices from services_list and a disabled voice button. The queue stays unchanged.
+book	PROVED	952b7c8 record-work.spec.ts:27	Lookup L46 on the integration pair.
+book-ale-answer	OPEN	This draft	No station controller or active ALE session. Calls and station control are out of scope.
+book-ale-call	OPEN	This draft	No station controller or active ALE session. Calls and station control are out of scope.
+book-ale-control	OPEN	disconnected-panels.spec.ts:43–46	ale_calls failed on the disconnected fixture. BOOK displayed the matching error only. A successful controller reply is required.
+book-ale-pick	PROVED	b6c3bd4 audit-navigation.spec.ts:100	L111–126 check the ALE-only address, destination editor and channel reply, then cancel without starting a call.
+book-ale-why	PROVED	952b7c8 list-panels.spec.ts:9	Lookup L46 on the integration pair.
+book-auto	PROVED	952b7c8 selection-work.spec.ts:14	Lookup L46 on the integration pair.
+book-auto-unavailable	PROVED	03250d7 audit-status.spec.ts:61	L83–96 close only the browser socket. Check warnings during the outage, the station through the line API and the new real WebSocket reply after recovery.
+book-edit	PROVED	952b7c8 record-work.spec.ts:27	Lookup L38 on the integration pair.
+book-not-messages	PROVED	b6c3bd4 audit-navigation.spec.ts:100	L111–126 check the ALE-only address, destination editor and channel reply, then cancel without starting a call.
+book-to	PROVED	b6c3bd4 audit-navigation.spec.ts:100	L111–126 check the ALE-only address, destination editor and channel reply, then cancel without starting a call.
+call-inactive	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L29 on the integration pair.
+call-prompt	PROVED	952b7c8 frame-panels.spec.ts:72	Lookup L86 on the integration pair.
+calls-detail	PROVED	021d12a units-heard.spec.ts:42	L53. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L43.
+calls-detail-title	PROVED	021d12a units-heard.spec.ts:42	L51. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L43.
+calls-filter	PROVED	952b7c8 station-work.spec.ts:78	Lookup L97 on the integration pair.
+calls-incoming	PROVED	021d12a units-heard.spec.ts:61	L64. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L44.
+captures-folder	PROVED	021d12a units-captures.spec.ts:14	L28. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L45.
+captures-folders	PROVED	021d12a units-captures.spec.ts:14	L27. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L45.
+captures-list	PROVED	021d12a units-captures.spec.ts:14	L25. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L45.
+captures-no-source	PROVED	021d12a units-captures.spec.ts:57	L64. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L47.
+captures-playing	PROVED	021d12a units-captures.spec.ts:34	L45. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L46.
+channels-edit	PROVED	952b7c8 record-work.spec.ts:157	Lookup L166 on the integration pair.
+channels-edit-ant-note	PROVED	952b7c8 record-work.spec.ts:157	Lookup L170 on the integration pair.
+channels-record	PROVED	952b7c8 record-work.spec.ts:157	Lookup L197 on the integration pair.
+check-mark	OPEN	f12f132 src/screens/msg/MsgList.tsx:19	Requires a displayed message with a live burst check object (check.ts:47). #90 checks the RX-LOG mark separately.
+clock	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L19 on the integration pair.
+compose-dual	OPEN	425482f compose.spec.ts:7	L27. Awaiting sending owner logs.
+compose-error	PROVED	03250d7 forms-ledger.spec.ts:137	L156. COMPOSE shows the real listen-only compose_form refusal, the payload choices from services_list and a disabled voice button. The queue stays unchanged.
+compose-leave	PROVED	952b7c8 message-work.spec.ts:144	Lookup L180 on the integration pair.
+compose-leave-title	PROVED	03250d7 forms-ledger.spec.ts:38	L64. COMPOSE compares the GENADMIN_SIMPLE defaults and fixes with compose_form and compose_check. No keeps the edit and leaves the queue unchanged.
+compose-leave-typed	PROVED	12047af compose-leave.spec.ts:28	Line 34 checks the label of the cleared default.
+compose-payload-mode-label	PROVED	03250d7 forms-ledger.spec.ts:137	L158. COMPOSE shows the real listen-only compose_form refusal, the payload choices from services_list and a disabled voice button. The queue stays unchanged.
+compose-send-voice-clip	PROVED	03250d7 forms-ledger.spec.ts:137	L162. COMPOSE shows the real listen-only compose_form refusal, the payload choices from services_list and a disabled voice button. The queue stays unchanged.
+compose-title	PROVED	03250d7 forms-ledger.spec.ts:38	L42. COMPOSE compares the GENADMIN_SIMPLE defaults and fixes with compose_form and compose_check. No keeps the edit and leaves the queue unchanged.
+confirm-line	PROVED	03250d7 forms-ledger.spec.ts:188	L209. PENDING opens via F4. The batch and count match pending, and No preserves every pending row.
+confirm-no	OPEN	425482f outbox.spec.ts:20	L37. Click, then verify dismissal and held state at L38–39. Awaiting sending owner logs.
+confirm-question	PROVED	03250d7 forms-ledger.spec.ts:188	L210. PENDING opens via F4. The batch and count match pending, and No preserves every pending row.
+confirm-title	OPEN	425482f outbox.spec.ts:20	L35. Awaiting sending owner logs.
+contact	PROVED	b6c3bd4 receive-only.spec.ts:10	L19. The real pair returns five ordered favourites without a word log.
+coredown-band	PROVED	03250d7 audit-status.spec.ts:61	L83–96 close only the browser socket. Check warnings during the outage, the station through the line API and the new real WebSocket reply after recovery.
+decode-tag	PROVED	a6cf214 receive-replay.spec.ts:47	L55. Raw copy checked against list and the recording event. Two fresh runs passed. See receive-replay.md for the broken page.
+details-calls	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L19 on the integration pair.
+details-gps	PROVED	03250d7 gps-fixture.spec.ts:27	L32. Two fresh pairs reported a connected GPS without a fix through the Station simulator and host reader. Hiding this display failed the check.
+details-health	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L24 on the integration pair.
+details-lqa	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L20 on the integration pair.
+f-ant_rx	PROVED	952b7c8 record-work.spec.ts:157	Lookup L168 on the integration pair.
+f-ant_tx	PROVED	952b7c8 record-work.spec.ts:157	Lookup L169 on the integration pair.
+f-broadcast	PROVED	b6c3bd4 audit-navigation.spec.ts:34	L38–55 open routing, check the refusal against route_list and dismiss both editors with unchanged rules.
+f-correct	PROVED	952b7c8 message-work.spec.ts:96	Lookup L126 on the integration pair.
+f-how	OPEN	425482f keys.spec.ts:155	L165. Confirm the resulting log at L172. Awaiting sending owner logs.
+f-label	PROVED	952b7c8 record-work.spec.ts:157	Lookup L167 on the integration pair.
+f-payload-mode	PROVED	03250d7 forms-ledger.spec.ts:137	L159. COMPOSE shows the real listen-only compose_form refusal, the payload choices from services_list and a disabled voice button. The queue stays unchanged.
+f-procedure	OPEN	425482f keys.spec.ts:89	L103. Awaiting sending owner logs.
+f-rule-key	PROVED	b6c3bd4 audit-navigation.spec.ts:34	L38–55 open routing, check the refusal against route_list and dismiss both editors with unchanged rules.
+f-service	PROVED	952b7c8 record-work.spec.ts:27	Lookup L37 on the integration pair.
+f-setting	PROVED	952b7c8 record-work.spec.ts:216	Lookup L235 on the integration pair.
+f-tag	PROVED	952b7c8 message-work.spec.ts:96	Lookup L120 on the integration pair.
+f-tape	OPEN	425482f keys.spec.ts:51	L37. Focus in load(), called at L60, L64 and L69. Awaiting sending owner logs.
+f-tx-de	OPEN	425482f view.spec.ts:17	L40. Awaiting sending owner logs.
+f-tx-key	OPEN	425482f view.spec.ts:17	L43. Awaiting sending owner logs.
+f-use	PROVED	952b7c8 record-work.spec.ts:157	Lookup L171 on the integration pair.
+ff-service	OPEN	425482f forms.spec.ts:20	L30. Selection changes the service shown at L31. Awaiting sending owner logs.
+filter	PROVED	952b7c8 message-work.spec.ts:46	Lookup L77 on the integration pair.
+form-result	OPEN	425482f forms.spec.ts:35	L68. Awaiting sending owner logs.
+form-service	OPEN	425482f forms.spec.ts:20	L26. Compare the chosen service at L31. Awaiting sending owner logs.
+guide-ask-answer	OPEN	This draft	No answering help service on the pair. The two refusal paths cannot prove an answer or choices.
+guide-ask-choices	OPEN	This draft	No answering help service on the pair. The two refusal paths cannot prove an answer or choices.
+guide-ask-error	PROVED	952b7c8 guide-work.spec.ts:69	Lookup L86 on the integration pair.
+guide-ask-help	PROVED	952b7c8 guide-panels.spec.ts:174	Lookup L200 on the integration pair.
+guide-ask-input	PROVED	952b7c8 guide-work.spec.ts:69	Lookup L74 on the integration pair.
+guide-ask-marks	OPEN	This draft	No answering help service on the pair. The two refusal paths cannot prove an answer or choices.
+guide-ask-not-reachable	PROVED	952b7c8 guide-panels.spec.ts:174	Lookup L201 on the unreachable-help pair.
+guide-ask-pick	OPEN	This draft	No answering help service on the pair. The two refusal paths cannot prove an answer or choices.
+guide-ask-prompt	PROVED	952b7c8 guide-panels.spec.ts:174	Lookup L179 on the integration pair.
+guide-ask-question	PROVED	952b7c8 guide-panels.spec.ts:174	Lookup L196 on the integration pair.
+guide-ask-turn	PROVED	952b7c8 guide-panels.spec.ts:174	Lookup L194 on the integration pair.
+guide-ask-turn-a	PROVED	952b7c8 guide-panels.spec.ts:174	Lookup L199 on the integration pair.
+guide-ask-turns	PROVED	952b7c8 guide-panels.spec.ts:174	Lookup L193 on the integration pair.
+guide-ask-waiting	PROVED	952b7c8 guide-panels.spec.ts:174	Lookup L188 on the integration pair.
+guide-ask-you	PROVED	952b7c8 guide-panels.spec.ts:174	Lookup L197 on the integration pair.
+guide-contents	PROVED	952b7c8 guide-work.spec.ts:8	Lookup L40 on the integration pair.
+guide-document	PROVED	952b7c8 guide-panels.spec.ts:28	Lookup L67 on the integration pair.
+guide-editor	PROVED	952b7c8 guide-panels.spec.ts:28	Lookup L55 on the integration pair.
+guide-error	PROVED	952b7c8 guide-panels.spec.ts:103	Lookup L129 on the integration pair.
+guide-not-found	PROVED	952b7c8 guide-panels.spec.ts:103	Lookup L122 on the integration pair.
+guide-opened	PROVED	952b7c8 guide-panels.spec.ts:28	Lookup L45 on the integration pair.
+guide-reading	PROVED	952b7c8 guide-panels.spec.ts:28	Lookup L32 on the integration pair.
+guide-see	PROVED	952b7c8 guide-panels.spec.ts:28	Lookup L39 on the integration pair.
+guide-served	PROVED	952b7c8 guide-panels.spec.ts:141	Lookup L153 on the integration pair.
+guide-steps	PROVED	952b7c8 guide-work.spec.ts:8	Lookup L31 on the integration pair.
+health-check	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L39 on the integration pair.
+health-clock	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L38 on the integration pair.
+health-engine	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L40 on the integration pair.
+health-gps	PROVED	03250d7 gps-fixture.spec.ts:35	L44. Two fresh pairs reported a connected GPS without a fix through the Station simulator and host reader. Hiding this display failed the check.
+health-no-scanner	PROVED	021d12a units-main.spec.ts:61	L63. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L60.
+health-radio	CANNOT HAPPEN	f12f132 src/screens/radio/Health.tsx:158	Requires a successful station_health reply without a radio_table object. Core station_view.cpp:1356 always writes this object.
+health-radios	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L52 on the integration pair.
+health-scanlog	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L42 on the integration pair.
+heard-source	PROVED	021d12a units-heard.spec.ts:19	L24. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L42.
+help-frame	PROVED	952b7c8 guide-panels.spec.ts:224	Lookup L234 on the integration pair.
+help-from	PROVED	952b7c8 guide-panels.spec.ts:224	Lookup L230 on the integration pair.
+help-own	PROVED	952b7c8 guide-panels.spec.ts:224	Lookup L231 on the integration pair.
+help-states	PROVED	952b7c8 guide-panels.spec.ts:224	Lookup L240 on the integration pair.
+inbox	PROVED	952b7c8 message-work.spec.ts:46	Lookup L52 on the integration pair.
+inbox-check-legend	OPEN	f12f132 src/screens/msg/Inbox.tsx:148	Needs a visible inbox row with a check from the real decoder.
+inc-call	PROVED	021d12a units-main.spec.ts:36	L39. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L58.
+inc-detail	PROVED	021d12a units-main.spec.ts:36	L41. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L58.
+inc-noradio	PROVED	0e2b6ed no-radio.spec.ts:5	L13–15. MAIN displayed the reason read from station_health after the launcher found no receiver library. Two fresh pairs passed.
+inc-own	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L26 on the integration pair.
+inc-scanning	PROVED	021d12a units-main.spec.ts:36	L46. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L58.
+key-list	PROVED	03250d7 forms-ledger.spec.ts:188	L202. The hidden key list reports MSG-PENDING and a ready allDone key. The question names the pending IDs. No leaves the records unchanged.
+keys-cipher	OPEN	425482f keys.spec.ts:51	L80. Awaiting sending owner logs.
+keys-now	OPEN	425482f keys.spec.ts:51	L78. Awaiting sending owner logs.
+keys-published	OPEN	425482f keys.spec.ts:142	L149. Stand case requires published keys at L146–147 and compares the complete line at L149–151. Awaiting sending owner logs.
+keys-rally	OPEN	425482f keys.spec.ts:51	L77. Awaiting sending owner logs.
+keys-tape	OPEN	425482f keys.spec.ts:51	L72. Awaiting sending owner logs.
+listen-only	PROVED	952b7c8 frame-panels.spec.ts:72	Lookup L86 on the integration pair.
+main-ale-up	OPEN	f12f132 src/screens/main/link.ts:45	Requires a live linked entry in ale_calls. Initiating a link is outside this offline check.
+main-call	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L28 on the integration pair.
+main-contacts	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L27 on the integration pair.
+main-decode	PROVED	021d12a units-main.spec.ts:14	L23. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L57.
+main-decode-close	PROVED	021d12a units-main.spec.ts:14	L28. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L57.
+main-decode-view	PROVED	021d12a units-main.spec.ts:14	L27. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L57.
+main-last-call	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L30 on the integration pair.
+main-received	PROVED	952b7c8 message-work.spec.ts:27	Lookup L32 on the integration pair.
+main-received-heard	PROVED	021d12a units-main.spec.ts:14	L19. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L57.
+main-rx	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L25 on the integration pair.
+main-rx-none	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L25 on the integration pair.
+main-services	PROVED	b6c3bd4 audit-navigation.spec.ts:14	L11 checks the station rail. L17–30 compare worked service names and route with real replies and open each screen from its own action.
+main-signal	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L31 on the integration pair.
+main-title	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L20 on the integration pair.
+main-trim	PROVED	021d12a units-main.spec.ts:50	L53. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L59.
+main-tx-indicator	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L24 on the integration pair.
+more	PROVED	03250d7 audit-status.spec.ts:29	L39–50 compare both stores and distinguish a truncated inbox from a complete outbox.
+msg-list-group	PROVED	03250d7 forms-ledger.spec.ts:273	L295. OUTBOX opens via F5. Two records are held in practice under radio silence. list and get confirm the row IDs and missing receipt. The queue stays unchanged.
+msg-list-head	PROVED	952b7c8 message-work.spec.ts:46	Lookup L57 on the integration pair.
+no-header	PROVED	a6cf214 receive-replay.spec.ts:47	L56. Raw copy checked against list and the recording event. Two fresh runs passed. See receive-replay.md for the broken page.
+nodata-why	PROVED	952b7c8 missing-store.spec.ts:10	Lookup L30 on the absent-store pair.
+outbox-counts	OPEN	425482f outbox.spec.ts:20	L29. Awaiting sending owner logs.
+outbox-state-help	OPEN	425482f outbox.spec.ts:20	L31. Awaiting sending owner logs.
+own-error	PROVED	b6c3bd4 fixture-services.spec.ts:14	L22. The pair distinguishes the unreadable disposable identity file from a missing one.
+panel-bbs-edit	PROVED	952b7c8 retention.spec.ts:7	Lookup L30 on the integration pair.
+panel-purge	PROVED	952b7c8 retention.spec.ts:7	Lookup L25 on the integration pair.
+panel-tag	PROVED	03250d7 forms-ledger.spec.ts:216	L237. VIEW checks list and get for the selected practice message. Closing the tag and retransmission panels preserves the tag, correction and outbox.
+panel-transmit	OPEN	425482f view.spec.ts:17	L39. Awaiting sending owner logs.
+panel-tune	PROVED	83e7551 units-tuner.spec.ts:91	L96. #92 reports 6 of 7 passed with the simulated tuner. Only the refusal reason failed.
+pending-counts-format-errors	OPEN	425482f pending.spec.ts:12	L21. Called with format-errors at L23 and L30, before and after discard. Awaiting sending owner logs.
+pending-counts-needs-action	PROVED	03250d7 forms-ledger.spec.ts:188	L200. PENDING opens via F4. The batch and count match pending, and No preserves every pending row.
+preview	OPEN	425482f compose.spec.ts:7	L24. Awaiting sending owner logs.
+r-per	PROVED	952b7c8 lookup-work.spec.ts:119	Lookup L137 on the integration pair.
+radio-audio	PROVED	4fad4a3 units-radio.spec.ts:12	L37. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
+radio-audio-error	PROVED	4fad4a3 units-radio.spec.ts:159	L165. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
+radio-channels	PROVED	4fad4a3 units-radio.spec.ts:12	L23. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
+radio-eng-decoder	PROVED	4fad4a3 units-radio.spec.ts:134	L138. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
+radio-eng-visits	PROVED	4fad4a3 units-radio.spec.ts:134	L139. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
+radio-hold	PROVED	4fad4a3 units-radio.spec.ts:12	L28. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
+radio-incoming	PROVED	4fad4a3 units-radio.spec.ts:125	L130. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
+radio-no-scanner	PROVED	4fad4a3 units-radio.spec.ts:172	L174. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
+radio-not-served	CANNOT HAPPEN	f12f132 src/screens/radio/Radio.tsx:191	Requires an unknown scanner_status command (common.ts:111). Core station_view.cpp:3796 handles it even without a scanner.
+radio-plan	PROVED	4fad4a3 units-radio.spec.ts:12	L17. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
+radio-radios	PROVED	4fad4a3 units-radio.spec.ts:12	L31. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
+radio-radios-why	PROVED	fe79632 units-radio.spec.ts:169	L174. Owner of #94 reports two failures before and two passes with the repair over #90. Display state only. No timing claim.
+radio-receivers	CANNOT HAPPEN	f12f132 src/screens/radio/Radio.tsx:204	Legacy table at L204 needs receiver rows without a radios array (fit.ts:74, rx.ts:308). Core station_view.cpp:2743,2818 always writes radios, even when empty.
+radio-stale	PROVED	4fad4a3 units-radio.spec.ts:147	L153. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
+radio-state	PROVED	4fad4a3 units-radio.spec.ts:12	L16. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
+radio-store	PROVED	021d12a units-radio.spec.ts:180	L184. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L41.
+radio-window	PROVED	4fad4a3 units-radio.spec.ts:12	L22. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
+reference-log	PROVED	b6c3bd4 fixture-services.spec.ts:41	L49. Each of three worked services has a read-only log pane with the reason from its own word_feed reply.
+reference-log-row	PROVED	fd31380 word-replay.spec.ts:42	L55. All three received calls matched the worked service feed. Two fresh pairs passed.
+reference-old	PROVED	fd31380 word-replay.spec.ts:42	L61. Each call exceeded the service threshold and had the old mark. Two fresh pairs passed.
+report-error	PROVED	952b7c8 lookup-work.spec.ts:119	Lookup L134 on the integration pair.
+report-note	PROVED	952b7c8 lookup-work.spec.ts:119	Lookup L126 on the integration pair.
+report-title	PROVED	952b7c8 lookup-work.spec.ts:119	Lookup L141 on the integration pair.
+resends-net	PROVED	b6c3bd4 audit-navigation.spec.ts:58	L63–79 compare parts_queue and all sendable services, then change the local NET selection only.
+resends-service	PROVED	b6c3bd4 audit-navigation.spec.ts:58	L63–79 compare parts_queue and all sendable services, then change the local NET selection only.
+resends-summary	PROVED	b6c3bd4 audit-navigation.spec.ts:58	L63–79 compare parts_queue and all sendable services, then change the local NET selection only.
+resends-when	PROVED	b6c3bd4 audit-navigation.spec.ts:58	L63–79 compare parts_queue and all sendable services, then change the local NET selection only.
+roundtrip	PROVED	452bc09 units-steps.spec.ts:69	L80. #90 reports 4 of 5 passed on the controller stand. Only the round-trip question failed.
+routes-standing	PROVED	b6c3bd4 audit-navigation.spec.ts:34	L38–55 open routing, check the refusal against route_list and dismiss both editors with unchanged rules.
+routes-why-not	PROVED	b6c3bd4 audit-navigation.spec.ts:34	L38–55 open routing, check the refusal against route_list and dismiss both editors with unchanged rules.
+rt-unit	PROVED	452bc09 units-steps.spec.ts:69	L81. #90 reports 4 of 5 passed on the controller stand. Only the round-trip question failed.
+rule-service	PROVED	b6c3bd4 audit-navigation.spec.ts:34	L38–55 open routing, check the refusal against route_list and dismiss both editors with unchanged rules.
+rxlog-absent	PROVED	952b7c8 station-work.spec.ts:65	Lookup L70 on the integration pair.
+rxlog-burst	PROVED	021d12a units-rxlog.spec.ts:42	L53. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L49.
+rxlog-burst-capture	PROVED	021d12a units-rxlog.spec.ts:42	L57. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L49.
+rxlog-burst-detail	PROVED	021d12a units-rxlog.spec.ts:42	L55. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L49.
+rxlog-burst-play	PROVED	021d12a units-rxlog.spec.ts:42	L58. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L49.
+rxlog-burst-title	PROVED	021d12a units-rxlog.spec.ts:42	L54. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L49.
+rxlog-count	PROVED	021d12a units-rxlog.spec.ts:14	L35. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L48.
+rxlog-filters	PROVED	021d12a units-rxlog.spec.ts:14	L31. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L48.
+rxlog-list	PROVED	021d12a units-rxlog.spec.ts:14	L22. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L48.
+rxlog-mark	PROVED	021d12a units-rxlog.spec.ts:14	L25. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L48.
+rxlog-result	PROVED	021d12a units-rxlog.spec.ts:14	L27. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L48.
+rxlog-stream	PROVED	021d12a units-rxlog.spec.ts:14	L26. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L48.
+rxlog-title	PROVED	021d12a units-rxlog.spec.ts:14	L17. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L48.
+s-dtg	PROVED	952b7c8 lookup-work.spec.ts:23	Lookup L32 on the integration pair.
+s-f-delivered	PROVED	952b7c8 lookup-work.spec.ts:23	Lookup L33 on the integration pair.
+s-f-processed	PROVED	952b7c8 lookup-work.spec.ts:23	Lookup L35 on the integration pair.
+s-f-unprocessed	PROVED	952b7c8 lookup-work.spec.ts:23	Lookup L34 on the integration pair.
+s-serial	PROVED	952b7c8 lookup-work.spec.ts:23	Lookup L31 on the integration pair.
+screen-BBS-SETUP	PROVED	952b7c8 retention.spec.ts:7	Lookup L15 on the integration pair.
+screen-CAPTURES	PROVED	021d12a units-captures.spec.ts:14	L16. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L45.
+screen-DETAILS	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L14 on the integration pair.
+screen-HEALTH	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L35 on the integration pair.
+screen-MSG-COMPOSE	PROVED	03250d7 forms-ledger.spec.ts:38	L41. COMPOSE compares the GENADMIN_SIMPLE defaults and fixes with compose_form and compose_check. No keeps the edit and leaves the queue unchanged.
+screen-MSG-OUTBOX	PROVED	03250d7 forms-ledger.spec.ts:273	L294. OUTBOX opens via F5. Two records are held in practice under radio silence. list and get confirm the row IDs and missing receipt. The queue stays unchanged.
+screen-MSG-PENDING	PROVED	03250d7 forms-ledger.spec.ts:188	L199. PENDING opens via F4. The batch and count match pending, and No preserves every pending row.
+screen-MSG-VIEW	PROVED	03250d7 forms-ledger.spec.ts:216	L229. VIEW checks list and get for the selected practice message. Closing the tag and retransmission panels preserves the tag, correction and outbox.
+screen-RADIO	PROVED	4fad4a3 units-radio.spec.ts:12	L14. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
+screen-RX-LOG	PROVED	021d12a units-rxlog.spec.ts:14	L16. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L48.
+screen-SETTINGS	PROVED	952b7c8 frame-panels.spec.ts:72	Lookup L94 on the integration pair.
+screen-STEPS	PROVED	452bc09 units-steps.spec.ts:31	L34. #90 reports 4 of 5 passed on the controller stand. Only the round-trip question failed.
+screen-TUNER	PROVED	83e7551 units-tuner.spec.ts:24	L27. #92 reports 6 of 7 passed with the simulated tuner. Only the refusal reason failed.
+screen-label	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L18 on the integration pair.
+search	PROVED	952b7c8 lookup-work.spec.ts:23	Lookup L64 on the integration pair.
+service-pick	PROVED	952b7c8 selection-work.spec.ts:14	Lookup L28 on the integration pair.
+service-state	PROVED	952b7c8 frame-panels.spec.ts:72	Lookup L100 on the integration pair.
+services-published-key	PROVED	b6c3bd4 fixture-services.spec.ts:27	L36. The real services_list flags one worked fixture service. SETTINGS names it in the notice.
+setting-edit	PROVED	952b7c8 record-work.spec.ts:216	Lookup L234 on the integration pair.
+settings-ale	OPEN	disconnected-panels.spec.ts:37–39	steps failed on the disconnected fixture. The screen needs an enabled ALE answer row or an applicable row and a worked service offering automatic ALE.
+settings-emcon	PROVED	03250d7 audit-status.spec.ts:15	L18–26 check restart silence, dismiss the release question and verify unchanged status.
+settings-emcon-real	PROVED	03250d7 audit-status.spec.ts:29	L39–50 compare both stores and distinguish a truncated inbox from a complete outbox.
+settings-emcon-restart	PROVED	03250d7 audit-status.spec.ts:15	L18–26 check restart silence, dismiss the release question and verify unchanged status.
+settings-filter	PROVED	952b7c8 record-work.spec.ts:216	Lookup L226 on the integration pair.
+settings-find-none	PROVED	952b7c8 frame-panels.spec.ts:72	Lookup L105 on the integration pair.
+settings-fixed-title	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L25 on the integration pair.
+settings-keying	PROVED	952b7c8 frame-panels.spec.ts:72	Lookup L95 on the integration pair.
+settings-rows	PROVED	952b7c8 record-work.spec.ts:216	Lookup L230 on the integration pair.
+settings-services	PROVED	952b7c8 selection-work.spec.ts:14	Lookup L24 on the integration pair.
+settings-table	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L26 on the integration pair.
+settings-why	PROVED	03250d7 audit-status.spec.ts:61	L83–96 close only the browser socket. Check warnings during the outage, the station through the line API and the new real WebSocket reply after recovery.
+shown-caption	PROVED	03250d7 forms-ledger.spec.ts:38	L43. COMPOSE compares the GENADMIN_SIMPLE defaults and fixes with compose_form and compose_check. No keeps the edit and leaves the queue unchanged.
+shown-class	PROVED	03250d7 forms-ledger.spec.ts:70	L95. COMPOSE matches the COMSPOT, SVC, PLAIN and alternate FREE_FORM fields to compose_form and the area issue to compose_check.
+shown-dtg	PROVED	03250d7 forms-ledger.spec.ts:70	L96. COMPOSE matches the COMSPOT, SVC, PLAIN and alternate FREE_FORM fields to compose_form and the area issue to compose_check.
+shown-key	PROVED	03250d7 forms-ledger.spec.ts:70	L97. COMPOSE matches the COMSPOT, SVC, PLAIN and alternate FREE_FORM fields to compose_form and the area issue to compose_check.
+shown-more	OPEN	425482f compose.spec.ts:7	L32. Check the label and expansion at L34–35. Awaiting sending owner logs.
+shown-more-label	OPEN	425482f compose.spec.ts:7	L31. Check the expanded row count at L35. Awaiting sending owner logs.
+shown-more-value	PROVED	952b7c8 message-work.spec.ts:144	Lookup L164 on the integration pair.
+shown-service	OPEN	425482f compose.spec.ts:7	L23. Awaiting sending owner logs.
+shown-service-label	PROVED	03250d7 forms-ledger.spec.ts:38	L60. COMPOSE compares the GENADMIN_SIMPLE defaults and fixes with compose_form and compose_check. No keeps the edit and leaves the queue unchanged.
+shown-service-value	OPEN	425482f compose.spec.ts:7	L22. Awaiting sending owner logs.
+sig-sinad	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L32 on the integration pair.
+sig-sync	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L33 on the integration pair.
+st-counts	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L37 on the integration pair.
+st-failed	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L36 on the integration pair.
+st-gale-key	PROVED	03250d7 status-strip.spec.ts:10	L14–20 check the disconnection text against status.keying on MAIN. Removing the counter from parts.tsx failed L19.
+st-link	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L38 on the integration pair.
+st-net	PROVED	952b7c8 operator-work.spec.ts:104	Lookup L132 on the integration pair.
+st-queued	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L35 on the integration pair.
+st-scanner	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L39 on the integration pair.
+st-services	PROVED	952b7c8 frame-panels.spec.ts:72	Lookup L101 on the integration pair.
+station-call-locked	CANNOT HAPPEN	637017c src/settings.h:52 and src/settings.cpp:32–40,67–72,318	The station row always has class operator. Web src/screens/settings/rows.ts:87–99,133–140 never locks that row, so Station.tsx:155 cannot display its lock. Confirmed in first-start-panels.spec.ts:42–44.
+station-fresh	PROVED	b6c3bd4 first-start-panels.spec.ts:9	L34–36 check the visible setup message against the saved synthetic call and the sheet. Removing that paragraph failed L35.
+station-keying	PROVED	b6c3bd4 disconnected-panels.spec.ts:9	L18–28 check the visible readout against keying_settings on the disconnected #87 fixture. Removing the entire panel failed L19.
+station-keying-how	PROVED	952b7c8 frame-panels.spec.ts:72	Lookup L82 on the integration pair.
+station-keying-words	PROVED	952b7c8 frame-panels.spec.ts:72	Lookup L82 on the integration pair.
+station-next	PROVED	b6c3bd4 first-start-panels.spec.ts:9	L37–39 check the visible next step against the SETUP result. Removing that paragraph failed L38.
+station-rows	PROVED	952b7c8 station-work.spec.ts:15	Lookup L23 on the integration pair.
+station-service-call	PROVED	952b7c8 frame-panels.spec.ts:72	Lookup L78 on the integration pair.
+status-strip	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L34 on the integration pair.
+steps	PROVED	452bc09 units-steps.spec.ts:31	L37. #90 reports 4 of 5 passed on the controller stand. Only the round-trip question failed.
+steps-head	PROVED	452bc09 units-steps.spec.ts:117	L122. #90 reports 4 of 5 passed on the controller stand. Only the round-trip question failed.
+steps-next	PROVED	452bc09 units-steps.spec.ts:31	L40. #90 reports 4 of 5 passed on the controller stand. Only the round-trip question failed.
+steps-note	PROVED	452bc09 units-steps.spec.ts:117	L123. #90 reports 4 of 5 passed on the controller stand. Only the round-trip question failed.
+steps-why	PROVED	952b7c8 station-work.spec.ts:47	Lookup L55 on the integration pair.
+title-bar	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L16 on the integration pair.
+tpl-panel	PROVED	952b7c8 station-work.spec.ts:192	Lookup L214 on the integration pair.
+training-old	PROVED	021d12a units-training.spec.ts:33	L42. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L56.
+training-real	PROVED	021d12a units-training.spec.ts:13	L19. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L55.
+training-state	PROVED	021d12a units-training.spec.ts:13	L17. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L55.
+tuner-body	PROVED	83e7551 units-tuner.spec.ts:24	L32. #92 reports 6 of 7 passed with the simulated tuner. Only the refusal reason failed.
+tuner-channel	PROVED	83e7551 units-tuner.spec.ts:24	L33. #92 reports 6 of 7 passed with the simulated tuner. Only the refusal reason failed.
+tuner-not-fitted	PROVED	952b7c8 station-work.spec.ts:163	Lookup L170 on the integration pair.
+tx-indicator	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L22 on the integration pair.
+tx-sends	PROVED	03250d7 forms-ledger.spec.ts:216	L244. VIEW checks the explanation against get.corrected_text. Esc closes the panel without any retransmission. The outbox and correction stay unchanged.
+view-arrived	OPEN	425482f view.spec.ts:53	L65. The receipted message shows the panel and L68 checks its delivery text against the state at L63. Awaiting sending owner logs.
+view-arrived-title	PROVED	03250d7 forms-ledger.spec.ts:273	L307. OUTBOX opens via F5. Two records are held in practice under radio silence. list and get confirm the row IDs and missing receipt. The queue stays unchanged.
+view-check	OPEN	425482f view.spec.ts:75	L84. Awaiting sending owner logs.
+view-error	PROVED	5bfb156 view-reload.spec.ts:11	L43. VIEW opens a held ID during a dedicated practice reload. The error must name the ID and either the status timeout or the get refusal. A direct get verifies the record is gone.
+view-from	PROVED	03250d7 forms-ledger.spec.ts:216	L231. VIEW checks list and get for the selected practice message. Closing the tag and retransmission panels preserves the tag, correction and outbox.
+view-head	OPEN	425482f view.spec.ts:17	L35. Awaiting sending owner logs.
+view-head-dtg	OPEN	425482f view.spec.ts:17	L32. Awaiting sending owner logs.
+view-head-prec	OPEN	425482f view.spec.ts:17	L30. Awaiting sending owner logs.
+view-head-prec-label	PROVED	03250d7 forms-ledger.spec.ts:216	L230. VIEW checks list and get for the selected practice message. Closing the tag and retransmission panels preserves the tag, correction and outbox.
+view-head-record	OPEN	425482f view.spec.ts:17	L34. Awaiting sending owner logs.
+view-heading	OPEN	425482f view.spec.ts:17	L33. Awaiting sending owner logs.
+view-mark-ack	OPEN	425482f view.spec.ts:53	L66. Awaiting sending owner logs.
+view-mark-ack-label	PROVED	03250d7 forms-ledger.spec.ts:273	L308. OUTBOX opens via F5. Two records are held in practice under radio silence. list and get confirm the row IDs and missing receipt. The queue stays unchanged.
+view-mark-delivery	OPEN	425482f view.spec.ts:53	L67. Awaiting sending owner logs.
+view-mark-delivery-label	PROVED	03250d7 forms-ledger.spec.ts:273	L309. OUTBOX opens via F5. Two records are held in practice under radio silence. list and get confirm the row IDs and missing receipt. The queue stays unchanged.
+view-mark-receipt	PROVED	03250d7 forms-ledger.spec.ts:273	L311. OUTBOX opens via F5. Two records are held in practice under radio silence. list and get confirm the row IDs and missing receipt. The queue stays unchanged.
+view-mark-receipt-label	PROVED	03250d7 forms-ledger.spec.ts:273	L310. OUTBOX opens via F5. Two records are held in practice under radio silence. list and get confirm the row IDs and missing receipt. The queue stays unchanged.
+view-receipt-for	OPEN	425482f view.spec.ts:53	L72. Awaiting sending owner logs.
+view-to	OPEN	425482f view.spec.ts:17	L29. Awaiting sending owner logs.
+view-unverified	PROVED	a6cf214 receive-replay.spec.ts:47	L60. Raw copy checked against list and the recording event. Two fresh runs passed. See receive-replay.md for the broken page.
+view-voice	OPEN	f12f132 e2e-roundtrip/voice.spec.ts:72	voice.ts:261–273 checks the exact received message and speech profile after voice_audio. The local pair has no voice reception. See audit9-proof.md for the missing stand results.
+action-/	PROVED	952b7c8 message-work.spec.ts:46	Lookup L74 on the integration pair.
+action-2	PROVED	952b7c8 frame-panels.spec.ts:54	Lookup L60 on the integration pair.
+action-A	PROVED	b6c3bd4 audit-navigation.spec.ts:58	L63–79 compare parts_queue and all sendable services, then change the local NET selection only.
+action-D	PROVED	b6c3bd4 audit-navigation.spec.ts:82	L87–97 compare the INBOX reply and PENDING lists before and after switching focus. No records are changed.
+action-Delete	PROVED	952b7c8 guide-work.spec.ts:93	Lookup L163 on the integration pair.
+action-E	PROVED	952b7c8 station-work.spec.ts:192	Lookup L209 on the integration pair.
+action-Enter	PROVED	952b7c8 message-work.spec.ts:46	Lookup L86 on the integration pair.
+action-Escape	PROVED	952b7c8 guide-work.spec.ts:93	Lookup L157 on the integration pair.
+action-K	PROVED	b6c3bd4 audit-navigation.spec.ts:82	L87–97 compare the INBOX reply and PENDING lists before and after switching focus. No records are changed.
+action-P	PROVED	952b7c8 retention.spec.ts:7	Lookup L24 on the integration pair.
+action-R	PROVED	b6c3bd4 audit-navigation.spec.ts:34	L38–55 open routing, check the refusal against route_list and dismiss both editors with unchanged rules.
+action-X	PROVED	b6c3bd4 audit-navigation.spec.ts:82	L87–97 compare the INBOX reply and PENDING lists before and after switching focus. No records are changed.
+action-a	PROVED	952b7c8 frame-panels.spec.ts:54	Lookup L64 on the integration pair.
+action-d	PROVED	b6c3bd4 audit-navigation.spec.ts:14	L11 checks the station rail. L17–30 compare worked service names and route with real replies and open each screen from its own action.
+action-e	PROVED	952b7c8 message-work.spec.ts:46	Lookup L83 on the integration pair.
+action-g	PROVED	952b7c8 frame-panels.spec.ts:54	Lookup L67 on the integration pair.
+action-h	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L55 on the integration pair.
+action-l	PROVED	b6c3bd4 audit-navigation.spec.ts:14	L11 checks the station rail. L17–30 compare worked service names and route with real replies and open each screen from its own action.
+action-m	PROVED	952b7c8 frame-panels.spec.ts:54	Lookup L58 on the integration pair.
+action-q	PROVED	952b7c8 detail-panels.spec.ts:59	Lookup L72 on the integration pair.
+action-r	PROVED	952b7c8 frame-panels.spec.ts:54	Lookup L65 on the integration pair.
+action-s	PROVED	952b7c8 frame-panels.spec.ts:54	Lookup L63 on the integration pair.
+action-t	PROVED	952b7c8 frame-panels.spec.ts:54	Lookup L68 on the integration pair.
+action-u	PROVED	952b7c8 detail-panels.spec.ts:59	Lookup L75 on the integration pair.
+action-v	PROVED	b6c3bd4 audit-navigation.spec.ts:14	L11 checks the station rail. L17–30 compare worked service names and route with real replies and open each screen from its own action.
+action-w	PROVED	952b7c8 frame-panels.spec.ts:54	Lookup L66 on the integration pair.
+action-x	PROVED	952b7c8 frame-panels.spec.ts:54	Lookup L69 on the integration pair.
+action-y	PROVED	b6c3bd4 audit-navigation.spec.ts:14	L11 checks the station rail. L17–30 compare worked service names and route with real replies and open each screen from its own action.
+alias-empty	PROVED	952b7c8 guide-work.spec.ts:93	Lookup L144 on the integration pair.
+bbs-row-accept	PROVED	952b7c8 retention.spec.ts:7	Lookup L20 on the integration pair.
+bbs-row-ack	PROVED	952b7c8 retention.spec.ts:7	Lookup L21 on the integration pair.
+bbs-val-accept	PROVED	952b7c8 retention.spec.ts:7	Lookup L20 on the integration pair.
+bbs-val-ack	PROVED	952b7c8 retention.spec.ts:7	Lookup L21 on the integration pair.
+bbs-val-machine_mode	PROVED	952b7c8 retention.spec.ts:7	Lookup L18 on the integration pair.
+bbs-val-purge_days	PROVED	952b7c8 retention.spec.ts:7	Lookup L22 on the integration pair.
+bbs-val-zee_multi	PROVED	952b7c8 retention.spec.ts:7	Lookup L19 on the integration pair.
+book-row-0	PROVED	952b7c8 record-work.spec.ts:27	Lookup L60 on the integration pair.
+book-row-1	PROVED	952b7c8 list-panels.spec.ts:9	Lookup L47 on the integration pair.
+calls-list-empty	PROVED	952b7c8 station-work.spec.ts:78	Lookup L95 on the integration pair.
+calls-list-row-0	PROVED	021d12a units-heard.spec.ts:19	L33. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L42.
+calls-list-row-1	PROVED	fd31380 word-replay.spec.ts:19	L34. Second call matched core identity, caller and recipient. Two fresh pairs passed.
+calls-list-row-2	PROVED	fd31380 word-replay.spec.ts:19	L34. Third call matched core identity, caller and recipient. Two fresh pairs passed.
+captures-list-row-0	PROVED	021d12a units-captures.spec.ts:34	L37. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L46.
+captures-list-row-1	PROVED	fd31380 word-replay.spec.ts:67	L76. Second recording matched its start, channel and selection. Two fresh pairs passed.
+captures-list-row-3	PROVED	fd31380 word-replay.spec.ts:67	L77. Fourth recording matched its start, channel and selection. Two fresh pairs passed.
+channels-row-0	PROVED	952b7c8 record-work.spec.ts:157	Lookup L196 on the integration pair.
+channels-row-2	PROVED	952b7c8 list-panels.spec.ts:9	Lookup L54 on the integration pair.
+channels-row-3	PROVED	952b7c8 list-panels.spec.ts:9	Lookup L55 on the integration pair.
+channels-row-4	PROVED	952b7c8 list-panels.spec.ts:9	Lookup L56 on the integration pair.
+errors-row-0	PROVED	952b7c8 message-work.spec.ts:189	Lookup L212 on the integration pair.
+f-call	PROVED	952b7c8 record-work.spec.ts:27	Lookup L36 on the integration pair.
+f-minutes	PROVED	952b7c8 record-work.spec.ts:89	Lookup L120 on the integration pair.
+f-more-area	PROVED	03250d7 forms-ledger.spec.ts:70	L75. COMPOSE matches the COMSPOT, SVC, PLAIN and alternate FREE_FORM fields to compose_form and the area issue to compose_check.
+f-more-calls	PROVED	03250d7 forms-ledger.spec.ts:70	L105. FREE_FORM with ACP126_SIMPLE requires calls. The editable input name matches the label in the compose_form reply.
+f-more-svc_text	PROVED	03250d7 forms-ledger.spec.ts:70	L89. COMPOSE matches the COMSPOT, SVC, PLAIN and alternate FREE_FORM fields to compose_form and the area issue to compose_check.
+f-ri	PROVED	952b7c8 record-work.spec.ts:27	Lookup L39 on the integration pair.
+f-time	PROVED	952b7c8 record-work.spec.ts:89	Lookup L98 on the integration pair.
+ff-ant_rx	PROVED	952b7c8 form-fields.spec.ts:24	Lookup L31 on the integration pair.
+ff-ant_tx	PROVED	952b7c8 form-fields.spec.ts:24	Lookup L32 on the integration pair.
+ff-fingerprint	PROVED	03250d7 forms-ledger.spec.ts:108	L126. FORMS reads CARD_CHECK and BACKUP through form_get. It checks the public text field and the empty masked passphrase without submitting either.
+ff-passphrase	PROVED	03250d7 forms-ledger.spec.ts:108	L132. FORMS reads CARD_CHECK and BACKUP through form_get. It checks the public text field and the empty masked passphrase without submitting either.
+ff-text	PROVED	952b7c8 form-fields.spec.ts:39	Lookup L43 on the integration pair.
+fkey-F1	PROVED	952b7c8 detail-panels.spec.ts:59	Lookup L69 on the integration pair.
+fkey-F10	PROVED	952b7c8 frame-panels.spec.ts:54	Lookup L50 on the integration pair.
+fkey-F11	PROVED	03250d7 audit-status.spec.ts:15	L18–26 check restart silence, dismiss the release question and verify unchanged status.
+fkey-F12	PROVED	952b7c8 detail-panels.spec.ts:59	Lookup L65 on the integration pair.
+fkey-F3	PROVED	952b7c8 frame-panels.spec.ts:54	Lookup L59 on the integration pair.
+fkey-F4	PROVED	03250d7 forms-ledger.spec.ts:188	L197. PENDING opens via F4. The batch and count match pending, and No preserves every pending row.
+fkey-F5	PROVED	03250d7 forms-ledger.spec.ts:273	L291. OUTBOX opens via F5. Two records are held in practice under radio silence. list and get confirm the row IDs and missing receipt. The queue stays unchanged.
+fkey-F6	PROVED	952b7c8 frame-panels.spec.ts:54	Lookup L62 on the integration pair.
+fkey-F8	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L41 on the integration pair.
+fkey-F9	PROVED	b6c3bd4 audit-navigation.spec.ts:34	L38–55 open routing, check the refusal against route_list and dismiss both editors with unchanged rules.
+forms-list-row-0	PROVED	952b7c8 station-work.spec.ts:192	Lookup L206 on the integration pair.
+guard-row-1	PROVED	952b7c8 list-panels.spec.ts:66	Lookup L75 on the integration pair.
+guide-ask-choice-1	OPEN	This draft	No answering help service on the pair. The two refusal paths cannot prove an answer or choices.
+guide-ask-choice-3	OPEN	This draft	No answering help service on the pair. The two refusal paths cannot prove an answer or choices.
+guide-entry-FORM-KEY_OPEN	PROVED	952b7c8 guide-panels.spec.ts:28	Lookup L91 on the integration pair.
+guide-entry-MSG-INBOX	PROVED	952b7c8 guide-panels.spec.ts:28	Lookup L91 on the integration pair.
+guide-entry-TYPE-FREE_FORM	PROVED	952b7c8 guide-panels.spec.ts:28	Lookup L91 on the integration pair.
+guide-see-EMCON	PROVED	952b7c8 guide-panels.spec.ts:28	Lookup L42 on the integration pair.
+guide-step-KEYS	PROVED	952b7c8 guide-panels.spec.ts:28	Lookup L84 on the integration pair.
+guide-step-SETUP	PROVED	952b7c8 guide-panels.spec.ts:28	Lookup L83 on the integration pair.
+guide-steps-cell-done	PROVED	952b7c8 guide-panels.spec.ts:28	Lookup L82 on the integration pair.
+guide-topic-ask	PROVED	952b7c8 guide-work.spec.ts:69	Lookup L73 on the integration pair.
+guide-topic-screen	PROVED	952b7c8 guide-panels.spec.ts:28	Lookup L38 on the integration pair.
+heard-list-row-0	PROVED	b6c3bd4 receive-only.spec.ts:10	L25. The real pair returns five ordered favourites without a word log.
+heard-list-row-1	PROVED	b6c3bd4 receive-only.spec.ts:10	L27. The real pair returns five ordered favourites without a word log.
+heard-list-row-4	PROVED	b6c3bd4 receive-only.spec.ts:10	L28. The real pair returns five ordered favourites without a word log.
+inbox-row-1	PROVED	952b7c8 message-work.spec.ts:96	Lookup L102 on the integration pair.
+inbox-row-2	PROVED	952b7c8 message-work.spec.ts:46	Lookup L55 on the integration pair.
+inbox-row-3	PROVED	952b7c8 message-work.spec.ts:46	Lookup L56 on the integration pair.
+issue-more-area	PROVED	03250d7 forms-ledger.spec.ts:70	L81. COMPOSE matches the COMSPOT, SVC, PLAIN and alternate FREE_FORM fields to compose_form and the area issue to compose_check.
+issue-subject	PROVED	03250d7 forms-ledger.spec.ts:38	L56. COMPOSE compares the GENADMIN_SIMPLE defaults and fixes with compose_form and compose_check. No keeps the edit and leaves the queue unchanged.
+issue-text	PROVED	03250d7 forms-ledger.spec.ts:38	L57. COMPOSE compares the GENADMIN_SIMPLE defaults and fixes with compose_form and compose_check. No keeps the edit and leaves the queue unchanged.
+issue-to_station	PROVED	03250d7 forms-ledger.spec.ts:38	L55. COMPOSE compares the GENADMIN_SIMPLE defaults and fixes with compose_form and compose_check. No keeps the edit and leaves the queue unchanged.
+keying-world	GONE	f12f132 src/screens/Station.tsx:37	Station.tsx keyingLines emits only ptt_line, engineering_readouts, station and updated_at.
+keys-list-row-0	PROVED	03250d7 forms-ledger.spec.ts:254	L267. KEYS shows the accepted practice station in the first row, matching keymaster_list. The test makes no key change.
+list-head-1	PROVED	03250d7 forms-ledger.spec.ts:188	L201. PENDING opens via F4. The batch and count match pending, and No preserves every pending row.
+main-decode-channel	PROVED	021d12a units-main.spec.ts:14	L24. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L57.
+main-decode-modem	PROVED	021d12a units-main.spec.ts:14	L25. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L57.
+main-rx-draws857	PROVED	b6c3bd4 receive-only.spec.ts:32	L44. MAIN shows a separate labelled receiver with no decoder, using the receive-only table.
+main-rx-ft897	PROVED	b6c3bd4 receive-only.spec.ts:32	L45. MAIN shows a separate labelled receiver with no decoder, using the receive-only table.
+main-rx-ft897d	PROVED	b6c3bd4 receive-only.spec.ts:32	L46. MAIN shows a separate labelled receiver with no decoder, using the receive-only table.
+main-rx-rsp2	PROVED	b6c3bd4 receive-only.spec.ts:32	L47. MAIN shows a separate labelled receiver with no decoder, using the receive-only table.
+main-rx-rtl-two	PROVED	b6c3bd4 receive-only.spec.ts:32	L48. MAIN shows a separate labelled receiver with no decoder, using the receive-only table.
+main-world	GONE	f12f132 src/testid.test.ts:18	Explicitly retired in src/testid.test.ts (GONE_ON_PURPOSE) and absent from the generated sites.
+outbox-empty	PROVED	952b7c8 lookup-work.spec.ts:155	Line 170 checks the empty list with the 12047af repair.
+outbox-row-0	PROVED	03250d7 forms-ledger.spec.ts:273	L298. OUTBOX opens via F5. Two records are held in practice under radio silence. list and get confirm the row IDs and missing receipt. The queue stays unchanged.
+outbox-row-1	PROVED	03250d7 forms-ledger.spec.ts:273	L299. OUTBOX opens via F5. Two records are held in practice under radio silence. list and get confirm the row IDs and missing receipt. The queue stays unchanged.
+r-day-14	PROVED	952b7c8 lookup-work.spec.ts:119	Lookup L128 on the integration pair.
+r-day-3	PROVED	952b7c8 lookup-work.spec.ts:119	Lookup L131 on the integration pair.
+radio-audio-ft897d-card	PROVED	4fad4a3 units-radio.spec.ts:12	L38. #90 reports the scanner walk passed. The lookup selects the only capture card on station A (station/tests/rt_stand.py:563 and tools/audio_setup.py:150,194).
+radio-audio-rsp2-card	OPEN	f12f132 e2e-roundtrip/audio.spec.ts:26	L40 checks the dash for a missing card. Match the stand audio_status check and browser result from one run. See audit9-proof.md. No pinned result available here.
+radio-audio-rsp2-why	OPEN	f12f132 src/screens/radio/AudioRows.tsx:33	Station 54a4280 tests/rt_audio.py:93 checks the reason at the API. The browser walk checks the card, leaving the displayed reason unverified.
+radio-radio-alpha	OPEN	f12f132 src/screens/radio/RadioRows.tsx:35	Requires a alpha controller status row. A receive-only table alone does not supply radios (station_view.cpp:2746). No #90 assertion on this element.
+radio-radio-draws857-channel	OPEN	f12f132 src/screens/radio/RadioRows.tsx:37	Requires a draws857 controller status row. A receive-only table alone does not supply radios (station_view.cpp:2746). No #90 assertion on this element.
+radio-radio-draws857-name	OPEN	f12f132 src/screens/radio/RadioRows.tsx:36	Requires a draws857 controller status row. A receive-only table alone does not supply radios (station_view.cpp:2746). No #90 assertion on this element.
+radio-radio-ft897d	OPEN	f12f132 src/screens/radio/RadioRows.tsx:35	Requires a ft897d controller status row. A receive-only table alone does not supply radios (station_view.cpp:2746). No #90 assertion on this element.
+radio-radio-ft897d-channel	PROVED	4fad4a3 units-radio.spec.ts:12	L34. #90 reports the scanner walk passed. The loop checks both station A radios (station/tests/rt_stand.py:563 and examples/plans/radios.json:5,20).
+radio-radio-ft897d-name	PROVED	4fad4a3 units-radio.spec.ts:12	L33. #90 reports the scanner walk passed. The loop checks both station A radios (station/tests/rt_stand.py:563 and examples/plans/radios.json:5,20).
+radio-radio-rsp2	OPEN	f12f132 src/screens/radio/RadioRows.tsx:35	Requires a rsp2 controller status row. A receive-only table alone does not supply radios (station_view.cpp:2746). No #90 assertion on this element.
+radio-radio-rsp2-channel	PROVED	4fad4a3 units-radio.spec.ts:12	L34. #90 reports the scanner walk passed. The loop checks both station A radios (station/tests/rt_stand.py:563 and examples/plans/radios.json:5,20).
+radio-radio-rsp2-mode	OPEN	f12f132 src/screens/radio/RadioRows.tsx:39	Requires a rsp2 controller status row. A receive-only table alone does not supply radios (station_view.cpp:2746). No #90 assertion on this element.
+radio-radio-rsp2-name	PROVED	4fad4a3 units-radio.spec.ts:12	L33. #90 reports the scanner walk passed. The loop checks both station A radios (station/tests/rt_stand.py:563 and examples/plans/radios.json:5,20).
+radio-receiver-ft897d	CANNOT HAPPEN	f12f132 src/screens/radio/Radio.tsx:208	Legacy table at L204 needs receiver rows without a radios array (fit.ts:74, rx.ts:308). Core station_view.cpp:2743,2818 always writes radios, even when empty.
+radio-receiver-rsp2-label	CANNOT HAPPEN	f12f132 src/screens/radio/Radio.tsx:211	Legacy table at L204 needs receiver rows without a radios array (fit.ts:74, rx.ts:308). Core station_view.cpp:2743,2818 always writes radios, even when empty.
+radio-receiver-rsp2-state	CANNOT HAPPEN	f12f132 src/screens/radio/Radio.tsx:210	Legacy table at L204 needs receiver rows without a radios array (fit.ts:74, rx.ts:308). Core station_view.cpp:2743,2818 always writes radios, even when empty.
+radio-receiver-rsp2-why	CANNOT HAPPEN	f12f132 src/screens/radio/Radio.tsx:212	Legacy table at L204 needs receiver rows without a radios array (fit.ts:74, rx.ts:308). Core station_view.cpp:2743,2818 always writes radios, even when empty.
+rail-BBS-SETUP	PROVED	952b7c8 retention.spec.ts:7	Lookup L14 on the integration pair.
+rail-DETAILS	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L13 on the integration pair.
+rail-MSG-COMPOSE	PROVED	952b7c8 frame-panels.spec.ts:54	Lookup L56 on the integration pair.
+rail-MSG-INBOX	PROVED	952b7c8 frame-panels.spec.ts:54	Lookup L57 on the integration pair.
+rail-RADIO	PROVED	b6c3bd4 audit-navigation.spec.ts:14	L11 checks the station rail. L17–30 compare worked service names and route with real replies and open each screen from its own action.
+rail-TUNER	PROVED	03250d7 status-strip.spec.ts:10	L22–35 check the F8 rail button, shortcut and label after an unreachable tuner_status reply, and absence when no tuner is configured. Removing the entry failed L28.
+recv-AMD	PROVED	fd31380 word-replay.spec.ts:19	L23. Three real scanner messages matched the core IDs and text. Two fresh pairs passed.
+recv-MSG	PROVED	952b7c8 message-work.spec.ts:27	Lookup L34 on the integration pair.
+resends-empty	PROVED	b6c3bd4 audit-navigation.spec.ts:58	L63–79 compare parts_queue and all sendable services, then change the local NET selection only.
+resends-row-0	PROVED	b6c3bd4 resend-rows.spec.ts:11	L44–53 match four independently verified request IDs with parts_queue in displayed order on the W2 pair.
+resends-row-1	PROVED	b6c3bd4 resend-rows.spec.ts:11	L44–53 match four independently verified request IDs with parts_queue in displayed order on the W2 pair.
+resends-row-2	PROVED	b6c3bd4 resend-rows.spec.ts:11	L44–53 match four independently verified request IDs with parts_queue in displayed order on the W2 pair.
+resends-row-3	PROVED	b6c3bd4 resend-rows.spec.ts:11	L44–53 match four independently verified request IDs with parts_queue in displayed order on the W2 pair.
+rt-last	OPEN	f12f132 src/screens/steps/Steps.tsx:248	Requires a successful roundtrip_status with a non-null unit. #90 checks the unit line only.
+rt-last-text	OPEN	f12f132 src/screens/steps/Steps.tsx:250	Requires a non-null roundtrip_status unit with nonempty last.text. No existing result checked.
+rxlog-burst-line-0	PROVED	a6cf214 receive-replay.spec.ts:18	L38. Event order checked against both rx_log replies. Two fresh runs passed. See receive-replay.md for the broken page.
+rxlog-burst-line-2	PROVED	a6cf214 receive-replay.spec.ts:18	L39. Event order checked against both rx_log replies. Two fresh runs passed. See receive-replay.md for the broken page.
+rxlog-list-empty	PROVED	b6c3bd4 receive-only.spec.ts:51	L59. RX-LOG shows an available empty log, with no absent-source warning.
+rxlog-list-row-0	PROVED	a6cf214 receive-replay.spec.ts:18	L26. Event order checked against both rx_log replies. Two fresh runs passed. See receive-replay.md for the broken page.
+rxlog-list-row-1	PROVED	a6cf214 receive-replay.spec.ts:18	L26. Event order checked against both rx_log replies. Two fresh runs passed. See receive-replay.md for the broken page.
+rxlog-list-row-2	PROVED	a6cf214 receive-replay.spec.ts:18	L26. Event order checked against both rx_log replies. Two fresh runs passed. See receive-replay.md for the broken page.
+schedule-row-0	PROVED	952b7c8 record-work.spec.ts:89	Lookup L112 on the integration pair.
+schedule-row-1	PROVED	952b7c8 list-panels.spec.ts:9	Lookup L50 on the integration pair.
+screen-DEV-CONFIRM	GONE	f12f132 src/screens.ts:46	No DEV-CONFIRM screen in src/screens.ts or src/screens/index.tsx. Placeholder renders only registered IDs.
+search-empty	PROVED	952b7c8 lookup-work.spec.ts:23	Lookup L39 on the integration pair.
+search-row-2	PROVED	952b7c8 lookup-work.spec.ts:23	Lookup L63 on the integration pair.
+services-rows-row-0	PROVED	952b7c8 frame-panels.spec.ts:72	Lookup L96 on the integration pair.
+services-rows-row-1	PROVED	952b7c8 frame-panels.spec.ts:72	Lookup L97 on the integration pair.
+set-favourite_count	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L29 on the integration pair.
+set-own_addresses	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L28 on the integration pair.
+set-plan_labels	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L31 on the integration pair.
+set-route	PROVED	b6c3bd4 audit-navigation.spec.ts:14	L11 checks the station rail. L17–30 compare worked service names and route with real replies and open each screen from its own action.
+set-send_queue	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L32 on the integration pair.
+set-stale	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L30 on the integration pair.
+setup-f-net_word	CANNOT HAPPEN	637017c src/first_start_core.cpp:67–79, forms/SETUP.form:7–9 and src/forms.cpp:802–803	First start exposes only the built-in SETUP template with one field, call. Web src/screens/Setup.tsx:44–47,76–91,178–183 renders those fields or call alone. Confirmed in first-start-panels.spec.ts:16–18.
+shown-area	CANNOT HAPPEN	f12f132 src/screens/Compose.tsx:137	637017c src/appliance-core/src/compose.cpp:764 defines area only as required with a blank default. It is asked as f-more-area. Lines 333 and 337 exclude it from shown, and L345 derives only destinations.
+shown-country	PROVED	03250d7 forms-ledger.spec.ts:70	L85. COMPOSE matches the COMSPOT, SVC, PLAIN and alternate FREE_FORM fields to compose_form and the area issue to compose_check.
+shown-net_flag	CANNOT HAPPEN	f12f132 src/screens/Compose.tsx:407	Only compose_form fields can generate rows at L947, L957 and L967. 637017c src/appliance-core/src/compose.cpp:1367 joins template and envelope. Neither defines net_flag, including the service envelope at src/appliance-core/modules/mars/compose.cpp:93.
+shown-net_word	CANNOT HAPPEN	f12f132 src/screens/Compose.tsx:407	Only compose_form fields can generate rows at L947, L957 and L967. 637017c src/appliance-core/src/compose.cpp:1367 joins template and envelope. Neither defines net_word, including the service envelope at src/appliance-core/modules/mars/compose.cpp:93.
+shown-originator	PROVED	03250d7 forms-ledger.spec.ts:38	L46. COMPOSE compares the GENADMIN_SIMPLE defaults and fixes with compose_form and compose_check. No keeps the edit and leaves the queue unchanged.
+shown-remarks	CANNOT HAPPEN	f12f132 src/screens/Compose.tsx:104	remarks always maps to Text when present. Lines 333 and 337 remove it from shown, and L345 derives only destinations.
+shown-subj	CANNOT HAPPEN	f12f132 src/screens/Compose.tsx:103	subj always maps to Subject when present. Lines 333 and 337 remove it from shown, and L345 derives only destinations.
+shown-to	PROVED	03250d7 forms-ledger.spec.ts:38	L47. COMPOSE compares the GENADMIN_SIMPLE defaults and fixes with compose_form and compose_check. No keeps the edit and leaves the queue unchanged.
+shown-to_station	PROVED	03250d7 forms-ledger.spec.ts:38	L59. COMPOSE compares the GENADMIN_SIMPLE defaults and fixes with compose_form and compose_check. No keeps the edit and leaves the queue unchanged.
+st-gaps	PROVED	fd31380 word-replay.spec.ts:90	L97. Scanner replay lost samples. Health, feed and strip agreed on 21 marked words. Two fresh pairs passed.
+st-gps	PROVED	03250d7 gps-fixture.spec.ts:22	L24. Two fresh pairs reported a connected GPS without a fix through the Station simulator and host reader. Hiding this display failed the check.
+st-health	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L40 on the integration pair.
+st-overloads	NEEDS HARDWARE	f12f132 src/frame/radio-state.ts:177	SDRplay RSP2. Only sdrplay_source.cpp:288,333 emits the overload or counter restart read by station_view.cpp:3283–3284. Replay excludes this driver.
+station-rows-row-0	PROVED	952b7c8 frame-panels.spec.ts:72	Lookup L81 on the integration pair.
+tab-TEXT	PROVED	03250d7 forms-ledger.spec.ts:216	L232. VIEW checks list and get for the selected practice message. Closing the tag and retransmission panels preserves the tag, correction and outbox.
+toggle-D	PROVED	952b7c8 message-work.spec.ts:46	Lookup L69 on the integration pair.
+toggle-P	PROVED	952b7c8 message-work.spec.ts:46	Lookup L70 on the integration pair.

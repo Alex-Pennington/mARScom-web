@@ -1,0 +1,9 @@
+{
+  "radios": [
+    { "radio": "draws857", "receive": true },
+    { "radio": "ft897", "receive": true },
+    { "radio": "ft897d", "receive": true },
+    { "radio": "rsp2", "receive": true },
+    { "radio": "rtl-two", "receive": true }
+  ]
+}
