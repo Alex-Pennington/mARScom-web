@@ -83,6 +83,8 @@ The build also does two more things:
 
 ## Dev and the stub core
 
+> The stub core, ?stub=1, the dev confirm screen and every test on them were deleted on 2027-01-02 (Alex: "no 'test' can depend on a fake core"). This section is history, kept as the record of the calls and shapes the stub followed.
+
 ```
 npm run dev            # http://127.0.0.1:5173/?stub=1
 ```
@@ -439,7 +441,7 @@ All four are Station screens (spec section 8): F8 first, then the letter or the 
 - **The stub tuner** (`src/core/stub-tuner.ts`) answers the seven calls in section 5's shapes.
   - `?stub=1&tuner=0` is a core without them.
   - `?stub=1&tuner=sim` forwards each call, as it came, to `window.__tunerForward`. The Playwright
-    walk exposes that function over the real simulator (`e2e/tuner-sim.ts`:
+    walk exposed that function over the real simulator (`e2e/tuner-sim.ts`, deleted 2027-01-02; mARScom-station#58:
     `python3 -I tools/ldg_tuner.py --conf <conf> serve --simulate --socket <short path>` under
     `.tmp/`), and so do the Vitest tuner tests.
   - It serves contract_rev 3: the channel block, `relays.port_by`, `post_tx_pending` and its
