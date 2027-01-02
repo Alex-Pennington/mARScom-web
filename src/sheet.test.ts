@@ -284,57 +284,19 @@ const TYPED = [
   /(?<=\()[ai](?=\))/g,
   /(?<![\w'.])[ai](?= = )/g,
 ];
-/** The places web#36 left, per file and text: no one action of the screen owns the key, or it is not a key name.
- * A count goes down when a token takes the place; it never goes up. */
+/** The places where the shapes above match a word that names no key, per file and text: "Up" and "Down" are the
+ * direction of a move, "End" is the verb and "s" is the unit of seconds. A count never goes up. */
 const TYPED_LEFT: Record<string, Record<string, number>> = {
-  'sheets/new/bbs.json': {
-    'bbs-guard.save': 1, 'bbs-routes.save-rule': 1, 'bbs-routes.set-it': 1, 'bbs-setup.change': 1,
-    'bbs-setup.count-ask': 1, 'bbs-setup.set-it': 1, 'form-edit.back': 1, 'guide.down': 1, 'guide.page-down': 1,
-    'guide.page-up': 1, 'guide.up': 1, 'resends.when-net': 1, 'resends.when-now': 1,
-  },
-  'sheets/new/compose.json': {
-    'duty.off': 1,
-  },
-  'sheets/new/msg.json': {
-    'msg-activity.down': 1, 'msg-activity.up': 1, 'msg-inbox.find': 1, 'msg-list.down': 1, 'msg-list.up': 1,
-    'msg-outbox.find': 1, 'msg-reports.days': 2, 'msg-search.fields': 2, 'msg-search.search': 1,
-    'msg-view.setTheTag': 1,
-  },
-  'sheets/new/radio.json': {
-    'radio-RADIO.hold': 1, 'radio-RADIO.submit-hold': 1, 'radio-RADIO.submit-record': 1, 'radio-SETTINGS.find': 2,
-    'radio-SETTINGS.save': 1, 'radio-TUNER.full': 1, 'radio-TUNER.memory': 1,
-  },
-  'sheets/new/settings.json': {
-    'book.end-link': 1, 'book.pick-to': 1, 'book.save': 1, 'channels.save': 1, 'schedule.save': 1, 'setup.set': 1,
-    'station.set': 1,
-  },
-  'lang/en/new/frame.json': {
-    'screen-FORM-EDIT.help': 1, 'screen-HELP.help': 1,
-  },
-  'lang/ste/new/bbs.json': {
-    'bbs-guard.save': 1, 'bbs-routes.save-rule': 1, 'bbs-routes.set-it': 1, 'bbs-setup.count-ask': 1,
-    'bbs-setup.set-it': 1, 'form-edit.back': 1, 'guide.down': 1, 'guide.page-down': 1, 'guide.page-up': 1,
-    'guide.up': 1, 'resends.when-net': 1, 'resends.when-now': 1,
-  },
-  'lang/ste/new/compose.json': {
-    'duty.off': 1,
-  },
-  'lang/ste/new/frame.json': {
-    'screen-FORM-EDIT.help': 1, 'screen-HELP.help': 1,
-  },
-  'lang/ste/new/msg.json': {
-    'msg-activity.down': 1, 'msg-activity.up': 1, 'msg-inbox.find': 1, 'msg-list.down': 1, 'msg-list.up': 1,
-    'msg-outbox.find': 1, 'msg-reports.days': 2, 'msg-search.fields': 2, 'msg-search.search': 1,
-    'msg-view.setTheTag': 1,
-  },
-  'lang/ste/new/radio.json': {
-    'radio-RADIO.hold': 1, 'radio-RADIO.submit-hold': 1, 'radio-RADIO.submit-record': 1, 'radio-SETTINGS.find': 2,
-    'radio-SETTINGS.save': 1, 'radio-TUNER.full': 1, 'radio-TUNER.memory': 1,
-  },
-  'lang/ste/new/settings.json': {
-    'book.end-link': 1, 'book.pick-to': 1, 'book.save': 1, 'channels.save': 1, 'schedule.save': 1, 'setup.set': 1,
-    'station.set': 1,
-  },
+  'sheets/new/bbs.json': { 'guide.down': 1, 'guide.page-down': 1, 'guide.page-up': 1, 'guide.up': 1 },
+  'sheets/new/compose.json': { 'duty.off': 1 },
+  'sheets/new/msg.json': { 'msg-activity.down': 1, 'msg-activity.up': 1, 'msg-list.down': 1, 'msg-list.up': 1 },
+  'sheets/new/radio.json': { 'radio-RADIO.hold': 1, 'radio-TUNER.full': 1, 'radio-TUNER.memory': 1 },
+  'sheets/new/settings.json': { 'book.end-link': 1 },
+  'lang/ste/new/bbs.json': { 'guide.down': 1, 'guide.page-down': 1, 'guide.page-up': 1, 'guide.up': 1 },
+  'lang/ste/new/compose.json': { 'duty.off': 1 },
+  'lang/ste/new/msg.json': { 'msg-activity.down': 1, 'msg-activity.up': 1, 'msg-list.down': 1, 'msg-list.up': 1 },
+  'lang/ste/new/radio.json': { 'radio-RADIO.hold': 1, 'radio-TUNER.full': 1, 'radio-TUNER.memory': 1 },
+  'lang/ste/new/settings.json': { 'book.end-link': 1 },
 };
 
 /** How many keys `s` names by hand; a {…} token is not one. */
