@@ -48,6 +48,8 @@ async function compose(page: Page, what: string, to: string, two: boolean): Prom
   await page.keyboard.press(fkey('compose'));
   await expect(page.getByTestId('f-to_station')).toBeFocused();
   await page.keyboard.type(to);
+  // The service field is there when both lists have answered: a Tab before that goes past it.
+  if (two) await expect(page.getByTestId('shown')).toHaveAttribute('data-lists', 'read', { timeout: AIR_MS });
   await page.keyboard.press('Tab');
   if (two) {
     // A station the book does not hold, with two services on: the operator picks one.
