@@ -50,6 +50,8 @@ const additions = {
 // RESENDS names where a resend goes and why it refuses: five added entries; no key entry changed.
 // A request message that cannot be read has its own refusal: one added entry; no key entry changed.
 // RESENDS lists the requests whose signature can't be checked: added entries only; no key entry changed.
+// Unchecked requests: the drop and the refusal say that the name is not proven, a count of the ones not
+// shown, and a bad signature no longer advises a new card; no key entry changed.
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
     'sheets/new': '517cd2b0d341da9f58e37af4647e4aa47fdd0f593891f6af8eefde93985924d5',

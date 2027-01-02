@@ -1,9 +1,11 @@
 // RESENDS: the requests for parts whose signature the core can't check (parts_queue
 // unchecked_rows; the core's docs/api.md). Each is shown, none can be sent: the name on it is
-// not proven. An older core gives no such list.
+// not proven. It can be selected after the queue's rows and dropped. An older core gives no
+// such list.
 
 import type { CoreReply } from '../../core/types';
 import { tt, type TextProps } from '../../sheet';
+import type { ResendRow } from './acts';
 
 export interface UncheckedRow {
   request: string;
@@ -18,6 +20,28 @@ export interface UncheckedRow {
 
 export function uncheckedRows(q: CoreReply | null): UncheckedRow[] {
   return Array.isArray(q?.unchecked_rows) ? (q.unchecked_rows as UncheckedRow[]).filter((x) => x && typeof x.request === 'string' && x.request) : [];
+}
+
+/** How many more there are than the list holds (parts_queue unchecked_more). */
+export function uncheckedMore(q: CoreReply | null): number {
+  const n = Number(q?.unchecked_more);
+  return n > 0 ? n : 0;
+}
+
+/**
+ * The selection over the queue's rows and then the unchecked requests: the ids in that order, the
+ * place of the picked one (-1: none), and which of the two it is. An unchecked request is never a
+ * queue row, so nothing can send it.
+ */
+export function selectionOf<T extends { id: string }>(rows: T[], unchecked: UncheckedRow[], selId: string | null): { ids: string[]; sel: number; row?: T; unproven?: UncheckedRow } {
+  const ids = [...rows.map((x) => x.id), ...unchecked.map((x) => x.request)];
+  const sel = selId === null ? -1 : ids.indexOf(selId);
+  return { ids, sel, row: sel >= 0 ? rows[sel] : undefined, unproven: sel >= rows.length ? unchecked[sel - rows.length] : undefined };
+}
+
+/** An unchecked request as the drop question takes a row. */
+export function dropRow(x: UncheckedRow): ResendRow {
+  return { request: x.request, station: x.station, kind: x.kind, tag: x.tag, parts: x.parts };
 }
 
 /** Why the request waits, and what to do about it. */

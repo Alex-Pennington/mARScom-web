@@ -319,6 +319,7 @@ export function askDrop(ask: Ask, api: Api, row: ResendRow, after: () => void): 
     },
     lines: () => [
       t('resends-acts.drop-line', { parts: partWord(drop.map((p) => p.part)), what: row.title || `${row.kind ?? ''} ${row.tag ?? ''}`.trim(), station: row.station ?? '?', request: row.request, words: words(drop), verb: t(drop.length === 1 ? 'resends-acts.it-is' : 'resends-acts.they-are') }),
+      ...(drop.some((p) => p.state === 'unchecked') ? [t('resends-acts.drop-unproven', { station: row.station ?? '?' })] : []),
       ...(keep.length ? [t('resends-acts.drop-kept', { words: words(keep) })] : []),
       t('resends-acts.drop-nothing-sent'),
     ],
