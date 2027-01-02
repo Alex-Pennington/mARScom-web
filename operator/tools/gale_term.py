@@ -5793,7 +5793,7 @@ def guard_select(a, n):
 # (dry_run false) is traffic, always: the route and training are checked when it is asked and
 # again after the y, whatever this screen last read.
 
-ROUTE_COLS = "  #  MATCH        ROUTE        ALE ADDRS          KEY      SCHED  COMP PR SERVICE"
+ROUTE_COLS = "  #  MATCH        ROUTE        ALE ADDRS          KEY      SCHED  COMP PR SVC"
 HHMMZ = re.compile(r"^([01]\d|2[0-3])[0-5]\dZ$")
 
 
