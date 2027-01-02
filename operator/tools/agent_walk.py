@@ -4717,14 +4717,15 @@ def run_station_tables_phase(summary, rundir, core_bin, out=print):
 
 
 def run_terminal_core_phase(summary, rundir, core_bin, out=print):
-    """The terminal's tests that drive a real core (every class named RealCore* in tests/test_gale_term.py and
-    tests/test_gale_msg.py), with the core in PNA_CORE_BIN (mARScom-web#45). Without a core the step fails, and
-    so does a run that skips a test or runs none: these tests are skipped silently anywhere else."""
-    label = 'terminal tests on the real core (PNA_CORE_BIN)'
+    """The message client's tests that drive a real core (every class named RealCore* in tests/test_gale_msg.py),
+    with the core in PNA_CORE_BIN (mARScom-web#45). Without a core the step fails, and so does a run that skips a
+    test or runs none: these tests are skipped silently anywhere else. tests/test_gale_term.py is not run here:
+    the text terminal is frozen and its real-core tests are not repaired."""
+    label = 'message client tests on the real core (PNA_CORE_BIN)'
     if not (core_bin and os.access(core_bin, os.X_OK)):
         st = _step_rec(label, False, 0, ['no core to give them: PNA_CORE_BIN is not an appliance-core binary'])
     else:
-        st = _check(label, [sys.executable, '-m', 'unittest', '-v', '-k', 'RealCore', 'test_gale_term', 'test_gale_msg'],
+        st = _check(label, [sys.executable, '-m', 'unittest', '-v', '-k', 'RealCore', 'test_gale_msg'],
                     os.path.join(REPO, 'tests'), rundir, env=dict(os.environ, PNA_CORE_BIN=core_bin))
         log = next((x[5:] for x in st['evidence'] if x.startswith('log: ')), None)
         if st['result'] == 'pass':

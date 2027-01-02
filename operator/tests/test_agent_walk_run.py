@@ -859,6 +859,25 @@ except aw._Interrupted:
             self.assertEqual(s["phases"][0]["result"], "fail", "no core is a failure, never a skip")
             self.assertIn("PNA_CORE_BIN", s["first_failure"]["reason"])
 
+    def test_the_real_core_check_runs_test_gale_msg_and_a_skip_fails(self):
+        real, got = aw._check, []
+        with tempfile.TemporaryDirectory() as tmp:
+            log = os.path.join(tmp, "check.log")
+            with open(log, "w") as f:
+                f.write("Ran 2 tests in 1.0s\n\nOK (skipped=1)\n")
+
+            def check(label, argv, *a, **kw):
+                got.append(argv)
+                return {"label": label, "result": "pass", "seconds": 0, "evidence": ["log: " + log]}
+            aw._check = check
+            try:
+                s = {"phases": [], "first_failure": None}
+                aw.run_terminal_core_phase(s, tmp, sys.executable, out=lambda *_: None)
+            finally:
+                aw._check = real
+        self.assertEqual(got[0][-3:], ["-k", "RealCore", "test_gale_msg"])
+        self.assertEqual(s["phases"][0]["result"], "fail")
+
     def test_default_t1_runs_the_terminal_s_real_core_check(self):
         with tempfile.TemporaryDirectory() as tmp:
             _, summary, _ = self._t1(tmp)
