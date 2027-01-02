@@ -2,8 +2,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, expect, it } from 'vitest';
 import { App } from '../../App';
 import type { CoreReply, CoreRequest, Transport } from '../../core/types';
-import capture from '../../../tests/fixtures/core-fdf8b9b4db77/handoff.jsonl?raw';
-import netCapture from '../../../tests/fixtures/core-fdf8b9b4db77/net.jsonl?raw';
+import capture from '../../../tests/fixtures/core-637017c07a54/handoff.jsonl?raw';
+import netCapture from '../../../tests/fixtures/core-637017c07a54/net.jsonl?raw';
 import { matchingReplies, recording } from '../../../tests/net-replay';
 
 afterEach(cleanup);
@@ -30,7 +30,6 @@ it('hands the recorded call-up id to the existing y controller and stops at key_
   const transport: Transport = {
     state: 'up', onState: () => () => undefined, close: () => undefined,
     async request({ expect_store, ...request }) {
-      if (request.cmd === 'settings_list') return { ok: false, error: 'not in this recording' };
       calls.push(request);
       if (request.cmd === 'key_prepare') return new Promise<CoreReply>(() => {});
       const [reply] = matchingReplies(pairs, request);
@@ -55,7 +54,9 @@ it('draws j and k as one j/k button on the bottom row, and both move the check-o
     async request({ expect_store, ...request }) {
       // The recording's third state has the net open with two stations checked in.
       const index = request.cmd === 'net_list' || request.cmd === 'net_status' ? 2 : 0;
-      return matchingReplies(pairs, request)[index] ?? { ok: false, error: 'not in this recording' };
+      const reply = matchingReplies(pairs, request)[index];
+      if (!reply) throw new Error(`Unrecorded request: ${JSON.stringify(request)}`);
+      return reply;
     },
   };
   render(<App transport={transport} initial={{ screen: 'NET', layer: 'operate' }} />);
