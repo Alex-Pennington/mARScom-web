@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { act, actionId, fkey, open, screenKey, yes } from './core';
+import { act, actionId, fkey, open, screenKey, words, yes } from './core';
 import { observe, read } from './replies';
 
 test.skip(process.env.GALE_REAL_MODE !== 'pair', 'disposable loopback pair only');
@@ -129,12 +129,16 @@ test('BBS-SETUP cancels an edit and BBS-GUARD puts the guard list back after a r
   await expect(row).toHaveAttribute('data-id', two);
   await row.click();
   await key('g-remove');
+  await expect(page.getByTestId('confirm')).toBeFocused();
   await yes(page, two);
   await expect.poll(guards).toEqual(before);
   const aliases = async () => (await read('alias_list')).aliases;
   const original = await aliases();
+  expect(original).toEqual([]);
+  await expect(page.getByTestId('alias-pane').getByTestId('alias-empty')).toHaveText(words('bbs-guard.alias-empty'));
   const ri = 'DESKXX';
   await key('g-tab');
+  await expect(page.getByTestId('alias-pane')).toHaveAttribute('data-active', 'true');
   await key('a-add');
   await page.getByTestId('f-alias-ri').fill(ri);
   await page.getByTestId('f-alias-members').fill(one);
@@ -144,11 +148,13 @@ test('BBS-SETUP cancels an edit and BBS-GUARD puts the guard list back after a r
   const alias = page.getByTestId('alias').locator('[data-id="' + ri + '"]');
   await alias.click();
   await key('a-edit');
+  await expect(page.getByTestId('action-Escape')).toBeVisible();
   await expect(page.getByTestId('f-alias-ri')).toHaveAttribute('readonly', '');
   await page.getByTestId('f-alias-members').fill(two);
   await key('save');
   await yes(page, ri);
   await expect.poll(aliases).toContainEqual({ ri, members: [two] });
+  await expect(page.getByTestId('action-Delete')).toBeEnabled();
   await alias.click();
   await key('a-remove');
   await yes(page, ri);

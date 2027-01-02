@@ -1,6 +1,6 @@
 // Real local records only. No controller, scheduled automation or sender.
 import { expect, test, type Page } from '@playwright/test';
-import { act, fkey, open, screenKey, PEER, SERVICE, yes } from './core';
+import { act, fkey, open, screenKey, PEER, SERVICE, words, yes } from './core';
 import { observe, read } from './replies';
 
 test.skip(process.env.GALE_REAL_MODE !== 'pair', 'disposable loopback pair only');
@@ -35,6 +35,8 @@ test('BOOK adds, cancels an edit, changes a note, exports, removes and imports t
   await page.getByTestId('f-name').fill(name);
   await page.getByTestId('f-call').fill(PEER);
   await page.getByTestId('f-service').selectOption(SERVICE);
+  await expect(page.getByTestId('book-edit').getByTestId('f-call')).toHaveValue(PEER);
+  await expect(page.getByTestId('f-ri')).toHaveValue('');
   const note = page.getByTestId('f-note');
   await note.fill('First');
   await key('save');
@@ -55,6 +57,7 @@ test('BOOK adds, cancels an edit, changes a note, exports, removes and imports t
   await yes(page, name);
   await expect.poll(saved).toMatchObject({ ...entry, note: 'Revised' });
   await expect(row).toContainText('Revised');
+  await expect(page.getByTestId('book-row-0')).toContainText(name);
   const again = checkpoint();
   await key('reread');
   expect((await again('book_list')).entries).toEqual(await entries());
@@ -106,6 +109,7 @@ test('SCHEDULE stores only the confirmed manual slot, opens that net by hand and
   await yes(page, name);
   const expected = { name, exercise: true, auto_open: false, roster: [PEER], time: '1345' };
   await expect.poll(slot).toMatchObject({ ...expected, minutes: 60 });
+  await expect(page.getByTestId('schedule-row-0')).toContainText(name);
   const row = page.getByTestId('schedule').locator('tr[data-id]').filter({ hasText: name });
   await row.click();
   await key('edit');
@@ -159,6 +163,11 @@ test('CHANNELS edits a hand-entered designator and preserves it on a refused rel
   const key = await records(page, 'channels', 'channels_list');
   await key('add');
   await page.getByTestId('f-name').fill(name);
+  const panel = page.getByTestId('channels-edit');
+  await expect(panel.getByTestId('f-label')).toHaveValue('');
+  await expect(panel.getByTestId('f-ant_rx')).toHaveText(words('channels.ant-unknown'));
+  await expect(panel.getByTestId('f-ant_tx')).toHaveText(words('channels.ant-unknown'));
+  await expect(panel.getByTestId('channels-edit-ant-note')).toHaveText(words('channels-edit-ant-note'));
   const use = page.getByTestId('f-use');
   await use.fill('Desk');
   await page.getByTestId('f-service').selectOption(SERVICE);
@@ -184,6 +193,8 @@ test('CHANNELS edits a hand-entered designator and preserves it on a refused rel
   await yes(page, name);
   await expect.poll(selected).toMatchObject({ ...channel, use: 'PRACTICE' });
   await expect(row).toContainText('PRACTICE');
+  await expect(page.getByTestId('channels-row-0')).toContainText(name);
+  await expect(page.getByTestId('channels-record')).toHaveAttribute('data-text-id', 'channels-record.none');
   const reread = checkpoint();
   await key('reread');
   expect((await reread('channels_list')).channels).toEqual(await rows());
@@ -220,6 +231,7 @@ test('SETTINGS filters by the core label, changes book additions, then restores 
   await expect(row).toHaveCount(1);
   await row.click();
   await key('change');
+  await expect(page.getByTestId('setting-edit')).toContainText(start.label);
   const editor = page.getByTestId('f-setting');
   await editor.selectOption('yes');
   await key('close');

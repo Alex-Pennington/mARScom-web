@@ -201,10 +201,17 @@ test('FORMS cancels an edit, stores the revised title, checks FORM-EDIT, then pu
   const list = checkpoint();
   await key('again');
   expect((await list('form_list')).forms).toEqual((await read('form_list')).forms);
+  const all = (await read('form_list')).forms as { id: string; title: string; order: number }[];
+  const first = all.filter(r => r.id !== 'SETUP').sort((a, b) => a.order - b.order || a.id.localeCompare(b.id))[0];
+  const top = page.getByTestId('forms-list-row-0');
+  await expect(top).toHaveAttribute('data-id', first.id);
+  await expect(top).toContainText(first.title);
+  await expect(page.getByTestId('action-E')).toBeEnabled();
   const row = page.getByTestId('forms-list').locator('[data-id="BOOK"]');
   await row.click();
   await key('edit');
   const field = page.getByTestId('f-template');
+  await expect(page.getByTestId('tpl-panel')).toContainText(form);
   await expect(field).toHaveValue(String(original.text));
   await field.fill('UNSAVED');
   await page.getByTestId(actionId('forms', 'close')).click();
