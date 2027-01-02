@@ -12,7 +12,7 @@
         "label": "Add heard"
       },
       "ale-call": {
-        "help": "Place a 2G ALE call to the picked station: pick the channel (Enter on the first row: the radio's channel, as now), then one question naming its address, the service and the channel, then {key:confirm.yes}. It keys the radio.",
+        "help": "Place a 2G ALE call to the picked station: pick the channel ({key:book.pick-ask} on the first row: the radio's channel, as now), then one question naming its address, the service and the channel, then {key:confirm.yes}. It keys the radio.",
         "key": "l",
         "label": "ALE call"
       },

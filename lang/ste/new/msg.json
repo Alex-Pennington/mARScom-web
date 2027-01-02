@@ -58,7 +58,7 @@
         "label": "Back"
       },
       "doneProcessed": {
-        "help": "Mark it as dealt with, at once. It leaves this list. Press {key:msg-inbox.showDone} to show it again. Press u to put it back.",
+        "help": "Mark it as dealt with, at once. It leaves this list. Press {key:msg-inbox.showDone} to show it again. Press {key:msg-list.undo} to put it back.",
         "label": "Done (PROCESSED)"
       },
       "export": {
@@ -194,7 +194,7 @@
         "label": "Back"
       },
       "discard": {
-        "help": "Discard the selected format error, at once (u puts it back).",
+        "help": "Discard the selected format error, at once ({key:msg-list.undo} puts it back).",
         "label": "Discard"
       },
       "discardAll": {
@@ -202,7 +202,7 @@
         "label": "Discard all"
       },
       "done": {
-        "help": "Mark the selected message processed, at once (u puts it back).",
+        "help": "Mark the selected message processed, at once ({key:msg-list.undo} puts it back).",
         "label": "Done"
       },
       "otherList": {
@@ -297,11 +297,11 @@
         "label": "Correct"
       },
       "discard": {
-        "help": "Mark it discarded (DISCARD), at once (u puts it back).",
+        "help": "Mark it discarded (DISCARD), at once ({key:msg-list.undo} puts it back).",
         "label": "Discard"
       },
       "done": {
-        "help": "Mark it dealt with (PROCESSED), at once (u puts it back).",
+        "help": "Mark it dealt with (PROCESSED), at once ({key:msg-list.undo} puts it back).",
         "label": "Done"
       },
       "down": {
@@ -317,7 +317,7 @@
         "label": "Got it (QSL)"
       },
       "gotItReceipt": {
-        "help": "QSL, and queue the receipt to the sender: traffic, asks first (press y).",
+        "help": "QSL, and queue the receipt to the sender: traffic, asks first (press {key:confirm.yes}).",
         "label": "Got it + receipt"
       },
       "nextTab": {
@@ -341,19 +341,19 @@
         "label": "Reply"
       },
       "saveTheCopy": {
-        "help": "Save the corrected copy, at once. Press u to undo. The core keeps the message as received.",
+        "help": "Save the corrected copy, at once. Press {key:msg-list.undo} to undo. The core keeps the message as received.",
         "label": "Save the copy"
       },
       "sendAgain": {
-        "help": "Send it again (RETRANSMIT): pick the values, then one question (press y). Traffic.",
+        "help": "Send it again (RETRANSMIT): pick the values, then one question (press {key:confirm.yes}). Traffic.",
         "label": "Send again"
       },
       "sendItAgain": {
-        "help": "Queue it again with these values: traffic, asks first (press y).",
+        "help": "Queue it again with these values: traffic, asks first (press {key:confirm.yes}).",
         "label": "Send it again"
       },
       "setTheTag": {
-        "help": "Set the operator tag, at once (u puts the old one back). Enter in the box does the same.",
+        "help": "Set the operator tag, at once ({key:msg-list.undo} puts the old one back). Enter in the box does the same.",
         "label": "Set the tag"
       },
       "tag": {

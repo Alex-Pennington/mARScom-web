@@ -95,7 +95,7 @@
         "show": "Esc"
       },
       "down": {
-        "help": "Move the selected rule down one place, at once: tried later. u moves it back. Nothing is sent.",
+        "help": "Move the selected rule down one place, at once: tried later. {key:msg-list.undo} moves it back. Nothing is sent.",
         "key": "+",
         "label": "Down"
       },
@@ -136,7 +136,7 @@
         "label": "Set it"
       },
       "up": {
-        "help": "Move the selected rule up one place, at once: tried earlier. u moves it back. Nothing is sent.",
+        "help": "Move the selected rule up one place, at once: tried earlier. {key:msg-list.undo} moves it back. Nothing is sent.",
         "key": "-",
         "label": "Up"
       }
@@ -392,7 +392,7 @@
       },
       "training": {
         "bar": false,
-        "help": "Unavailable here. In Station setup, press t on MAIN to open Practice traffic.",
+        "help": "Unavailable here. In Station setup, press {key:screens.TRAINING} on MAIN to open Practice traffic.",
         "key": "t",
         "label": "Practice traffic"
       },

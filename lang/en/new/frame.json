@@ -392,7 +392,7 @@
     "screen-BBS-SETUP": "Answer by itself (MACHINE MODE)",
     "screen-BBS-SETUP.help": "Machine mode (BBS) settings: whether other stations can pull traffic from you.",
     "screen-BOOK": "Station book (BOOK)",
-    "screen-BOOK.help": "The station book: names and calls. Add, change, remove; t adds calls heard by itself, or stops.",
+    "screen-BOOK.help": "The station book: names and calls. Add, change, remove; {key:book.add-heard} adds calls heard by itself, or stops.",
     "screen-CALLS": "Calls heard (CALLS)",
     "screen-CALLS.help": "Every ALE call the radio decoded, newest first; a call to this station shows at the top as INCOMING.",
     "screen-CAPTURES": "Recordings (CAPTURES)",

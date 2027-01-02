@@ -376,7 +376,7 @@
     "screen-BBS-SETUP": "Ánswér bý ítsélf (MÁCHÍNÉ MÓDÉ)",
     "screen-BBS-SETUP.help": "Máchíné módé (BBS) séttíngs: whéthér óthér státíóns cán púll tráffíc fróm ýóú.",
     "screen-BOOK": "Státíón bóók (BÓÓK)",
-    "screen-BOOK.help": "Thé státíón bóók: námés ánd cálls. Ádd, chángé, rémóvé; t ádds cálls héárd bý ítsélf, ór stóps.",
+    "screen-BOOK.help": "Thé státíón bóók: námés ánd cálls. Ádd, chángé, rémóvé; {key:book.add-heard} ádds cálls héárd bý ítsélf, ór stóps.",
     "screen-CALLS": "Cálls héárd (CÁLLS)",
     "screen-CAPTURES": "Récórdíngs (CÁPTÚRÉS)",
     "screen-CAPTURES.help": "Thé récórdíngs thé rádíó mádé, néwést fírst. Á pláýs thé píckéd récórdíng ín thé brówsér, {key:radio-CAPTURES.stop} stóps ít.",

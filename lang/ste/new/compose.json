@@ -36,7 +36,7 @@
         "label": "Next field"
       },
       "pasteCopied": {
-        "help": "Paste the groups copied with y on a message (the app's own buffer) into the field.",
+        "help": "Paste the groups copied with {key:msg-view.copyGroups} on a message (the app's own buffer) into the field.",
         "label": "Paste copied"
       },
       "procedure": {
@@ -44,7 +44,7 @@
         "label": "Procedure"
       },
       "send": {
-        "help": "Send the message. The core asks first. Press y on the keyboard.",
+        "help": "Send the message. The core asks first. Press {key:confirm.yes} on the keyboard.",
         "label": "Send"
       },
       "stay": {

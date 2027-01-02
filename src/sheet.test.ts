@@ -288,57 +288,52 @@ const TYPED = [
  * A count goes down when a token takes the place; it never goes up. */
 const TYPED_LEFT: Record<string, Record<string, number>> = {
   'sheets/new/bbs.json': {
-    'bbs-guard.save': 1, 'bbs-routes.down': 1, 'bbs-routes.save-rule': 1, 'bbs-routes.set-it': 1, 'bbs-routes.up': 1,
-    'bbs-setup.change': 1, 'bbs-setup.count-ask': 1, 'bbs-setup.set-it': 1, 'form-edit.back': 1, 'guide.down': 1,
-    'guide.page-down': 1, 'guide.page-up': 1, 'guide.training': 1, 'guide.up': 1, 'resends.when-net': 1,
-    'resends.when-now': 1,
+    'bbs-guard.save': 1, 'bbs-routes.save-rule': 1, 'bbs-routes.set-it': 1, 'bbs-setup.change': 1,
+    'bbs-setup.count-ask': 1, 'bbs-setup.set-it': 1, 'form-edit.back': 1, 'guide.down': 1, 'guide.page-down': 1,
+    'guide.page-up': 1, 'guide.up': 1, 'resends.when-net': 1, 'resends.when-now': 1,
   },
   'sheets/new/compose.json': {
-    'compose.pasteCopied': 1, 'compose.send': 1, 'duty.off': 1,
+    'duty.off': 1,
   },
   'sheets/new/msg.json': {
-    'msg-activity.down': 1, 'msg-activity.up': 1, 'msg-inbox.doneProcessed': 1, 'msg-inbox.find': 1,
-    'msg-list.down': 1, 'msg-list.up': 1, 'msg-outbox.find': 1, 'msg-pending.discard': 1, 'msg-pending.done': 1,
-    'msg-reports.days': 2, 'msg-search.fields': 2, 'msg-search.search': 1, 'msg-view.discard': 1, 'msg-view.done': 1,
-    'msg-view.gotItReceipt': 1, 'msg-view.saveTheCopy': 1, 'msg-view.sendAgain': 1, 'msg-view.sendItAgain': 1,
-    'msg-view.setTheTag': 2,
+    'msg-activity.down': 1, 'msg-activity.up': 1, 'msg-inbox.find': 1, 'msg-list.down': 1, 'msg-list.up': 1,
+    'msg-outbox.find': 1, 'msg-reports.days': 2, 'msg-search.fields': 2, 'msg-search.search': 1,
+    'msg-view.setTheTag': 1,
   },
   'sheets/new/radio.json': {
     'radio-RADIO.hold': 1, 'radio-RADIO.submit-hold': 1, 'radio-RADIO.submit-record': 1, 'radio-SETTINGS.find': 2,
     'radio-SETTINGS.save': 1, 'radio-TUNER.full': 1, 'radio-TUNER.memory': 1,
   },
   'sheets/new/settings.json': {
-    'book.ale-call': 1, 'book.end-link': 1, 'book.pick-to': 1, 'book.save': 1, 'channels.save': 1, 'schedule.save': 1,
-    'setup.set': 1, 'station.set': 1,
+    'book.end-link': 1, 'book.pick-to': 1, 'book.save': 1, 'channels.save': 1, 'schedule.save': 1, 'setup.set': 1,
+    'station.set': 1,
   },
   'lang/en/new/frame.json': {
-    'screen-BOOK.help': 1, 'screen-FORM-EDIT.help': 1, 'screen-HELP.help': 1,
+    'screen-FORM-EDIT.help': 1, 'screen-HELP.help': 1,
   },
   'lang/ste/new/bbs.json': {
-    'bbs-guard.save': 1, 'bbs-routes.down': 1, 'bbs-routes.save-rule': 1, 'bbs-routes.set-it': 1, 'bbs-routes.up': 1,
-    'bbs-setup.count-ask': 1, 'bbs-setup.set-it': 1, 'form-edit.back': 1, 'guide.down': 1, 'guide.page-down': 1,
-    'guide.page-up': 1, 'guide.training': 1, 'guide.up': 1, 'resends.when-net': 1, 'resends.when-now': 1,
+    'bbs-guard.save': 1, 'bbs-routes.save-rule': 1, 'bbs-routes.set-it': 1, 'bbs-setup.count-ask': 1,
+    'bbs-setup.set-it': 1, 'form-edit.back': 1, 'guide.down': 1, 'guide.page-down': 1, 'guide.page-up': 1,
+    'guide.up': 1, 'resends.when-net': 1, 'resends.when-now': 1,
   },
   'lang/ste/new/compose.json': {
-    'compose.pasteCopied': 1, 'compose.send': 1, 'duty.off': 1,
+    'duty.off': 1,
   },
   'lang/ste/new/frame.json': {
-    'screen-BOOK.help': 1, 'screen-FORM-EDIT.help': 1, 'screen-HELP.help': 1,
+    'screen-FORM-EDIT.help': 1, 'screen-HELP.help': 1,
   },
   'lang/ste/new/msg.json': {
-    'msg-activity.down': 1, 'msg-activity.up': 1, 'msg-inbox.doneProcessed': 1, 'msg-inbox.find': 1,
-    'msg-list.down': 1, 'msg-list.up': 1, 'msg-outbox.find': 1, 'msg-pending.discard': 1, 'msg-pending.done': 1,
-    'msg-reports.days': 2, 'msg-search.fields': 2, 'msg-search.search': 1, 'msg-view.discard': 1, 'msg-view.done': 1,
-    'msg-view.gotItReceipt': 1, 'msg-view.saveTheCopy': 1, 'msg-view.sendAgain': 1, 'msg-view.sendItAgain': 1,
-    'msg-view.setTheTag': 2,
+    'msg-activity.down': 1, 'msg-activity.up': 1, 'msg-inbox.find': 1, 'msg-list.down': 1, 'msg-list.up': 1,
+    'msg-outbox.find': 1, 'msg-reports.days': 2, 'msg-search.fields': 2, 'msg-search.search': 1,
+    'msg-view.setTheTag': 1,
   },
   'lang/ste/new/radio.json': {
     'radio-RADIO.hold': 1, 'radio-RADIO.submit-hold': 1, 'radio-RADIO.submit-record': 1, 'radio-SETTINGS.find': 2,
     'radio-SETTINGS.save': 1, 'radio-TUNER.full': 1, 'radio-TUNER.memory': 1,
   },
   'lang/ste/new/settings.json': {
-    'book.ale-call': 1, 'book.end-link': 1, 'book.pick-to': 1, 'book.save': 1, 'channels.save': 1, 'schedule.save': 1,
-    'setup.set': 1, 'station.set': 1,
+    'book.end-link': 1, 'book.pick-to': 1, 'book.save': 1, 'channels.save': 1, 'schedule.save': 1, 'setup.set': 1,
+    'station.set': 1,
   },
 };
 

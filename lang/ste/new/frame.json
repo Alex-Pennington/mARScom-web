@@ -490,7 +490,7 @@
     "screen-BBS-SETUP": "Answer by itself (MACHINE MODE)",
     "screen-BBS-SETUP.help": "Machine mode (BBS) settings: whether other stations can pull traffic from you.",
     "screen-BOOK": "Station book (BOOK)",
-    "screen-BOOK.help": "The station book: names and calls. You can add, change or remove an entry. Press t to add heard calls by itself, or to stop.",
+    "screen-BOOK.help": "The station book: names and calls. You can add, change or remove an entry. Press {key:book.add-heard} to add heard calls by itself, or to stop.",
     "screen-CALLS": "Calls heard (CALLS)",
     "screen-CALLS.help": "Every ALE call that the radio decoded, newest first. A call to this station is at the top as INCOMING.",
     "screen-CAPTURES": "Recordings (CAPTURES)",

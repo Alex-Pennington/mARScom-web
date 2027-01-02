@@ -79,7 +79,7 @@
         "label": "Close"
       },
       "down": {
-        "help": "Move the selected rule down one place, at once. The core tries it later. Press u to move it back. The core sends nothing.",
+        "help": "Move the selected rule down one place, at once. The core tries it later. Press {key:msg-list.undo} to move it back. The core sends nothing.",
         "label": "Down"
       },
       "edit": {
@@ -111,7 +111,7 @@
         "label": "Set it"
       },
       "up": {
-        "help": "Move the selected rule up one place, at once. The core tries it earlier. Press u to move it back. The core sends nothing.",
+        "help": "Move the selected rule up one place, at once. The core tries it earlier. Press {key:msg-list.undo} to move it back. The core sends nothing.",
         "label": "Up"
       }
     },
@@ -303,7 +303,7 @@
         "label": "Topic"
       },
       "training": {
-        "help": "This key does not work here. In Station setup, press t on MAIN to open Practice traffic.",
+        "help": "This key does not work here. In Station setup, press {key:screens.TRAINING} on MAIN to open Practice traffic.",
         "label": "Practice traffic"
       },
       "up": {
