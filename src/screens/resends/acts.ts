@@ -122,16 +122,16 @@ function behindOf(rows: readonly ResendRow[], q: CoreReply): ResendRow[] {
 }
 
 /** What a question said of the queue: the sends and the requests behind them. */
-const snapshot = (rows: readonly ResendRow[], q: CoreReply) => ({ sends: sendsFor(rows, itemsOf(q)).map(itemText), requests: behindOf(rows, q).map((x) => x.request) });
+export const snapshot = (rows: readonly ResendRow[], q: CoreReply) => ({ sends: sendsFor(rows, itemsOf(q)).map(itemText), requests: behindOf(rows, q).map((x) => x.request) });
 
 /** Whether the sends for `rows` now hold nothing the question did not. */
-function within(rows: readonly ResendRow[], q: CoreReply, asked: ReturnType<typeof snapshot>): boolean {
+export function within(rows: readonly ResendRow[], q: CoreReply, asked: ReturnType<typeof snapshot>): boolean {
   const now = snapshot(rows, q);
   return now.sends.every((x) => asked.sends.includes(x)) && now.requests.every((x) => asked.requests.includes(x));
 }
 
 /** Where the sends go, as lines of the question: ALL, with who asked, and the single stations. */
-function goesTo(items: readonly ResendItem[]): string[] {
+export function goesTo(items: readonly ResendItem[]): string[] {
   const all = [...new Set(items.filter((i) => i.to === 'ALL').map((i) => [...(i.asked_by ?? [])].sort().join(', ')))];
   const one = [...new Set(items.filter((i) => i.to && i.to !== 'ALL').map((i) => String(i.to)))].sort();
   return [
@@ -140,18 +140,24 @@ function goesTo(items: readonly ResendItem[]): string[] {
   ];
 }
 
-/** The service of the message a request came in (get), or '' when it names none. */
-async function cameIn(api: Api, request: string): Promise<string> {
-  const r = await api.get({ id: request });
+/** The service of the message a request came in ('' when it names none), or why that message can't be read. */
+export type CameIn = { service: string } | { why: string };
+
+/** What a reply to get says of the request's message. A read that failed is not "names none". */
+export function cameInOf(r: CoreReply, request: string): CameIn {
   const m = r.ok && Array.isArray(r.messages) ? (r.messages[0] as { service?: unknown } | undefined) : undefined;
-  return typeof m?.service === 'string' ? m.service.toLowerCase() : '';
+  if (!m) return { why: t('resends-acts.request-unread', { request, why: err(r) }) };
+  return { service: typeof m.service === 'string' ? m.service.toLowerCase() : '' };
 }
+
+type Settled = { service: string; text: string } | { why: string; request: string };
 
 /**
  * The one service of the sends for `rows`, settled for every station they answer, and how it shows
- * (the first row's station's words); or why not, with that station's request.
+ * (the first row's station's words); or why not, with that station's request. came: what get said
+ * of each request's message (cameInOf).
  */
-async function settle(api: Api, rows: readonly ResendRow[], q: CoreReply, serviceOf: ServiceOf): Promise<{ service: string; text: string } | { why: string; request: string }> {
+export function settleStations(rows: readonly ResendRow[], q: CoreReply, cameOf: ReadonlyMap<string, CameIn>, serviceOf: ServiceOf): Settled {
   const behind = behindOf(rows, q);
   const stations = [...new Set([...rows.map((x) => String(x.station ?? '')), ...sendsFor(rows, itemsOf(q)).flatMap((i) => i.asked_by ?? [])])];
   const found: { service: string; text: string }[] = [];
@@ -160,8 +166,10 @@ async function settle(api: Api, rows: readonly ResendRow[], q: CoreReply, servic
     const request = mine[0]?.request ?? rows[0].request;
     const came = new Set<string>();
     for (const x of mine) {
-      const service = await cameIn(api, x.request);
-      if (service) came.add(service);
+      const c = cameOf.get(x.request);
+      if (!c) continue;
+      if ('why' in c) return { why: c.why, request: x.request };
+      if (c.service) came.add(c.service);
     }
     if (came.size > 1) return { why: t('resends-acts.two-services', { stations: station, services: [...came].map(shownService).join(', ') }), request };
     const sv = serviceOf(station, [...came][0]);
@@ -171,6 +179,13 @@ async function settle(api: Api, rows: readonly ResendRow[], q: CoreReply, servic
   const services = [...new Set(found.map((x) => x.service))];
   if (services.length > 1) return { why: t('resends-acts.two-services', { stations: stations.join(', '), services: services.map(shownService).join(', ') }), request: rows[0].request };
   return found[0];
+}
+
+/** settleStations, with each request's message read by get. */
+async function settle(api: Api, rows: readonly ResendRow[], q: CoreReply, serviceOf: ServiceOf): Promise<Settled> {
+  const came = new Map<string, CameIn>();
+  for (const x of behindOf(rows, q)) came.set(x.request, cameInOf(await api.get({ id: x.request }), x.request));
+  return settleStations(rows, q, came, serviceOf);
 }
 
 /** Rows s may send: a part waiting or flagged. */

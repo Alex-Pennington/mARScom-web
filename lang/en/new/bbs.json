@@ -638,6 +638,7 @@
     "resends-acts.send-refused": "not sent",
     "resends-acts.send-resend": "Resend {row}, as asked in request {request}.",
     "resends-acts.send-route": "Route: {modem}, pinned by the core",
+    "resends-acts.request-unread": "the message of request {request} cannot be read ({why}), so its service is not known",
     "resends-acts.send-service": "Service: {service}.",
     "resends-acts.send-title": "Send again: {row} (RESEND)",
     "resends-acts.service-of-message": "{name} (of the request message)",

@@ -11,7 +11,7 @@ import { STUB_ROUTE, StubCore, StubTransport } from '../../core/stub';
 import { Confirmer, type ConfirmSpec } from '../../confirm/controller';
 import { t } from '../../sheet';
 import { trainingRefused, wavQueued } from '../../confirm/gate';
-import { askDrop, askResend as askResendOf, askResendAll as askResendAllOf, emconNow, sendsFor, type Ask, type ResendRow, type ServiceOf, type When } from './acts';
+import { askDrop, askResend as askResendOf, askResendAll as askResendAllOf, cameInOf, emconNow, goesTo, sendsFor, settleStations, snapshot, within, type Ask, type ResendRow, type ServiceOf, type When } from './acts';
 import { t as sheetT } from '../../sheet';
 
 function rig() {
@@ -221,10 +221,48 @@ describe('RESENDS: a resend carries its service (the core\'s docs/api.md, "Servi
     askResendAll(r.ask, r.api, NOW, noop, (st) => (st === 'AAM493' ? { service: 'amateur', text: 'ARS (from the address book)' } : { service: 'mars', text: 'MARS (from the address book)' }));
     await r.asked();
     expect(r.c.open).toBeNull();
-    expect(r.notes.at(-1)).toBe(t('resends-acts.send-refused') + ': ' + t('services.refuse-crossing', {
-      what: t('resends-acts.all-what'), a: 'ARS', b: 'MARS', note: t('services.no-crossing'),
+    expect(r.notes.at(-1)).toBe(t('resends-acts.all-no-service', {
+      request: 'AAM492-41', why: t('resends-acts.two-services', { stations: 'AAM492, AAM493', services: 'MARS, ARS' }),
     }));
     expect(r.calls('parts_queue_send')).toHaveLength(0);
+  });
+});
+
+// The service and destination rules as pure functions of one parts_queue reply and the get replies.
+describe('RESENDS: one pooled send to ALL', () => {
+  const row = (request: string, station: string): ResendRow => ({ request, station, kind: 'TAPE', tag: 'T1', parts: '2', state: 'WAIT' });
+  const X = row('AAA-1', 'AAA');
+  const Z = row('BBB-1', 'BBB');
+  const items = [{ kind: 'tape', tag: 'T1', part: 2, to: 'ALL', asked_by: ['BBB', 'AAA'] }];
+  const q = { ok: true, rows: [X, Z], items };
+  const came = (x: string, z: string) => new Map([
+    ['AAA-1', cameInOf({ ok: true, messages: [{ service: x }] }, 'AAA-1')],
+    ['BBB-1', cameInOf({ ok: true, messages: [{ service: z }] }, 'BBB-1')],
+  ]);
+  const byMessage: ServiceOf = (_station, c) => ({ service: c ?? 'mars', text: `text of ${c ?? 'mars'}` });
+
+  it('settles the service of every station that asked and names them all', () => {
+    expect(settleStations([X], q, came('MARS', 'mars'), byMessage)).toEqual({ service: 'mars', text: 'text of mars' });
+    expect(goesTo(items)).toEqual([t('resends-acts.goes-all', { stations: 'AAA, BBB' })]);
+  });
+
+  it('refuses two services on one part, also from one row', () => {
+    expect(settleStations([X], q, came('mars', 'amateur'), byMessage)).toEqual({
+      why: t('resends-acts.two-services', { stations: 'AAA, BBB', services: 'MARS, ARS' }), request: 'AAA-1',
+    });
+  });
+
+  it('refuses when a request message cannot be read', () => {
+    const map = came('mars', 'mars').set('BBB-1', cameInOf({ ok: false, error: 'no message with that id' }, 'BBB-1'));
+    expect(settleStations([X], q, map, byMessage)).toEqual({
+      why: t('resends-acts.request-unread', { request: 'BBB-1', why: 'no message with that id' }), request: 'BBB-1',
+    });
+  });
+
+  it('sees a queue that changed between the question and the y', () => {
+    const asked = snapshot([X], { ok: true, rows: [X], items: [{ ...items[0], to: 'AAA', asked_by: ['AAA'] }] });
+    expect(within([X], { ok: true, rows: [X], items: [{ ...items[0], to: 'AAA', asked_by: ['AAA'] }] }, asked)).toBe(true);
+    expect(within([X], q, asked)).toBe(false);
   });
 });
 
