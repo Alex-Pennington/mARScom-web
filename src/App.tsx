@@ -1,6 +1,7 @@
 import { PowerLine } from './frame/PowerLine';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { makeApi } from './core/api';
+import { loadedFor, loadOnce, MINE, newBuild } from './core/build';
 import { emconOf } from './core/emcon';
 import { TrainingWatch } from './core/training';
 import type { Power, Transport } from './core/types';
@@ -135,6 +136,28 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
     rawDispatch({ type: 'link', link: transport.state });
     return off;
   }, [transport]);
+  // After an update the browser can still run the old page (web#69): looked at each time the connection comes up,
+  // the first time too. It loads itself only where nothing can be lost; nothing is keyed or sent by a load.
+  const typed = useRef(false);
+  useEffect(() => {
+    const on = () => { typed.current = true; };
+    window.addEventListener('input', on, true);
+    return () => window.removeEventListener('input', on, true);
+  }, []);
+  useEffect(() => {
+    if (state.link !== 'up' || !MINE || !transport.servedBuild) return;
+    let live = true;
+    void transport.servedBuild().then((served) => {
+      if (!live) return;
+      const s = stateRef.current;
+      const busy = typed.current || confirmer.busy || confirmer.acting || s.working || s.releasing || s.emconSign !== null
+        || confirmer.onBehindRelease || !!transport.releaseUnanswered?.();
+      const what = newBuild({ mine: MINE, served, busy, loadedFor: loadedFor() });
+      if (what === 'none' || (what === 'load' && loadOnce(served))) return;
+      say(t('note.new-build'), true);
+    });
+    return () => { live = false; };
+  }, [transport, confirmer, say, state.link]);
   useEffect(() => {
     let live = true;
     const poll = async () => {
