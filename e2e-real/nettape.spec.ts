@@ -34,7 +34,7 @@ test('NET_TAPE on the page asks one question for the member with a card, and nam
   const why = words('forms-open.no-card', { list: NO_CARD });
   const question = page.getByTestId('confirm');
   await expect(question).toBeFocused({ timeout: AIR_MS });
-  await expect(question).toContainText(PEER);
+  await expect(question).toContainText(words('forms-gates.goes-to', { station: PEER, ids: '' }).trim());
   await expect(question).toContainText(why);
   await yes(page);
   await expect(page.getByTestId('form-result-title')).toHaveText(words('form-result-title.open', { action: 'net_tape' }));
