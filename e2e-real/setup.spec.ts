@@ -59,6 +59,8 @@ test('a fresh real box: SETUP through the core\'s form, the station starts, then
   await page.keyboard.type('FIRST CHECK-IN');
   await press(sendKeys, 'Tab');
   await page.keyboard.type('ALL WELL HERE');
+  // As a person does: the page refuses a send while the form for the service loads, and says so.
+  await expect(page.getByTestId('shown')).toHaveAttribute('data-compose-ready', 'ready');
   await press(sendKeys, act('compose', 'send'));
   if (process.env.GALE_DUMMY_TX === '1') {
     // The disposable host holds the queued message until the channel clears.

@@ -73,6 +73,8 @@ async function askThenNo(page: Page, added: () => Promise<string[]>, replyTo?: s
   const before = await added();
   const fresh = async () => (await added()).filter((id) => !before.includes(id));
   const subject = (await page.getByTestId('f-subject').inputValue()).trim();
+  // As a person does: the page refuses a send while the form for the service loads, and says so.
+  await expect(page.getByTestId('shown')).toHaveAttribute('data-compose-ready', 'ready', { timeout: AIR_MS });
   await page.keyboard.press(act('compose', 'send'));
   await expect.poll(async () => (await fresh()).length, { timeout: AIR_MS }).toBe(1);
   const [id] = await fresh();
@@ -138,6 +140,8 @@ test('after a reply is sent, the screen holds a new message and nothing of the r
     await mark.selectOption(''); // emptied by the operator
     const subject = (await page.getByTestId('f-subject').inputValue()).trim();
     const answer = seen();
+    // As a person does: the page refuses a send while the form for the service loads, and says so.
+    await expect(page.getByTestId('shown')).toHaveAttribute('data-compose-ready', 'ready', { timeout: AIR_MS });
     await page.keyboard.press(act('compose', 'send'));
     await expect(page.getByTestId('confirm')).toBeFocused({ timeout: AIR_MS });
     await answer('compose_send', { class: '' }); // empty, not the value it had before
