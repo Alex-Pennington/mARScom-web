@@ -45,12 +45,13 @@ const additions = {
 // count of a part check changed their words; no key entry changed.
 // Key helps and screen helps name keys by their {key:table.action} token (web#36); the shown words did not change.
 // The help of an unacked message names the real key of "Send again", and why a setting is locked says "this
-// screen", not "the kiosk".
+// screen", not "the kiosk". The controller's keying line and a y that keyed nothing say that a station has no
+// transmitter (web#67).
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
     'sheets/new': '1ad89483d6a1fc522d2870be32695da28871cf8cfae4e32094a2f1a8ec3e441a',
-    'lang/en/new': '52577d8805b6dfd1c6ec579acfe52863c465665762a3d1143517b21e55fb0f80',
-    'lang/ste/new': '6acb4f4b1a3c08bd9316497b6329f1fcfb109dc45bb3b4e157451707442866b8',
+    'lang/en/new': '79a0778f748ef357029aa477f2629ba735b8813d29e0a255e78cab3ba5d883e4',
+    'lang/ste/new': '32010c07d6918c275748d6827c23d6d080fa61960d26b0bdf8d6de6f76c1e23e',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {

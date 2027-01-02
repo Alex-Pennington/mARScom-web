@@ -1,6 +1,6 @@
 import { t } from '../sheet';
 import { describe, expect, it } from 'vitest';
-import { burstRoute, controllerKeys, CONTROLLER_ROUTE, controllerSendsOnly, keyingLine, loopbackPractice, sendRoute, trainingRefused, wavQueued } from './gate';
+import { burstRoute, controllerKeys, CONTROLLER_ROUTE, controllerSendsOnly, keyingLine, loopbackPractice, noRadioLines, noRadioOf, notKeyedText, sendRoute, trainingRefused, wavQueued } from './gate';
 
 describe('burstRoute: the pinned gale-tx WAV route or loopback, never in training', () => {
   it('takes the gale-tx burst route and loopback', () => {
@@ -84,5 +84,24 @@ describe("sendRoute: the station controller's SIS route, exactly, for a send thr
   it("its keying line says the radio is keyed, and only after the y", () => {
     expect(keyingLine(CONTROLLER_ROUTE)).toBe(controllerKeys());
     expect(controllerKeys()).toBe(t('gate.controller-keys'));
+  });
+});
+
+describe('a station with no transmitter (status.keying.no_radio, web#67)', () => {
+  it('reads the core word, and takes an absent field for no', () => {
+    expect(noRadioOf({ keying: { no_radio: true } })).toBe(true);
+    for (const st of [{ keying: { no_radio: false } }, { keying: {} }, {}, null]) expect(noRadioOf(st)).toBe(false);
+  });
+  it('changes the controller keying line alone, and only there', () => {
+    const lines = [controllerKeys(), wavQueued()];
+    expect(noRadioLines(lines, false)).toEqual(lines);
+    expect(noRadioLines(lines, true)).toEqual([t('gate.controller-no-radio'), wavQueued()]);
+    expect(t('gate.controller-no-radio')).toContain('no transmitter');
+    expect(controllerKeys()).toContain('if this station has a transmitter');
+  });
+  it('says that there is no transmitter after a y that keyed nothing, with the core reason', () => {
+    expect(notKeyedText('fake reason', true)).toContain('no transmitter');
+    expect(notKeyedText('fake reason', true)).toContain('fake reason');
+    expect(notKeyedText('fake reason', false)).toBe(t('confirm.not-keyed', { error: 'fake reason' }));
   });
 });

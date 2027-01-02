@@ -63,7 +63,7 @@
 
 import type { AleCallPrepare, Api, RetransmitFields } from '../core/api';
 import type { CoreReply, LinkState } from '../core/types';
-import { burstRoute, isControllerRoute, sendRoute } from './gate';
+import { burstRoute, isControllerRoute, noRadioLines, noRadioOf, notKeyedText, sendRoute } from './gate';
 import { sentFor, storeWords } from './store';
 import { autoServices, isAuto, modeOfWords, sendService, serviceName, serviceRefusal, shownService, standingLine, stationServices, type ServiceSpec } from '../core/services';
 import { namesIn, otherLines, otherNames, privateOthers } from './other-names';
@@ -218,6 +218,8 @@ export interface OpenConfirm {
   emconId?: string;
   /** New for every question shown: the panel re-arms on it. */
   seq: number;
+  /** The core said that this station has no transmitter, when the question was asked. */
+  noRadio?: boolean;
 }
 
 export interface ConfirmDeps {
@@ -669,10 +671,11 @@ export class Confirmer {
       if (spec.standingMayKey && grants.length) {
         keyLines.unshift(t(grants.length === 1 ? 'confirm.standing-may-key-is' : 'confirm.standing-may-key-are', { grants: standingText(keyingOf(st)) }));
       }
-      const lines = [...first, ...(typeof spec.lines === 'function' ? spec.lines(modem) : spec.lines), ...keyLines];
+      const noRadio = noRadioOf(st);
+      const lines = noRadioLines([...first, ...(typeof spec.lines === 'function' ? spec.lines(modem) : spec.lines), ...keyLines], noRadio);
       // A step's question is its prepare's, and its typed check is the step's answer (bench's is the y itself).
       const shown: ConfirmSpec = stepAsk ? { ...spec, question: stepAsk.question, ...(stepAsk.answer !== 'y' ? { typed: stepAsk.answer } : {}) } : spec;
-      this.current = { spec: shown, lines, modem, training, prepareIds, written, writeText, preparedAt, conn: this.conn, seq: ++seq,
+      this.current = { spec: shown, lines, modem, training, prepareIds, written, writeText, preparedAt, conn: this.conn, seq: ++seq, noRadio,
         ...(stepAsk ? { answer: stepAsk.answer } : {}), ...(emconId ? { emconId } : {}) };
       this.d.show(this.current);
     } finally {
@@ -1082,7 +1085,7 @@ export class Confirmer {
     // The messages the first y left unkeyed for another reason stay named in the last line.
     const others = kept.filter((x) => !ids.includes(x));
     return {
-      spec: c.spec, lines, modem: c.modem, training: c.training, prepareIds: moved.map((m) => m.prepareId), written: ids,
+      spec: c.spec, lines, modem: c.modem, training: c.training, noRadio: c.noRadio, prepareIds: moved.map((m) => m.prepareId), written: ids,
       writeText: `${head}${others.length ? `; ${idsWaiting(others)}` : ''}`.replace(/\. $/, ''), preparedAt: Date.now(), conn: this.conn, seq: ++seq,
     };
   }
@@ -1107,7 +1110,7 @@ export class Confirmer {
       if (msg && raw.startsWith(CLAIMED)) return { ok: false, lost: false, unsure: true, text: t('confirm.result-claimed', { id: msg }) };
       // The line says `not keyed` once, also when the core's words begin with it.
       const why = raw.startsWith(NOT_KEYED) ? coreText(raw.slice(NOT_KEYED.length)) : e;
-      return { ok: false, lost: CORE_DIALOG_GONE_ERRORS.some((g) => raw.startsWith(g)), text: t('confirm.not-keyed', { error: why }),
+      return { ok: false, lost: CORE_DIALOG_GONE_ERRORS.some((g) => raw.startsWith(g)), text: notKeyedText(why, !!c.noRadio),
         ...(raw === EMCON_SINCE || raw.startsWith('EMCON is on') ? { emcon: e } : {}) };
     }
     // `controller` is the station controller's reply; for one release the core gives the same object as `gale_key`.
