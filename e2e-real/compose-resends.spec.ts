@@ -5,10 +5,10 @@
 // Needs a station controller (the station tree's tests/rt_stand.py, GALE_REAL_MODE=stand); a
 // loopback pair has none, and the tests are then skipped. With GALE_APLAY (this station's player
 // record of the stand) each test also shows that a burst was played for the simulated radio.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import {
-  act, AIR_MS, API, CONTROLLER, fkey, knowPeer, line, ME, needsController, open, pattern, PEER, PEER_API,
+  act, AIR_MS, API, CONTROLLER, fkey, knowPeer, line, ME, needsController, open, operatorY, pattern, PEER, PEER_API,
   releaseEmcon, screenKey, send, SERVICE, yes,
 } from './core';
 
@@ -18,8 +18,12 @@ const NOT_IN_BOOK = 'QQ9NEW7';
 
 type Out = { id: string; to: string; state: string; service: string; body: string };
 const get = async (id: string) => ((await line(API, { cmd: 'get', id })).messages as Out[])[0];
-const bursts = (): number | null =>
-  process.env.GALE_APLAY ? readFileSync(process.env.GALE_APLAY, 'utf8').split('\n').filter((l) => l.includes('"start"')).length : null;
+// The player writes its record with the first burst: no file yet is no burst. Any other read error fails.
+const bursts = (): number | null => {
+  const f = process.env.GALE_APLAY;
+  if (!f) return null;
+  return existsSync(f) ? readFileSync(f, 'utf8').split('\n').filter((l) => l.includes('"start"')).length : 0;
+};
 
 async function services(on: string[]): Promise<void> {
   const r = await line(API, { cmd: 'settings_set', key: 'services', value: on.join(','), confirm: 'Y' });
@@ -72,10 +76,28 @@ async function compose(page: Page, what: string, to: string, two: boolean): Prom
   if (before !== null) expect(bursts()!).toBeGreaterThan(before);
 }
 
+/** As an operator does it: card_send on the air, card_import of the message that came in, card_check by voice. */
+async function cardOver(from: number, fromCall: string, to: number, toCall: string): Promise<void> {
+  const card = await line(from, { cmd: 'station_card' });
+  const sent = await line(from, { cmd: 'card_send', to: toCall, service: SERVICE });
+  expect(sent.ok, String(sent.error)).toBe(true);
+  const id = String(sent.id);
+  await operatorY(from, id);
+  await expect.poll(async () => (await line(to, { cmd: 'get', id })).ok, { timeout: AIR_MS }).toBe(true);
+  const got = await line(to, { cmd: 'card_import', id });
+  expect(got.ok, String(got.error)).toBe(true);
+  expect(got).toMatchObject({ station: fromCall, fingerprint: card.fingerprint });
+  const checked = await line(to, { cmd: 'card_check', station: fromCall, fingerprint: String(card.fingerprint), keymaster: 'N' });
+  expect(checked.ok, String(checked.error)).toBe(true);
+}
+
 async function resend(page: Page, what: string, tag: string): Promise<void> {
+  // Each station holds the other's station card: a request is served only when its signature checks.
   await knowPeer();
   const back = await line(PEER_API, { cmd: 'book_put', name: ME, kind: 'station', call: ME, service: SERVICE });
   expect(back.ok, String(back.error)).toBe(true);
+  await cardOver(PEER_API, PEER, API, ME);
+  await cardOver(API, ME, PEER_API, PEER);
   // By the air, both ways: our part goes to the other station, and its request for it comes back.
   await send(API, { template: 'FREE_FORM', service: SERVICE, routing: PEER, to: PEER,
     text: `PART 1 OF 2 PNA TAPE ${tag}\nPRACTICE PART LINE 1\nEND PART 1 OF 2` });
