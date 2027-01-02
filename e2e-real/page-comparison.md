@@ -1,5 +1,7 @@
 # Does T1 serve the appliance page?
 
+**Update after integration.** [The new stage 5 copy and browser comparison](integration-recheck.md#guide) found both PDFs in the scratch appliance root. The server returned the right files with the correct content type. This browser has no inline PDF viewer. The comparison below records the earlier builds.
+
 **Both clean builds served the same six files.** Six walks passed on each.
 On both builds the two reference files are absent. Both keys open a reader
 that appears empty. [Steps and image](#guide-difference-reproduced-offline).

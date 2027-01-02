@@ -2,6 +2,8 @@
 
 **60 open.** [Auditor’s index](audit9-proofs.md) covers the [original 399](https://github.com/Alex-Pennington/mARScom-web/blob/46f92b751192d11920a4ae78621c9e72c179d711/e2e-real/audit9-proofs.md) plus eight later [receive checks](receive-replay.md). The reviewer chooses the sample. Independent review and two clean full-suite runs are outstanding. See [scanner and owner evidence](replay-evidence.md) for the preceding count. Read the [follow-up evidence](follow-up.md) for BOOK, VIEW, GUIDE and the two additional classifications. Use [audit9.tsv](audit9.tsv) for the individual decisions, [page-comparison.md](page-comparison.md) for the two builds, the GUIDE failure and the three physical kiosk observations. No installed station was accessed.
 
+[After integration](integration-recheck.md), the four Undo cases failed on the merged page and passed twice with the draft fix on the merged core. The scratch appliance copy served both GUIDE PDFs. Inline rendering still requires a PDF-capable browser.
+
 The [combined BOOK and VIEW runs](paired-recheck.md) passed 99/99 twice on fresh pairs. The same report adds pinned controls for 15 cases covering 126 entries.
 
 ## Recount
@@ -37,6 +39,8 @@ This was collection only. All 36 remain open pending the owner's passing real-co
 | [outbox.spec.ts](https://github.com/Alex-Pennington/mARScom-web/blob/425482f1a668205da159e6ffc418389a45176958/e2e-real/outbox.spec.ts#L20-L43) | 20 | 4 | Answering No dismisses the question and leaves the core record held. |
 | [pending.spec.ts](https://github.com/Alex-Pennington/mARScom-web/blob/425482f1a668205da159e6ffc418389a45176958/e2e-real/pending.spec.ts#L12-L31) | 12 | 1 | The helper reads `format-errors` before and after the count falls. |
 | [view.spec.ts](https://github.com/Alex-Pennington/mARScom-web/blob/425482f1a668205da159e6ffc418389a45176958/e2e-real/view.spec.ts#L17-L84) | 17, 53, 75 | 14 | Use the receipt case for `view-arrived` and `view-receipt-for`. The stand case reads `view-check` at L84. |
+
+**Matching later sending logs.** The [owner's first pair run](https://github.com/Alex-Pennington/mARScom-web/commit/be8c764d67433708cb13cabc718c532395fbecb6) reports six of eight cases passing. The next revision moves the COMPOSE service check below the fold and opens the selected message with Read. At [fed7a8b](https://github.com/Alex-Pennington/mARScom-web/blob/fed7a8bcbb910b294176ce9925ea0cf7cb0e901f/e2e-real/compose.spec.ts#L29-L36), service lookups are L34–35. The [receipt case](https://github.com/Alex-Pennington/mARScom-web/blob/fed7a8bcbb910b294176ce9925ea0cf7cb0e901f/e2e-real/view.spec.ts#L58-L78) now checks visibility and delivery text at L70 and L73. This path does not exercise double-click. Match by case title across these revisions. The aggregate result gives no individual credit.
 
 To reproduce collection on Web 425482f with dependencies installed, run
 
