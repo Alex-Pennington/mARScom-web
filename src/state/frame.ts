@@ -2,6 +2,7 @@
 // later screen reads the same one (spec section 8).
 
 import { inLayer, screenDef, type Layer } from '../screens';
+import type { EmconRefusal } from '../confirm/controller';
 import type { CoreReply, LinkState, Status } from '../core/types';
 
 /**
@@ -66,9 +67,12 @@ export interface FrameState {
   scale: number;
   link: LinkState;
   status: Status | null;
+  /** The last status read on an open link got no reply from the core (App.tsx). */
+  noAnswer: boolean;
   /** One line under the action bar: a result or a refusal. */
   /** A result on the help line; `detail` is core text shown as its hover. */
-  note: { text: string; error: boolean; detail?: string } | null;
+  /** `emcon`: the line says that EMCON on did not work; a status that says on takes that part away. */
+  note: { text: string; error: boolean; detail?: string; emcon?: EmconRefusal } | null;
   /** A y is in work for more than a moment (confirm/controller.ts): the help line says so. */
   working: boolean;
   /** EMCON on was asked of this station and the core has not told the state since (confirm/controller.ts). */
@@ -124,6 +128,7 @@ export const initialFrame: FrameState = {
   scale: 100,
   link: 'connecting',
   status: null,
+  noAnswer: false,
   note: null,
   working: false,
   emconSign: null,
@@ -156,7 +161,8 @@ export type FrameAction =
   | { type: 'scale'; by: 1 | -1 | 0 }
   | { type: 'link'; link: LinkState }
   | { type: 'status'; status: Status | null }
-  | { type: 'note'; text: string; error?: boolean; detail?: string }
+  | { type: 'note'; text: string; error?: boolean; detail?: string; emcon?: EmconRefusal }
+  | { type: 'noAnswer'; on: boolean }
   | { type: 'clearNote' }
   | { type: 'working'; on: boolean }
   | { type: 'emconSign'; of: FrameState['emconSign'] }
@@ -284,16 +290,23 @@ function step(s: FrameState, a: FrameAction): FrameState {
       return { ...s, scale };
     }
     case 'link':
-      return { ...s, link: a.link };
-    case 'status':
+      return { ...s, link: a.link, noAnswer: false };
+    case 'status': {
+      // A status the core gave now takes away an old "EMCON on did not work" when it says EMCON is on.
+      const r = s.note?.emcon;
+      const on = !!r && a.status?.ok === true && (r.of === 'practice' ? a.status.practice_emcon : a.status.emcon) === true;
+      const next = on ? { ...s, note: r.rest ? { text: r.rest, error: true } : null } : s;
       // A status the practice station answered says training on every reply (W4).
-      return a.status?.ok && a.status.setup_needed !== true ? flipTraining({ ...s, status: a.status }, a.status.training === true) : { ...s, status: a.status };
+      return a.status?.ok && a.status.setup_needed !== true ? flipTraining({ ...next, status: a.status }, a.status.training === true) : { ...next, status: a.status };
+    }
+    case 'noAnswer':
+      return a.on === s.noAnswer ? s : { ...s, noAnswer: a.on };
     case 'training':
       return flipTraining(s, a.on);
     case 'realEmcon':
       return a.on === s.realEmcon ? s : { ...s, realEmcon: a.on };
     case 'note':
-      return { ...s, note: { text: a.text, error: a.error ?? false, ...(a.detail ? { detail: a.detail } : {}) } };
+      return { ...s, note: { text: a.text, error: a.error ?? false, ...(a.detail ? { detail: a.detail } : {}), ...(a.emcon ? { emcon: a.emcon } : {}) } };
     case 'clearNote':
       return { ...s, note: null };
     case 'emconSign':

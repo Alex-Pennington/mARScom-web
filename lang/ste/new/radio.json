@@ -908,6 +908,7 @@
     "settings-emcon.before": "Radio silence (EMCON): ",
     "settings-emcon.off": "OFF",
     "settings-emcon.on": "ON",
+    "settings-emcon.unknown": "Radio silence (EMCON): not known. The core does not answer.",
     "settings-filter.aria-label": "Find in Settings",
     "settings-find-label": "Find",
     "settings-find-none": "No setting's label holds what you typed. Clear the box to see them all.",

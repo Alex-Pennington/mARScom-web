@@ -189,6 +189,12 @@ export interface SilenceDone {
   unanswered?: boolean;
 }
 
+/** A help line that says EMCON on did not work, for station `of`; `rest` stays when the status later says it is on. */
+export interface EmconRefusal {
+  of: 'real' | 'practice';
+  rest: string;
+}
+
 /** What a burst send wrote: the note, and the messages now `written` for gale-key. */
 export interface WriteResult {
   text: string;
@@ -227,7 +233,7 @@ export interface ConfirmDeps {
   link: () => LinkState;
   show: (c: OpenConfirm | null) => void;
   /** A result on the help line; `detail` is core text for its hover (the core's note after a send). */
-  say: (text: string, error?: boolean, detail?: string) => void;
+  say: (text: string, error?: boolean, detail?: string, refusal?: EmconRefusal) => void;
   /** Where the operator is now (screen, layer and the screen's showing): an ask is dropped when it changes. */
   where: () => string;
   /** An ask or an act began or ended, so `busy` may have changed with no question shown or closed. */
@@ -724,8 +730,9 @@ export class Confirmer {
     const open = this.current;
     if (!done.on) {
       if (open) this.failedUnder = { seq: open.seq, silence: s };
-      if (run && !inWork) return this.d.say(joined(done.text, run.result), true);
-      return this.d.say(done.text, done.error);
+      const of = s.practice ? 'practice' as const : 'real' as const;
+      if (run && !inWork) return this.d.say(joined(done.text, run.result), true, undefined, { of, rest: run.result });
+      return this.d.say(done.text, done.error, undefined, { of, rest: '' });
     }
     // Only the real station's EMCON, turned on, changes what can go on the air here.
     // An open question that sends is closed: the core has dropped its y.
@@ -762,7 +769,8 @@ export class Confirmer {
           s.off = true;
           const run = this.run?.silence === s ? this.run : null;
           if (this.current) this.failedUnder = { seq: this.current.seq, silence: s };
-          this.d.say(joined(failedText(s), run && !this.actRunning ? run.result : ''), true);
+          const rest = run && !this.actRunning ? run.result : '';
+          this.d.say(joined(failedText(s), rest), true, undefined, { of: s.practice ? 'practice' : 'real', rest });
         }
         return;
       }
@@ -777,7 +785,7 @@ export class Confirmer {
     if (!s) return this.d.say(text, error, detail);
     // A release with EMCON asked again says nothing of itself unless that request failed.
     if (!s.done || s.pending) return this.d.say(joined(askedText(s), run.release ? '' : text), true, detail);
-    if (!s.done.on) return this.d.say(joined(failedText(s), text), true, detail);
+    if (!s.done.on) return this.d.say(joined(failedText(s), text), true, detail, { of: s.practice ? 'practice' : 'real', rest: text });
     if (run.release) return this.d.say(s.done.text, s.done.error, detail);
     if (s.done.on === 'practice') return this.d.say(joined(s.done.text, text), true, detail);
     this.d.say(joined(t('confirm.silenced'), text), error, detail);

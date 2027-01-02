@@ -270,6 +270,8 @@ export function Settings() {
   const followOnOffered = sv.known && autoServices(sv, 'ale_follow_on').length > 0;
   // Radio silence, from status (the status strip reads the same).
   const silent = emconOf(state.status) === true;
+  // The same doubt as the strip: an old "on" from a core that does not answer is not shown as silence.
+  const unknown = silent && (state.noAnswer || state.link !== 'up');
   // What e does is what F11 does: ask for a release, or turn EMCON on (App.tsx).
   const emconOn = emconReleases();
   // In Practice traffic that is the practice copy's; the real station's is state.realEmcon (App.tsx).
@@ -323,7 +325,8 @@ export function Settings() {
     ),
     emcon: (
       <Fragment key="emcon">
-        <p data-testid="settings-emcon">{t('settings-emcon.before')}<b {...tt(silent ? 'settings-emcon.on' : 'settings-emcon.off')} />{t(practice && silent ? 'practice-emcon.settings-after' : silent ? 'settings-emcon.after.off' : 'settings-emcon.after.on')}</p>
+        {unknown ? <p data-testid="settings-emcon" className={css.errorText} {...tt('settings-emcon.unknown')} />
+          : <p data-testid="settings-emcon">{t('settings-emcon.before')}<b {...tt(silent ? 'settings-emcon.on' : 'settings-emcon.off')} />{t(practice && silent ? 'practice-emcon.settings-after' : silent ? 'settings-emcon.after.off' : 'settings-emcon.after.on')}</p>}
         {emconByRestart(state.status) && <p data-testid="settings-emcon-restart" className={css.errorText} {...tt('settings-emcon-restart')} />}
         {practice && state.realEmcon !== null && (
           <p data-testid="settings-emcon-real"><span data-testid="settings-emcon-real-label" {...tt('practice-emcon.settings-real')} /><b {...tt(state.realEmcon ? 'settings-emcon.on' : 'settings-emcon.off')} /></p>

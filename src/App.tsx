@@ -6,7 +6,7 @@ import { TrainingWatch } from './core/training';
 import type { Power, Transport } from './core/types';
 import { FrameContext, type Action, type FrameCtx, type Keypress } from './state/context';
 import { frameReducer, initialFrame, type FrameAction, type FrameState } from './state/frame';
-import { Confirmer, type ConfirmSpec, type OpenConfirm } from './confirm/controller';
+import { Confirmer, type ConfirmSpec, type EmconRefusal, type OpenConfirm } from './confirm/controller';
 import { Question } from './confirm/ConfirmPanel';
 import { withBarEnd } from './frame/bar-end';
 import { ActionBar, FKeyBar, HelpLine, KeyRail, StatusStrip, TitleBar } from './frame/parts';
@@ -63,7 +63,8 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
   // Works out the page's key list again (frame/KeyList.tsx), at each change that decides a key; set below.
   const refreshKeys = useRef<() => void>(() => undefined);
 
-  const say = useCallback((text: string, error?: boolean, detail?: string) => rawDispatch({ type: 'note', text, error, ...(detail ? { detail } : {}) }), []);
+  const say = useCallback((text: string, error?: boolean, detail?: string, emcon?: EmconRefusal) =>
+    rawDispatch({ type: 'note', text, error, ...(detail ? { detail } : {}), ...(emcon ? { emcon } : {}) }), []);
 
   const confirmer = useMemo(
     () => new Confirmer({
@@ -140,6 +141,9 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
       if (transport.state !== 'up') return;
       const st = await api.status();
       if (!live) return;
+      // No reply within the request's time limit (core/client.ts REQUEST_TIMEOUT_MS) on a link that still looks
+      // open: the core does not answer. Any reply takes it back; a request not sent says nothing.
+      if (st.delivery !== 'not-sent') rawDispatch({ type: 'noAnswer', on: st.delivery === 'unknown' });
       if (st.setup_needed === true) rawDispatch({ type: 'setup', on: true });
       else if (st.ok) {
         rawDispatch({ type: 'setup', on: false });
