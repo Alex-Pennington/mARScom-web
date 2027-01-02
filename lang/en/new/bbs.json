@@ -558,7 +558,7 @@
     "keys-tape.reading": "reading…",
     "keys-title": "Keymasters and cards (KEYS)",
     "keys-typing-fp-label": "Fingerprint read to you (four groups of four; spaces don't matter)",
-    "keys-typing-hint": "Type what the other operator reads to you. It is never filled in from the list. Ctrl+Enter asks once.",
+    "keys-typing-hint": "Type what the other operator reads to you. It is never filled in from the list. {key:keys.accept-go} asks once.",
     "keys-typing-how-label": "How you checked it",
     "keys-typing-title.accept": "Accept {station} as your keymaster",
     "keys-typing-title.check": "Check the card of {station}",

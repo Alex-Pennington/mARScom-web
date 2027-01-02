@@ -62,11 +62,12 @@ const additions = {
 // no key label changed.
 // Help texts outside key and screen helps name their keys by token too (web#36). MSG-VIEW's tab keys show as
 // Left and Right, as MSG-ACTIVITY's do.
+// The help and hint texts name their keys by token too (web#36); the shown words did not change.
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
     'sheets/new': 'bcdaa44e5b47a9fcdc8494f52c8843ad2b19d2ed0eb1f9c1dd35a36609c7d0f8',
-    'lang/en/new': 'c4a5d78873be261e9ef5a80d9cb79fb4eb86983cb9945951e8916ed2d54f4021',
-    'lang/ste/new': '7732af2e26ecfcfcf3a988d1bb9c3f22aaafa7a07bce3dd0f151f9c80d5509c8',
+    'lang/en/new': 'fd36092877bc3746a3aa851749d0439cbb37915725e7cb1f560b20b5a04a3337',
+    'lang/ste/new': '30cbac1036c9c2fecb2215eb758e961cb8e3c5fb83df5144867c31999c7ae1e7',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {

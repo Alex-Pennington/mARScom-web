@@ -972,7 +972,7 @@
     "keys-tape.reading": "wait...",
     "keys-title": "Keymasters and cards (KEYS)",
     "keys-typing-fp-label": "Fingerprint that the other operator reads to you (four groups of four. Spaces do not matter)",
-    "keys-typing-hint": "Type what the other operator reads to you. The screen never fills it in from the list. Press Ctrl+Enter to ask once.",
+    "keys-typing-hint": "Type what the other operator reads to you. The screen never fills it in from the list. Press {key:keys.accept-go} to ask once.",
     "keys-typing-how-label": "How you checked it",
     "keys-typing-title.accept": "Accept {station} as your keymaster",
     "keys-typing-title.check": "Check the card of {station}",
