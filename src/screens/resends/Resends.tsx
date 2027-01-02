@@ -2,7 +2,8 @@
 // draw_resends as built; docs/api.md parts_queue). A Station screen (spec section 8).
 //
 // The pooled resend queue: one row per request a station sent for parts of a long tape or
-// bundle, open ones first. Line 3 is the core's summary.
+// bundle, open ones first. Line 3 is the core's summary. Below the list: the requests whose
+// signature can't be checked (unchecked.ts); they are not rows, and nothing acts on them.
 // Enter opens the message the row is about. s sends
 // the selected row, A every eligible row, d drops the selected row: each asks one question,
 // keyboard y only (acts.ts). w picks when a send goes: now, or at the next net slot. The list
@@ -28,6 +29,7 @@ import { keyDef } from '../bbs/keydef';
 import { fmt, layoutOf, t, tt } from '../../sheet';
 import { shownService } from '../../core/services';
 import { emconOf } from '../../core/emcon';
+import { uncheckedLines, uncheckedRows } from './unchecked';
 
 /** Row states, plain words first and the core's word second. */
 const RESEND_STATES = ['WAIT', 'HELD-EMCON', 'FLAGGED', 'HELD-NET', 'SENT', 'DROPPED'];
@@ -95,6 +97,7 @@ export function Resends() {
   }, [load, key]);
 
   const shown = rows ?? [];
+  const unchecked = uncheckedRows(q);
   const sel = selId === null ? -1 : shown.findIndex((x) => x.id === selId);
   const cur = sel >= 0 ? shown[sel] : undefined;
   const select = (i: number) => setSelId(shown[i]?.id ?? null);
@@ -205,7 +208,20 @@ export function Resends() {
       </div>
       {error && <p className={css.errorText} data-testid="list-error">{error}</p>}
       {rows === null ? <p data-testid="resends-reading" className={css.dim} {...tt('resends-reading')} /> : (
-        <MsgList testid="resends" rows={shown} columns={columns} sel={sel} onSelect={select} onOpen={open} empty={t('resends.empty')} />
+        <MsgList testid="resends" rows={shown} columns={columns} sel={sel} onSelect={select} onOpen={open} empty={t(unchecked.length ? 'resends.empty-unchecked' : 'resends.empty')} />
+      )}
+      {unchecked.length > 0 && (
+        <div data-testid="resends-unchecked">
+          <p className={css.errorText} data-testid="resends-unchecked-head" {...tt('resends.unchecked.head')} />
+          {unchecked.map((x) => {
+            const [asks, why] = uncheckedLines(x);
+            return (
+              <p key={x.request} data-testid="resends-unchecked-row" data-id={x.request}>
+                <span data-testid="resends-unchecked-asks" {...asks} /> <span data-testid="resends-unchecked-why" {...why} />
+              </p>
+            );
+          })}
+        </div>
       )}
     </section>
   );
