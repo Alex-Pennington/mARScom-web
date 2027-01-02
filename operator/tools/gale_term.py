@@ -3582,6 +3582,56 @@ def submit_refused(r):
     return failed, any(not x.get("error") and (x.get("ids") or x.get("id")) for x in rows)
 
 
+def open_items(a, r):
+    """(nothing loaded, lines): what a submit that ran still leaves open or refused, as the page reads it
+    (gates.ts openItems). No lines: done. What the call itself refused is submit_refused's. NET_TAPE is not
+    read here."""
+    if r.get("action") == "net_tape":
+        return False, []
+    top = r.get("result") if isinstance(r.get("result"), dict) else {}
+    out, nothing = [], top.get("loaded") is False
+
+    def names(v):
+        return [redact(a, x) for x in v if isinstance(x, (str, int))] if isinstance(v, list) else []
+
+    def count(v):
+        return v if isinstance(v, int) else 0
+
+    def read(o):
+        if o.get("loaded") is False:
+            if o.get("needs_yes"):
+                label = next((field_label(f) for f in form_fields(a) if f["key"] == "accept"), "accept")
+                out.append(f'Nothing is loaded yet. Check the fingerprint of the signer, set "{label}" to Y '
+                           "and press s again.")
+            else:
+                out.append(f"Nothing is loaded yet: part(s) {' '.join(names(o.get('missing_parts')))} of "
+                           f"{printable(o.get('parts', '?'))} are not here. Ask for them with form PARTS_ASK.")
+        if o.get("waiting_on_member"):
+            out.append("No key tape is opened: choose the keymaster with form KEYMASTER.")
+        elif o.get("tape_opened") is False:
+            out.append("No key tape is opened. " + redact(a, o.get("next") or ""))
+        if names(o.get("refused")):
+            out.append("Refused: " + ", ".join(names(o.get("refused"))))
+        if names(o.get("not_found")):
+            out.append(f"Part(s) {' '.join(names(o.get('not_found')))} not found.")
+        if o.get("loaded") is True and names(o.get("problems")):
+            out.append("Not all loaded: " + ", ".join(names(o.get("problems"))))
+        if count(o.get("forms_held")):
+            out.append(f"{o['forms_held']} form(s) not taken: the signer is not checked.")
+        if count(o.get("forms_kept")):
+            out.append(f"{o['forms_kept']} form(s) not taken: they are changed on this station.")
+        if count(o.get("frequencies_kept")):
+            out.append(f"{o['frequencies_kept']} channel(s) kept as they were: the signer is not checked.")
+        if o.get("frequencies") == "sealed_to_other":
+            out.append("The frequencies are sealed to another station: none is loaded.")
+        for h in o.get("handouts") if isinstance(o.get("handouts"), list) else []:
+            if isinstance(h, dict):
+                read(h)
+
+    read(top)
+    return nothing, out
+
+
 def form_submit_now(a, service=None, head=()):
     """form_submit; the reply in a box, secrets dropped after it. service: the one the question named.
     head: lines the box starts with (the service of a bundle, which asks no question)."""
@@ -3609,9 +3659,11 @@ def form_submit_now(a, service=None, head=()):
         forms_wipe(a)
         return
     nxt = [str(n.get("form")) for n in (r.get("next_forms") or []) if isinstance(n, dict) and n.get("form")]
-    fr["box"] = {"title": f"{printable(form_id(a))}: done ({printable(r.get('action', ''))})", "lines": lines,
-                 "top": 0, "kind": "done", "next": nxt}
-    forms_say(a, f"{printable(form_id(a))} done")
+    nothing, still = open_items(a, r)
+    word = ("not loaded" if nothing else "not all done") if still else "done"
+    fr["box"] = {"title": f"{printable(form_id(a))}: {word} ({printable(r.get('action', ''))})",
+                 "lines": still + lines, "top": 0, "kind": "done", "next": nxt}
+    forms_say(a, f"{printable(form_id(a))} {word}" + (": " + still[0] if still else ""), bool(still))
     forms_wipe(a)
     if fr["first_run"] and form_id(a) == "SETUP":
         fr["first_run"] = False

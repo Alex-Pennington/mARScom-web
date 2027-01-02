@@ -47,11 +47,12 @@ const additions = {
 // RESENDS names where a resend goes and why it refuses: five added entries; no key entry changed.
 // A request message that cannot be read has its own refusal: one added entry; no key entry changed.
 // The bundle forms name and choose the service of the bundle: seven added entries; one RESENDS entry moved into order.
+// A form reply that leaves something open or refused no longer says done: its words are added, one old entry is gone.
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
     'sheets/new': 'c104aebc3ab84a377efcf9cb12979106324caddb363539fefb2ec767bf1e3601',
-    'lang/en/new': 'ab158c2e28c41c2fa287cb9e533b237c85a4e2a4d671bd9eedda97fb452a8c19',
-    'lang/ste/new': 'abbef365a5974bdaf8c1b068abe7d6436e38bae54e7be32a2a9cc42668348216',
+    'lang/en/new': '3143dc7e4bcb35a8516e12092c3635d37fb587ab919f019764f797cd51393219',
+    'lang/ste/new': 'f2bd955b0faeb5bb85d2307a86a5a9c361931ba7804f7f5f3922faee65f717e7',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {

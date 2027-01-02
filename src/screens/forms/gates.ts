@@ -38,7 +38,8 @@
 // with the traffic gate (it queues traffic, or gale-web can't tell what it runs) goes with the
 // service the screen settled: the address book's for the stations the form names
 // (formDestinations), else the operator's pick (compose/service.ts). None is ever assumed: with no
-// service it is refused before any question. A form that queues nothing carries none.
+// service it is refused before any question. A bundle to make or load queues nothing and is of one
+// service too (BUNDLE_ACTIONS). Any other form carries none.
 //
 // The deciding values (KEYMASTER answer, CARD_CHECK keymaster, NET_TAPE send) are read from what
 // gale-web sends: the editor sends every field it shows, and a template can't fix a trust answer
@@ -257,13 +258,56 @@ export function problemsText(r: CoreReply): string {
   return p.map((x) => `${x.field ? t('forms-gates.problem-field', { field: x.field }) : ''}${hidePaths(x.problem ?? '')}`).join('; ');
 }
 
+/**
+ * What a form_submit that ran (ok) still leaves open or refused, in words: a load that waits for the
+ * operator's yes or for parts, a tape not opened, what the call's own reply lists as not taken. Empty:
+ * done. Read from the call's reply (`result`), a keymaster's `handouts` included, and form_submit's
+ * `not_done` (the core sends it as one string).
+ */
+export function openItems(r: CoreReply, fields: readonly FormField[] = []): string[] {
+  if (!r.ok) return [];
+  const res = (r.result && typeof r.result === 'object' ? r.result : r) as Record<string, unknown>;
+  const list = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' || typeof x === 'number').map((x) => hidePaths(String(x))) : []);
+  const out: string[] = [];
+  const read = (o: Record<string, unknown>) => {
+    if (o.loaded === false) {
+      if (o.needs_yes === true) out.push(t('forms-open.needs-yes', { field: fields.find((f) => f.key === 'accept')?.label ?? 'accept' }));
+      else out.push(t('forms-open.parts', { parts: list(o.missing_parts).join(' '), of: String(o.parts ?? '?') }));
+    }
+    if (o.waiting_on_member === true) out.push(t('forms-open.waiting'));
+    else if (o.tape_opened === false) out.push(t('forms-open.no-tape', { why: hidePaths(String(o.next ?? '')) }));
+    if (list(o.refused).length) out.push(t('forms-open.refused', { list: list(o.refused).join(', ') }));
+    if (list(o.not_found).length) out.push(t('forms-open.not-found', { list: list(o.not_found).join(' ') }));
+    if (o.loaded === true && list(o.problems).length) out.push(t('forms-open.problems', { list: list(o.problems).join(', ') }));
+    if (Number(o.forms_held) > 0) out.push(t('forms-open.forms-held', { n: Number(o.forms_held) }));
+    if (Number(o.forms_kept) > 0) out.push(t('forms-open.forms-kept', { n: Number(o.forms_kept) }));
+    if (Number(o.frequencies_kept) > 0) out.push(t('forms-open.channels-kept', { n: Number(o.frequencies_kept) }));
+    if (o.frequencies === 'sealed_to_other') out.push(t('forms-open.sealed-other'));
+    // net_tape: a member with no card got no copy; a copy that could not be sent says why.
+    if (list(o.no_card).length) out.push(t('forms-open.no-card', { list: list(o.no_card).join(' ') }));
+    for (const x of Array.isArray(o.sealed) ? (o.sealed as { station?: unknown; error?: unknown }[]) : []) {
+      if (x?.error) out.push(t('forms-open.not-done', { list: `${String(x.station ?? '?')}: ${hidePaths(String(x.error))}` }));
+    }
+    for (const h of Array.isArray(o.handouts) ? (o.handouts as unknown[]) : []) if (h && typeof h === 'object') read(h as Record<string, unknown>);
+  };
+  read(res);
+  const missed = typeof r.not_done === 'string' ? (r.not_done ? [r.not_done] : []) : list(r.not_done);
+  const notDone = missed.length ? missed : list(res.failed);
+  if (notDone.length) out.push(t('forms-open.not-done', { list: notDone.map((x) => hidePaths(x)).join(', ') }));
+  return out;
+}
+
 /** form_submit's reply in one line (the result's blobs never: their size only). */
-export function submitNote(r: CoreReply, form: string, traffic: boolean): { text: string; error?: boolean } {
+export function submitNote(r: CoreReply, form: string, traffic: boolean, fields: readonly FormField[] = []): { text: string; error?: boolean } {
   if (!r.ok && r.problems) return { text: t('forms-gates.not-run', { why: problemsText(r) || hidePaths(r.error ?? t('forms-gates.need-look')) }), error: true };
+  const open = openItems(r, fields);
+  if (open.length) {
+    const next = r.next ? t('forms-gates.done-next', { next: hidePaths(r.next) }) : '';
+    return { text: t('forms-gates.not-complete', { form, why: open.join('; '), next }), error: true };
+  }
   if (traffic) return sendNote(r, t('forms-gates.traffic-done', { form, action: String(r.action ?? t('forms-gates.run')), wav: wavNotKeyed() }), t('forms-gates.not-run-short'));
   if (!r.ok) return { text: r.delivery === 'unknown' ? t('forms-gates.lost', { why: hidePaths(r.error ?? t('bbs.no-reply')) }) : t('forms-gates.not-run', { why: hidePaths(r.error ?? t('bbs.no-reply')) }), error: true };
-  const nd = Array.isArray(r.not_done) && r.not_done.length ? t('forms-gates.not-done', { list: (r.not_done as unknown[]).map(String).join(', ') }) : '';
-  return { text: t('forms-gates.done', { form, action: String(r.action ?? t('forms-gates.run')), notDone: nd, next: r.next ? t('forms-gates.done-next', { next: hidePaths(r.next) }) : '' }), error: nd !== '' };
+  return { text: t('forms-gates.done', { form, action: String(r.action ?? t('forms-gates.run')), notDone: '', next: r.next ? t('forms-gates.done-next', { next: hidePaths(r.next) }) : '' }), error: false };
 }
 
 /**
@@ -385,7 +429,7 @@ export function askSubmit(ask: Ask, api: Api, p: {
         act: async () => {
           const r = await api.form_submit(sent);
           p.after(r);
-          return submitNote(r, p.form, true);
+          return submitNote(r, p.form, true, p.fields);
         },
       });
       return;
@@ -402,7 +446,7 @@ export function askSubmit(ask: Ask, api: Api, p: {
       write: async () => {
         const r = await api.form_submit(sent);
         p.after(r);
-        return { ...submitNote(r, p.form, true), ids: formIds(r) };
+        return { ...submitNote(r, p.form, true, p.fields), ids: formIds(r) };
       },
     });
     return;
@@ -429,7 +473,7 @@ export function askSubmit(ask: Ask, api: Api, p: {
     act: async () => {
       const r = await api.form_submit(sent);
       p.after(r);
-      return submitNote(r, p.form, false);
+      return submitNote(r, p.form, false, p.fields);
     },
   });
 }

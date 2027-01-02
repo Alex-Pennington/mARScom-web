@@ -20,7 +20,7 @@ import { hasPath } from '../../frame/radio-state';
 import type { CoreReply } from '../../core/types';
 import css from '../../frame/frame.module.css';
 import { typedOnly } from '../keys/fingerprint';
-import { askSubmit, boxService, formDestinations, formGate, formRequest, needsService, problemsText, type FormAction, type FormField } from './gates';
+import { askSubmit, boxService, formDestinations, formGate, formRequest, needsService, openItems, problemsText, type FormAction, type FormField } from './gates';
 import { choiceText, sendable, serviceChoice, type ServiceRow } from '../compose/service';
 import { listsRead, useServiceLists } from '../compose/lists';
 import { hidePaths } from '../../core/paths';
@@ -206,6 +206,8 @@ export function FormEdit() {
   };
 
   const res = resultLines(result);
+  // What the reply leaves open or refused stands first, and the title does not say done.
+  const open = result ? openItems(result, fields) : [];
   return (
     <section className={state.link === 'up' ? css.screen : `${css.screen} ${css.stale}`} data-testid="screen-FORM-EDIT" data-form={form}>
       <h1 data-testid="form-title" className={css.h1} {...tt('form-title', { title, form })} />
@@ -250,7 +252,8 @@ export function FormEdit() {
       {ready !== null && <p className={ready ? css.dim : css.errorText} data-testid="form-ready" {...(ready ? tt('form-ready.ready') : tt('form-ready.not-ready', { problems: problems.length ? t('form-ready.problems', { list: problemsText({ ok: true, problems }) }) : '' }))} />}
       {result && (
         <div className={css.panel} data-testid="form-result">
-          <div data-testid="form-result-title" className={css.panelTitle} {...(result.ok ? tt('form-result-title.done', { action: String(result.action ?? '') }) : tt('form-result-title.not-run'))} />
+          <div data-testid="form-result-title" className={css.panelTitle} {...(!result.ok ? tt('form-result-title.not-run') : open.length ? tt('form-result-title.open', { action: String(result.action ?? '') }) : tt('form-result-title.done', { action: String(result.action ?? '') }))} />
+          {open.map((l, i) => <div data-testid="form-result-line" key={`open-${i}`} className={css.errorText}>{l}</div>)}
           {res.map((l, i) => <div data-testid="form-result-line" key={i}>{l}</div>)}
           {nextForms.length > 0 && <div data-testid="form-result-next" className={css.dim} {...tt('form-result-next', { list: nextForms.map((id, i) => `${i + 1} ${id}`).join('  ') })} />}
         </div>
