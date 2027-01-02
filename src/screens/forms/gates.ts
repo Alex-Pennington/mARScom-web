@@ -55,7 +55,7 @@ import type { CoreReply } from '../../core/types';
 import { fingerprintProblem } from '../keys/fingerprint';
 import { hidePaths } from '../../core/paths';
 import { t } from '../../sheet';
-import { shownService } from '../../core/services';
+import { serviceKey, shownService } from '../../core/services';
 
 export type Ask = (spec: ConfirmSpec) => void;
 
@@ -82,6 +82,17 @@ export const CONFIRM_ACTIONS = ['channel_put', 'key_open', 'handout_import', 'st
 export const wavNotKeyed = (): string => t('forms-gates.wav-not-keyed');
 
 export type GateKind = 'plain' | 'traffic' | 'keymaster' | 'refuse' | 'template' | 'unknown';
+
+/**
+ * Calls that transmit nothing and that the core still refuses with no service (the core's docs/api.md,
+ * "Startup bundles": a bundle is one service's).
+ */
+export const BUNDLE_ACTIONS = ['bundle_make', 'bundle_load'] as const;
+
+/** Whether the form goes with one service: it queues traffic, may queue it, or its call is of one service. */
+export function needsService(g: Gate): boolean {
+  return g.kind === 'traffic' || g.kind === 'unknown' || (BUNDLE_ACTIONS as readonly string[]).includes(g.action);
+}
 
 export interface Gate {
   kind: GateKind;
@@ -286,6 +297,8 @@ export function askSubmit(ask: Ask, api: Api, p: {
   service?: string;
   /** The service as the screen shows it (its name, and where it came from). */
   serviceText?: string;
+  /** The field that names the message which carries a bundle (`source` @msg_bundles), when the form has one. */
+  messageKey?: string;
   after: (r: CoreReply) => void;
   /** A refusal before any question: the line to show. */
   refuse: (text: string) => void;
@@ -305,24 +318,35 @@ export function askSubmit(ask: Ask, api: Api, p: {
     }
   }
   const traffic = g.kind === 'traffic' || g.kind === 'unknown';
+  const serviced = needsService(g);
   // A send carries its service, and none is ever assumed. A box the form has wins over the screen's.
   const named = withService(formRequest(p.form, p.values), p.fixed, p.service);
-  if (traffic && !named.service) {
-    p.refuse(t('forms-gates.refuse-service', { form: p.form, verb: t(g.kind === 'traffic' ? 'forms-gates.queues' : 'forms-gates.may-queue') }));
+  if (serviced && !named.service) {
+    p.refuse(traffic ? t('forms-gates.refuse-service', { form: p.form, verb: t(g.kind === 'traffic' ? 'forms-gates.queues' : 'forms-gates.may-queue') }) : t('forms-gates.refuse-service-bundle', { form: p.form }));
     return;
   }
   // What form_check reads, and what form_submit gets: the same fields, with the service for a
-  // send (the core passes it to the form's call). A send's empty Service box is left out of both.
+  // send or a bundle (the core passes it to the form's call). Their empty Service box is left out of both.
   const full = formRequest(p.form, p.values);
   const box = boxService(full, p.fixed);
-  const req = traffic && !box ? withService(full, p.fixed).sent : full;
-  const sent = traffic ? named.sent : full;
-  const service = traffic ? named.service : undefined;
+  const req = serviced && !box ? withService(full, p.fixed).sent : full;
+  const sent = serviced ? named.sent : full;
+  const service = serviced ? named.service : undefined;
   const serviceLine = t('forms-gates.service-line', { service: box ? shownService(box) : p.serviceText || shownService(p.service || '') });
   // An empty box is not shown beside the service the question names.
-  const drawn = traffic && !box ? p.fields.filter((f) => f.key !== 'service') : p.fields;
+  const drawn = serviced && !box ? p.fields.filter((f) => f.key !== 'service') : p.fields;
   const values = valueLines(drawn, p.values, p.fixed, whenKey(p.actions ?? []) ?? (p.form === 'KEYMASTER' ? 'answer' : null));
+  // A bundle from a message: that message's service is said beside the chosen one when they differ. Read
+  // inside the question's flight, before its lines are drawn. The operator's choice stands.
+  let other = '';
+  const warning = () => (other && other !== service ? [t('forms-gates.bundle-other', { of: shownService(other), into: shownService(service ?? '') })] : []);
   const check = async () => {
+    const id = serviced && p.messageKey ? (sent[p.messageKey] ?? '').trim() : '';
+    if (id) {
+      const m = await api.get({ id });
+      const got = m.ok && Array.isArray(m.messages) ? (m.messages[0] as Record<string, unknown> | undefined) : undefined;
+      other = serviceKey(got?.service) || serviceKey(got?.world);
+    }
     const r = await api.form_check(req);
     if (!r.ok) return { ok: false as const, text: t('forms-gates.not-run', { why: hidePaths(r.error ?? t('bbs.no-reply')) }) };
     if (r.ready !== true) return { ok: false as const, text: t('forms-gates.not-run', { why: problemsText(r) || t('forms-gates.not-ready') }) };
@@ -341,6 +365,7 @@ export function askSubmit(ask: Ask, api: Api, p: {
         : [t('forms-gates.queues-line', { title: p.title, action: g.action, wav: wavNotKeyed() })]),
       keyingLine(m ?? ''),
       serviceLine,
+      ...warning(),
       t('forms-gates.check-ready'),
       ...values,
       t('forms-gates.parts-line'),
@@ -397,12 +422,12 @@ export function askSubmit(ask: Ask, api: Api, p: {
     notTraffic: `${t('forms-gates.not-traffic', { form: p.form, action: g.action })}`,
     typed: (CONFIRM_ACTIONS as readonly string[]).includes(g.action) ? p.form : undefined,
     check: check,
-    lines: () => [...lines, t('forms-gates.check-ready'), ...values],
+    lines: () => [...lines, ...(serviced ? [serviceLine, ...warning()] : []), t('forms-gates.check-ready'), ...values],
     question: g.kind === 'keymaster' ? t('keys-acts.accept-question', { station: st }) : g.kind === 'refuse' ? t('keys-acts.refuse-question', { station: st }) : g.kind === 'template' ? t('forms-gates.change-question')
       : (CONFIRM_ACTIONS as readonly string[]).includes(g.action) ? t('forms-gates.type-question', { form: p.form }) : t('forms-gates.run-question'),
     refused: t('forms-gates.refused'),
     act: async () => {
-      const r = await api.form_submit(req);
+      const r = await api.form_submit(sent);
       p.after(r);
       return submitNote(r, p.form, false);
     },

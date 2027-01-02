@@ -335,6 +335,11 @@ export class StubForms {
     switch (action) {
       case 'card_send':
       case 'bundle_send': {
+        // The core's words: a bundle is one service's (api_server.cpp bundle_cmd).
+        if (action === 'bundle_send' && !svc) {
+          result = { ok: false, error: 'service: name the service the bundle is of' };
+          break;
+        }
         const to = (fields.to ?? '').split(/[\s,]+/).filter(Boolean);
         const got = to.map((t) => ({ station: t, q: this.queue(t, action === 'card_send' ? 'STATION CARD' : 'STARTUP BUNDLE PART 1 OF 1', svc) }));
         if (action === 'card_send') {

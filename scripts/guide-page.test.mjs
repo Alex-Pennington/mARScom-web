@@ -46,11 +46,12 @@ const additions = {
 // Key helps and screen helps name keys by their {key:table.action} token (web#36); the shown words did not change.
 // RESENDS names where a resend goes and why it refuses: five added entries; no key entry changed.
 // A request message that cannot be read has its own refusal: one added entry; no key entry changed.
+// The bundle forms name and choose the service of the bundle: seven added entries; one RESENDS entry moved into order.
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
     'sheets/new': 'c104aebc3ab84a377efcf9cb12979106324caddb363539fefb2ec767bf1e3601',
-    'lang/en/new': 'c056c38466d39612884e2936b6b924992c698261f71c633fb9a6833b4ad4f7d7',
-    'lang/ste/new': 'a461d3ccc04116347e7e2ee5eecd40fb2cc03d0bab866602332db8530f271cf8',
+    'lang/en/new': 'ab158c2e28c41c2fa287cb9e533b237c85a4e2a4d671bd9eedda97fb452a8c19',
+    'lang/ste/new': 'abbef365a5974bdaf8c1b068abe7d6436e38bae54e7be32a2a9cc42668348216',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {
