@@ -3090,19 +3090,25 @@ def ale_emcon_steps(A, B, station_b, b_addr, record, walked):
     station B (the radio head), from A's BOOK each time: B grants ALE answers and answers; EMCON on at B by the
     core's own command, and the call is heard and not answered; EMCON off by its two steps, still not answered,
     as EMCON took the grant away; granted again, answered. "Keys nothing" is read from the key record of B's
-    simulated radio (its aplay.jsonl, which the fake draws-send writes), any new line. "Heard" is read from B's
-    own controller log. The page walks do each call, grant and end; EMCON is the core's line API."""
+    simulated radio (its aplay.jsonl, which the fake draws-send writes), any new line, and from B's controller
+    log, no send-ordered: both from EMCON on to the end of each silent call, the release included. "Heard" is a
+    refusal in that log, for EMCON or for no grant. The page walks do each call, grant and end; EMCON is the
+    core's line API. EMCON takes all of B's standing grants: B holds only the ALE grant made here, which is
+    checked, so no later case loses one."""
     b_log, b_keys = station_b.p('priv', 'gale-rx.log'), station_b.p('aplay.jsonl')
 
-    def grants_gone():
+    def grants_are(want):
+        """(True, words) when the controller holds exactly the modes in want and the core no other, within
+        EMCON_GRANTS_S."""
         import emcon_leg
         end = time.time() + EMCON_GRANTS_S
         while True:
             status = B.api({'cmd': 'status'})
             keying = status.get('keying') or {}
             core, held = emcon_leg.core_grants(status), emcon_leg.grant_modes(keying.get('grants'))
-            if (not core and held == set()) or time.time() >= end:
-                return not core and held == set(), f"core's modes: {sorted(core)}; controller's grants: {held}"
+            ok = set(core) <= want and held == want
+            if ok or time.time() >= end:
+                return ok, f"core's modes: {sorted(core)}; controller's grants: {held}"
             time.sleep(0.5)
 
     def end_link(label, t0):
@@ -3134,19 +3140,22 @@ def ale_emcon_steps(A, B, station_b, b_addr, record, walked):
                       [f"prepare: emcon {ask.get('emcon')}, released {ask.get('released')}",
                        f"yes: ok {yes.get('ok')}, emcon {yes.get('emcon')}"])
 
-    def silent(label, n):
-        """The call that B must hear and not answer; n: the length of B's key record from which nothing may come."""
+    def silent(label, n, n_on):
+        """The call that B must hear and not answer. n, n_on: the lengths of B's key record and controller log at
+        EMCON on; no key and no key order may follow them."""
         t0, n_log = time.time(), _log_len(b_log)
         got = walked(label, t0, lambda: A.walk(lambda d: ale_call_walk(A, d, b_addr, cap_s=ALE_FAIL_S)))
         if got is None:
             return False
         (state, line), _ = got
-        heard = [str(e.get('why')) for e in _log_events(b_log, n_log) if e.get('event') == 'ale-frame-refused']
+        refused = [str(e.get('why')) for e in _log_events(b_log, n_log) if e.get('event') == 'ale-frame-refused']
+        heard = [w for w in refused if 'EMCON is on' in w or 'no standing grant for ale' in w]
         keyed = _log_len(b_keys) - n
-        ok = record(label, state == 'failed' and 'no response' in line and bool(heard) and not keyed, t0,
-                    [f"A's BOOK: {line}", f"B heard the call and refused the answer {len(heard)} time(s): "
-                     f"{heard[:1] or 'nothing in its log, so its silence proves nothing'}",
-                     f"B's key record: {keyed} new line(s)"])
+        ordered = sum(e.get('event') == 'send-ordered' for e in _log_events(b_log, n_on))
+        ok = record(label, state == 'failed' and 'no response' in line and bool(heard) and not keyed and not ordered, t0,
+                    [f"A's BOOK: {line}", f"since EMCON on, B's key record: {keyed} new line(s); send-ordered: {ordered}",
+                     f"B heard the call and refused the answer for EMCON or no grant {len(heard)} time(s): "
+                     f"{heard[:1] or refused[:1] or 'nothing in its log, so its silence proves nothing'}"])
         if state == 'linked':
             end_link(f'{label}: the link that B made is ended', time.time())
         return ok
@@ -3164,24 +3173,27 @@ def ale_emcon_steps(A, B, station_b, b_addr, record, walked):
         return
     if not answered('EMCON: off at B and ALE answers granted: A calls B, B answers, the link is up'):
         return
-    t0, n = time.time(), _log_len(b_keys)
+    t0 = time.time()
+    gone, said = grants_are({'ale'})
+    record("EMCON: before it goes on, B holds the ALE grant and no other", gone, t0, [said])
+    t0, n, n_on = time.time(), _log_len(b_keys), _log_len(b_log)
     rep = B.api({'cmd': 'emcon', 'on': 'Y'})
     record("EMCON: on at B by the core's command", rep.get('ok') is True and rep.get('emcon') is True, t0,
            [f"emcon reply: ok {rep.get('ok')}, emcon {rep.get('emcon')}, cause {rep.get('emcon_cause')}"])
-    gone, said = grants_gone()
+    gone, said = grants_are(set())
     record("EMCON: on at B takes B's standing grants away", gone, t0, [said])
     # The call is made also when a check above failed: it shows what B keys.
-    silent('EMCON: on at B: A calls B, B hears the call, keys nothing, and A has no answer', n)
+    silent('EMCON: on at B: A calls B, B hears the call, keys nothing, and A has no answer', n, n_on)
     if not release('EMCON: off at B by its two steps (prepare, yes)'):
         return
-    silent('EMCON: off again, no new permission: A calls B, B hears the call and keys nothing', _log_len(b_keys))
+    silent('EMCON: off again, no new permission: A calls B, B hears the call and keys nothing', n, n_on)
     if not grant('EMCON: B grants ALE ANSWER again by keys'):
         return
     answered('EMCON: off and granted again: A calls B, B answers, the link is up')
     # B had no ALE grant and EMCON was off before these steps: the later cases find it so. EMCON takes the grant.
     t0 = time.time()
     B.api({'cmd': 'emcon', 'on': 'Y'})
-    gone, said = grants_gone()
+    gone, said = grants_are(set())
     record("EMCON: on once more at B takes the new grant away", gone, t0, [said])
     release('EMCON: off at B again, for the cases that follow')
 
