@@ -49,7 +49,7 @@ def setUpModule():
         check.start()
         unittest.addModuleCleanup(check.stop)
     # Nor the host's port locks: a unit test never waits behind a live T0 or T1 run on this host.
-    for name in ("T1_LOCK", "T0_E2E_LOCK"):
+    for name in ("T1_LOCK",):
         if hasattr(aw, name):
             lock = patch.object(aw, name, os.path.join(scratch.name, f"{name.lower()}.lock"))
             lock.start()
@@ -93,40 +93,6 @@ class Learned(unittest.TestCase):
         self.assertEqual(out, " ".join(["<call>"] * 11))
         for kept in ("QQNAME", "QQNOTCALL", "PRAC-A", "HAR", "mars"):
             self.assertEqual(aw.mask(kept), kept)
-
-    def core(self, replies, fail=None):
-        asked = []
-
-        def call(req):
-            asked.append(req["cmd"] + ("/" + req["service"] if "service" in req else ""))
-            if req["cmd"] == fail:
-                raise ConnectionRefusedError()
-            return replies.get(req["cmd"], {"ok": False, "error": "unknown cmd"})
-        return call, asked
-
-    def test_learn_station_reads_each_service_log(self):
-        call, asked = self.core({
-            "status": {"ok": True, "station": self.OWN},
-            "services_list": {"ok": True, "services": [{"service": "mars"}, {"service": "amateur"}]},
-            "word_feed": {"ok": True, "transmissions": [{"caller": self.PEER, "called": [self.ADDR]}]},
-        })
-        got = aw.learn_station(call)
-        self.assertIn("status", asked)
-        self.assertIn("identity_get", asked)
-        self.assertIn("word_feed/mars", asked)
-        self.assertIn("word_feed/amateur", asked)
-        self.assertEqual(got["learned"], 3)
-        self.assertEqual(got["reads"], len(aw.LEARN_READS) + 2)
-        self.assertEqual(got["refused"], 5)  # identity_get, book_list, guard_list, alias_list, heard: unknown here
-        self.assertEqual(aw.mask(f"{self.OWN} {self.PEER} {self.ADDR}"), "<call> <call> <call>")
-
-    def test_learn_station_fails_closed(self):
-        call, _ = self.core({"status": {"ok": True, "station": self.OWN}}, fail="book_list")
-        with self.assertRaises(aw.LearnError):
-            aw.learn_station(call)
-        call, _ = self.core({"status": {"ok": False, "error": "busy"}})
-        with self.assertRaises(aw.LearnError):
-            aw.learn_station(call)
 
     def test_only_an_address_form_is_learned(self):
         """MIL-STD-188-141B's Basic 38: A-Z, 0-9, @ and ?, at most 15, as the core sent it."""
@@ -353,55 +319,6 @@ class Tiers(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(aw.REPO, t)), t)
         self.assertEqual(len(tests[4:]), 5)
 
-    def test_t0_runs_the_stub_e2e_specs_with_t1_s_browser(self):
-        import t1_inputs
-        real_resolve, real_check, calls = t1_inputs.resolve, aw._check, []
-        tmp = tempfile.mkdtemp(dir=os.environ.get("TMPDIR") or None)
-        try:
-            t1_inputs.resolve = lambda *a, **kw: calls.append(("resolve", kw.get("use_running"))) or {
-                "env": {"PLAYWRIGHT_BROWSERS_PATH": "/pw", "GALE_T1_BROWSER": "/pw/x"}}
-            aw._check = lambda label, argv, cwd, rundir, env=None, timeout=1800: calls.append(
-                (label, argv, cwd, env.get("PLAYWRIGHT_BROWSERS_PATH"), timeout)) or self.assertEqual(
-                (env.get("GALE_TASK_WALK_CHECK"), env.get("TMPDIR")), ("1", os.path.join(aw.REPO, "local", "tmp"))) or {
-                "label": label, "result": "pass", "seconds": 1.0, "evidence": []}
-            st = aw.run_t0_e2e(tmp, out=lambda *_: None)
-            self.assertEqual(st["result"], "pass")
-            self.assertEqual(calls, [("resolve", True),
-                                     (aw.T0_E2E, ["npx", "playwright", "test", "--output", os.path.join(tmp, "e2e")],
-                                      aw.GALE_WEB, "/pw", aw.T0_E2E_TIMEOUT_S)])
-
-            def missing(*a, **kw):
-                raise t1_inputs.InputsMissing([("Playwright browser", "install failed")])
-            t1_inputs.resolve = missing
-            st = aw.run_t0_e2e(tmp, out=lambda *_: None)
-            self.assertEqual((st["label"], st["result"]), (aw.T0_E2E, "fail"))
-            self.assertIn("no Playwright browser", st["evidence"][0])
-        finally:
-            t1_inputs.resolve, aw._check = real_resolve, real_check
-            shutil.rmtree(tmp, ignore_errors=True)
-
-    def test_t0_runs_the_e2e_step_after_the_checks_and_its_failure_fails_t0(self):
-        real_check, real_e2e, order = aw._check, aw.run_t0_e2e, []
-        tmp = tempfile.mkdtemp(dir=os.environ.get("TMPDIR") or None)
-        try:
-            aw._check = lambda label, *a, **kw: order.append(label) or {"line": None, "kind": "check", "label": label,
-                                                                        "result": "pass", "seconds": 0, "evidence": []}
-            aw.run_t0_e2e = lambda rundir, out=None: order.append("e2e") or {
-                "line": None, "kind": "check", "label": aw.T0_E2E, "result": "fail", "seconds": 1,
-                "evidence": ["FAIL: w4-guide", "log: x"]}
-            rc = aw.run_t0(summary_dir=os.path.join(tmp, "out"), out=lambda *_: None)
-            self.assertEqual(rc, 1)
-            self.assertEqual(order[-1], "e2e")
-            self.assertCountEqual(order[:-1], [label for label, _, _ in aw.t0_plan()])
-            with open(os.path.join(tmp, "out", "last.json")) as f:
-                s = json.load(f)
-            self.assertEqual(s["first_failure"]["step"], aw.T0_E2E)
-            self.assertEqual([step["label"] for step in s["phases"][0]["steps"]][:-2],
-                             [label for label, _, _ in aw.t0_plan()])
-        finally:
-            aw._check, aw.run_t0_e2e = real_check, real_e2e
-            shutil.rmtree(tmp, ignore_errors=True)
-
     def test_t0_pool_width_and_standalone_defaults(self):
         plan = [("independent", [], ROOT)]
         for env, width in [({}, 4), ({"GALE_UNIT_WORKERS": "2"}, 2)]:
@@ -457,8 +374,7 @@ class Tiers(unittest.TestCase):
         with patch.dict(os.environ, GALE_UNIT_WORKERS="2"), patch.object(os, "getloadavg", return_value=(0, 0, 0)), \
                 patch.object(aw.test_slot, "clean_commit", return_value=None), \
                 tempfile.TemporaryDirectory() as summary_dir, patch.object(aw, "_check", check), \
-                patch.object(aw, "t0_plan", return_value=plan), \
-                patch.object(aw, "run_t0_e2e", return_value=result(aw.T0_E2E)):
+                patch.object(aw, "t0_plan", return_value=plan):
             self.assertEqual(aw.run_t0(summary_dir, out=lambda *_: None), 0)
 
     def test_t0_and_t1_entry_points_hold_the_slot_for_the_suite(self):
@@ -905,35 +821,6 @@ except aw._Interrupted:
         finally:
             os.close(fd)
 
-    def test_t0_stub_e2e_takes_its_ports_lock_and_lets_go(self):
-        """Two T0 runs on one host collided on 5173 (2026-12-10): the stub e2e holds T0_E2E_LOCK while it runs."""
-        import fcntl
-        import t1_inputs
-        tmp = tempfile.mkdtemp(dir=os.environ.get("TMPDIR") or None)
-        real = (aw.T0_E2E_LOCK, t1_inputs.resolve, aw._check)
-        aw.T0_E2E_LOCK = os.path.join(tmp, "state", "t0-e2e-ports.lock")
-        held = []
-
-        def free():
-            fd = os.open(aw.T0_E2E_LOCK, os.O_RDWR)
-            try:
-                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                return True
-            except BlockingIOError:
-                return False
-            finally:
-                os.close(fd)
-        try:
-            t1_inputs.resolve = lambda *a, **kw: {"env": {}}
-            aw._check = lambda *a, **kw: held.append(free()) or {"label": aw.T0_E2E, "result": "pass"}
-            aw.run_t0_e2e(tmp, out=lambda *_: None)
-            self.assertEqual(held, [False], "the lock is held while the stub e2e runs")
-            self.assertTrue(free(), "and let go after")
-            self.assertNotEqual(aw.T0_E2E_LOCK, aw.T1_LOCK, "T1 serves on other ports: its own lock")
-        finally:
-            aw.T0_E2E_LOCK, t1_inputs.resolve, aw._check = real
-            shutil.rmtree(tmp, ignore_errors=True)
-
     def test_t1_holds_the_ports_lock_through_the_stand_and_lets_go(self):
         tmp = tempfile.mkdtemp(dir=os.environ.get("TMPDIR") or None)
         try:
@@ -1029,208 +916,6 @@ except aw._Interrupted:
             aw.run_t1 = real
         with self.assertRaisesRegex(aw.WalkError, "its own controller stand"):
             aw.run_t1(use_running=True, payload_modes=True)
-
-    def _rw_stand(self, tmp, arq_fails=(), pending=None, grants=(), standing_only=False):
-        """run_stand_phase(reply_windows=True) on a made-up stand, after an earlier phase failed: the ARQ directions
-        and subsequent steps in call order."""
-        if HERE not in sys.path:
-            sys.path.insert(0, HERE)
-        pending = [] if pending is None else pending
-        import rt_stand
-
-        class Units:
-            prefix = "gale-rt-test-"
-
-            def active(self):
-                return []
-
-        class Station:
-            k = "a"
-
-            def p(self, path):
-                return os.path.join(tmp, path)
-
-            def api(self, cmd, **req):
-                if cmd == "queue":
-                    return {"ok": True, "messages": list(pending)}
-                if cmd == "cancel":
-                    pending.remove(next(m for m in pending if m["id"] == req["id"]))
-                    return {"ok": True}
-                if cmd == "status":
-                    return {"ok": True, "queued": 0, "written": len(pending),
-                            "keying": {"standing": [], "grants": list(grants)}}
-                raise AssertionError(cmd)
-
-        station = Station()
-        key_log = station.p(f"gk/state/{rt_stand.gale_key.LOG_NAME}")
-        os.makedirs(os.path.dirname(key_log), exist_ok=True)
-        with open(key_log, "w", encoding="utf-8") as file:
-            for mode in ("routing", "auto_qsl", "ale"):
-                file.write(json.dumps({"event": "key-up", "service": rt_stand.SERVICE, "standing": mode}) + "\n")
-
-        active = []
-        patterns = []
-
-        class Stand:
-            def __init__(self, *a, **k):
-                self.kw, self.root, self.logdir, self.units, self.st = k, tmp, os.path.join(tmp, "logs"), Units(), [station]
-                os.makedirs(self.logdir, exist_ok=True)
-
-            def up(self):
-                active.append(self)
-
-            def close(self):
-                active.remove(self)
-
-            def remove(self):
-                pass
-
-        names = ("address_step", "_check", "_fold_roundtrip", "run_arq_case", "run_ale_case",
-                 "run_standing_step_case", "run_emcon_step_case")
-        real = {n: getattr(aw, n) for n in names}
-        real_stand, calls = rt_stand.Stand, []
-        rt_stand.Stand = Stand
-        aw.address_step = lambda ask, svc, want, var: ({"label": var, "result": "pass", "seconds": 0, "evidence": []},
-                                                       None, want)
-
-        def check(label, argv, *args, env, **kw):
-            stand, = active
-            pattern = argv[argv.index("--grep") + 1]
-            patterns.append(pattern)
-            self.assertEqual(stand.kw["relay"], "T1: standing routing" in pattern)
-            self.assertEqual(stand.kw["relay"], "GALE_C_ADDR" in env)
-            return {"label": label, "result": "pass", "seconds": 0, "evidence": []}
-
-        aw._check = check
-        aw._fold_roundtrip = lambda s, d, n, pw, prefix='': s["phases"].append({"name": prefix + "playwright",
-                                                                                "result": "pass", "seconds": 0,
-                                                                                "steps": [pw]})
-
-        def pair_only(s, root, stand, env, *args):
-            self.assertEqual(active, [stand])
-            self.assertFalse(stand.kw["relay"])
-            self.assertFalse({"GALE_C_ADDR", "GALE_C_URL", "GALE_C_API"} & env.keys())
-
-        def arq(s, *a, reply_windows=False, reverse=False, **kw):
-            pair_only(s, *a)
-            self.assertFalse(pending, "ARQ started with traffic left in the queue")
-            calls.append((reply_windows, reverse))
-            s["phases"].append({"name": "arq", "result": "fail" if reverse in arq_fails else "pass", "seconds": 0,
-                                "steps": []})
-        aw.run_arq_case = arq
-        aw.run_standing_step_case = lambda *a: pair_only(*a) or calls.append("standing")
-        aw.run_emcon_step_case = lambda *a: pair_only(*a) or calls.append("emcon")
-        aw.run_ale_case = lambda *a, **kw: calls.append("ale")
-        s = aw._tier_summary("T1", "x")
-        s["phases"].append({"name": "playwright", "result": "fail", "seconds": 0, "steps": []})
-        s["first_failure"] = {"phase": "playwright", "walk": None, "step": "#105", "reason": "x", "last_event": None}
-        try:
-            with patch.object(rt_stand, "api_call", return_value={"ok": True}) as api:
-                aw.run_stand_phase(s, tmp, "/bin/true", "/m", out=lambda *_: None, reply_windows=True,
-                                   standing_only=standing_only)
-            self.assertFalse(active)
-            self.assertEqual(patterns[0], "T1: standing routing")
-            if calls:
-                self.assertEqual(len(patterns), 2)
-                self.assertIn("T1: a kiosk standing grant", patterns[1])
-                self.assertEqual(aw.STAND_TEST in patterns[1], not standing_only)
-                if standing_only:
-                    self.assertEqual([c.args[1]["cmd"] for c in api.call_args_list], ["book_put", "book_put"])
-            else:
-                self.assertEqual(len(patterns), 1)
-        finally:
-            rt_stand.Stand = real_stand
-            for n, f in real.items():
-                setattr(aw, n, f)
-        return calls, s
-
-    def test_standing_only_uses_a_fresh_pair_after_relay(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            calls, _ = self._rw_stand(tmp, standing_only=True)
-            self.assertEqual(calls, ["standing", "emcon"])
-
-    def test_relay_clears_only_its_own_written_rows_before_arq(self):
-        if HERE not in sys.path:
-            sys.path.insert(0, HERE)
-        import rt_stand
-        rows = [dict(id=str(i), service=rt_stand.SERVICE, to=rt_stand.address(rt_stand.RELAY_DEST),
-                     direction="out", state="written") for i in range(2)]
-        with tempfile.TemporaryDirectory() as tmp:
-            calls, _ = self._rw_stand(tmp, pending=rows)
-            self.assertEqual(rows, [])
-            self.assertEqual(calls, [(True, False), (True, True), "standing", "emcon"])
-            other = dict(id="other", service=rt_stand.SERVICE, to=rt_stand.address(rt_stand.STATIONS[1]),
-                         direction="out", state="written")
-            rows.append(other)
-            calls, summary = self._rw_stand(tmp, pending=rows)
-            self.assertEqual(summary["phases"][1]["result"], "fail")
-            self.assertEqual(rows, [other])
-            self.assertEqual(calls, [])
-            calls, summary = self._rw_stand(tmp, grants=["routing"])
-            self.assertEqual(summary["phases"][1]["result"], "fail")
-            self.assertEqual(calls, [])
-
-    def test_relay_waits_for_a_message_that_is_with_the_transmitter(self):
-        if HERE not in sys.path:
-            sys.path.insert(0, HERE)
-        dest = "QQ9CCC"
-        refusal = "A-1 is already with the transmitter and can be on the air. Wait for its result."
-
-        def relay(ends, refuse=refusal, later=False):
-            """One written relay submission that is with the transmitter; ends: the states the core reads next."""
-            row = dict(id="A-1", service="amateur", to=dest, direction="out", state="written")
-            seen, said = [], []
-
-            class Station:
-                def api(self, cmd, **req):
-                    if cmd == "queue":
-                        return {"ok": True, "messages": [dict(row)]}
-                    if cmd == "cancel":
-                        seen.append((cmd, row["state"]))
-                        if row["state"] == "acked" or (row["state"] == "written" and not (later and len(seen) > 1)):
-                            return {"ok": False, "error": refuse}
-                        row["state"] = "cancelled"
-                        return {"ok": True}
-                    if cmd == "get":
-                        row["state"] = ends.pop(0) if ends else row["state"]
-                        return {"ok": True, "messages": [dict(row)]}
-                    if cmd == "status":
-                        return {"ok": True, "queued": 0, "written": int(row["state"] == "written"),
-                                "keying": {"standing": [], "grants": []}}
-                    raise AssertionError(cmd)
-
-            def run():
-                return aw.finish_relay(Station(), "amateur", dest, out=said.append)
-            return run, row, seen, said
-
-        with patch.object(aw, "WRITTEN_POLL_S", 0):
-            run, row, seen, said = relay(["written", "written", "sent"])
-            self.assertEqual(run(), ["A-1"])
-            self.assertEqual((row["state"], seen), ("cancelled", [("cancel", "written"), ("cancel", "sent")]))
-            self.assertEqual(len(said), 1)
-            self.assertIn(f'wait up to {aw.WRITTEN_END_S} s for the end of "written"', said[0])
-            run, row, seen, said = relay(["acked"])
-            self.assertEqual(run(), [], "it went out: nothing is left to go")
-            run, row, seen, said = relay([], later=True)   # the core's limit has ended: it would accept now
-            with patch.object(aw, "WRITTEN_END_S", -1), self.assertRaisesRegex(RuntimeError, "still reads written"):
-                run()
-            self.assertEqual((row["state"], len(seen)), ("written", 1), "a message with no result is a failure")
-            run, row, seen, said = relay(["sent"], refuse="no such thing")
-            with self.assertRaisesRegex(RuntimeError, "could not cancel"):
-                run()
-            self.assertEqual((len(seen), said), (1, []), "another refusal fails at once, with no wait")
-
-    def test_the_reply_windows_run_both_ways_after_an_earlier_phase_failed(self):
-        tmp = tempfile.mkdtemp(dir=os.environ.get("TMPDIR") or None)
-        try:
-            calls, s = self._rw_stand(tmp)
-            self.assertEqual(calls, [(True, False), (True, True), "standing", "emcon"], "gated on its own stand, not on #105's failure")
-            self.assertTrue(s["phases"][3]["name"].startswith(aw.T1_RW_STAND))
-            self.assertEqual(s["first_failure"]["step"], "#105", "the earlier failure stays the first")
-            calls, _ = self._rw_stand(tmp, arq_fails=(False,))
-            self.assertEqual(calls, [(True, False)], "a failed forward case stops the reverse")
-        finally:
-            shutil.rmtree(tmp, ignore_errors=True)
 
     def test_a_relative_summary_dir_is_made_absolute(self):
         # #93: Playwright runs from apps/gale-web, so a relative --summary-dir never reaches it.

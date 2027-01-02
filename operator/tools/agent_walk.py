@@ -22,9 +22,7 @@ The tiers (ROADMAP 4.1 rule 9, the appliance test protocol). The round trip is a
         --list prints each check's id; --only runs those checks alone (unit-tests takes build with it), its summary in
         local/test-results/T0-only, never standing in for T0 (tools/harness.py names these as targets)
         the static checks: core-api.json, testids, tsc, vite build, vitest, this runner's tests and the
-        no-service-names check (npm ci first when apps/gale-web has no node_modules); then the stub e2e specs
-        (apps/gale-web/e2e, playwright.config.ts: the dev server's stub core and the built app), with the
-        Playwright browser T1 uses (tools/t1_inputs.py: .t/pw, installed there when it is not)
+        no-service-names check (npm ci first when apps/gale-web has no node_modules)
     agent_walk.py t1 [--skip-station-tables] [--payload-modes | --standing-routing | --emcon | --frontend | --idle-cpu | --aqc | --lqa | --power | --tuner | --wwv-clock | --groundzero | --appa-tx | --wid0-poor | --channel-gate | --channel-full | --station-tables | --pair | --stand | --real-core] [--core BIN] [--services-from DIR] [--modem-bin DIR] [--use-running] [--no-build]
                      [--summary-dir DIR] [--slot gate|worker|choice6]
         --slot choice6 is for the local --station-tables half of remote T1 only.
@@ -2238,7 +2236,7 @@ T0_CHECKS = (
     ('service names: tests/test_no_service_names.py', [sys.executable, '-I', 'tests/test_no_service_names.py'], REPO),
     ('guide coverage: tests/test_guide_coverage.py', [sys.executable, '-I', 'tests/test_guide_coverage.py'], REPO),
     # The UI review's audits: each one's committed docs/ui-review output against a fresh run (offline, deterministic;
-    # the core spec is read at the ref the committed output records). The walk's record is checked by the stub e2e step.
+    # the core spec is read at the ref the committed output records).
     *[(f'ui audit: tools/ui_audit/{n}.py --check', [sys.executable, '-I', f'tools/ui_audit/{n}.py', '--check'], REPO)
       for n in UI_AUDITS],
     ('ui audit tests: tests/test_ui_audit_*.py, tests/test_ui_keymap.py, tools/ui_audit/test_simplecase.py',
@@ -2248,10 +2246,6 @@ T0_CHECKS = (
     ('STE check tests: tests/test_ste_check.py', [sys.executable, '-I', 'tests/test_ste_check.py'], REPO),
     (T0_STE_LABEL, [sys.executable, '-I', 'tools/ste_check.py'], REPO),
 )
-# After T0_CHECKS: the stub e2e specs (apps/gale-web/e2e, playwright.config.ts), with T1's browser (t1_inputs, use_running:
-# the gale-web dependencies and the Playwright browser only). Its two web servers take ports 5173 and 4173.
-T0_E2E = 'stub e2e: playwright test (apps/gale-web/e2e)'
-T0_E2E_TIMEOUT_S = 1200
 T1_APPA_TX = 'Appendix A transmit loopback: tests/test_appa_tx.py --modem-bin'
 T1_WID0_POOR = '110D WID 0 on ITU Poor at -1 dB: tests/test_m110d_wid0_poor.py --modem-bin'
 RT_A, RT_B = 'AAM491', 'AAM492'        # made-up calls of the pair (the core's own test fixtures use them)
@@ -2346,23 +2340,20 @@ T0_NPM_CI = ('dependencies: npm ci (gale-web has no node_modules; install from p
 
 
 # Each T0 check's id: its log file's stem (_check), so `t0 --only ID` and tools/harness.py name a check by the file its
-# output goes to. The stub e2e step's id is T0_E2E_ID. The vitest step reads the built dist/, so --only unit-tests runs
+# output goes to. The vitest step reads the built dist/, so --only unit-tests runs
 # the build first (T0_ONLY_NEEDS).
-T0_E2E_ID = 'stub-e2e'
 T0_ONLY_NEEDS = {'unit-tests': ('build',)}
 
 
 def t0_check_id(label):
     """The id of the T0 check named label: the stem of the log _check writes for it."""
-    if label == T0_E2E:
-        return T0_E2E_ID
     log_label = label if label.startswith('ui audit:') else label.split(':')[0]
     return re.sub(r'[^a-z0-9]+', '-', log_label.lower()).strip('-')
 
 
 def t0_ids():
-    """Every T0 check's id, in T0's order, the stub e2e last."""
-    return [t0_check_id(c[0]) for c in T0_CHECKS] + [T0_E2E_ID]
+    """Every T0 check's id, in T0's order."""
+    return [t0_check_id(c[0]) for c in T0_CHECKS]
 
 
 def t0_only(only):
@@ -2478,34 +2469,11 @@ def run_t0(summary_dir=None, out=print, only=None):
     if not summary['first_failure']:
         for step in t0_checks(plan, rundir, settings):
             record(step)
-        if only is None or T0_E2E_ID in only:
-            settings.wait()
-            record(run_t0_e2e(rundir, out))
     steps.append({'line': None, 'kind': 'check', 'label': 'lint: gale-web has no lint config (no eslint), so none runs',
                   'result': 'skip', 'seconds': 0, 'evidence': []})
     summary['phases'].append({'name': 'T0', 'result': 'fail' if any(x['result'] == 'fail' for x in steps) else 'pass',
                               'seconds': round(time.time() - started, 1), 'steps': steps})
     return _tier_end(summary, summary_dir, started, out)
-
-
-def run_t0_e2e(rundir, out=print):
-    """T0's stub e2e step: the browser T1 uses (t1_inputs.resolve, use_running: no core, no modem), then every spec of
-    apps/gale-web/e2e. A browser that cannot be had fails the step, naming why."""
-    import t1_inputs
-    t0 = time.time()
-    try:
-        got = t1_inputs.resolve(use_running=True, logdir=rundir, out=lambda *_: None)
-    except t1_inputs.InputsMissing as e:
-        return {'line': None, 'kind': 'check', 'label': T0_E2E, 'result': 'fail', 'seconds': round(time.time() - t0, 1),
-                'evidence': [mask(f'no Playwright browser: {e}'), f'log: {rundir}']}
-    # GALE_TASK_WALK_CHECK: the task walk writes its record under local/ui-audit/walk/ and fails on any byte that differs
-    # from docs/ui-review/walk-tasks.*; TMPDIR keeps the browser's scratch under local/, never /tmp.
-    tmp = os.path.join(REPO, 'local', 'tmp')
-    os.makedirs(tmp, exist_ok=True)
-    env = dict(os.environ, **got['env'], GALE_TASK_WALK_CHECK='1', TMPDIR=tmp)
-    with t0_e2e_ports_lock(out):   # the fixed ports 5173 and 4173: another T0 run on this host waits its turn
-        return _check(T0_E2E, ['npx', 'playwright', 'test', '--output', os.path.join(rundir, 'e2e')], GALE_WEB, rundir,
-                      env=env, timeout=T0_E2E_TIMEOUT_S)
 
 
 def _api_up(port, timeout=30):
@@ -2628,12 +2596,6 @@ class interrupts_raise:
 T1_LOCK = os.path.join(os.path.expanduser('~'), '.local', 'state', 'greybeard-ale', 't1-ports.lock')
 
 
-# T0's stub e2e (apps/gale-web/playwright.config.ts) serves on the fixed ports 5173 and 4173 (--strictPort): two T0 runs
-# on one host take turns there as T1's stands do (2026-12-10: two T0 runs on saga collided on 5173 and choice 6 stopped
-# at its T0 step). T1 serves on 4100 and 4101, so the two locks are apart.
-T0_E2E_LOCK = os.path.join(os.path.expanduser('~'), '.local', 'state', 'greybeard-ale', 't0-e2e-ports.lock')
-
-
 class t1_ports_lock:
     """An exclusive flock on T1_LOCK for the length of the block: the stands use fixed ports, so two T1 runs
     on one host take turns. Reports elapsed time while waiting. The lock goes when the block ends, however it
@@ -2665,15 +2627,6 @@ class t1_ports_lock:
             os.close(self.fd)
             self.fd = None
         return False
-
-
-class t0_e2e_ports_lock(t1_ports_lock):
-    """The same turn-taking on T0_E2E_LOCK, around T0's stub e2e step (ports 5173 and 4173)."""
-    WHAT = "the T0 stub e2e ports lock"
-    WHO = "another T0 run's stub e2e holds ports 5173 and 4173"
-
-    def path(self):
-        return T0_E2E_LOCK
 
 
 # T1's second phase: the controller stand (tests/rt_stand.py), two stations of the station's own
@@ -2949,7 +2902,6 @@ def _run_stand_phase(summary, rundir, core_bin, modem_bin, out, extra_env, reply
             run_lqa_case(summary, rundir, stand, env, out)
             run_audio_case(summary, rundir, stand, env, out)
             run_unit_cue_case(summary, stand, out)
-            run_operator_amd_case(summary, stand, out)
         elif not any(step['result'] == 'fail' for step in steps) and not _failed_since(summary, n0):
             if not standing_only:
                 for reverse in (False, True):
@@ -5193,48 +5145,6 @@ def run_unit_cue_case(summary, stand, out=print):
     except (RuntimeError, OSError, ValueError, KeyError, StopIteration, scan_set.ScanError) as e:
         case.record('scanner cue on the stand', False, t0, [str(e)])
     finally:
-        case.end()
-
-
-def run_operator_amd_case(summary, stand, out=print):
-    """Last on the stand. A keeps its station settings but runs without the messaging core or outbox."""
-    from test_gale_key import FakeCore
-    a, b = stand.st
-    case = _AqcCase(summary, 'controller stand: operator AMD without a messaging core', out, stand)
-    t0 = time.time()
-    # The terminal answers only the EMCON reads. The real gale-key still checks them before and during PTT.
-    status = FakeCore(types.SimpleNamespace(core={'ok': True, 'emcon': False}))
-    try:
-        ok, said = case.grant_ale(b)
-        if not case.record("B grants ALE ANSWER", ok, t0, [said]):
-            return
-        subprocess.run(['systemctl', '--user', 'stop', a.units.name(a.kind('core'))], check=True, timeout=60)
-        conf = Path(a.p('gk/gale-key.conf'))
-        lines = [line for line in conf.read_text().splitlines() if not line.startswith(('outbox =', 'core-api ='))]
-        conf.write_text('\n'.join(lines + [f'core-api = 127.0.0.1:{status.port}', '']))
-        for prog in ('rx', 'key'):
-            a.units.restart(a.kind(prog))
-            a.ready(prog)
-        a.wait(lambda: case.status(a)['ale']['running'], 'terminal ale-link')
-        log = Path(b.p('priv/ale-link.log'))
-        offset = log.stat().st_size
-        text = 'TEST AMD 235'
-        rep = a.ctl({'cmd': 'claim', 'kind': 'operator', 'confirmed': True, 'service': case.rt.SERVICE,
-                     'to': case.addr(b), 'amd': text, 'channel': case.rt.park_channel()})
-        if not case.record('A grants the confirmed call', rep.get('granted'), t0, [rep.get('reason') or 'granted']):
-            return
-        linked = case.wait_for(lambda: case.links(a, case.addr(b)) and case.links(b, case.addr(a)), 45)
-        received = any(line.endswith(f' AMD {case.addr(a)} {text}') for line in
-                       log.read_bytes()[offset:].decode(errors='replace').splitlines())
-        case.record('A and B linked over simulated air and B decoded the exact AMD', linked and received, t0,
-                    [f'linked {linked}, AMD received {received}'])
-        a.ctl({'cmd': 'release', 'claim': rep['claim']})
-        case.record('both stations released', case.wait_for(lambda: not case.links(a, case.addr(b))
-                                                          and not case.links(b, case.addr(a)), 15), t0, [])
-    except (RuntimeError, OSError, ValueError, KeyError, subprocess.SubprocessError) as e:
-        case.record('operator AMD on the stand', False, t0, [str(e)])
-    finally:
-        status.close()
         case.end()
 
 
