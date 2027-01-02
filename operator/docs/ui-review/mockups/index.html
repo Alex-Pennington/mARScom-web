@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UI review Phase 5: mockups beside the current screens</title>
+<!-- docs/ui-review/PLAN.md Phase 5. Each mockup beside the CURRENT screen, which the real app draws on the dev
+     server with the stub (apps/gale-web: npm run dev, port 5173, then ?stub=1&profile=new&screen=<ID>), in a
+     frame. The current screen is never a copy or a screenshot (ROADMAP.md:353-356). Never imported by the app,
+     never run by a test. -->
+<style>
+:root { --bg: #0b0906; --fg: #ffb000; --bright: #ffd27a; --dim: #a8740a; --line: #4a3608; --magenta: #d24bd2; --font: 'IBM Plex Mono', monospace; }
+body { margin: 0; padding: 1em 2ch; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 15px; }
+h1 { color: var(--bright); font-size: 1.1em; }
+table.rows { border-collapse: collapse; margin-bottom: 2em; }
+table.rows th, table.rows td { border: 1px solid var(--line); padding: 0.4em 1ch; vertical-align: top; text-align: left; }
+table.rows th { color: var(--dim); font-weight: 400; }
+td.what { width: 28ch; }
+.shot { width: 640px; height: 360px; overflow: hidden; border: 1px solid var(--line); }
+.mock .shot { border-color: var(--magenta); }
+.shot iframe { width: 1280px; height: 720px; border: 0; transform: scale(0.5); transform-origin: 0 0; }
+a { color: var(--bright); }
+.dim { color: var(--dim); }
+</style>
+</head>
+<body>
+<h1>UI review Phase 5: the chosen alternative beside the current screen</h1>
+<p>Mockup: static, with made-up data; open it on its own to use its keys. Current screen: the real app on the dev
+server with the stub (start it in <code>apps/gale-web</code> with <code>npm run dev</code>); click into a frame, then
+use the keyboard. One row per task, Task 5.1 to 5.8.</p>
+
+<table class="rows" id="mockups">
+<tr><th>Task</th><th>Screen and chosen alternative</th><th>Mockup</th><th>Current screen (the app, stub)</th></tr>
+
+
+
+</table>
+
+<script>
+// The current screens: the app on this page's own host (127.0.0.1 when opened from a file), port from ?app=<port>, default 5173.
+(function () {
+  var host = location.protocol === 'file:' || !location.hostname ? '127.0.0.1' : location.hostname;
+  var port = new URLSearchParams(location.search).get('app');
+  if (!/^[0-9]{1,5}$/.test(port || '')) port = '5173';
+  var base = 'http://' + (host.indexOf(':') >= 0 ? '[' + host + ']' : host) + ':' + port;
+  document.querySelectorAll('[data-app]').forEach(function (el) {
+    el.setAttribute(el.tagName === 'IFRAME' ? 'src' : 'href', base + el.getAttribute('data-app'));
+  });
+})();
+</script>
+</body>
+</html>
