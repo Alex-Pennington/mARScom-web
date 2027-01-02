@@ -45,12 +45,6 @@ Sources (every one can be given by path; defaults are under --dir):
   --audio-device DEV    ALSA device captures are played to (aplay -D)
   --gale-tx PATH        gale-tx for Send (default gale-tx on PATH, else ~/.local/bin/gale-tx)
   --tx-dir DIR          where Send writes <UTC>-<MODE>.bin, .wav and .json (default DIR/tx)
-  --key-socket PATH     gale-key's service socket (default: gale-key's host file's,
-                        else /run/gale-key/key.sock)
-  --unkey-socket PATH   gale-key's unkey socket (default: the host file's, else
-                        /run/gale-key/unkey.sock)
-  --gale-key PATH       gale-key, run only as `gale-key --unkey` when the unkey socket does not
-                        answer (default tools/gale_key.py beside this file)
   --voice-dir DIR       Voice (w): speech WAVs to send are read from DIR/in, Codec2 voice
                         heard is decoded to DIR/rx for playing (default DIR/voice). Voice
                         sent goes to --tx-dir as <UTC>-<MODE>-voice.*, queued like Send's
@@ -80,7 +74,6 @@ import json
 import os
 import re
 import signal
-import socket
 import sqlite3
 import subprocess
 import sys
@@ -95,7 +88,6 @@ sys.path.insert(0, HERE)  # python3 -I leaves the script's directory off sys.pat
 import gale_ctl  # noqa: E402  (control socket, captures, playback)
 import gale_msg  # noqa: E402  (the message core: queue, store, acks; --core-port only)
 import lqa_db  # noqa: E402  (addresses, classify, messages: the database's own rules)
-import gale_key  # noqa: E402  (stage 6a: the service's socket paths and limits; gale-term never keys)
 import services  # noqa: E402  (the one loader of the service tables: a send carries its own service)
 try:  # Codec2 voice (M7). A copy installed without it still runs; the Voice view says so.
     import gale_voice  # noqa: E402
@@ -1449,7 +1441,6 @@ def model(a, now):
                          "src": "AMD", "to": x["called"]})
     msgs += infer_senders(a._verdicts.poll(now), a._words.by_khz, a._join_cache)
     send_poll(a)
-    key6a_poll(a)
     voice_poll(a)
     msgs += a._sent.poll()
     m["core"] = core_poll(a)
@@ -2047,10 +2038,8 @@ def send_lines(a, m, w=80):
     modes = "   ".join((f"[{i + 1}] {md}" + (" <" if md == a._send_mode else "  "))
                        for i, md in enumerate(gale_ctl.TX_MODES))
     if a._send_route == "core":
-        return key6a_now(a)[1] + core_send_lines(a, m, iw)
-    k6 = key6a_now(a)[0] is not None
-    L = [("Send a message as a 110A WAV file. Enter keys nothing." if k6
-          else "Send a message as a 110A WAV file. Nothing is keyed.", "accent")]
+        return core_send_lines(a, m, iw)
+    L = [("Send a message as a 110A WAV file. Nothing is keyed.", "accent")]
     if a.core_port:
         L.append(("  route    file (gale-tx)  < c: core", None))
     if found:
@@ -2063,11 +2052,9 @@ def send_lines(a, m, w=80):
           ("           carrier, lead, tail: gale-tx's defaults", "dim"),
           (f"  file     {os.path.join(a.tx_dir, '<UTC>-<MODE>')}.wav .bin .json", None),
           (f"  then     {gale_ctl.QUEUED}", None),
-          ("           Enter alone plays nothing and keys nothing" if k6
-           else "           nothing plays the file and no transmitter is keyed", "dim"),
+          ("           nothing plays the file and no transmitter is keyed", "dim"),
           (f"  text     printable ASCII, at most {gale_ctl.TX_MAX_CHARS} characters (and the line)", None),
           (f"           starts with {gale_ctl.TEST_PREFIX}: added when missing, shown before y", "dim")]
-    L += key6a_now(a)[1]
     if a._send_job:
         L.append((f"  now      gale-tx writing {os.path.basename(a._send_job['base'])}.wav ...", "accent"))
     elif a._send_msg:
@@ -2790,11 +2777,6 @@ def draw_compose(a, m, w, h):
     if a._send_msg:
         c.put(h - 1 - len(keys), 1, a._send_msg, "error" if a._send_err else "accent", iw)
     put_key_rows(c, keys, iw)
-    k6 = key6a_now(a)[1]
-    if k6:  # gale-key keying, or the alarm: over the header's notes, so it is never hidden
-        c.put(0, 17, " " * max(0, w - 17), "header")
-        t = " ".join(k6[0][0].split())
-        c.put(0, 17, t if t.startswith("6a:") else "6a: " + t, "error", max(1, w - 18))
     return c
 
 
@@ -6938,8 +6920,7 @@ def draw_view(a, m, view, w, h):
     if view == "send" and a._send_route == "core" and a._cmp["stage"]:
         return draw_compose(a, m, w, h)
     if view == "send":
-        note = key6a_now(a)[0] or ("(to the message core)" if a._send_route == "core" else
-                                   "(file only, nothing is keyed)")
+        note = "(to the message core)" if a._send_route == "core" else "(file only, nothing is keyed)"
         return draw_lines(a, "Send", send_lines(a, m, w), w, h, view, note)
     if view == "voice":
         return draw_lines(a, "Voice", voice_lines(a, m, w, h), w, h, view, voice_key_state(a)[0])
@@ -8114,148 +8095,6 @@ def stop_send(a):
         a._send_job = None
 
 
-# ---- gale-key: what a key job shows, and unkey -------------------------------------------------
-# gale-key (tools/gale_key.py, gale-key.service) is the station's one keying service and holds every
-# keying guard (docs/gale-tx.md, "gale-key"). gale-term never keys and never runs gale-key as a
-# keyer, and it starts no key job: nothing here sets a._key_job. While a job is set, the header and
-# the Send and Voice views show it, and Ctrl-C and quitting unkey. Unkey goes to the service's unkey
-# socket, which cuts a key in progress. Only when that socket does not answer does gale-term run
-# `gale-key --unkey`, the documented fallback (CAT 88 with no service).
-
-KEY6A_STOP_S = 5.0
-KEY6A_UNKEY_S = 15.0
-KEY6A_WARN = "6a: RADIO MAY BE KEYED"
-KEY6A_NO_SERVICE = "the gale-key service did not answer: not keyed (nothing else keys)"
-
-
-def key6a_sockets(a):
-    """(key socket, unkey socket): --key-socket and --unkey-socket, else the host file's, else
-    gale-key's defaults."""
-    ks, us = a.key_socket, a.unkey_socket
-    if not (ks and us):
-        try:
-            hc = gale_key.HostConf(gale_key.HOST_CONF)
-            hs, hu = hc.socket, hc.unkey_socket
-        except gale_key.Refused:
-            hs, hu = gale_key.DEFAULT_SOCKET, gale_key.DEFAULT_UNKEY_SOCKET
-        ks, us = ks or hs, us or hu
-    return ks, us
-
-
-def svc_ask(path, req, timeout):
-    """One request to the gale-key service: (reply or None, sent). sent is False when the request
-    never reached it (no socket, nothing listening): then nothing was keyed by it."""
-    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-    s.settimeout(timeout)
-    sent = False
-    try:
-        s.connect(path)
-        s.sendall(json.dumps(req).encode() + b"\n")
-        sent = True
-        buf = b""
-        while b"\n" not in buf and len(buf) < (1 << 20):
-            d = s.recv(65536)
-            if not d:
-                break
-            buf += d
-        rep = json.loads(buf.split(b"\n", 1)[0].decode("utf-8")) if b"\n" in buf else None
-        return (rep if isinstance(rep, dict) else None), sent
-    except (OSError, ValueError, UnicodeDecodeError):
-        return None, sent
-    finally:
-        s.close()
-
-
-def key6a_cmd(a):
-    exe = a.gale_key
-    return [sys.executable, "-I", exe] if exe.endswith(".py") else [exe]
-
-
-def key6a_now(a):
-    """What gale-key is doing, whatever the route or the service's status do meanwhile: (header
-    note, lines). Keying: KEYED; ended abnormally: the alarm; else (None, [])."""
-    if a._key_job:
-        return "(6a: KEYED now)", [
-            (f"  KEYED    {os.path.basename(a._key_job['wav'])}: gale-key running (Ctrl-C unkeys)", "error")]
-    if a._key_alarm:
-        return "(6a: RADIO MAY BE KEYED)", [(a._key_alarm, "error")]
-    return None, []
-
-
-def key6a_unkey(a):
-    """Unkey through the service's unkey socket, which cuts a key in progress. Only when it does
-    not answer: `gale-key --unkey`, the documented fallback (it tries the socket again, then CAT 88
-    with no service). Returns a short result."""
-    usock = key6a_sockets(a)[1]
-    rep, _ = svc_ask(usock, {"cmd": "unkey"}, KEY6A_UNKEY_S)
-    if rep is not None:
-        if rep.get("ok"):
-            return "gale-key unkeyed: PTT off sent"
-        return f"gale-key unkey exit {rep.get('exit', '?')}: {printable(str(rep.get('reason') or 'not cleared'))[:80]}"
-    try:
-        r = subprocess.run(key6a_cmd(a) + ["--unkey", "--unkey-socket", usock], stdin=subprocess.DEVNULL,
-                           capture_output=True, timeout=KEY6A_UNKEY_S)
-    except (OSError, subprocess.TimeoutExpired) as e:
-        return f"the unkey socket did not answer; gale-key --unkey failed: {type(e).__name__}"
-    if r.returncode == 0:
-        return "the unkey socket did not answer; gale-key --unkey sent PTT off"
-    return f"the unkey socket did not answer; gale-key --unkey exit {r.returncode}"
-
-
-def key6a_finish(a, j):
-    """Turn a finished key request into the status line. A key that reached the service and got no
-    reply, exit 5 (PTT off could not be sent), or a key not ended with PTT off sent: unkey and
-    raise the alarm."""
-    rep, sent = j.get("reply"), j.get("sent")
-    name = os.path.basename(j["wav"])
-    code = rep.get("exit") if isinstance(rep, dict) else None
-    why = printable(str((rep or {}).get("reason") or ""))[:120]
-    if rep is None and not sent:
-        a._send_msg, a._send_err = "6a: not keyed: " + KEY6A_NO_SERVICE, True
-    elif (rep is None or not isinstance(code, int) or code == gale_key.EXIT_UNKEY
-          or (rep.get("keyed") and rep.get("unkey") != "sent")):
-        how = "gave no reply" if rep is None else f"exit {code}" + (f": {why}" if why else "")
-        a._key_alarm = f"{KEY6A_WARN}: gale-key {how}; {key6a_unkey(a)}. Check the radio; switch it off if in doubt."
-        a._send_msg, a._send_err = a._key_alarm, True
-    elif code == 0 and rep.get("keyed"):
-        a._send_msg, a._send_err = f"6a: keyed {name} for {rep.get('keyed_s', '?')} s, PTT off sent", False
-    else:
-        a._send_msg, a._send_err = f"6a: gale-key exit {code}: {why or 'no reason given'}", True
-    a._msg = a._send_msg
-
-
-def key6a_poll(a):
-    """Finish a key request when its reply has come."""
-    j = a._key_job
-    done = j.get("done") if j else None
-    if done is None or not done.is_set():
-        return
-    a._key_job = None
-    key6a_finish(a, j)
-
-
-def key6a_interrupt(a):
-    """Ctrl-C while a key runs: unkey through the service, which cuts the key (exit 4)."""
-    j = a._key_job
-    if j and not (j.get("done") and j["done"].is_set()):
-        a._send_msg, a._send_err = "6a: Ctrl-C: " + key6a_unkey(a), True
-        a._msg = a._send_msg
-
-
-def key6a_stop(a):
-    """Quitting while a key runs: unkey, wait for the reply, then finish as usual (no reply raises
-    the alarm and unkeys again). The result is kept and printed after the screen closes."""
-    j = a._key_job
-    if not j:
-        return
-    key6a_interrupt(a)
-    if not (j.get("done") and j["done"].wait(KEY6A_STOP_S)):
-        j = dict(j, reply=None, sent=True)
-    a._key_job = None
-    key6a_finish(a, j)
-    a._exit_note = a._send_msg
-
-
 def stop_play(a):
     if a._player and a._player.poll() is None:
         a._player.terminate()
@@ -8324,15 +8163,8 @@ def voice_state(a):
 
 
 def voice_key_state(a):
-    """(header note, first lines) of the Voice view: what gale-key is doing (key6a_now). The
-    view keys nothing."""
+    """(header note, first lines) of the Voice view. The view keys nothing."""
     head = "Codec2 voice over 110A, between our own units: not MELPe."
-    if a._key_job:
-        return "(Codec2; 6a: KEYED now)", [
-            (head + " gale-key is keying.", "accent"),
-            (f"  KEYED    {os.path.basename(a._key_job['wav'])}: gale-key running (Ctrl-C unkeys)", "error")]
-    if a._key_alarm:
-        return "(Codec2; 6a: RADIO MAY BE KEYED)", [(head, "accent"), (a._key_alarm, "error")]
     return "(Codec2, files only, nothing is keyed)", [(head + " Nothing is keyed.", "accent")]
 
 
@@ -8632,7 +8464,6 @@ def run_curses(a):
                         stop_play(a)
                         stop_send(a)
                         stop_voice(a)
-                        key6a_stop(a)
                         return
                     if a._msg != before:
                         msg_at = None
@@ -8646,14 +8477,10 @@ def run_curses(a):
                         stop_play(a)
                         stop_send(a)
                         stop_voice(a)
-                        key6a_stop(a)
                         return
                     if a._msg != before:
                         msg_at = None
             except KeyboardInterrupt:
-                if a._key_job:  # Ctrl-C unkeys through gale-key's unkey socket; the terminal stays
-                    key6a_interrupt(a)
-                    continue
                 stop_play(a)
                 stop_send(a)
                 stop_voice(a)
@@ -8690,12 +8517,6 @@ def parse_args(argv):
     ap.add_argument("--audio-device", help="ALSA device for playing captures (aplay -D)")
     ap.add_argument("--gale-tx", help="gale-tx for the Send screen (default: gale-tx on PATH, else ~/.local/bin/gale-tx)")
     ap.add_argument("--tx-dir", help="where Send writes payload, WAV and JSON (default DIR/tx)")
-    ap.add_argument("--gale-key", default=os.path.join(HERE, "gale_key.py"),
-                    help="gale-key, run only as `gale-key --unkey` when the unkey socket does not answer")
-    ap.add_argument("--key-socket", help="gale-key's service socket for k (default: gale-key's host file's, "
-                                         "else /run/gale-key/key.sock)")
-    ap.add_argument("--unkey-socket", help="gale-key's unkey socket (default: gale-key's host file's, else "
-                                           "/run/gale-key/unkey.sock)")
     ap.add_argument("--voice-dir", help="Voice: speech WAVs to send in DIR/in, voice heard decoded to DIR/rx "
                                         "(default DIR/voice)")
     ap.add_argument("--core-port", type=int, help="message core on 127.0.0.1:PORT; without it the core is not asked")
@@ -8770,7 +8591,6 @@ def parse_args(argv):
     a._voice_job, a._voice_msg, a._voice_err, a._voice_focus = None, "", False, "rx"
     a._vsel_rx, a._vsel_src, a._voice_rx, a._voice_srcs = None, None, [], []
     a._send_mode, a._send_job, a._send_msg, a._send_err = gale_ctl.TX_MODES[0], None, "", False
-    a._key_job, a._key_alarm, a._exit_note = None, "", ""
     # With the message core, Send goes through it (queue, acks, log); c switches to the file route.
     a._send_route, a._core_prec = ("core" if a.core_port else "file"), "R"
     a._core, a._cmp, a._frm, a._mm = core_state(), compose_state(), forms_state(), mm_state()
@@ -8796,9 +8616,7 @@ def main(argv=None):
     try:
         run_curses(a)
     except KeyboardInterrupt:
-        key6a_stop(a)
-    if a._exit_note:
-        print(a._exit_note, file=sys.stderr)
+        pass
     return 0
 
 
