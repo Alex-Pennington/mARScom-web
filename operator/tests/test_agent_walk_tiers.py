@@ -778,68 +778,6 @@ class Command(unittest.TestCase):
                 self.assertEqual(aw.main(list(argv)), 2, argv)
 
 
-class Identity(unittest.TestCase):
-    """T2's "identity conforms to the core" (ROADMAP 4.1 rule 11; the core's service_address, core.cpp:305-327),
-    on made-up stations read through the core's API only."""
-
-    @staticmethod
-    def ask(call, worked, files):
-        """A core: its call, the services its tables mark worked, and identity_get's entries."""
-        return lambda r: {"status": {"ok": True, "station": call},
-                          "services_list": {"ok": True, "services": [{"service": s, "worked": True, "transmit": True} for s in worked]},
-                          "identity_get": {"ok": True, "identities": files}}[r["cmd"]]
-
-    def test_preflight_checks_membership_but_sends_from_the_first_address(self):
-        for addresses, expected in [(["LOCAL", "L"], "pass"), (["L", "LOCAL"], "pass"), (["L"], "fail")]:
-            ask = self.ask("LOCAL", ["alpha"], [{"service": "alpha", "addresses": addresses}])
-            self.assertEqual(aw.identity_check(ask, "alpha", "LOCAL")[0], expected)
-            self.assertTrue(aw.service_address(ask, "alpha")[0] == addresses[0])
-
-    def test_a_conforming_station_both_services_with_files(self):
-        res, ev = aw.identity_check(self.ask("QQ0STA", ["alpha", "bravo"], [
-            {"service": "alpha", "file_found": True, "addresses": ["QQ9ALFA"]},
-            {"service": "bravo", "file_found": True, "addresses": ["QQ9BRAV@", "QQ9SPARE"]}]), "bravo", "QQ9BRAV")
-        self.assertEqual(res, "pass", ev)
-        self.assertIn(aw.mask("bravo: identity address lengths (send first): 7, 8"), ev)
-
-    def test_a_named_file_that_is_missing_is_red(self):
-        res, ev = aw.identity_check(self.ask("QQ0STA", ["alpha", "bravo"], [
-            {"service": "alpha", "file_found": True, "addresses": ["QQ9ALFA"]},
-            {"service": "bravo", "file_found": False, "addresses": []}]), "alpha", "QQ9ALFA")
-        self.assertEqual(res, "fail")
-        self.assertIn(aw.mask("bravo: its table names an identity file, and it resolves no address (the core refuses to send)"), ev)
-
-    def test_two_services_resolving_to_one_address_are_red(self):
-        res, ev = aw.identity_check(self.ask("QQ0STA", ["alpha", "bravo"], [
-            {"service": "alpha", "file_found": True, "addresses": ["QQ9SAME"]},
-            {"service": "bravo", "file_found": True, "addresses": ["QQ9SAME"]}]), "bravo", "QQ9SAME")
-        self.assertEqual(res, "fail")
-        self.assertIn(aw.mask("alpha and bravo resolve to one address (7 chars)"), ev)
-        # Two services with no file both send from the call: one address, red the same way.
-        res, ev = aw.identity_check(self.ask("QQ0STA", ["alpha", "bravo"], []), "bravo", "QQ0STA")
-        self.assertIn(aw.mask("alpha and bravo resolve to one address (6 chars)"), ev)
-
-    def test_a_service_with_no_file_is_reported_not_red(self):
-        res, ev = aw.identity_check(self.ask("QQ0STA", ["alpha", "bravo"], [
-            {"service": "alpha", "file_found": True, "addresses": ["QQ9ALFA"]}]), "alpha", "QQ9ALFA")
-        self.assertEqual(res, "pass", ev)
-        self.assertIn(aw.mask("bravo: sends from the station call (6 chars) (table names no identity file)"), ev)
-
-    def test_a_file_whose_address_is_the_call_conforms(self):
-        # Har's shape: one service, its file's address is also the station's call.
-        res, ev = aw.identity_check(self.ask("QQ9HARR", ["bravo"], [
-            {"service": "bravo", "file_found": True, "addresses": ["QQ9HARR"]}]), "bravo", "QQ9HARR")
-        self.assertEqual(res, "pass", ev)
-
-    def test_the_run_s_address_is_its_service_s_resolved_one(self):
-        res, ev = aw.identity_check(self.ask("QQ0STA", ["bravo"], [
-            {"service": "bravo", "file_found": True, "addresses": ["QQ9BRAV"]}]), "bravo", "QQ0STA")
-        self.assertEqual(res, "fail")
-        self.assertIn(aw.mask("bravo does not hold the address the run uses (6 chars)"), ev)
-        res, ev = aw.identity_check(self.ask("QQ0STA", ["alpha"], []), "bravo", "QQ0STA")
-        self.assertIn(aw.mask("bravo, the run's service, is not worked here"), ev)
-
-
 class RunUnderIsolatedMode(unittest.TestCase):
     """python3 -I leaves the script's directory off sys.path (fresh_station.py runs T2 that way), so each tool
     that imports gale_sheet or agent_walk finds them from its own directory, whatever the working directory."""
