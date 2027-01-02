@@ -135,10 +135,18 @@ test('after a reply is sent, the screen holds a new message and nothing of the r
     await page.keyboard.press(fkey('compose'));
     await expect(page.getByTestId('shown')).toHaveAttribute('data-compose-ready', 'ready');
     const plain = await picks(page);
+    // A field other than To that is asked, with the form's own start: the classification.
+    const mark = page.getByTestId('f-more-class');
+    const start0 = await mark.inputValue();
+    expect(start0).not.toBe('');
+    const other = (await mark.locator('option').evaluateAll((o) => o.map((x) => (x as HTMLOptionElement).value)))
+      .find((v) => v !== start0 && v.startsWith(start0));
+    expect(other, 'another unclassified marking to choose').toBeTruthy();
 
     // Control, and the first send: the reply as it is filled goes to the sender.
     await reply(page, got);
     await page.getByTestId('f-text').fill('PRACTICE REPLY');
+    await mark.selectOption(''); // emptied by the operator
     const subject = (await page.getByTestId('f-subject').inputValue()).trim();
     await page.keyboard.press(act('compose', 'send'));
     await expect(page.getByTestId('confirm')).toBeFocused({ timeout: AIR_MS });
@@ -147,21 +155,29 @@ test('after a reply is sent, the screen holds a new message and nothing of the r
     await yes(page);
     const [first] = await added();
     await expect.poll(() => stateOf(API, first!), { timeout: AIR_MS }).toBe('sent');
-    expect((await rowOf(first!)).to).toBe(PEER);
+    const sent = await rowOf(first!);
+    expect(sent.to).toBe(PEER);
+    expect(sent.body, 'the emptied field is not sent with its old value').not.toMatch(new RegExp(`^${start0}\\s*$`, 'm'));
 
     // The screen stays open: a new message, as F2 from MAIN opens it.
     await expect(page.getByTestId('screen-id')).toHaveText('MSG-COMPOSE');
     await expect(page.getByTestId('compose-title')).toHaveText(words('compose-title'));
     for (const id of ['f-to_station', 'f-subject', 'f-text']) await expect(page.getByTestId(id)).toHaveValue('');
     await expect.poll(() => picks(page)).toEqual(plain);
+    await expect(mark).toHaveValue(start0);
     await expect(page.getByTestId('shown')).toHaveAttribute('data-compose-ready', 'ready');
 
     await page.getByTestId('f-to_station').fill(OTHER);
     await page.getByTestId('f-subject').fill('T1 NEW AFTER REPLY');
     await page.getByTestId('f-text').fill('PRACTICE NEW MESSAGE');
+    await mark.selectOption(other!);
     const next = await askThenNo(page, added);
     expect(next.body).toContain(`TO ${OTHER}`);
     expect(next.body).not.toContain(subject);
+    expect(next.body, 'the marking the operator chose').toContain(other!);
+    // And after this one: the start of the form again, not what was chosen or typed.
+    await expect(mark).toHaveValue(start0);
+    for (const id of ['f-to_station', 'f-subject', 'f-text']) await expect(page.getByTestId(id)).toHaveValue('');
     expect(next.to, 'the core sends to the station in To').toBe(OTHER);
   } finally {
     await end();
