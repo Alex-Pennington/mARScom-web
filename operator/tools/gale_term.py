@@ -6174,10 +6174,14 @@ def resend_goes_to(sends):
 
 
 def asked_service(a, request):
-    """The service a request came in (its message, by get), or None when it names none."""
+    """(the service a request came in, None when its message names none; None), or (None, why) when its
+    message can't be read: then the service is not known and nothing is sent."""
     r = mm_call(a, "get", id=request)
     got = (r.get("messages") or [None])[0] if r.get("ok") else None
-    return item_service(got)
+    if not got:
+        return None, (f"the message of request {printable(request)} can't be read "
+                      f"({mm_err(r) if not r.get('ok') else 'no message in the reply'}), so its service is not known")
+    return item_service(got), None
 
 
 def resend_service(a, ask, sends, requests):
@@ -6190,7 +6194,11 @@ def resend_service(a, ask, sends, requests):
     for station in stations:
         ids = [x["request"] for x in requests if str(x.get("station")) == station]
         who = (f"request {', '.join(printable(i) for i in ids)} of " if ids else "") + printable(station)
-        came = sorted({s for s in (asked_service(a, i) for i in ids) if s})
+        read = [asked_service(a, i) for i in ids]
+        why = next((w for _, w in read if w), None)
+        if why:
+            return None, why
+        came = sorted({s for s, _ in read if s})
         if len(came) > 1:
             return None, f"{who}: asked in two services ({', '.join(map(printable, came))})"
         if came:

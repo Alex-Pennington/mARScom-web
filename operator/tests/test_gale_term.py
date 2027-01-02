@@ -5902,6 +5902,13 @@ class RealCoreMessageService(RealCore):
         gale_term.compose_key(a, ord("y"), lambda t, n: "")
         self.assertIn("core queued", a._send_msg)
 
+    def test_a_request_message_that_cannot_be_read_stops_the_resend(self):
+        a = self.start(peers=["AAM498"])
+        requests = [{"request": "AAM498-999", "station": "AAM498"}]  # the core holds no such message
+        service, why = gale_term.resend_service(a, None, [], requests)
+        self.assertIsNone(service)
+        self.assertIn("the message of request AAM498-999 can't be read", why)
+
     def test_a_changed_rule_keeps_its_service_until_the_operator_changes_it(self):
         a = self.start(peers=["AAM498"], second="all")  # the book: AAM498 in mars
         a._view = "main"
