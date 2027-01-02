@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { servicesOf } from '../../core/services';
 import { t } from '../../sheet';
 import { cameInOf, failedSends, goesTo, sendsFor, settleStations, snapshot, within, type ResendRow, type ServiceOf } from './acts';
 
@@ -21,8 +22,9 @@ describe('RESENDS: one pooled send to ALL', () => {
   });
 
   it('refuses two services on one part, also from one row', () => {
+    servicesOf({ ok: true, services: [{ service: 'mars', display_name: 'MARS' }, { service: 'amateur', display_name: 'ARS' }] });
     expect(settleStations([X], q, came('mars', 'amateur'), byMessage)).toEqual({
-      why: t('resends-acts.two-services', { stations: 'AAA, BBB', services: 'MARS, ARS' }), request: 'AAA-1',
+      why: t('resends-acts.two-services', { stations: 'AAA, BBB', services: 'mars, ARS' }), request: 'AAA-1',
     });
   });
 
