@@ -6267,7 +6267,8 @@ class RealCoreFormService(FormsBase):
             mid = self.call(sender, cmd="card_send", to=to, service="mars")["id"]
             self.until(f"{mid} never arrived", lambda: gm.request(receiver, {"cmd": "get", "id": mid}).get("ok"))
             card = self.call(receiver, cmd="card_import", id=mid)
-            self.call(receiver, cmd="card_check", station=card["station"], fingerprint=card["fingerprint"])
+            if "unchecked_signer" not in self.id():  # such a test needs a card that nobody checked
+                self.call(receiver, cmd="card_check", station=card["station"], fingerprint=card["fingerprint"])
         self.a = gale_term.parse_args(["--dir", os.path.join(self.d, "ta"), "--once", "--core-port", str(port),
                                        *term_opts])
         self.b = gale_term.parse_args(["--dir", os.path.join(self.d, "tb"), "--once", "--core-port", str(port + 1),
@@ -6383,6 +6384,19 @@ class RealCoreFormService(FormsBase):
         self.assertIn("Service mars (picked).", lines)
         self.key("y")
         self.done()
+        self.assertEqual(self.booked(self.port_b).get("FAKEZ9"), "mars")
+
+    def test_bundle_load_of_an_unchecked_signer_one_service(self):
+        out, _ = self.make_bundle()
+        self.load_bundle(file=out)
+        self.key("y")
+        box = self.a._frm["box"]
+        self.assertIn("not loaded", box["title"], box)  # the core: loaded false, needs_yes
+        self.assertTrue(box["lines"][0].startswith("Nothing is loaded yet."), box["lines"])
+        self.assertNotIn("FAKEZ9", self.booked(self.port_b))
+        self.load_bundle(file=out, accept="Y")
+        self.key("y")
+        self.assertIn(": done", self.a._frm["box"]["title"], self.a._frm["box"])
         self.assertEqual(self.booked(self.port_b).get("FAKEZ9"), "mars")
 
     def test_bundle_send_and_load_from_the_message(self):

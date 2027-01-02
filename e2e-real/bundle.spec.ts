@@ -19,13 +19,13 @@ type Row = { service: string; display_name: string; worked: boolean };
 let on: Row[] = [];
 const nameOf = (service: string): string => on.find((s) => s.service === service)!.display_name;
 
-/** Each station takes the other's card and checks it, so a bundle's signer counts as checked. */
-async function checkedCards(): Promise<void> {
+/** Each station takes the other's card; `check`: and checks it, so a bundle's signer counts as checked. */
+async function cards(check: boolean): Promise<void> {
   for (const [from, to] of [[API, PEER_API], [PEER_API, API]]) {
     const own = await line(from, { cmd: 'station_card' });
     const got = await line(to, { cmd: 'card_import', text: String(own.card) });
     expect(got.ok, String(got.error)).toBe(true);
-    expect((await line(to, { cmd: 'card_check', station: String(got.station), fingerprint: String(got.fingerprint) })).ok).toBe(true);
+    if (check) expect((await line(to, { cmd: 'card_check', station: String(got.station), fingerprint: String(got.fingerprint) })).ok).toBe(true);
   }
 }
 
@@ -66,13 +66,41 @@ test.beforeAll(async () => {
   await line(API, { cmd: 'training', on: 'N' });
   await releaseEmcon();
   await knowPeer();
-  await checkedCards();
+  await cards(false);
   on = ((await line(API, { cmd: 'services_list' })).services as Row[]).filter((s) => s.worked);
   expect(on.map((s) => s.service)).toContain(SERVICE);
 });
 
+// First in the file: it needs the other station's card not yet checked here.
+test('BUNDLE_LOAD that waits for the yes does not say done: nothing is loaded yet', async ({ page }) => {
+  test.skip(STAND, PAIR);
+  const held = (await line(API, { cmd: 'cards_list' })).cards as { station: string; checked: boolean }[];
+  test.skip(held.some((c) => c.station === PEER && c.checked), 'this pair has checked the other card already');
+  const name = `UN${RUN}`;
+  await entry(PEER_API, name);
+  const made = await line(PEER_API, { cmd: 'bundle_make', service: SERVICE });
+  expect(made.ok, String(made.error)).toBe(true);
+  const file = join(DIR, 'unchecked.pnb');
+  writeFileSync(file, String(made.text));
+  await form(page, 'BUNDLE_LOAD');
+  await service(page, SERVICE);
+  await page.getByTestId('ff-file').fill(file);
+  await submit(page);
+  await yes(page);
+  const field = ((await line(API, { cmd: 'form_get', form: 'BUNDLE_LOAD' })).fields as { key: string; label: string }[]).find((f) => f.key === 'accept')!.label;
+  await expect(page.getByTestId('form-result-title')).toHaveText(words('form-result-title.open', { action: 'bundle_load' }));
+  await expect(page.getByTestId('form-result')).toContainText(words('forms-open.needs-yes', { field }));
+  expect(await booked(API, name)).toBe(false);
+  await page.getByTestId('ff-accept').selectOption('Y');
+  await submit(page);
+  await yes(page);
+  await done(page, 'bundle_load');
+  expect(await booked(API, name)).toBe(true);
+});
+
 test('BUNDLE_MAKE on the page makes a bundle of one service, which the other station loads', async ({ page }) => {
   test.skip(STAND, PAIR);
+  await cards(true);
   const name = `MK${RUN}`;
   const out = join(DIR, 'page.pnb');
   await entry(API, name);
@@ -97,6 +125,7 @@ test('BUNDLE_MAKE on the page makes a bundle of one service, which the other sta
 
 test('BUNDLE_LOAD on the page loads the other station\'s bundle from a file', async ({ page }) => {
   test.skip(STAND, PAIR);
+  await cards(true);
   const name = `LF${RUN}`;
   await entry(PEER_API, name);
   const made = await line(PEER_API, { cmd: 'bundle_make', service: SERVICE });
@@ -118,6 +147,7 @@ test('BUNDLE_LOAD on the page loads the other station\'s bundle from a file', as
 
 test('BUNDLE_LOAD on the page loads a bundle that came in, and warns of another service than its message\'s', async ({ page }) => {
   test.skip(STAND, PAIR);
+  await cards(true);
   const name = `LM${RUN}`;
   await entry(PEER_API, name);
   const sent = await line(PEER_API, { cmd: 'bundle_send', to: ME, service: SERVICE });
@@ -150,6 +180,7 @@ test('BUNDLE_LOAD on the page loads a bundle that came in, and warns of another 
 
 test('BUNDLE_SEND on the page sends a bundle after a y, and the other station loads it', CONTROLLER, async ({ page }) => {
   await needsController();
+  await cards(true);
   const name = `SD${RUN}`;
   await entry(API, name);
   await open(page);
