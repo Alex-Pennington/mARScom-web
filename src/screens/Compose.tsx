@@ -705,7 +705,9 @@ export function Compose() {
   // The labels of what is typed beyond what the draft started with: the member's fields, then the asked ones.
   const typedFields = (): string[] => [
     ...(Object.keys(vals) as Asked[]).filter((k) => vals[k].trim() !== (k === 'to_station' ? (draft?.to ?? '').toUpperCase() : (k === 'subject' ? draft?.subject : draft?.text) ?? '').trim()).map((k) => labelOf(k)),
-    ...asked.filter((f) => (more[f.key] ?? '').trim() !== (draft?.values?.[f.key] ?? '').trim()).map((f) => f.label),
+    // Asked fields start from the draft or the core's default, as in setMore above.
+    // Clearing a nonempty default is an edit too.
+    ...asked.filter((f) => (more[f.key] ?? '').trim() !== (draft?.values?.[f.key] ?? String(f.default ?? '')).trim()).map((f) => f.label),
   ];
   const leave = () => {
     if (!typedFields().length) return dispatch({ type: 'back' });
