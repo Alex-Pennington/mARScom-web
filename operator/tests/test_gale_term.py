@@ -6243,7 +6243,8 @@ class RealCoreFormService(FormsBase):
         port = self.free_pair()
         err = open(os.path.join(self.d, "core.stderr"), "w")
         self.addCleanup(err.close)
-        core_opts, term_opts = core_services(self.d, second=True)
+        # two services on; a test named *_one_service has one
+        core_opts, term_opts = core_services(self.d, second=not self.id().endswith("_one_service"))
         p = subprocess.Popen([os.environ["PNA_CORE_BIN"], "--loopback-pair", "FAKEA1,FAKEB1", "--db-dir", self.d,
                               "--api-port", str(port), *core_opts], stdout=subprocess.DEVNULL, stderr=err)
 
@@ -6269,6 +6270,9 @@ class RealCoreFormService(FormsBase):
             self.call(receiver, cmd="card_check", station=card["station"], fingerprint=card["fingerprint"])
         self.a = gale_term.parse_args(["--dir", os.path.join(self.d, "ta"), "--once", "--core-port", str(port),
                                        *term_opts])
+        self.b = gale_term.parse_args(["--dir", os.path.join(self.d, "tb"), "--once", "--core-port", str(port + 1),
+                                       *term_opts])
+        self.a_term = self.a
 
     def tearDown(self):
         pass
@@ -6313,6 +6317,87 @@ class RealCoreFormService(FormsBase):
         new = {i: s for i, s in self.sent().items() if i not in before}
         self.assertTrue(new, box["lines"])
         self.assertEqual(set(new.values()), {"mars"}, new)
+
+    def done(self):
+        box = self.a._frm["box"]
+        self.assertEqual((box or {}).get("kind"), "done", (self.a._frm["msg"], box))
+        return box["lines"]
+
+    def booked(self, port):
+        return {e["name"]: gale_term.item_service(e) for e in self.call(port, cmd="book_list")["entries"]}
+
+    def make_bundle(self, *answers):
+        """A: a book entry of its own, then BUNDLE_MAKE to a file. Returns the file and the result's lines."""
+        self.call(self.port_a, cmd="book_put", name="FAKEZ9", kind="station", call="FAKEZ9", service="mars")
+        out = os.path.join(self.d, "bundle.pnb")
+        self.a = self.a_term
+        self.load("BUNDLE_MAKE", out=out)
+        self.key("s", *answers)
+        lines = self.done()
+        with open(out) as f:
+            self.assertIn("BOOK FAKEZ9", f.read())
+        return out, lines
+
+    def load_bundle(self, *answers, **values):
+        """B: BUNDLE_LOAD up to its question. Nothing is in the book before the y. Returns its lines."""
+        self.a = self.b
+        self.load("BUNDLE_LOAD", **values)
+        self.key("s", *answers)
+        c = self.a._frm["confirm"]
+        self.assertIsNotNone(c, (self.a._frm["msg"], self.a._frm["box"]))
+        self.assertNotIn("FAKEZ9", self.booked(self.port_b))
+        return c["lines"]
+
+    def send_bundle(self):
+        """A: BUNDLE_SEND to FAKEB1. Returns the id of the first part, once B holds it."""
+        self.a = self.a_term
+        before = self.sent()
+        self.load("BUNDLE_SEND", to="FAKEB1")
+        self.key("s")
+        self.yes(before, "Goes to FAKEB1.", "Service mars (from the Station book)")
+        first = min((i for i in self.sent() if i not in before), key=lambda i: (len(i), i))
+        self.until("the bundle never arrived",
+                   lambda: self.gm.request(self.port_b, {"cmd": "get", "id": first}).get("ok"))
+        return first
+
+    def test_bundle_make_and_load_with_one_service(self):
+        out, lines = self.make_bundle()
+        self.assertEqual(self.last_ask.plain, [])
+        self.assertIn("Service mars (the only service on).", lines)
+        lines = self.load_bundle(file=out)
+        self.assertEqual(self.last_ask.plain, [])
+        self.assertIn("Service mars (the only service on).", lines)
+        self.key("y")
+        self.done()
+        self.assertEqual(self.booked(self.port_b).get("FAKEZ9"), "mars")
+
+    def test_bundle_make_and_load_with_two_services(self):
+        out = os.path.join(self.d, "none.pnb")
+        self.load("BUNDLE_MAKE", out=out)
+        self.key("s", "")
+        self.assertIn("pick the service of the bundle", self.a._frm["msg"])
+        self.assertFalse(os.path.exists(out))
+        out, lines = self.make_bundle("mars")
+        self.assertIn("Service mars (picked).", lines)
+        lines = self.load_bundle("mars", file=out)
+        self.assertIn("Service mars (picked).", lines)
+        self.key("y")
+        self.done()
+        self.assertEqual(self.booked(self.port_b).get("FAKEZ9"), "mars")
+
+    def test_bundle_send_and_load_from_the_message(self):
+        self.call(self.port_a, cmd="book_put", name="FAKEZ9", kind="station", call="FAKEZ9", service="mars")
+        first = self.send_bundle()
+        warning = "Warning: the message with this bundle is of the mars service."
+        lines = self.load_bundle("test-b", id=first)
+        self.assertTrue(any(x.startswith(warning) for x in lines), lines)
+        self.key("n")
+        self.assertNotIn("FAKEZ9", self.booked(self.port_b))
+        lines = self.load_bundle("mars", id=first)
+        self.assertFalse(any(x.startswith("Warning") for x in lines), lines)
+        self.key("y")
+        self.done()
+        self.assertEqual(self.booked(self.port_b).get("FAKEZ9"), "mars")
 
     def unbook(self):
         self.call(self.port_a, cmd="book_remove", name="FAKEB1")
