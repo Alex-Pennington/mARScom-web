@@ -56,6 +56,12 @@ class Core:
             self._cache[path] = r.stdout if r.returncode == 0 else None
         return self._cache[path]
 
+    def names(self, path):
+        """The names in the folder CORE_DIR/path at the pinned commit, sorted; none when it is not there."""
+        r = subprocess.run(["git", "-C", self.repo, "ls-tree", "--name-only", "%s:%s/%s" % (self.sha, CORE_DIR, path)],
+                           capture_output=True, text=True)
+        return sorted(r.stdout.split("\n")[:-1]) if r.returncode == 0 else []
+
     def lines(self, path):
         t = self.text(path)
         return t.split("\n") if t is not None else None

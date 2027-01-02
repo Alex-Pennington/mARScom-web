@@ -2228,10 +2228,9 @@ T0_CHECKS = (
     ('store guard: tests/test_store_guard.py', [sys.executable, '-I', 'tests/test_store_guard.py'], REPO),
     # The Appendix A transmit DTE against a fake modem; T1 runs it again with the loopback (docs/appa-tx.md).
     ('Appendix A transmit: tests/test_appa_tx.py (the DTE, no modem)', [sys.executable, '-I', 'tests/test_appa_tx.py'], REPO),
-    # The keyer makes no disk sync between the order and PTT on (#99), and gale-rx never passes a burst the modem did
-    # not verify up to the core or the ARQ node (#103). Only those gates, not the whole suites.
-    ('key path: no disk sync before PTT on (#99): tests/test_gale_key.py -k no_disk_sync -k blocked_key_up',
-     [sys.executable, '-I', 'tests/test_gale_key.py', '-k', 'no_disk_sync', '-k', 'blocked_key_up'], REPO),
+    # gale-rx never passes a burst the modem did not verify up to the core or the ARQ node (#103). Only that gate, not
+    # the whole suite. The check that the keyer makes no disk sync before PTT on (#99) stood on a hand-written message
+    # core and went with it (Alex, 2027-01-02).
     ('untrusted burst: never to the core (#103): tests/test_gale_rx.py -k untrusted_modem_result',
      [sys.executable, '-I', 'tests/test_gale_rx.py', '-k', 'untrusted_modem_result'], REPO),
     # New code names no service: a service's name and rules live in its table (docs/services.md).
@@ -2505,7 +2504,7 @@ def run_t0_e2e(rundir, out=print):
     env = dict(os.environ, **got['env'], TMPDIR=tmp)
     with t0_e2e_ports_lock(out):   # the fixed ports 5173 and 4173: another T0 run on this host waits its turn
         listed = subprocess.run(['npx', 'playwright', 'test', '--list'], cwd=GALE_WEB, env=env, capture_output=True,
-                                text=True, timeout=300)
+                                text=True, timeout=60)
         found = re.search(r'Total: (\d+) tests? in', listed.stdout)
         if listed.returncode or not found or int(found.group(1)) == 0:
             return {'line': None, 'kind': 'check', 'label': T0_E2E, 'result': 'fail', 'seconds': round(time.time() - t0, 1),
