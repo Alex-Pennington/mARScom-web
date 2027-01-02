@@ -44,11 +44,12 @@ const additions = {
 // The practice count, own addresses with no file, the send title with no subject, a log line's whole check and the
 // count of a part check changed their words; no key entry changed.
 // Key helps and screen helps name keys by their {key:table.action} token (web#36); the shown words did not change.
+// RESENDS names where a resend goes and why it refuses: five added entries; no key entry changed.
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
     'sheets/new': 'c104aebc3ab84a377efcf9cb12979106324caddb363539fefb2ec767bf1e3601',
-    'lang/en/new': '8dff74a8a3af0b60bf336f326d2c4dc72f9f0d2c276ecf736a429d64d3d48058',
-    'lang/ste/new': 'ddf2f50f999b9ed6c4fad5e257f9bdde9b8319a69ad87fc8263734495dfde0c6',
+    'lang/en/new': '88b687d5dfce38cab33453d355e4c3298ef0d84450cd99d6187e6ecaeab83092',
+    'lang/ste/new': 'c9adc893250ba8555ccc730199aacdffcee3e7eef7146ad85f3b9cbcf3f7d230',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {

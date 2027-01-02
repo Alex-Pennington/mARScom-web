@@ -111,17 +111,20 @@ export function Resends() {
     else say(t('resends.no-message', { request: x.request }), true);
   };
   const emconOn = when.when === 'NOW' && (q?.emcon === true || emconOf(st) === true);
-  // The service a resend to a station goes in: its address book entry's, else the pick, else the
-  // one service this station sends in. Never assumed.
+  // The service a resend to a station goes in: its request message's, which its address book entry
+  // may not contradict; else that entry's, else the pick, else the one service this station sends in.
+  // Never assumed.
   const read = listsRead(lists);
   const canSend = sendable(lists.services ?? []);
-  const serviceOf: ServiceOf = (station) => {
+  const serviceOf: ServiceOf = (station, came) => {
     if (!listsRead(lists)) return { why: t('resends.loading') };
-    const c = serviceChoice(station, picked, lists.book, lists.services);
+    const c = serviceChoice(station, came || picked, lists.book, lists.services);
     const notHeld = lists.book === null ? t('resends.book-unread') : t('resends.not-held', { station: station || t('resends.unknown') });
     if (c.kind === 'mixed') return { why: t('resends.mixed', { station, services: c.services.map(shownService).join(', ') }) };
     if (c.kind === 'none') return { why: t(c.canPick ? 'resends.none-pick' : 'resends.none-no-service', { notHeld }) };
-    return { service: c.service, text: choiceText(c, lists.services, notHeld) };
+    if (!came) return { service: c.service, text: choiceText(c, lists.services, notHeld) };
+    if (c.service !== came) return { why: t('resends-acts.two-services', { stations: station, services: [came, c.service].map(shownService).join(', ') }) };
+    return { service: came, text: t('resends-acts.service-of-message', { name: lists.services.find((x) => x.service === came)?.name ?? came }) };
   };
   /** A row's service as the list shows it. */
   const serviceCell = (r: Shown): string => {
