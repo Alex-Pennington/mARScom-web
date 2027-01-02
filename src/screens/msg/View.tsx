@@ -494,10 +494,16 @@ function useViewUndo(id: string | null, say: Say) {
 
   const took = (write: Promise<Undo | null>) => {
     generation.current++;
-    latest.current = write;
+    // The client resolves a lost reply as a failed write. Also settle a
+    // rejected action once, before either the help line or Undo observes it.
+    const result = write.catch(() => {
+      if (latest.current === result) say(t('undo.nothing'), true);
+      return null;
+    });
+    latest.current = result;
     setHelp(null);
-    void write.then(u => {
-      if (latest.current === write) setHelp(u);
+    void result.then(u => {
+      if (latest.current === result) setHelp(u);
     });
   };
   const undoKey: Action = {
@@ -510,10 +516,9 @@ function useViewUndo(id: string | null, say: Say) {
       setHelp(null);
       // Consume once. Keep the Undo keypress for the existing store check.
       void write.then(u => {
-        if (generation.current !== owner) return;
-        if (u) void u.run(k);
-        else say(t('undo.nothing'));
-      });
+        if (generation.current !== owner || !u) return say(t('undo.nothing'));
+        return u.run(k);
+      }).catch(() => say(t('undo.nothing'), true));
     },
   };
   return { took, undoKey };
