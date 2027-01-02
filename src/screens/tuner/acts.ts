@@ -14,7 +14,7 @@
 
 import type { Api } from '../../core/api';
 import type { ConfirmSpec } from '../../confirm/controller';
-import { checked, rule7, tuneBlocked, tunerNotAvailable, tunerTraining, type Block } from './common';
+import { checked, checkedForTune, rule7, tuneBlocked, tunerNotAvailable, tunerTraining, type Block } from './common';
 import { t } from '../../sheet';
 
 export type Ask = (spec: ConfirmSpec) => void;
@@ -67,7 +67,7 @@ export function askTune(ask: Ask, api: Api, kind: 'memory' | 'full', seen: Seen)
       // Training first, in its own words (the gate refuses it too, before the question and after the y).
       const st = await api.status();
       if (st.ok && st.training === true) return { ok: false, text: t('tuner.tune.training', { why: tunerTraining() }) };
-      const c = checked(await api.tuner_status());
+      const c = checkedForTune(await api.tuner_status());
       seen(c.served, c.block);
       if (!c.served) return { ok: false, text: tunerNotAvailable() };
       if (!c.ok) return { ok: false, text: t('tuner.tune.refused-why', { why: c.why }) };
@@ -84,12 +84,12 @@ export function askTune(ask: Ask, api: Api, kind: 'memory' | 'full', seen: Seen)
     refused: t('tuner.tune.refused'),
     act: async () => {
       // After the y (the Confirmer has asked the route and training again): the TX gate again.
-      const g = checked(await api.tuner_status());
+      const g = checkedForTune(await api.tuner_status());
       seen(g.served, g.block);
       if (!g.served) return { text: tunerNotAvailable(), error: true };
       const no = g.ok ? tuneBlocked(g.block) : g.why;
       if (no) return { text: t('tuner.tune.refused-why', { why: no }), error: true };
-      const c = checked(await api.tuner_tune({ kind, confirm: 'Y' }));
+      const c = checkedForTune(await api.tuner_tune({ kind, confirm: 'Y' }));
       seen(c.served, c.block);
       if (!c.served) return { text: tunerNotAvailable(), error: true };
       const kindWord = t(kind === 'memory' ? 'tuner.kind.memory' : 'tuner.kind.full');
