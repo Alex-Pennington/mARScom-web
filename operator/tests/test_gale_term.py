@@ -2362,6 +2362,9 @@ class EndToEnd(unittest.TestCase):
 # ---- the real message core (PNA_CORE_BIN): forms, guide, messages ------------------------
 
 
+FAKE_FREQ = "1234.5"                   # a made-up channel, typed into a secret field
+
+
 def gale_term_free_port():
     s = socket.socket()
     s.bind(("127.0.0.1", 0))
