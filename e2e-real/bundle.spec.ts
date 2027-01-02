@@ -8,6 +8,7 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { shownName } from '../src/core/services';
 import { act, AIR_MS, API, CONTROLLER, fkey, line, ME, needsController, open, PEER, PEER_API, releaseEmcon, screenKey, SERVICE, STAND, words, yes, knowPeer } from './core';
 
 test.skip(process.env.GALE_REAL_MODE === 'fresh', 'runs against a pair of stations');
@@ -172,7 +173,9 @@ test('BUNDLE_LOAD on the page loads a bundle that came in, and warns of another 
   await form(page, 'BUNDLE_LOAD');
   await page.getByTestId('ff-id').selectOption(first);
   const other = on.find((s) => s.service !== SERVICE);
-  const warning = (into: string) => words('forms-gates.bundle-other', { of: nameOf(SERVICE), into: nameOf(into) });
+  // The warning names each service as shownName does: a display_name that differs from the id only in capitals is the id.
+  const shown = (s: string) => shownName(s, nameOf(s));
+  const warning = (into: string) => words('forms-gates.bundle-other', { of: shown(SERVICE), into: shown(into) });
   if (other) {
     await service(page, other.service);
     await submit(page);
