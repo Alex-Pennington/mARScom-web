@@ -112,12 +112,11 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
     setActionsState(a);
   }, []);
 
-  // EMCON on (spec.silence) where its question cannot work (the link down, a release the core still holds, which the
-  // question's reads wait behind) goes as F11 sends it: at once, on the second socket too.
+  // EMCON on (spec.silence, SETTINGS e) goes as F11 sends it, always: at once and without a status read first, on the
+  // second socket too. A read before it waits for a core that may stand still, and then sends nothing.
   const ask = useCallback((spec: ConfirmSpec) => {
-    const atOnce = !!spec.silence && (transport.state !== 'up' || !!transport.releaseUnanswered?.());
-    void confirmer.ask(spec, atOnce ? spec.silence : undefined);
-  }, [confirmer, transport]);
+    void confirmer.ask(spec, spec.silence);
+  }, [confirmer]);
 
   // When the last question closed (keys.ts QUESTION_SETTLE_MS): a screen letter on MAIN as the first
   // key after it, such as a double-tapped y, is swallowed rather than opening a screen.
