@@ -98,12 +98,12 @@ export type ServiceChoice =
   /** Nothing says. `canPick`: the core lists a service the operator could pick. */
   | { kind: 'none'; canPick: boolean };
 
-export function serviceChoice(addresses: string, picked: string, book: readonly BookAddr[] | null, services: readonly ServiceRow[]): ServiceChoice {
+export function serviceChoice(addresses: string, picked: string, book: readonly BookAddr[] | null, services: readonly ServiceRow[], usable: (list: readonly ServiceRow[]) => readonly ServiceRow[] = sendable): ServiceChoice {
   const addr = addressService(addresses, book ?? []);
   if (addr.kind === 'mixed') return { kind: 'mixed', services: addr.services };
   if (addr.kind === 'book') return { kind: 'book', service: addr.service };
   if (picked) return { kind: 'pick', service: picked };
-  const can = sendable(services);
+  const can = usable(services);
   return can.length === 1 ? { kind: 'only', service: can[0].service } : { kind: 'none', canPick: can.length > 0 };
 }
 

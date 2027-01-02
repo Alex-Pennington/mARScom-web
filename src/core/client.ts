@@ -3,6 +3,7 @@
 // and matches the reply by the echoed rid. A frame without rid is a push: none exist yet,
 // so it is handed to onPush listeners and otherwise ignored.
 
+import { buildOfHtml } from './build';
 import { scrub, scrubReply } from './secrets';
 import { t } from '../sheet';
 import type { CoreReply, CoreRequest, LinkState, Power, Transport } from './types';
@@ -103,6 +104,16 @@ export class WsTransport implements Transport {
       return typeof block?.state === 'string' ? block : undefined;
     } catch {
       return undefined;
+    }
+  }
+
+  // The build the station serves now (core/build.ts): its own index.html, never the browser's copy. '' when not read.
+  async servedBuild(): Promise<string> {
+    try {
+      const response = await fetch('index.html', { cache: 'no-store', mode: 'same-origin', redirect: 'error', signal: AbortSignal.timeout(5000) });
+      return response.ok ? buildOfHtml(await response.text()) : '';
+    } catch {
+      return '';
     }
   }
 

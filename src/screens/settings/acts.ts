@@ -61,7 +61,7 @@ function setDone(r: Awaited<ReturnType<Api['settings_set']>>, s: Setting, value:
     return { text: t('act.set.yes-first', { warning: safeText(r.warning ?? t('act.set.needs-yes')) }), error: true };
   }
   if (!r.ok) return { text: failText(r, reset ? t('act.refused.reset') : t('act.refused.set'), reset ? t('act.what.reset') : t('act.what.set')), error: true };
-  const parts = [t(reset ? 'act.set.is-reset' : 'act.set.is', { label: s.label, value: valueText({ value: safeText(r.value ?? value), unit: s.unit }) })];
+  const parts = [t(reset ? 'act.set.is-reset' : 'act.set.is', { label: s.label, value: valueText({ key: s.key, value: safeText(r.value ?? value), unit: s.unit }) })];
   if (r.changed === false) parts[0] += t('act.set.already');
   parts.push(r.restart_needed === true ? t('act.set.restart') : r.applies === 'now' ? t('act.set.now') : t('act.set.kept'));
   if (Array.isArray(r.also_set) && r.also_set.length) {
@@ -112,7 +112,7 @@ export function askReset(ask: Ask, api: Api, s: Setting, after: () => void, say:
     title: t('act.reset.title', { label: s.label }),
     typed: gated ? 'RESET' : undefined,
     lines: () => [
-      t('act.reset.drops', { label: s.label, now: valueText(s), stands: s.def ? t('act.reset.stands-def', { def: valueText({ value: s.def, unit: s.unit }) }) : t('act.reset.stands-config') }),
+      t('act.reset.drops', { label: s.label, now: valueText(s), stands: s.def ? t('act.reset.stands-def', { def: valueText({ key: s.key, value: s.def, unit: s.unit }) }) : t('act.reset.stands-config') }),
       appliesLine(s),
       ...(s.warning && gated ? [t('act.core-says', { warning: s.warning })] : []),
     ],

@@ -8,6 +8,7 @@
 // can't be changed here once set; the box then makes its keys and card. A secret field is never
 // drawn (fieldSecret). The fingerprint is shown to be read aloud; the card text never is.
 
+import { BOX_KEYS } from '../keys';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useActions, useFrame } from '../state/context';
 import { fieldSecret, blindNote } from '../core/secrets';
@@ -188,7 +189,7 @@ export function Setup() {
                 onChange={(e) => setVals({ ...vals, [f.key]: f.upper ? e.target.value.toUpperCase() : e.target.value })}
                 onKeyDown={(e) => {
                   // Enter goes through the frame's checks, as Ctrl+Enter does (review N5).
-                  if (e.key === 'Enter' && !e.ctrlKey && !e.altKey) {
+                  if (e.key === BOX_KEYS.enter.key && !e.ctrlKey && !e.altKey) {
                     e.preventDefault();
                     runKey('Ctrl+Enter');
                   }

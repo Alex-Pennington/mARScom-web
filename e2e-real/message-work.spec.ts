@@ -99,9 +99,9 @@ test('VIEW cancels then saves a tag and corrected copy, preserving the original 
   await expect(pane).toHaveAttribute('data-tab', first!);
   for (const [action, close] of [['tag', 'close'], ['correct', 'close2']]) {
     await press(page, action);
-    await page.getByTestId('f-' + action).fill('UNSAVED');
+    await page.getByTestId(`f-${action}`).fill('UNSAVED');
     await press(page, close);
-    await expect(page.getByTestId('panel-' + action)).toHaveCount(0);
+    await expect(page.getByTestId(`panel-${action}`)).toHaveCount(0);
   }
   expect((await entry(id))[0].tag).toEqual((before.inbox as Row[])[0].tag);
   expect((await read('get', { id })).corrected_text).toEqual(before.corrected_text);
@@ -149,7 +149,7 @@ test('COMPOSE copies real message groups, keeps a draft twice and drops it witho
   await expect(page.getByTestId('shown')).toHaveAttribute('data-compose-ready', 'ready');
   for (const [action, field] of [['template', 'template'], ['procedure', 'procedure'], ['urgency', 'prec']]) {
     await compose(action);
-    await expect(page.getByTestId('f-' + field)).toBeFocused();
+    await expect(page.getByTestId(`f-${field}`)).toBeFocused();
   }
   const more = page.getByTestId('shown-more-value');
   const label = await more.innerText();

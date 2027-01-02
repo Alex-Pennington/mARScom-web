@@ -6,6 +6,7 @@ import { useActions, useFrame } from '../../state/context';
 import { safeText } from '../rxlog/rx';
 import { t, textIdOf, tt } from '../../sheet';
 import { MONTHLY_KEYS } from './keys';
+import { BOX_KEYS } from '../../keys';
 
 export function MonthlyReport() {
   const { state } = useFrame();
@@ -53,7 +54,7 @@ function MonthlyReportScreen() {
       <input data-testid="monthly-month" className={css.input} value={month} placeholder={t('monthly-month.placeholder')} size={14} autoComplete="off"
         onChange={(event) => setMonth(event.target.value)}
         onKeyDown={(event) => {
-          if (event.key === 'Enter') {
+          if (event.key === BOX_KEYS.enter.key) {
             event.preventDefault();
             runKey(MONTHLY_KEYS.read.key);
           }

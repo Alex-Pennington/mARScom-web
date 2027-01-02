@@ -29,7 +29,7 @@ adapted = {
     'e2e-real/real.spec.ts', 'e2e-real/setup.spec.ts', 'e2e-real/w2.spec.ts',
     'e2e-real/w3-bbs.spec.ts', 'e2e-real/w4.spec.ts',
     'scripts/core-api.mjs', 'scripts/core-guide.mjs', 'scripts/check-offline.test.mjs',
-    'e2e/task-walk.ts', 'e2e/tuner-sim.ts', 'e2e-roundtrip/payload-air.spec.ts',
+    'e2e-roundtrip/payload-air.spec.ts',
     'e2e-roundtrip/roundtrip.spec.ts', 'src/sheet.test.ts', '.gitignore',
     'playwright.config.ts', 'playwright.real.config.ts', 'README.md', 'package.json',
 }

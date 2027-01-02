@@ -55,6 +55,25 @@ export const loopbackPractice = (): string => t('gate.loopback');
 export const controllerKeys = (): string => t('gate.controller-keys');
 
 /**
+ * Has the core said that this station has no transmitter (status.keying.no_radio)? Absent means
+ * no: a station with a transmitter, a controller that does not answer, or an older core.
+ */
+export function noRadioOf(st: unknown): boolean {
+  const k = st && typeof st === 'object' ? (st as { keying?: unknown }).keying : null;
+  return !!k && typeof k === 'object' && (k as { no_radio?: unknown }).no_radio === true;
+}
+
+/** A question's lines on a station with no transmitter: the controller's keying line says so. */
+export function noRadioLines(lines: string[], noRadio: boolean): string[] {
+  return noRadio ? lines.map((l) => (l === controllerKeys() ? t('gate.controller-no-radio') : l)) : lines;
+}
+
+/** What a y that keyed nothing says: the core's reason, and that there is no transmitter when it says so. */
+export function notKeyedText(why: string, noRadio: boolean): string {
+  return t(noRadio ? 'confirm.not-keyed-no-radio' : 'confirm.not-keyed', { error: why });
+}
+
+/**
  * What a send's confirm says about keying, by the route the core reports. An operator is
  * never told something false about keying: while transmit is pinned to the gale-tx WAV route
  * the core queues audio and keys nothing (gale-term's "queued on the core's outbox as WAV;

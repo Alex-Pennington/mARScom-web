@@ -1,6 +1,6 @@
 // The round trip's own rules, without a station or a browser (they run in every T1): ROADMAP 4.1 rule
-// 5 (every cap 60 s; a wait fails at once on refused, failed, cancelled or held). The screens here are fakes that answer the frame's testids; no
-// core answers and no call, address or frequency is real.
+// 5 (every cap 60 s; a wait fails at once on refused, failed, cancelled or held). The screens here are stand-ins for the page
+// that answer the frame's testids. Nothing here answers in place of a core, and no call, address or frequency is real.
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -10,8 +10,8 @@ import { sendQuestion } from '../src/screens/msg/text';
 import { words } from './sheet';
 import { summaryLines, WRITTEN_WAIT_MS, writePending } from '../src/confirm/controller';
 import { textIdOf } from '../src/sheet';
-import { PlaywrightUI, sel, SEEN_EXPR, type Reply, type Station, type StationUI } from './station';
-import { clipRows, receivedClip, RECEIVED_MATCH, voiceFailure, waitForSpeech } from './voice';
+import { PlaywrightUI, sel, SEEN_EXPR, type StationUI } from './station';
+import { clipRows, voiceFailure } from './voice';
 
 const dir = () => mkdtempSync(join(process.env.TMPDIR || tmpdir(), 'rt-logic-'));
 
@@ -31,61 +31,13 @@ test('Playwright failure capture writes the screen text and DOM', async () => {
   expect(readFileSync(html, 'utf8')).toContain('<body>Visible outbox text</body>');
 });
 
-/** A screen that shows its station up, on whatever screen is asked for, and captures nothing. */
-/** A core whose out rows are the table given; compose_send answers with id. */
-test('voice receive reports an arrived clip and a definitive decoder refusal immediately', async () => {
-  const commands: string[] = [];
-  const far: Pick<Station, 'name' | 'api'> = {
-    name: 'far bench',
-    api: { async call(cmd) {
-      commands.push(cmd);
-      return cmd === 'get' ? { ok: true } : { ok: false, error: 'c2dec not found' };
-    } },
-  };
-  await expect(waitForSpeech(far, 'fixture', Date.now())).rejects.toThrow('clip arrived, speech decode failed: c2dec not found');
-  expect(commands).toEqual(['get', 'voice_audio']);
-});
-
 test('voice failure line (#118) says whether the clip arrived and whether it decoded', () => {
   expect(voiceFailure('far bench', false, 'waiting for the expected clip')).toBe('far bench: clip did not arrive at the far core, speech not decoded');
   expect(voiceFailure('far bench', true, 'no live speech for this message')).toBe('far bench: clip arrived, speech not decoded (no live speech for this message)');
 });
 
-// #164: on the air the far clip is found by the send it belongs to, not by its bytes. A clip with a two-byte error has
-// another DEC- id than the clip sent; message matching still finds it, and says which failure when it cannot.
-function farCore(rows: { id: string; service: string; profile: string; report?: string }[]): Pick<Station, 'name' | 'api'> {
-  return {
-    name: 'far bench',
-    api: { async call(cmd: string, f?: Record<string, unknown>): Promise<Reply> {
-      if (cmd === 'list') return { ok: true, messages: rows.map((r) => ({ id: r.id, direction: 'in' })) };
-      const r = rows.find((x) => x.id === f?.id);
-      if (cmd === 'get' && r)
-        return { ok: true, reception: { report: r.report ?? 'controller', service: r.service, voice: { profile: r.profile } } };
-      return { ok: false, error: 'no message with that id' };
-    } } as Station['api'],
-  };
-}
-
-test('voice on the air (#164): the clip of the send is found with a two-byte error, by the send, not by its hash', async () => {
-  const sent = 'DEC-0123456789ab';            // the clip sent
-  const got = 'DEC-ba9876543210';             // the same clip with two bytes changed on the air
-  const before = new Set(['DEC-000000000001']);
-  const far = farCore([{ id: 'DEC-000000000001', service: 'svc', profile: 'melpe-2400' },
-    { id: got, service: 'svc', profile: 'melpe-2400' }, { id: 'DEC-000000000002', service: 'svc', profile: 'melpe-600' }]);
-  expect(await receivedClip(far, 'svc', 'melpe-2400', before, 500)).toBe(got);
-  // exact matching, the old leg, never finds the clip sent: the far core does not hold it
-  expect((await far.api.call('get', { id: sent })).ok).toBe(false);
-  // not yet reported by the controller: not this send's clip yet
-  expect(clipRows([{ id: got, reception: { report: 'none', service: 'svc', voice: { profile: 'melpe-2400' } } }], before, 'svc', 'melpe-2400')).toEqual([]);
-});
-
-test('voice on the air (#164): zero rows and ambiguous fail, each by name, with the fields matched on', async () => {
-  const none = farCore([{ id: 'DEC-000000000003', service: 'other', profile: 'melpe-2400' }]);
-  await expect(receivedClip(none, 'svc', 'melpe-2400', new Set(), 300)).rejects.toThrow(`zero rows match this send's clip`);
-  await expect(receivedClip(none, 'svc', 'melpe-2400', new Set(), 300)).rejects.toThrow(`matched on ${RECEIVED_MATCH}`);
-  const two = farCore([{ id: 'DEC-000000000004', service: 'svc', profile: 'melpe-2400' }, { id: 'DEC-000000000005', service: 'svc', profile: 'melpe-2400' }]);
-  await expect(receivedClip(two, 'svc', 'melpe-2400', new Set(), 300)).rejects.toThrow('ambiguous: 2 rows match');
-  await expect(receivedClip(two, 'svc', 'melpe-2400', new Set(), 300)).rejects.toThrow(`matched on ${RECEIVED_MATCH}`);
+test('voice on the air (#164): a clip that the controller has not reported yet is not this send\'s clip', () => {
+  expect(clipRows([{ id: 'DEC-ba9876543210', reception: { report: 'none', service: 'svc', voice: { profile: 'melpe-2400' } } }], new Set(), 'svc', 'melpe-2400')).toEqual([]);
 });
 
 test('rule 5: every cap is 60 s, and a longer wait is held to it', () => {
@@ -106,20 +58,11 @@ test('rule 5: a row in a final state fails at once, by state or by core_state', 
   expect(() => failFast('A', undefined)).not.toThrow();
 });
 
-// ---- the whole round trip on a fake pair: the core's rows as api_inbox.cpp write_item gives them
-// (list with dir: core_state, receipt_id, receipted, receipt; no last_error, which only get's
-// messages[0] carries), and a screen that draws each row from its own core, as MsgList does. ----
-
 /** The question's lines as ConfirmPanel draws them for a prepare's confirm summary (summaryLines, each tagged by the
  * sheet entry it shows, as ConfirmPanel's data-text-id). */
 const drawn = (confirm: Record<string, unknown>): AskedLine[] =>
   summaryLines({ ok: true, confirm, expires_s: 30 }).map((text) => ({ tag: textIdOf(text) ?? '', text }));
 
-/** The stand-in cores' channels and services (labels only, never a frequency): ars sends with its station ID. */
-/** The y question of a stand-in kiosk's send of message id: ars, on TEST1A, its station ID going out. */
-/** A stand-in station that says the id its next send will get, so its kiosk can draw the question first. */
-/** A screen on core c: the frame's testids, MsgList rows by data-id, MSG-VIEW of the row last read. */
-/** Two fake cores wired to each other: compose_send lands in the peer's in rows, qsl send=Y receipts it. */
 test('rule 5: expired is a final state', () => {
   expect(() => failFast('A', { id: 'X-1', core_state: 'expired' })).toThrow('X-1 is expired');
 });

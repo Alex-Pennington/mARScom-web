@@ -10,6 +10,7 @@
 import type { CoreReply } from '../../core/types';
 import { freqNotShown, looksLikeFreq, safeText, unknownCmd } from '../rxlog/rx';
 import { stationCallProblem } from '../../core/addresses';
+import { shownService } from '../../core/services';
 import { t } from '../../sheet';
 
 type O = Record<string, unknown>;
@@ -175,10 +176,14 @@ export function grouped(rows: Setting[], labels: Record<string, string>): { grou
   return out;
 }
 
+/** The row's ids as a person reads them: the `services` row holds the core's service ids. Only what is shown. */
+const shownIds = (key: string | undefined, text: string): string =>
+  (key !== undefined && canonKey(key) === 'services' ? text.replace(/[^\s,]+/g, (id) => shownService(id)) : text);
+
 /** The value as shown: with its unit, "-" for empty. The joined text goes through safeText again. */
-export function valueText(s: Pick<Setting, 'value' | 'unit'>): string {
+export function valueText(s: Pick<Setting, 'value' | 'unit'> & { key?: string }): string {
   if (s.value === '') return t('settings.none');
-  return safeText(s.unit ? `${s.value} ${s.unit}` : s.value);
+  return safeText(s.unit ? `${s.value} ${s.unit}` : shownIds(s.key, s.value));
 }
 
 /** What may be typed: the range, the choices, on or off. */

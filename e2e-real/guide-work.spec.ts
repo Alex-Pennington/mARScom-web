@@ -104,7 +104,7 @@ test('BBS-SETUP cancels an edit and BBS-GUARD puts the guard list back after a r
   await key('save');
   await yes(page, one);
   await expect.poll(guards).toEqual([...before, one]);
-  const row = page.getByTestId('guard-row-' + before.length);
+  const row = page.getByTestId(`guard-row-${before.length}`);
   await row.click();
   await key('g-edit');
   const field = page.getByTestId('f-guard');

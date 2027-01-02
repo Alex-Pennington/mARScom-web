@@ -26,6 +26,7 @@
 // so, and t sends nothing until a row comes. A core without book_list answers "unknown cmd": the
 // screen says so and asks again only every RX_BACKOFF_MS.
 
+import { BOX_KEYS } from '../../keys';
 import { useCallback, useEffect, useState } from 'react';
 import { useActions, useFrame, type Action } from '../../state/context';
 import { t, textIdOf, tt } from '../../sheet';
@@ -151,9 +152,9 @@ export function aleCallSpec(e: Entry, name: (service: string) => string, done: (
   if (!e.service) return t('book-ale-call.no-service', { to: a.to, name: e.name });
   return {
     title: t('book-ale-call.title', { to: a.to }),
-    lines: [kind !== 'individual'
-      ? t('ale.collective-line', { kind: kind === 'group' ? t('ale.group') : kind === 'allcall' ? t('ale.allcall') : t('ale.anycall'), to: a.to, service: name(e.service), channel: where })
-      : t('book-ale-call.line', { name: e.name, to: a.to, service: name(e.service), channel: where })],
+    lines: (_modem, noRadio) => [kind !== 'individual'
+      ? t(noRadio ? 'ale.collective-line-no-radio' : 'ale.collective-line', { kind: kind === 'group' ? t('ale.group') : kind === 'allcall' ? t('ale.allcall') : t('ale.anycall'), to: a.to, service: name(e.service), channel: where })
+      : t(noRadio ? 'book-ale-call.line-no-radio' : 'book-ale-call.line', { name: e.name, to: a.to, service: name(e.service), channel: where })],
     question: t('book-ale-call.ask', { to: a.to }),
     refused: t('book-ale-call.not-placed', { to: a.to }),
     ale: { to: a.to, service: e.service, ...(channel ? { channel } : {}), ...(lqa.followOn ? { followOn: lqa.followOn } : {}), ...(lqa.lqaPoll ? { lqa_poll: true } : {}), ...(lqa.lqaSelect ? { lqa_select: true } : {}), done },
@@ -383,7 +384,7 @@ export function Book() {
               setPick({ ...pick, to, sel: 0, rows: pickRows(pick.channels, cur?.service ?? '', {
                 to, lqaSelect: ale.lqaSelect, lqaPoll: ale.lqaPoll, store: ale.store, choices: ale.followOn }) });
             }} onKeyDown={e => {
-              if (e.key === 'Enter') {
+              if (e.key === BOX_KEYS.enter.key) {
                 e.preventDefault();
                 e.stopPropagation();
                 setPick({ ...pick, editing: false });

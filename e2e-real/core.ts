@@ -159,7 +159,7 @@ export async function send(port: number, fields: Record<string, string>): Promis
 }
 
 /** The operator's y for message `id` at the station on `port`, until its controller has keyed it. */
-async function operatorY(port: number, id: string): Promise<void> {
+export async function operatorY(port: number, id: string): Promise<void> {
   const state = async () => String(((await line(port, { cmd: 'get', id })).messages as { state?: string }[] | undefined)?.[0]?.state);
   await expect.poll(state, { timeout: AIR_MS }).toBe('written');
   await held(port, async (ask) => {

@@ -1,12 +1,13 @@
 import { PowerLine } from './frame/PowerLine';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { makeApi } from './core/api';
+import { loadedFor, loadOnce, MINE, newBuild } from './core/build';
 import { emconOf } from './core/emcon';
 import { TrainingWatch } from './core/training';
 import type { Power, Transport } from './core/types';
 import { FrameContext, type Action, type FrameCtx, type Keypress } from './state/context';
 import { frameReducer, initialFrame, type FrameAction, type FrameState } from './state/frame';
-import { Confirmer, type ConfirmSpec, type OpenConfirm } from './confirm/controller';
+import { Confirmer, type ConfirmSpec, type EmconRefusal, type OpenConfirm } from './confirm/controller';
 import { Question } from './confirm/ConfirmPanel';
 import { withBarEnd } from './frame/bar-end';
 import { ActionBar, FKeyBar, HelpLine, KeyRail, StatusStrip, TitleBar } from './frame/parts';
@@ -18,7 +19,7 @@ import { checkNames, keyList } from './frame/key-list';
 import { KeyList, KeyListStore } from './frame/KeyList';
 import { NO_ANSWERS, passesPanel, type Answers } from './confirm/answers';
 import { rememberScreen } from './frame/screen-snapshot';
-import { frameKey, installDevtoolsGuard, QUESTION_SETTLE_MS, textSizeKey, type KeyCtx } from './keys';
+import { BOX_KEYS, frameKey, installDevtoolsGuard, QUESTION_SETTLE_MS, textSizeKey, type KeyCtx } from './keys';
 import { coreScreenId, screenDef } from './screens';
 import { actionBlock, fkeyCommand, type GuardCtx } from './frame/guards';
 import css from './frame/frame.module.css';
@@ -63,7 +64,8 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
   // Works out the page's key list again (frame/KeyList.tsx), at each change that decides a key; set below.
   const refreshKeys = useRef<() => void>(() => undefined);
 
-  const say = useCallback((text: string, error?: boolean, detail?: string) => rawDispatch({ type: 'note', text, error, ...(detail ? { detail } : {}) }), []);
+  const say = useCallback((text: string, error?: boolean, detail?: string, emcon?: EmconRefusal) =>
+    rawDispatch({ type: 'note', text, error, ...(detail ? { detail } : {}), ...(emcon ? { emcon } : {}) }), []);
 
   const confirmer = useMemo(
     () => new Confirmer({
@@ -134,12 +136,37 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
     rawDispatch({ type: 'link', link: transport.state });
     return off;
   }, [transport]);
+  // After an update the browser can still run the old page (web#69): looked at each time the connection comes up,
+  // the first time too. It loads itself only where nothing can be lost; nothing is keyed or sent by a load.
+  const typed = useRef(false);
+  useEffect(() => {
+    const on = () => { typed.current = true; };
+    window.addEventListener('input', on, true);
+    return () => window.removeEventListener('input', on, true);
+  }, []);
+  useEffect(() => {
+    if (state.link !== 'up' || !MINE || !transport.servedBuild) return;
+    let live = true;
+    void transport.servedBuild().then((served) => {
+      if (!live) return;
+      const s = stateRef.current;
+      const busy = typed.current || confirmer.busy || confirmer.acting || s.working || s.releasing || s.emconSign !== null
+        || confirmer.onBehindRelease || !!transport.releaseUnanswered?.();
+      const what = newBuild({ mine: MINE, served, busy, loadedFor: loadedFor() });
+      if (what === 'none' || (what === 'load' && loadOnce(served))) return;
+      say(t('note.new-build'), true);
+    });
+    return () => { live = false; };
+  }, [transport, confirmer, say, state.link]);
   useEffect(() => {
     let live = true;
     const poll = async () => {
       if (transport.state !== 'up') return;
       const st = await api.status();
       if (!live) return;
+      // No reply within the request's time limit (core/client.ts REQUEST_TIMEOUT_MS) on a link that still looks
+      // open: the core does not answer. Any reply takes it back; a request not sent says nothing.
+      if (st.delivery !== 'not-sent') rawDispatch({ type: 'noAnswer', on: st.delivery === 'unknown' });
       if (st.setup_needed === true) rawDispatch({ type: 'setup', on: true });
       else if (st.ok) {
         rawDispatch({ type: 'setup', on: false });
@@ -323,7 +350,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
     const s = stateRef.current;
     return {
       screen: s.screen, layer: s.layer, inField: isField(target), actionKeys: actionsRef.current.map((a) => a.key),
-      escClosesBox: actionsRef.current.some((a) => a.key === 'Escape' && a.closesBox),
+      escClosesBox: actionsRef.current.some((a) => a.key === BOX_KEYS.leave.key && a.closesBox),
       sinceQuestionMs: questionClosedAt.current === null ? undefined : performance.now() - questionClosedAt.current,
     };
   }, []);
@@ -497,7 +524,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
         case 'blur': return (e.target as HTMLElement).blur();
         case 'close': {
           (e.target as HTMLElement).blur();
-          const a = actionsRef.current.find((x) => x.key === 'Escape');
+          const a = actionsRef.current.find((x) => x.key === BOX_KEYS.leave.key);
           if (a) runAction(a);
           return;
         }

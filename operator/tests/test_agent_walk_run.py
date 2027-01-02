@@ -49,7 +49,7 @@ def setUpModule():
         check.start()
         unittest.addModuleCleanup(check.stop)
     # Nor the host's port locks: a unit test never waits behind a live T0 or T1 run on this host.
-    for name in ("T1_LOCK",):
+    for name in ("T1_LOCK", "T0_E2E_LOCK"):
         if hasattr(aw, name):
             lock = patch.object(aw, name, os.path.join(scratch.name, f"{name.lower()}.lock"))
             lock.start()
@@ -318,6 +318,47 @@ class Tiers(unittest.TestCase):
         for t in tests[4:]:
             self.assertTrue(os.path.exists(os.path.join(aw.REPO, t)), t)
         self.assertEqual(len(tests[4:]), 5)
+
+    def test_the_replay_e2e_is_the_last_t0_id_and_stub_e2e_is_gone(self):
+        self.assertEqual(aw.t0_ids()[-1], "replay-e2e")
+        self.assertNotIn("stub-e2e", aw.t0_ids())
+        self.assertEqual(aw.t0_check_id(aw.T0_E2E), "replay-e2e")
+
+    def replay_e2e(self, listing, returncode=0):
+        import t1_inputs
+        tmp = tempfile.mkdtemp(dir=os.environ.get("TMPDIR") or None)
+        calls = []
+        real = (t1_inputs.resolve, aw._check)
+        t1_inputs.resolve = lambda *a, **kw: {"env": {"PLAYWRIGHT_BROWSERS_PATH": "/pw"}}
+        aw._check = lambda label, argv, cwd, rundir, env=None, timeout=1800: calls.append((label, argv, env)) or {
+            "label": label, "result": "pass", "seconds": 0, "evidence": []}
+        done = subprocess.CompletedProcess([], returncode, stdout=listing, stderr="")
+        try:
+            with patch.object(aw, "T0_E2E_LOCK", os.path.join(tmp, "state", "lock")), \
+                    patch.object(aw.subprocess, "run", return_value=done):
+                return aw.run_t0_e2e(tmp, out=lambda *_: None), calls
+        finally:
+            t1_inputs.resolve, aw._check = real
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_the_replay_e2e_never_passes_on_zero_tests(self):
+        for listing, rc in (("Total: 0 tests in 0 files\n", 0), ("", 0), ("Total: 11 tests in 5 files\n", 1)):
+            st, calls = self.replay_e2e(listing, rc)
+            self.assertEqual(st["result"], "fail", listing)
+            self.assertEqual(calls, [], "no test was run")
+
+    def test_the_replay_e2e_runs_the_specs_without_a_task_walk_gate(self):
+        st, calls = self.replay_e2e("Total: 11 tests in 5 files\n")
+        self.assertEqual(st["result"], "pass")
+        (label, argv, env), = calls
+        self.assertEqual((label, argv[:3]), (aw.T0_E2E, ["npx", "playwright", "test"]))
+        self.assertNotIn("GALE_TASK_WALK_CHECK", env)
+
+    def test_the_replay_e2e_step_is_a_step_record_with_a_log_named_by_its_id(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(aw, "_run_group", return_value=(0, "12 passed\n")):
+            st = aw._check(aw.T0_E2E, ["npx", "playwright", "test"], ROOT, tmp)
+            self.assertEqual((st["label"], st["result"]), (aw.T0_E2E, "pass"))
+            self.assertTrue(os.path.exists(os.path.join(tmp, aw.T0_E2E_ID + ".log")))
 
     def test_t0_pool_width_and_standalone_defaults(self):
         plan = [("independent", [], ROOT)]
@@ -768,10 +809,41 @@ except aw._Interrupted:
             st, _ = aw._real_core_run(tmp, "pair", {}, lambda tags, file: True)
             self.assertEqual(st["result"], "fail", "a run of no tests is no pass")
 
+    def test_the_terminal_s_real_core_check_fails_without_a_core(self):
+        for core in (None, "/no/such/core"):
+            s = {"phases": [], "first_failure": None}
+            aw.run_terminal_core_phase(s, "/run/d", core, out=lambda *_: None)
+            self.assertEqual(s["phases"][0]["result"], "fail", "no core is a failure, never a skip")
+            self.assertIn("PNA_CORE_BIN", s["first_failure"]["reason"])
+
+    def test_the_real_core_check_runs_test_gale_msg_and_a_skip_fails(self):
+        real, got = aw._check, []
+        with tempfile.TemporaryDirectory() as tmp:
+            log = os.path.join(tmp, "check.log")
+            with open(log, "w") as f:
+                f.write("Ran 2 tests in 1.0s\n\nOK (skipped=1)\n")
+
+            def check(label, argv, *a, **kw):
+                got.append(argv)
+                return {"label": label, "result": "pass", "seconds": 0, "evidence": ["log: " + log]}
+            aw._check = check
+            try:
+                s = {"phases": [], "first_failure": None}
+                aw.run_terminal_core_phase(s, tmp, sys.executable, out=lambda *_: None)
+            finally:
+                aw._check = real
+        self.assertEqual(got[0][-3:], ["-k", "RealCore", "test_gale_msg"])
+        self.assertEqual(s["phases"][0]["result"], "fail")
+
+    def test_default_t1_runs_the_terminal_s_real_core_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _, summary, _ = self._t1(tmp)
+            self.assertIn("T1 terminal on the real core", [p["name"] for p in summary["phases"]])
+
     def _t1(self, tmp, during=None, out=lambda *_: None, **k):
         """run_t1 with its inputs, its phases and its pair faked: (exit code, summary, run_stand_phase calls)."""
         import t1_inputs
-        names = ("run_appa_tx_phase", "run_m110d_wid0_phase", "run_power_phase", "run_tuner_phase", "run_wwv_clock_phase", "run_stand_phase", "run_aqc_phase", "run_groundzero_phase", "run_payload_mode_phase", "run_station_tables_phase", "run_real_core_phase", "start_pair", "_stop", "pair_service",
+        names = ("run_appa_tx_phase", "run_m110d_wid0_phase", "run_power_phase", "run_tuner_phase", "run_wwv_clock_phase", "run_stand_phase", "run_aqc_phase", "run_groundzero_phase", "run_payload_mode_phase", "run_station_tables_phase", "run_terminal_core_phase", "run_real_core_phase", "start_pair", "_stop", "pair_service",
                  "_check", "_fold_roundtrip")
         real = {n: getattr(aw, n) for n in names}
         real_resolve, stands, got = t1_inputs.resolve, [], {}
@@ -789,6 +861,8 @@ except aw._Interrupted:
         aw.run_real_core_phase = lambda s, *a, **kw: stands.append("real core")
         aw.run_station_tables_phase = lambda s, *a, **kw: s["phases"].append(
             {"name": "T1 station tables", "result": "pass", "seconds": 0, "steps": []})
+        aw.run_terminal_core_phase = lambda s, *a, **kw: s["phases"].append(
+            {"name": "T1 terminal on the real core", "result": "pass", "seconds": 0, "steps": []})
         aw.start_pair = lambda *a, **kw: (None, None)
         aw._stop = lambda *a, **kw: None
         aw.pair_service = lambda *a: "svc"

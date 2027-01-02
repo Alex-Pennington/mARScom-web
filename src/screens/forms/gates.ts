@@ -38,7 +38,8 @@
 // with the traffic gate (it queues traffic, or gale-web can't tell what it runs) goes with the
 // service the screen settled: the address book's for the stations the form names
 // (formDestinations), else the operator's pick (compose/service.ts). None is ever assumed: with no
-// service it is refused before any question. A form that queues nothing carries none.
+// service it is refused before any question. A bundle to make or load queues nothing and is of one
+// service too (BUNDLE_ACTIONS). Any other form carries none.
 //
 // The deciding values (KEYMASTER answer, CARD_CHECK keymaster, NET_TAPE send) are read from what
 // gale-web sends: the editor sends every field it shows, and a template can't fix a trust answer
@@ -55,7 +56,7 @@ import type { CoreReply } from '../../core/types';
 import { fingerprintProblem } from '../keys/fingerprint';
 import { hidePaths } from '../../core/paths';
 import { t } from '../../sheet';
-import { shownService } from '../../core/services';
+import { serviceKey, shownService } from '../../core/services';
 
 export type Ask = (spec: ConfirmSpec) => void;
 
@@ -82,6 +83,17 @@ export const CONFIRM_ACTIONS = ['channel_put', 'key_open', 'handout_import', 'st
 export const wavNotKeyed = (): string => t('forms-gates.wav-not-keyed');
 
 export type GateKind = 'plain' | 'traffic' | 'keymaster' | 'refuse' | 'template' | 'unknown';
+
+/**
+ * Calls that transmit nothing and that the core still refuses with no service (the core's docs/api.md,
+ * "Startup bundles": a bundle is one service's).
+ */
+export const BUNDLE_ACTIONS = ['bundle_make', 'bundle_load'] as const;
+
+/** Whether the form goes with one service: it queues traffic, may queue it, or its call is of one service. */
+export function needsService(g: Gate): boolean {
+  return g.kind === 'traffic' || g.kind === 'unknown' || (BUNDLE_ACTIONS as readonly string[]).includes(g.action);
+}
 
 export interface Gate {
   kind: GateKind;
@@ -219,19 +231,117 @@ export function formRequest(form: string, values: Record<string, string>): Recor
   return req;
 }
 
+/**
+ * The service the form itself names: its fixed value, else its own Service field. '' when it names
+ * none: an empty box counts as absent.
+ */
+export function boxService(values: Record<string, string>, fixed: Record<string, string>): string {
+  const of = (k: string) => (Object.hasOwn(fixed, k) ? fixed[k] : values[k] ?? '').trim().toLowerCase();
+  return of('service') || of('world');
+}
+
+/**
+ * The one service of a traffic form, for its question and for form_submit. A filled box wins and goes
+ * as it is. Else the settled service goes, and the empty box is left out: the core would read
+ * service="" as the field's answer and take the station book's, which the question did not name.
+ */
+export function withService(req: Record<string, string> & { form: string }, fixed: Record<string, string>, settled?: string): { service?: string; sent: Record<string, string> & { form: string } } {
+  const box = boxService(req, fixed);
+  if (box) return { service: box, sent: req };
+  const { service: _service, world: _world, ...rest } = req;
+  return { service: settled, sent: (settled ? { ...rest, service: settled } : rest) as Record<string, string> & { form: string } };
+}
+
 /** The core's form_check problems, as one line. */
 export function problemsText(r: CoreReply): string {
   const p = Array.isArray(r.problems) ? (r.problems as { field?: string; problem?: string }[]) : [];
   return p.map((x) => `${x.field ? t('forms-gates.problem-field', { field: x.field }) : ''}${hidePaths(x.problem ?? '')}`).join('; ');
 }
 
+/**
+ * What a form_submit that ran (ok) still leaves open or refused, in words: a load that waits for the
+ * operator's yes or for parts, a tape not opened, what the call's own reply lists as not taken. Empty:
+ * done. Read from the call's reply (`result`), a keymaster's `handouts` included, and form_submit's
+ * `not_done` (the core sends it as one string).
+ */
+export function openItems(r: CoreReply, fields: readonly FormField[] = []): string[] {
+  if (!r.ok) return [];
+  const res = (r.result && typeof r.result === 'object' ? r.result : r) as Record<string, unknown>;
+  const list = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' || typeof x === 'number').map((x) => hidePaths(String(x))) : []);
+  const out: string[] = [];
+  const read = (o: Record<string, unknown>) => {
+    if (o.loaded === false) {
+      if (o.needs_yes === true) out.push(t('forms-open.needs-yes', { field: fields.find((f) => f.key === 'accept')?.label ?? 'accept' }));
+      else if (o.dropped === true) out.push(t('forms-open.parts-dropped', { from: String(o.from ?? '?') }));
+      else out.push(t('forms-open.parts', { parts: list(o.missing_parts).join(' '), of: String(o.parts ?? '?') }));
+    }
+    // An alternate keymaster can wait with the tape already open (api_server.cpp handout import).
+    if (o.waiting_on_member === true) out.push(t(o.tape_opened === true ? 'forms-open.other-keymaster' : 'forms-open.waiting'));
+    else if (o.tape_opened === false) out.push(t('forms-open.no-tape', { why: hidePaths(String(o.next ?? '')) }));
+    if (list(o.refused).length) out.push(t('forms-open.refused', { list: list(o.refused).join(', ') }));
+    if (list(o.not_found).length) out.push(t('forms-open.not-found', { list: list(o.not_found).join(' ') }));
+    if (o.loaded === true && list(o.problems).length) out.push(t('forms-open.problems', { list: list(o.problems).join(', ') }));
+    if (Number(o.forms_held) > 0) out.push(t('forms-open.forms-held', { n: Number(o.forms_held) }));
+    if (Number(o.forms_kept) > 0) out.push(t('forms-open.forms-kept', { n: Number(o.forms_kept) }));
+    if (Number(o.frequencies_kept) > 0) out.push(t('forms-open.channels-kept', { n: Number(o.frequencies_kept) }));
+    if (o.frequencies === 'sealed_to_other') out.push(t('forms-open.sealed-other'));
+    // net_tape: a member with no card got no copy; a copy that could not be sent says why.
+    // An entry is "CALL", or "CALL (why the tape was not sealed to its card)".
+    const bare = list(o.no_card).filter((x) => !x.includes(' ('));
+    if (bare.length) out.push(t('forms-open.no-card', { list: bare.join(' ') }));
+    for (const x of list(o.no_card).filter((n) => n.includes(' ('))) {
+      const at = x.indexOf(' (');
+      out.push(t('forms-open.no-copy', { station: x.slice(0, at), why: x.slice(at + 2, -1) }));
+    }
+    for (const x of Array.isArray(o.sealed) ? (o.sealed as { station?: unknown; error?: unknown }[]) : []) {
+      if (x?.error) out.push(t('forms-open.not-done', { list: `${String(x.station ?? '?')}: ${hidePaths(String(x.error))}` }));
+    }
+    for (const h of Array.isArray(o.handouts) ? (o.handouts as unknown[]) : []) {
+      if (!h || typeof h !== 'object') continue;
+      const row = h as Record<string, unknown>;
+      // net_tape: a handout file that could not be written.
+      if (row.problem) out.push(t('forms-open.no-handout', { station: String(row.station ?? '?'), why: hidePaths(String(row.problem)) }));
+      read(row);
+    }
+  };
+  read(res);
+  const missed = typeof r.not_done === 'string' ? (r.not_done ? [r.not_done] : []) : list(r.not_done);
+  const notDone = missed.length ? missed : list(res.failed);
+  if (notDone.length) out.push(t('forms-open.not-done', { list: notDone.map((x) => hidePaths(x)).join(', ') }));
+  return out;
+}
+
+/**
+ * The messages a form's call wrote that its question does not key: a key tape's copies (`sealed[]`), parts
+ * sent again (`resent[]`) and the resend queue (`sent[]` rows with one `id`). They stay in the OUTBOX, each
+ * for its own y there; `held`: until the net slot first.
+ */
+export function outboxIds(r: CoreReply): { ids: string[]; held: boolean } {
+  const res = (r.result && typeof r.result === 'object' ? r.result : r) as Record<string, unknown>;
+  const rows = (v: unknown) => (Array.isArray(v) ? (v as { id?: unknown; ids?: unknown }[]) : []);
+  const one = (x: { id?: unknown }) => (x?.id ? [String(x.id)] : []);
+  const ids = !r.ok ? [] : [
+    ...rows(res.sealed).flatMap((x) => (Array.isArray(x?.ids) ? x.ids.map(String) : one(x))),
+    ...rows(res.resent).flatMap(one),
+    ...rows(res.sent).flatMap((x) => (Array.isArray(x?.ids) ? [] : one(x))),
+  ].filter(Boolean);
+  return { ids, held: res.held === true };
+}
+
 /** form_submit's reply in one line (the result's blobs never: their size only). */
-export function submitNote(r: CoreReply, form: string, traffic: boolean): { text: string; error?: boolean } {
+export function submitNote(r: CoreReply, form: string, traffic: boolean, fields: readonly FormField[] = []): { text: string; error?: boolean } {
   if (!r.ok && r.problems) return { text: t('forms-gates.not-run', { why: problemsText(r) || hidePaths(r.error ?? t('forms-gates.need-look')) }), error: true };
+  const open = openItems(r, fields);
+  const left = outboxIds(r);
+  const waits = left.ids.length ? t(left.held ? 'forms-open.held' : 'forms-open.written', { ids: left.ids.join(', ') }) : '';
+  if (open.length) {
+    const next = r.next ? t('forms-gates.done-next', { next: hidePaths(r.next) }) : '';
+    return { text: t('forms-gates.not-complete', { form, why: [...open, ...(waits ? [waits] : [])].join('; '), next }), error: true };
+  }
+  if (traffic && waits) return { text: t('forms-gates.written', { form, why: waits }) };
   if (traffic) return sendNote(r, t('forms-gates.traffic-done', { form, action: String(r.action ?? t('forms-gates.run')), wav: wavNotKeyed() }), t('forms-gates.not-run-short'));
   if (!r.ok) return { text: r.delivery === 'unknown' ? t('forms-gates.lost', { why: hidePaths(r.error ?? t('bbs.no-reply')) }) : t('forms-gates.not-run', { why: hidePaths(r.error ?? t('bbs.no-reply')) }), error: true };
-  const nd = Array.isArray(r.not_done) && r.not_done.length ? t('forms-gates.not-done', { list: (r.not_done as unknown[]).map(String).join(', ') }) : '';
-  return { text: t('forms-gates.done', { form, action: String(r.action ?? t('forms-gates.run')), notDone: nd, next: r.next ? t('forms-gates.done-next', { next: hidePaths(r.next) }) : '' }), error: nd !== '' };
+  return { text: t('forms-gates.done', { form, action: String(r.action ?? t('forms-gates.run')), notDone: '', next: r.next ? t('forms-gates.done-next', { next: hidePaths(r.next) }) : '' }), error: false };
 }
 
 /**
@@ -265,6 +375,10 @@ export function askSubmit(ask: Ask, api: Api, p: {
   service?: string;
   /** The service as the screen shows it (its name, and where it came from). */
   serviceText?: string;
+  /** The field that names the part a parts_request asks about (`source` @parts_waiting). */
+  partKey?: string;
+  /** The field that names the message which carries a bundle (`source` @msg_bundles), when the form has one. */
+  messageKey?: string;
   after: (r: CoreReply) => void;
   /** A refusal before any question: the line to show. */
   refuse: (text: string) => void;
@@ -284,18 +398,45 @@ export function askSubmit(ask: Ask, api: Api, p: {
     }
   }
   const traffic = g.kind === 'traffic' || g.kind === 'unknown';
-  // A send carries its service, and none is ever assumed.
-  if (traffic && !p.service) {
-    p.refuse(t('forms-gates.refuse-service', { form: p.form, verb: t(g.kind === 'traffic' ? 'forms-gates.queues' : 'forms-gates.may-queue') }));
+  const serviced = needsService(g);
+  // A send carries its service, and none is ever assumed. A box the form has wins over the screen's.
+  const named = withService(formRequest(p.form, p.values), p.fixed, p.service);
+  if (serviced && !named.service) {
+    p.refuse(traffic ? t('forms-gates.refuse-service', { form: p.form, verb: t(g.kind === 'traffic' ? 'forms-gates.queues' : 'forms-gates.may-queue') }) : t('forms-gates.refuse-service-bundle', { form: p.form }));
     return;
   }
   // What form_check reads, and what form_submit gets: the same fields, with the service for a
-  // send (the core passes it to the form's call, unless a field of the form names one itself).
-  const req = formRequest(p.form, p.values);
-  const sent = traffic && !('service' in req) && !('world' in req) ? { ...req, service: p.service! } : req;
-  const serviceLine = t('forms-gates.service-line', { service: p.serviceText || shownService(p.service || '') });
-  const values = valueLines(p.fields, p.values, p.fixed, whenKey(p.actions ?? []) ?? (p.form === 'KEYMASTER' ? 'answer' : null));
+  // send or a bundle (the core passes it to the form's call). Their empty Service box is left out of both.
+  const full = formRequest(p.form, p.values);
+  const box = boxService(full, p.fixed);
+  const req = serviced && !box ? withService(full, p.fixed).sent : full;
+  const sent = serviced ? named.sent : full;
+  const service = serviced ? named.service : undefined;
+  const serviceLine = t('forms-gates.service-line', { service: box ? shownService(box) : p.serviceText || shownService(p.service || '') });
+  // An empty box is not shown beside the service the question names.
+  const drawn = serviced && !box ? p.fields.filter((f) => f.key !== 'service') : p.fields;
+  const values = valueLines(drawn, p.values, p.fixed, whenKey(p.actions ?? []) ?? (p.form === 'KEYMASTER' ? 'answer' : null));
+  // A bundle from a message: that message's service is said beside the chosen one when they differ. Read
+  // inside the question's flight, before its lines are drawn. The operator's choice stands.
+  let other = '';
+  const warning = () => (other && other !== service ? [t('forms-gates.bundle-other', { of: shownService(other), into: shownService(service ?? '') })] : []);
   const check = async () => {
+    const id = serviced && p.messageKey ? (sent[p.messageKey] ?? '').trim() : '';
+    if (id) {
+      const m = await api.get({ id });
+      const got = m.ok && Array.isArray(m.messages) ? (m.messages[0] as Record<string, unknown> | undefined) : undefined;
+      other = serviceKey(got?.service) || serviceKey(got?.world);
+    }
+    // The core sends a parts_request in the service of the part that came in, whatever the request
+    // names (api_server.cpp parts_request): the question never names a different one.
+    const partId = g.action === 'parts_request' && p.partKey ? (sent[p.partKey] ?? '').trim() : '';
+    if (partId) {
+      const m = await api.get({ id: partId });
+      const got = m.ok && Array.isArray(m.messages) ? (m.messages[0] as Record<string, unknown> | undefined) : undefined;
+      if (!got) return { ok: false as const, text: t('forms-gates.not-run', { why: hidePaths(m.error ?? t('bbs.no-reply')) }) };
+      const of = serviceKey(got.service) || serviceKey(got.world);
+      if (of && of !== service) return { ok: false as const, text: t('forms-gates.part-service', { form: p.form, of: shownService(of), picked: shownService(service ?? '') }) };
+    }
     const r = await api.form_check(req);
     if (!r.ok) return { ok: false as const, text: t('forms-gates.not-run', { why: hidePaths(r.error ?? t('bbs.no-reply')) }) };
     if (r.ready !== true) return { ok: false as const, text: t('forms-gates.not-run', { why: problemsText(r) || t('forms-gates.not-ready') }) };
@@ -314,6 +455,7 @@ export function askSubmit(ask: Ask, api: Api, p: {
         : [t('forms-gates.queues-line', { title: p.title, action: g.action, wav: wavNotKeyed() })]),
       keyingLine(m ?? ''),
       serviceLine,
+      ...warning(),
       t('forms-gates.check-ready'),
       ...values,
       t('forms-gates.parts-line'),
@@ -324,7 +466,7 @@ export function askSubmit(ask: Ask, api: Api, p: {
       ask({
         title,
         gate: 'traffic',
-        service: { items: [p.service], what: t('forms-gates.what-form', { form: p.form }), text: () => Object.values(req).join('\n') },
+        service: { items: [service], what: t('forms-gates.what-form', { form: p.form }), text: () => Object.values(req).join('\n') },
         typed: p.form,
         check: check,
         lines,
@@ -333,7 +475,7 @@ export function askSubmit(ask: Ask, api: Api, p: {
         act: async () => {
           const r = await api.form_submit(sent);
           p.after(r);
-          return submitNote(r, p.form, true);
+          return submitNote(r, p.form, true, p.fields);
         },
       });
       return;
@@ -341,7 +483,7 @@ export function askSubmit(ask: Ask, api: Api, p: {
     ask({
       title,
       gate: 'traffic',
-      service: { items: [p.service], what: t('forms-gates.what-form', { form: p.form }), text: () => Object.values(req).join('\n') },
+      service: { items: [service], what: t('forms-gates.what-form', { form: p.form }), text: () => Object.values(req).join('\n') },
       check: check,
       lines,
       question: t('forms-gates.queue-question'),
@@ -350,7 +492,7 @@ export function askSubmit(ask: Ask, api: Api, p: {
       write: async () => {
         const r = await api.form_submit(sent);
         p.after(r);
-        return { ...submitNote(r, p.form, true), ids: formIds(r) };
+        return { ...submitNote(r, p.form, true, p.fields), ids: formIds(r) };
       },
     });
     return;
@@ -370,14 +512,14 @@ export function askSubmit(ask: Ask, api: Api, p: {
     notTraffic: `${t('forms-gates.not-traffic', { form: p.form, action: g.action })}`,
     typed: (CONFIRM_ACTIONS as readonly string[]).includes(g.action) ? p.form : undefined,
     check: check,
-    lines: () => [...lines, t('forms-gates.check-ready'), ...values],
+    lines: () => [...lines, ...(serviced ? [serviceLine, ...warning()] : []), t('forms-gates.check-ready'), ...values],
     question: g.kind === 'keymaster' ? t('keys-acts.accept-question', { station: st }) : g.kind === 'refuse' ? t('keys-acts.refuse-question', { station: st }) : g.kind === 'template' ? t('forms-gates.change-question')
       : (CONFIRM_ACTIONS as readonly string[]).includes(g.action) ? t('forms-gates.type-question', { form: p.form }) : t('forms-gates.run-question'),
     refused: t('forms-gates.refused'),
     act: async () => {
-      const r = await api.form_submit(req);
+      const r = await api.form_submit(sent);
       p.after(r);
-      return submitNote(r, p.form, false);
+      return submitNote(r, p.form, false, p.fields);
     },
   });
 }

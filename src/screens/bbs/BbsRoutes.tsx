@@ -32,6 +32,7 @@ import { layoutOf, t, tt } from '../../sheet';
 import { bookAddrs, choiceText, sendable, serviceChoice, servicesOf, type BookAddr, type ServiceRow } from '../compose/service';
 import { shownService } from '../../core/services';
 import { publishedKeys } from '../../core/published';
+import { BOX_KEYS } from '../../keys';
 
 type Shown = Rule & { id: string };
 /** `service`: the operator's pick, or the service of the rule being changed; '' when none is picked. */
@@ -205,7 +206,7 @@ export function BbsRoutes() {
   useActions(actions);
 
   const enterRuns = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.ctrlKey) {
+    if (e.key === BOX_KEYS.enter.key && !e.ctrlKey) {
       e.preventDefault();
       runKey('Ctrl+Enter');
     }
