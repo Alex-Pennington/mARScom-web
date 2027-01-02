@@ -1002,11 +1002,9 @@ export const LITERAL_ALLOW = [
 ];
 
 /**
- * The files whose literals are the screens' words: not the stub (src/core/stub*.ts), which stands in
- * for the core and so writes the core's text (design point 4: core text is drawn as the core sends it,
- * never from a sheet), and not src/sheet.ts, whose strings are tags.
+ * The files whose literals are the screens' words: not src/sheet.ts, whose strings are tags.
  */
-const LITERAL_SCOPE = (file) => !/^src\/core\/stub[\w-]*\.ts$/.test(file) && file !== 'src/sheet.ts';
+const LITERAL_SCOPE = (file) => file !== 'src/sheet.ts';
 
 /** Props whose string is operator text, on a JSX element or in a key table or action object. */
 const TEXT_PROPS = new Set(['label', 'help', 'title', 'placeholder', 'aria-label', 'alt']);

@@ -4,10 +4,8 @@
 // still read words (a result joined from several entries, a row), it takes them from the sheet of the
 // profile under test, so a wording change in one profile breaks no test.
 //
-// The profile and the language under test are the ones the dev server's stub core has in its screen-profile
-// row: VITE_GALE_PROFILE and VITE_GALE_LANG (src/core/connect.ts), else the defaults; a test pins its own
-// (pinProfile, pinLang), which openStub asks the stub for with ?profile= and ?lang=. The built app on :4173
-// (a production build, no stub) reads the real core's row and has none: it draws the defaults.
+// The profile and the language under test are VITE_GALE_PROFILE and VITE_GALE_LANG, else the defaults; a test pins
+// its own (pinProfile, pinLang). The built app on :4173 reads the real core's row and has none: it draws the defaults.
 import { expect, type Locator, type Page } from '@playwright/test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -43,8 +41,8 @@ let pinned: Profile | null = null;
 let pinnedLang: string | null = null;
 
 /**
- * Pin the profile (and the language) of the test now running: its words come from that sheet, and openStub asks
- * the stub for it with ?profile= and ?lang=, so the walk needs no VITE_GALE_PROFILE. null puts back the run's own.
+ * Pin the profile (and the language) of the test now running: its words come from that sheet.
+ * null puts back the run's own.
  */
 export function pinProfile(p: Profile | null, l: string | null = null): void {
   pinned = p;

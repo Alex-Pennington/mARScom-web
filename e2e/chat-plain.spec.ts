@@ -5,7 +5,7 @@ import { expectEntry } from './sheet';
 
 function capture(handoff: boolean) {
   const path = handoff ? 'chat-plain-handoff.jsonl' : 'chat-plain.jsonl';
-  const lines = readFileSync(new URL(`../tests/fixtures/core-fdf8b9b4db77/${path}`, import.meta.url), 'utf8')
+  const lines = readFileSync(new URL(`../tests/fixtures/core-637017c07a54/${path}`, import.meta.url), 'utf8')
     .trimEnd().split('\n').map((line) => JSON.parse(line));
   return lines.flatMap((request, i) => i % 2 === 0
     ? [{ request: request as CoreRequest, reply: lines[i + 1] as CoreReply }] : []);
@@ -19,10 +19,6 @@ async function openChat(page: Page, handoff: boolean, plain = false, missingRead
   await page.routeWebSocket('ws://127.0.0.1:4101/ws', (socket) => {
     socket.onMessage((message) => {
       const { rid, expect_store, ...request } = JSON.parse(String(message)) as CoreRequest;
-      // The screen-profile row is read by the app, not by this recording: the core has none to give (#166).
-      if (request.cmd === 'settings_list') return void socket.send(JSON.stringify({ ok: false, error: 'not in this recording', rid }));
-      // The TX indicator's read (tx_state) is the app's too, on every screen: not in this recording.
-      if (request.cmd === 'tx_state') return void socket.send(JSON.stringify({ ok: true, state: 'off', rid }));
       calls.push(request);
       // Stop at the existing y controller's hand-off. No prepare reply is fabricated.
       if (handoff && request.cmd === 'key_prepare') return;

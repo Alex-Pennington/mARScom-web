@@ -3,42 +3,32 @@ import { writeFileSync } from 'node:fs';
 import { API, line } from '../e2e-real/core';
 import { isFirstSend } from './first-send-body';
 import { openByRail, releaseEmcon, yes } from './helpers';
-import { releaseEmcon as releaseBy } from '../e2e-roundtrip/emcon';
 
 const live = !!process.env.GALE_WEB_URL;
 
-type StubCore = {
-  receiptsBack: boolean;
-  outbox: { id: string; to: string; core_state: string; body: string }[];
-  calls: { cmd: string }[];
-  handle(req: Record<string, string>): Record<string, unknown>;
-};
-
 type BootWindow = Window & {
-  __galeStub: { core: StubCore };
   audit: { keys: string[]; first: string; guide: boolean; station: boolean };
 };
 
 /**
  * To is a one-letter name from the station book, for the other station: a call needs 3 characters or more, and the
- * counts are of this. The station step gives the live station's name; the simulated station has A, for AAM492.
+ * counts are of this. The station step gives the live station's name.
  */
 const NAME = process.env.GALE_FIRST_SEND_NAME ?? 'A';
-const PEER = 'AAM492';
 const SEND = ['F2', NAME.toLowerCase(), 'Tab', 's', 'Tab', '5', 'Control', 'Enter', 'y'];
 /**
  * Alex, 2026-12-28: after a restart the station is in EMCON, its release (F11 and y) counts, and the limit is 11 keys.
- * With EMCON released already the limit is fewer than 10. A live run is the one after a restart.
+ * A live run is the one after a restart.
  */
 const CASES = [
   { afterRestart: true, title: 'after a restart, EMCON release included, takes at most 11 keydowns', keys: ['F11', 'y', ...SEND], most: 11 },
-  { afterRestart: false, title: 'with EMCON released already takes fewer than ten keydowns', keys: SEND, most: 9 },
 ];
 
-for (const c of live ? CASES.slice(0, 1) : CASES) test(`first send from boot MAIN ${c.title}, without GUIDE`, async ({ page }) => {
-  test.setTimeout(live ? 120_000 : 60_000);
+for (const c of CASES) test(`first send from boot MAIN ${c.title}, without GUIDE`, async ({ page }) => {
+  test.setTimeout(120_000);
+  if (!live) throw new Error('Run through the first-send-live station step (GALE_WEB_URL names the station)');
   const evidence = process.env.GALE_FIRST_SEND_EVIDENCE;
-  if (live && !evidence) throw new Error('Run through the first-send-live station step');
+  if (!evidence) throw new Error('Run through the first-send-live station step');
   let cold = false;
   // The keys of the send: taken when it is done, so that what reads the screen afterwards is not counted.
   let sent: string[] | undefined;
@@ -55,7 +45,7 @@ for (const c of live ? CASES.slice(0, 1) : CASES) test(`first send from boot MAI
   // Bind the line API readback to this page's send, even with old identical outbox rows.
   let sends = 0;
   let id = '';
-  if (live) page.on('websocket', socket => {
+  page.on('websocket', socket => {
     let pending = '';
     socket.on('framesent', ({ payload }) => {
       const req = JSON.parse(String(payload));
@@ -85,7 +75,7 @@ for (const c of live ? CASES.slice(0, 1) : CASES) test(`first send from boot MAI
   });
 
   // Fresh browser on a provisioned station. No saved draft, profile override or navigation.
-  await page.goto(live ? '/' : '/?stub=1');
+  await page.goto('/');
   await record();
   await expect(page.getByTestId('frame')).toHaveAttribute('data-link', 'up', { timeout: 30_000 });
   await expect(page.getByTestId('screen-MAIN')).toBeVisible();
@@ -93,32 +83,14 @@ for (const c of live ? CASES.slice(0, 1) : CASES) test(`first send from boot MAI
   await expect(page.locator('[data-testid="training-band"], [data-testid="nodata-band"], [data-testid="confirm"]')).toHaveCount(0);
   const start = await page.evaluate(() => {
     const w = window as unknown as BootWindow;
-    return { ...w.audit, stub: !!w.__galeStub };
+    return { ...w.audit };
   });
-  expect(start).toEqual({ first: 'MAIN', guide: false, station: false, keys: [], stub: !live });
+  expect(start).toEqual({ first: 'MAIN', guide: false, station: false, keys: [] });
   cold = true;
   await record();
-  if (!live) {
-    const prior = await page.evaluate(() => {
-      const core = (window as unknown as BootWindow).__galeStub.core;
-      // Enable the stub's automatic send result without seeding a prior practice send.
-      core.receiptsBack = true;
-      return core.outbox.length;
-    });
-    expect(prior).toBe(0);
-    // The sender's book has the one-letter name for the other station; the live step sees to it there.
-    const put = await page.evaluate(([name, call]) => (window as unknown as BootWindow).__galeStub.core.handle({ cmd: 'book_put', name, call, service: 'mars' }), [NAME, PEER]);
-    expect(put.ok).toBe(true);
-  }
-  if (!c.afterRestart) {
-    // Released before the operator comes to the keyboard, by the same two steps on the core: no key is pressed.
-    await releaseBy((f) => page.evaluate((fields) => (window as unknown as BootWindow).__galeStub.core.handle({ cmd: 'emcon', ...fields }), f));
-    await expect(page.getByTestId('st-emcon')).toHaveAttribute('data-text-id', 'strip.emcon-off');
-  }
-
   try {
-    // The release is in the same key record as the send, and is refused here unless a restart is the cause.
-    if (c.afterRestart) await releaseEmcon(page);
+    // The release is in the same key record as the send.
+    await releaseEmcon(page);
     // A one-letter book name, subject and report. Count even text and modifiers.
     await page.keyboard.press('F2');
     await expect(page.getByTestId('f-to_station')).toBeFocused();
@@ -136,7 +108,7 @@ for (const c of live ? CASES.slice(0, 1) : CASES) test(`first send from boot MAI
     await expect(page.getByTestId('shown-routing')).toBeVisible();
     await page.keyboard.press('Control+Enter');
     // The question names the station by its real call.
-    await yes(page, live ? undefined : `${PEER} (${NAME})`);
+    await yes(page);
     sent = await page.evaluate(() => (window as unknown as BootWindow).audit.keys.slice());
   } finally {
     await record();
@@ -144,26 +116,15 @@ for (const c of live ? CASES.slice(0, 1) : CASES) test(`first send from boot MAI
 
   // The step looks for the message at the other station even when a later check here fails.
   await record();
-  if (live) {
-    await expect.poll(async () => {
-      if (!id || sends !== 1) return false;
-      const r = await line(API, { cmd: 'get', id });
-      const row = (r.messages as Record<string, string>[] | undefined)?.[0];
-      // A fast ACK can advance the sent row before the first read (roundtrip.ts WENT_OUT).
-      return r.ok === true && row?.id === id && row.direction === 'out' &&
-        ['sent', 'delivered', 'acked', 'unacked'].includes(String(row.core_state ?? row.state).toLowerCase()) && isFirstSend(row.body);
-    }, { timeout: 60_000 }).toBe(true);
-    expect(sends).toBe(1);
-  } else {
-    await expect.poll(async () => (await page.evaluate(() => {
-      const { outbox } = (window as unknown as BootWindow).__galeStub.core;
-      return outbox.map(row => [row.to, row.core_state, row.body]);
-    })).map(([to, state, body]) => [to, state, isFirstSend(body)])).toEqual([[PEER, 'sent', true]]);
-    seen.id = await page.evaluate(() => (window as unknown as BootWindow).__galeStub.core.outbox[0].id);
-    const commands = await page.evaluate(() => (window as unknown as BootWindow).__galeStub.core.calls.map(c => c.cmd));
-    expect(commands.filter(c => c === 'compose_send')).toHaveLength(1);
-    expect(commands.filter(c => c.startsWith('guide_'))).toEqual([]);
-  }
+  await expect.poll(async () => {
+    if (!id || sends !== 1) return false;
+    const r = await line(API, { cmd: 'get', id });
+    const row = (r.messages as Record<string, string>[] | undefined)?.[0];
+    // A fast ACK can advance the sent row before the first read (roundtrip.ts WENT_OUT).
+    return r.ok === true && row?.id === id && row.direction === 'out' &&
+      ['sent', 'delivered', 'acked', 'unacked'].includes(String(row.core_state ?? row.state).toLowerCase()) && isFirstSend(row.body);
+  }, { timeout: 60_000 }).toBe(true);
+  expect(sends).toBe(1);
   const audit = await page.evaluate(() => (window as unknown as BootWindow).audit);
   expect(audit.guide).toBe(false);
   expect(audit.station).toBe(false);

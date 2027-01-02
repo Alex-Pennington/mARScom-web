@@ -787,10 +787,10 @@
    "detail": "F-keys F4, F6, F7, F9 are drawn only in the Station layer. Pressed in Operate each says 'is under Station setup: press F8 first' (frame/guards.ts fkeyCommand; screens.ts fkeyBar). HELP lists 'On every screen' F-keys by the layer in view. F8 changes its own label by layer, F1 is the guide and Shift+F1 is HELP.",
    "id": "K3",
    "loc": [
-    "apps/gale-web/src/screens.ts:154",
-    "apps/gale-web/src/screens.ts:156",
-    "apps/gale-web/src/screens.ts:157",
-    "apps/gale-web/src/screens.ts:160"
+    "apps/gale-web/src/screens.ts:146",
+    "apps/gale-web/src/screens.ts:148",
+    "apps/gale-web/src/screens.ts:149",
+    "apps/gale-web/src/screens.ts:152"
    ],
    "rank": 6,
    "screens": "all screens",
@@ -816,13 +816,12 @@
    "title": "Keys that work but are not drawn on the action bar"
   },
   {
-   "detail": "MSG-COMPOSE y 'Leave, drop it'; MSG-COMPOSE n 'Stay'; MSG-COMPOSE Ctrl+V 'Paste copied'; DEV-CONFIRM X 'Mark all done'; BBS-ROUTES - 'Up'; DUTY o 'On duty'; FORMS R 'Put back'; FORMS j 'Keymasters'; guide R 'Put back as built'; KEYS x 'Refuse'; MSG-INBOX k 'Got it (QSL)'; MSG-INBOX x 'Done (PROCESSED)'; MSG-INBOX P 'Show done'; MONTHLY g 'Read report'; MSG-OUTBOX x 'Cancel'; MSG-PENDING x 'Done'; MSG-VIEW k 'Got it (QSL)'; MSG-VIEW x 'Done'; NET i 'Check in'; NET x 'Close net'; NET j 'Pick station'; DETAILS k 'Calls'; DETAILS w 'Stations'; SETTINGS n 'Schedule'; CALLS x 'All stations'; RADIO a 'Pick a level'; RADIO ] 'Level up'; RADIO [ 'Level down'; BOOK t 'Address'; BOOK r 'End link'; BOOK t 'Add heard'",
+   "detail": "MSG-COMPOSE y 'Leave, drop it'; MSG-COMPOSE n 'Stay'; MSG-COMPOSE Ctrl+V 'Paste copied'; BBS-ROUTES - 'Up'; DUTY o 'On duty'; FORMS R 'Put back'; FORMS j 'Keymasters'; guide R 'Put back as built'; KEYS x 'Refuse'; MSG-INBOX k 'Got it (QSL)'; MSG-INBOX x 'Done (PROCESSED)'; MSG-INBOX P 'Show done'; MONTHLY g 'Read report'; MSG-OUTBOX x 'Cancel'; MSG-PENDING x 'Done'; MSG-VIEW k 'Got it (QSL)'; MSG-VIEW x 'Done'; NET i 'Check in'; NET x 'Close net'; NET j 'Pick station'; DETAILS k 'Calls'; DETAILS w 'Stations'; SETTINGS n 'Schedule'; CALLS x 'All stations'; RADIO a 'Pick a level'; RADIO ] 'Level up'; RADIO [ 'Level down'; BOOK t 'Address'; BOOK r 'End link'; BOOK t 'Add heard'",
    "id": "K7",
    "loc": [
     "apps/gale-web/src/screens/Compose.tsx:732",
     "apps/gale-web/src/screens/Compose.tsx:733",
     "apps/gale-web/src/screens/Compose.tsx:737",
-    "apps/gale-web/src/screens/DevConfirm.tsx:15",
     "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:191",
     "apps/gale-web/src/screens/duty/Duty.tsx:102",
     "apps/gale-web/src/screens/forms/Forms.tsx:97",
@@ -830,7 +829,8 @@
     "apps/gale-web/src/screens/guide/Guide.tsx:373",
     "apps/gale-web/src/screens/keys/Keys.tsx:148",
     "apps/gale-web/src/screens/msg/Inbox.tsx:103",
-    "apps/gale-web/src/screens/msg/Inbox.tsx:107"
+    "apps/gale-web/src/screens/msg/Inbox.tsx:107",
+    "apps/gale-web/src/screens/msg/Inbox.tsx:115"
    ],
    "rank": 8,
    "screens": "see list",
@@ -840,7 +840,7 @@
    "title": "Action keys on other screens with no mnemonic"
   },
   {
-   "detail": "'back' on 30 screens; 'close' on 11 screens; 'close | back' on 9 screens",
+   "detail": "'back' on 29 screens; 'close' on 11 screens; 'close | back' on 9 screens",
    "id": "K9",
    "loc": [],
    "rank": 9,
@@ -882,49 +882,49 @@
     "fkey": "F1",
     "help": "The guide page for this screen.",
     "label": "Guide",
-    "loc": "apps/gale-web/src/screens.ts:151"
+    "loc": "apps/gale-web/src/screens.ts:143"
    },
    {
     "fkey": "F2",
     "help": "New message (COMPOSE).",
     "label": "New message",
-    "loc": "apps/gale-web/src/screens.ts:152"
+    "loc": "apps/gale-web/src/screens.ts:144"
    },
    {
     "fkey": "F3",
     "help": "Received (INBOX).",
     "label": "Received",
-    "loc": "apps/gale-web/src/screens.ts:153"
+    "loc": "apps/gale-web/src/screens.ts:145"
    },
    {
     "fkey": "F5",
     "help": "Waiting to send (OUTBOX).",
     "label": "Waiting to send",
-    "loc": "apps/gale-web/src/screens.ts:155"
+    "loc": "apps/gale-web/src/screens.ts:147"
    },
    {
     "fkey": "F8",
     "help": "Station setup: machine mode, guard list, routing, reports, search, resends, the scanner, health, recordings. | Back to the operate keys: received, new message, waiting to send.",
     "label": "Station setup",
-    "loc": "apps/gale-web/src/screens.ts:159"
+    "loc": "apps/gale-web/src/screens.ts:151"
    },
    {
     "fkey": "F10",
     "help": "The start screen (MAIN).",
     "label": "Start",
-    "loc": "apps/gale-web/src/screens.ts:161"
+    "loc": "apps/gale-web/src/screens.ts:153"
    },
    {
     "fkey": "F11",
     "help": "Turn on radio silence (EMCON) now. Press again and confirm with {key:confirm.yes} to turn it off.",
     "label": "EMCON",
-    "loc": "apps/gale-web/src/screens.ts:162"
+    "loc": "apps/gale-web/src/screens.ts:154"
    },
    {
     "fkey": "F12",
     "help": "Next colour theme: amber, green, day.",
     "label": "Theme",
-    "loc": "apps/gale-web/src/screens.ts:163"
+    "loc": "apps/gale-web/src/screens.ts:155"
    }
   ],
   "station": [
@@ -932,73 +932,73 @@
     "fkey": "F1",
     "help": "The guide page for this screen.",
     "label": "Guide",
-    "loc": "apps/gale-web/src/screens.ts:151"
+    "loc": "apps/gale-web/src/screens.ts:143"
    },
    {
     "fkey": "F2",
     "help": "New message (COMPOSE).",
     "label": "New message",
-    "loc": "apps/gale-web/src/screens.ts:152"
+    "loc": "apps/gale-web/src/screens.ts:144"
    },
    {
     "fkey": "F3",
     "help": "Received (INBOX).",
     "label": "Received",
-    "loc": "apps/gale-web/src/screens.ts:153"
+    "loc": "apps/gale-web/src/screens.ts:145"
    },
    {
     "fkey": "F4",
     "help": "Needs action (PENDING).",
     "label": "Needs action",
-    "loc": "apps/gale-web/src/screens.ts:154"
+    "loc": "apps/gale-web/src/screens.ts:146"
    },
    {
     "fkey": "F5",
     "help": "Waiting to send (OUTBOX).",
     "label": "Waiting to send",
-    "loc": "apps/gale-web/src/screens.ts:155"
+    "loc": "apps/gale-web/src/screens.ts:147"
    },
    {
     "fkey": "F6",
     "help": "Find a message (SEARCH).",
     "label": "Find a message",
-    "loc": "apps/gale-web/src/screens.ts:156"
+    "loc": "apps/gale-web/src/screens.ts:148"
    },
    {
     "fkey": "F7",
     "help": "What happened (ACTIVITY).",
     "label": "What happened",
-    "loc": "apps/gale-web/src/screens.ts:157"
+    "loc": "apps/gale-web/src/screens.ts:149"
    },
    {
     "fkey": "F8",
     "help": "Station setup: machine mode, guard list, routing, reports, search, resends, the scanner, health, recordings. | Back to the operate keys: received, new message, waiting to send.",
     "label": "Back to operate",
-    "loc": "apps/gale-web/src/screens.ts:159"
+    "loc": "apps/gale-web/src/screens.ts:151"
    },
    {
     "fkey": "F9",
     "help": "Pass traffic on (ROUTING).",
     "label": "Pass traffic on",
-    "loc": "apps/gale-web/src/screens.ts:160"
+    "loc": "apps/gale-web/src/screens.ts:152"
    },
    {
     "fkey": "F10",
     "help": "The start screen (MAIN).",
     "label": "Start",
-    "loc": "apps/gale-web/src/screens.ts:161"
+    "loc": "apps/gale-web/src/screens.ts:153"
    },
    {
     "fkey": "F11",
     "help": "Turn on radio silence (EMCON) now. Press again and confirm with {key:confirm.yes} to turn it off.",
     "label": "EMCON",
-    "loc": "apps/gale-web/src/screens.ts:162"
+    "loc": "apps/gale-web/src/screens.ts:154"
    },
    {
     "fkey": "F12",
     "help": "Next colour theme: amber, green, day.",
     "label": "Theme",
-    "loc": "apps/gale-web/src/screens.ts:163"
+    "loc": "apps/gale-web/src/screens.ts:155"
    }
   ]
  },
@@ -1185,14 +1185,6 @@
    ],
    "start the practice over": [
     "TRAINING"
-   ]
-  },
-  "X": {
-   "all done": [
-    "MSG-PENDING"
-   ],
-   "mark all done": [
-    "DEV-CONFIRM"
    ]
   },
   "a": {
@@ -1890,8 +1882,8 @@
   }
  },
  "screens": {
-  "bindings": 506,
-  "count": 41
+  "bindings": 503,
+  "count": 40
  },
  "standards": {
   "note": "No standard in the library defines a key, a function key or a key mnemonic for an operator terminal. Searched (text of the PDFs): MIL-STD-188-141B, MIL-STD-187-721D, MIL-STD-188-110B, FED-STD-1045A/1047, ACP 121, 124, 125, 126, 127 (G) and its expanded training guide, ACP 131 (F), 167, 193, 201, STANAG 5066 v1.2 Main and Annexes A, B, C, F, G, H, I and STANAG 5066 v2, the NTIA ALE handbook, the NISP Baseline 16 catalogue, and the Army MARS AM 6 set (Net Plan SEP 2019 and the 4 Jan 2021 final; Annexes A, B Joint MARS Enterprise, B Sup 3, C, E, G, I Message Forms, I Text Message Formats and Reports, J Message Procedures; the TTP 60 m operations; the Region 4 appendix), for: function key, keystroke, hotkey, key binding, soft key, keyboard shortcut, mnemonic, keyboard, user interface. AM 6 Annex I Text Message Formats and Reports says members enter data into the supplied software and names no key or screen (introduction). AM 6 Annex J Message Procedures (FOUO, PDF p.1-3) was read for the same terms. Hits: MIL-STD-188-141B PDF p.246 and p.510 (operator interface for entering time of day and for a traffic request: no keys named); Appendix D Figure D-19 (a conceptual pop-up menu user interface for remote control, mouse-oriented: no keys); ACP 167 'Function Key' (teletypewriter CR, LF, FIGS: not a screen key); NISP: no terminal key standard. NOT SEARCHED, no text layer: ACP 127 US SUP-1 (K) Correction 1, STANAG 5066 v1.2 Annexes D and E, STANAG 4285 (scanned). Not searched, not about operator terms: AM 6 Annex D (frequencies). The FOUO AM 6 annexes are cited by locator only (title and page); no text of them is copied here.",

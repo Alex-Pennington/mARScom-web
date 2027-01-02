@@ -275,22 +275,6 @@ export function applyScreenRow(value: string | null | undefined): boolean {
   return before !== `${profile()}:${lang()}`;
 }
 
-/**
- * The screen-profile row value the stub's URL asks for: ?profile=new and ?lang=<code> (the
- * parameter is a comma list, and head, the stub's second station in core/connect.ts, is the stub's own and
- * is passed over here). It sets the stub core's own row, as an operator would set the core's: gale-web
- * reads the row, never the URL (PLAN.md design point 6). null: the URL names neither, so the stub's row
- * keeps its default. Outside the stub the parameters do nothing.
- */
-export function stubScreenRow(search: string): string | null {
-  const q = new URLSearchParams(search);
-  if (q.get('stub') !== '1') return null;
-  const p = (q.get('profile') ?? '').split(',').find(isProfile);
-  const l = (q.get('lang') ?? '').trim();
-  if (p === undefined && l === '') return null;
-  return `${p ?? DEFAULT_PROFILE}:${l === '' ? DEFAULT_LANG : l}`;
-}
-
 const PROD = (import.meta as { env?: { PROD?: boolean } }).env?.PROD === true;
 
 function missing(what: string): string {

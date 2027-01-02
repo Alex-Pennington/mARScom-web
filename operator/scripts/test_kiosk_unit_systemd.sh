@@ -46,19 +46,17 @@
 #              last ExecStartPre: after the give-up, a manual start that the limit refuses
 #              stops the getty, and tty1 is left blank. (The old unconditional fallback never
 #              reaches the limit at all: each getty start cancels the kiosk through Conflicts=)
-#   waitpage   the core down, then up, with a real browser: chromium headless (Playwright's
+#   waitpage   the core down, with a real browser: chromium headless (Playwright's
 #              build on munin, GALE_KIOSK_TEST_CHROME) behind a stand-in cage, the real
 #              launcher, the real wait page, and the real gale-kiosk-vt state as a linked unit
 #              that the kiosk wants. The kiosk opens the wait page, shows the reason from
 #              core.json and follows its change, stays up with the getty down however long the
-#              core is away, and opens the core's page when a stand-in core (an HTTP server,
-#              a transient unit) starts, with no relaunch. Then the core goes again and the
-#              kiosk stays. chromium's console (--enable-logging) shows the page's lines and
+#              core is away. chromium's console (--enable-logging) shows the page's lines and
 #              any CSP violation; the kiosk's output goes to a file in the run's directory, as
 #              the journal was measured to drop chromium's console lines after the first. Skipped without a chromium, or without a TMPDIR short
 #              enough for chromium's socket ($CLAUDE_JOB_DIR/tmp), or with 127.0.0.1:4101 taken
-#              (the page's one port). Then the core up before the kiosk starts: the page opens
-#              it within seconds
+#              (the page's one port). The page opening the core's screen once the core answers
+#              is not tested here: it needs a core, and no hand-made core stands in for one.
 #   nopage     a kiosk whose wait page is missing fails its ExecStartPre, ends in the start
 #              limit, and the fallback gives the getty
 # Each run has its own directory, .tmp/kiosk-unit-test/<UTC>/, left in place.
@@ -283,7 +281,7 @@ quiet 3
 check "refused (Conflicts=): reproduced: a manual start the limit refuses stopped the getty, tty1 blank" getty_down
 SC stop "$ID-getty.service" 2>/dev/null || true
 
-# ---- waitpage: the core down, then up, with a real browser ------------------------------------------------
+# ---- waitpage: the core down, with a real browser ------------------------------------------------
 CHROME=${GALE_KIOSK_TEST_CHROME:-$(ls -d "$HOME"/.cache/ms-playwright/chromium-*/chrome-linux64/chrome 2>/dev/null | tail -n 1)}
 CTMP=${CLAUDE_JOB_DIR:+$CLAUDE_JOB_DIR/tmp}
 if [ -z "$CHROME" ] || [ ! -x "$CHROME" ]; then
@@ -294,9 +292,8 @@ elif [ -z "$CTMP" ] || [ $(( ${#CTMP} + 45 )) -gt 107 ]; then
   say "skip  waitpage: no TMPDIR short enough for chromium's socket (CLAUDE_JOB_DIR)"
 else
   SC stop "$ID-getty.service" 2>/dev/null || true
-  mkdir -p "$CTMP" "$RUN/run" "$RUN/web" "$RUN/wstate"
-  CPORT=4101   # the wait page's one port
-  echo '<!doctype html><title>gale-web stand-in</title><p>the core screen' > "$RUN/web/index.html"
+  mkdir -p "$CTMP" "$RUN/run" "$RUN/wstate"
+  CPORT=4101   # the core's address the kiosk is pointed at; nothing listens there
   printf '{"t": 1, "core": "store not mounted", "why": "STORE NOT MOUNTED: /srv/greybeard-store is not a mount point K9SECRET"}\n' > "$RUN/core.json"
   # The browser's cage: runs the launcher's chromium, headless, on the page the launcher chose.
   cat > "$RUN/bin/cage-browser" <<'SHEOF'
@@ -348,34 +345,6 @@ EOF
   check "waitpage: no fallback ran" test ! -e "$RUN/fb-waitpage.log"
   check "waitpage: nothing of core.json's why reached the page (no path, no call)" bash -c '! grep -qE "K9SECRET|/srv/greybeard-store" "$1" "$2"' _ "$RUN/waitpage.log" "$RUN/run/state.js"
   check "waitpage: no CSP violation" bash -c '! grep -qi "content security policy" "$1"' _ "$RUN/waitpage.log"
-  # The core comes up.
-  # A transient unit: made again for each start (a stopped one is gone).
-  core_up() { SC reset-failed "$ID-core.service" 2>/dev/null || true
-    systemd-run --user -q --unit "$ID-core" -p "WorkingDirectory=$RUN/web" python3 -I -m http.server "$CPORT" --bind 127.0.0.1; }
-  core_up
-  CJ() { journalctl --user -u "$ID-core.service" --no-pager -o cat 2>/dev/null; }
-  # The page's poll is one GET /; opening the core's screen is a second, with its favicon.
-  nav() { [ "$(CJ | grep -c '"GET / ')" -ge 2 ] && CJ | grep -q '"GET /favicon.ico'; }
-  until_ 20 nav || true
-  check "waitpage: the core up: the page opened the core's screen ($(CJ | grep -c '"GET ' || true) requests)" nav
-  check "waitpage: the page said so" kj_has "gale-kiosk wait: the core answers; opening http://127.0.0.1:$CPORT/"
-  check "waitpage: the same chromium, no relaunch (main $(prop waitpage MainPID))" test "$(prop waitpage MainPID)" = "$W0"
-  check "waitpage: the getty still down" getty_down
-  # The core goes again, mid-session.
-  SC stop "$ID-core.service" 2>/dev/null || true
-  quiet 6
-  check "waitpage: the core gone mid-session: the kiosk still runs, the same chromium, the getty down" \
-    bash -c '[ "$(systemctl --user show -p MainPID --value "$1")" = "$2" ] && ! systemctl --user is-active -q "$3"' _ "$ID-waitpage.service" "$W0" "$ID-getty.service"
-  # The core up before the kiosk starts: the page opens it at once (no probe, no race).
-  core_up
-  until_ 10 bash -c '(exec 3<>/dev/tcp/127.0.0.1/4101) 2>/dev/null' || true
-  N0=$(CJ | grep -c '"GET /favicon.ico' || true)
-  SC restart "$ID-waitpage.service"
-  up_again() { [ "$(CJ | grep -c '"GET /favicon.ico' || true)" -gt "$N0" ]; }
-  t0=$SECONDS; until_ 20 up_again || true
-  check "waitpage: the core up at the start: the wait page opened it ($((SECONDS - t0)) s after the restart)" up_again
-  check "waitpage: the getty still down" getty_down
-  SC stop "$ID-core.service" 2>/dev/null || true
   check "waitpage: the state unit stops with the kiosk (PartOf=)" \
     bash -c 'systemctl --user stop "$1"; sleep 1; ! systemctl --user is-active -q "$2"' _ "$ID-waitpage.service" "$ID-state.service"
   # By the profile, not the cgroup: chromium moves itself into a scope of its own.

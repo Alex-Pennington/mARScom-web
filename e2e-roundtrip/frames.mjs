@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A frame recorder for a station's kiosk: Page.captureScreenshot at a steady pace, each frame a JPEG named by its
 // capture time (epoch ms), and one JSON line per frame in frames.jsonl, so two kiosks sit on one clock (this host's).
-// Plain JS on purpose: screenshots.ts imports it for the frames mode, and frames-tap.mjs loads it by node --import,
+// Plain JS on purpose: frames-tap.mjs loads it by node --import,
 // where no TypeScript runs. It presses no key and reads nothing but the picture.
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

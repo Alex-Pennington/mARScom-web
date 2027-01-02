@@ -451,8 +451,8 @@ def parse_index(files):
     for m in re.finditer(r"if \(id === '([^']+)'\) return <(\w+)", s.text):
         if m.group(2) in comp_file:
             screen_file[m.group(1)] = comp_file[m.group(2)]
-    # DevConfirm is a lazy import (dev builds only); Placeholder draws any id index.tsx does not route.
-    for sid, f in (("DEV-CONFIRM", "screens/DevConfirm.tsx"), ("(unrouted: Placeholder)", "screens/Placeholder.tsx")):
+    # Placeholder draws any id index.tsx does not route.
+    for sid, f in (("(unrouted: Placeholder)", "screens/Placeholder.tsx"),):
         if f in files:
             screen_file[sid] = f
     return screen_file
