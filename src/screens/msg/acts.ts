@@ -10,6 +10,7 @@
 import { errText, qslTitle, receiptQuestion, unknown } from './text';
 import { t } from '../../sheet';
 import { stationProblem } from '../../core/addresses';
+import { itemService, type ServiceRow } from '../../core/services';
 import type { Api } from '../../core/api';
 import type { ConfirmSpec } from '../../confirm/controller';
 import { sendNote, writtenIds } from '../../confirm/controller';
@@ -129,11 +130,24 @@ export interface RetransmitValues {
 
 /** T: send a message on again (`retransmit`, confirm Y only here, after the y). Traffic. */
 /** What T sends: the core's retransmit uses the corrected copy when there is one (docs/api.md correct). */
-export function sendsText(corrected: boolean): string {
+export function sendsText(corrected: boolean, own = false): string {
+  if (own) return t(corrected ? 'view-sends.own-corrected' : 'view-sends.own');
   return t(corrected ? 'view-sends.corrected' : 'view-sends.received');
 }
 
-export function askRetransmit(ask: Ask, api: Api, m: Msg, v: RetransmitValues, after: () => void, corrected = false): void {
+/**
+ * The From that RETRANSMIT proposes: this station's address in the message's service, as the core takes `de`
+ * (docs/api.md, "retransmit"). A service with an identity of its own has its own address, or none; else the
+ * station's call. "" sends as that address too. An "@" (ALE's fill) in the identity file is not part of the
+ * address the core sends under. The practice core accepts only the station's call.
+ */
+export function retransmitFrom(list: readonly ServiceRow[], m: unknown, station: string, practice = false): string {
+  const row = list.find((x) => x.service === itemService(m));
+  if (practice || !row?.identity) return station;
+  return (row.addresses[0] ?? '').replace(/@/g, '').toUpperCase();
+}
+
+export function askRetransmit(ask: Ask, api: Api, m: Msg, v: RetransmitValues, after: () => void, corrected = false, own = false): void {
   const to = v.to.trim().toUpperCase();
   const de = v.de.trim().toUpperCase();
   const ale = v.ale.trim().toUpperCase();
@@ -147,7 +161,7 @@ export function askRetransmit(ask: Ask, api: Api, m: Msg, v: RetransmitValues, a
     service: { items: [m], what: `${m.id}`, text: () => [to, de, ale, lines].join(' ') },
     lines: (modem) => [
       keyingLine(modem ?? ''),
-      sendsText(corrected),
+      sendsText(corrected, own),
       t('ask-retransmit.route', { modem: String(modem), to, de: de || t('ask-retransmit.this-station') }),
       t('ask-retransmit.values', {
         ale: ale || t('msg.none'), key: key || t('msg.none'), compressed: t(v.compress ? 'msg.yes' : 'msg.no'),
@@ -235,9 +249,10 @@ export function askRequeue(ask: Ask, api: Api, m: Msg, after: () => void): void 
     title: t('ask-requeue.title', { id: m.id }),
     gate: 'traffic',
     service: { items: [m], what: `${m.id}` },
-    lines: (modem) => [keyingLine(modem ?? ''),
+    lines: (modem, noRadio) => [keyingLine(modem ?? ''),
       ...(String(m.core_state ?? m.state ?? '').toLowerCase() === 'unacked' && !m.receipted ? [t('ask-requeue.unacked', { id: m.id })] : []),
-      t(String(m.core_state ?? m.state ?? '').toLowerCase() === 'held' ? 'ask-requeue.line-held' : 'ask-requeue.line', { id: m.id, to: m.to ?? unknown() }), t('ask-route', { modem: String(modem) })],
+      t(String(m.core_state ?? m.state ?? '').toLowerCase() === 'held' ? (noRadio ? 'ask-requeue.line-held-no-radio' : 'ask-requeue.line-held')
+        : (noRadio ? 'ask-requeue.line-no-radio' : 'ask-requeue.line'), { id: m.id, to: m.to ?? unknown() }), t('ask-route', { modem: String(modem) })],
     question: t('ask-requeue.question'),
     refused: t('ask-requeue.refused'),
     // n: the core holds it again when it was held (e582a25); from any other state it stays written.

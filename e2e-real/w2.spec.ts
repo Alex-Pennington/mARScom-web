@@ -124,7 +124,7 @@ test('RESENDS on the real core: real rows; s and A send by request id after a y;
   // Requests left open by an earlier run on this core are dropped first, so A names only this run's.
   const old = await line(API, { cmd: 'parts_queue', limit: '1000' });
   for (const r of old.rows as { request: string; state: string }[]) {
-    if (['WAIT', 'HELD-EMCON', 'FLAGGED'].includes(r.state)) await line(API, { cmd: 'parts_queue_drop', request: r.request });
+    if (['WAIT', 'HELD-EMCON'].includes(r.state)) await line(API, { cmd: 'parts_queue_drop', request: r.request });
   }
   await cards();
   // AAM491 sends the parts of a practice tape; AAM492 asks for parts 2 3, then for part 1.

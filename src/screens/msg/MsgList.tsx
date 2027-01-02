@@ -39,6 +39,8 @@ export interface Column<T> {
   cell: (row: T, n: number) => ReactNode;
   /** Narrow columns line up right (#, attempts). */
   right?: boolean;
+  /** The cell never breaks over two lines: a call is read as one word. */
+  nowrap?: boolean;
   /** The cell's hover text, when it has one (HEARD's last heard: its age). */
   title?: (row: T) => string | undefined;
   /**
@@ -128,7 +130,7 @@ export function MsgList<T extends MsgRow | { id: string }>({
                 {columns.map((c, i) => {
                   // A cell whose words are one sheet entry names it (src/sheet.ts textIdOf).
                   const v = c.cell(r, n);
-                  return <td data-testid="msg-list-cell" data-text-id={typeof v === 'string' ? textIdOf(v) : undefined} data-mark={c.mark} key={c.head} className={[c.right ? css.right : '', c.group && columns[i - 1]?.group !== c.group ? css.groupStart : ''].filter(Boolean).join(' ') || undefined} title={c.title?.(r)}>{v}</td>;
+                  return <td data-testid="msg-list-cell" data-text-id={typeof v === 'string' ? textIdOf(v) : undefined} data-mark={c.mark} key={c.head} className={[c.right ? css.right : '', c.nowrap ? css.nowrap : '', c.group && columns[i - 1]?.group !== c.group ? css.groupStart : ''].filter(Boolean).join(' ') || undefined} title={c.title?.(r)}>{v}</td>;
                 })}
               </tr>
             );

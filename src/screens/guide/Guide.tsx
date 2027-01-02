@@ -24,6 +24,7 @@
 // Station layer only: E edits the page shown and R puts it back as built (acts.ts, one question
 // each). Form and message-type pages are made from their template and can't be edited.
 
+import { BOX_KEYS } from '../../keys';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useActions, useFrame, type Action } from '../../state/context';
 import { coreScreenId, inLayer, screenDef, screenForCore } from '../../screens';
@@ -467,7 +468,7 @@ export function Guide() {
                 spellCheck={false} autoComplete="off" disabled={waiting}
                 onChange={(e) => setQuestion(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter') return e.preventDefault(), void send(question);
+                  if (e.key === BOX_KEYS.enter.key) return e.preventDefault(), void send(question);
                   // An empty box lets 1 to 9 pick a choice, as outside the box.
                   const pick = !e.ctrlKey && !e.altKey && !e.metaKey && question === '' ? choices.find((c) => String(c.n) === e.key) : undefined;
                   if (pick) return e.preventDefault(), void send(pick.label, pick.n);

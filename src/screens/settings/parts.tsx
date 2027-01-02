@@ -1,6 +1,7 @@
 // What the settings screens share: the settings list read (backing off on "unknown cmd", as RX
 // LOG's calls do), the setting table, and the one-row editor.
 
+import { BOX_KEYS } from '../../keys';
 import { useCallback } from 'react';
 import type { Api } from '../../core/api';
 import css from '../../frame/frame.module.css';
@@ -61,7 +62,7 @@ export function SettingDetail({ s }: { s: Setting | undefined }) {
 /** The box for one row's new value: a list for choices and on/off, a line for the rest. Enter asks. */
 export function SettingEditor({ s, value, onChange, onEnter }: { s: Setting; value: string; onChange: (v: string) => void; onEnter: () => void }) {
   const enter = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.ctrlKey) {
+    if (e.key === BOX_KEYS.enter.key && !e.ctrlKey) {
       e.preventDefault();
       onEnter();
     }
@@ -102,7 +103,7 @@ export function RecordPanel({ title, fields, values, onChange, onEnter, testid }
   title: string; fields: FieldDef[]; values: Record<string, string>; onChange: (v: Record<string, string>) => void; onEnter: () => void; testid: string;
 }) {
   const enter = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.ctrlKey) {
+    if (e.key === BOX_KEYS.enter.key && !e.ctrlKey) {
       e.preventDefault();
       onEnter();
     }

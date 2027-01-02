@@ -1,0 +1,108 @@
+// A core that stands still while its connections stay open (web#78): SIGSTOP, then SIGCONT. The strip does not
+// say "connected", F11 still sends EMCON ON at once, and an old "not turned on" line goes away.
+import { readdirSync, readFileSync } from 'node:fs';
+import { expect, test, type Page } from '@playwright/test';
+import { API, actionId, fkey, line, open, releaseEmcon, screenKey, words } from './core';
+
+test.skip(process.env.GALE_REAL_MODE !== 'pair', 'stops the core process: the disposable pair only');
+
+/** The process of the core that serves this station's line API. */
+function corePid(): number {
+  for (const d of readdirSync('/proc').filter((n) => /^\d+$/.test(n))) {
+    try {
+      const args = readFileSync(`/proc/${d}/cmdline`, 'utf8').split('\0');
+      const port = args.indexOf('--api-port');
+      if (args[0].endsWith('appliance-core') && port > 0 && args[port + 1] === String(API)) return Number(d);
+    } catch {
+      // gone, or not ours to read
+    }
+  }
+  throw new Error(`no appliance-core with --api-port ${API}`);
+}
+
+const emcon = async () => (await line(API, { cmd: 'status' })).emcon;
+
+/**
+ * SETTINGS, out of EMCON (`silent`: turned on with F11 first), with the core then standing still for `use`; it goes
+ * on afterwards in every case.
+ */
+async function standsStill(page: Page, use: () => Promise<void>, silent = false): Promise<void> {
+  await releaseEmcon();
+  await open(page);
+  await page.keyboard.press(fkey('layer-station'));
+  await page.keyboard.press(screenKey('SETTINGS'));
+  await expect(page.getByTestId(actionId('radio-SETTINGS', 'emcon-on'))).toBeVisible();
+  await expect(page.getByTestId('st-emcon')).toHaveAttribute('data-text-id', 'strip.emcon-off');
+  if (silent) {
+    await page.keyboard.press(fkey('emcon'));
+    await expect(page.getByTestId('st-emcon')).toHaveText(words('strip.emcon-on'), { timeout: 20_000 });
+  }
+  const pid = corePid();
+  process.kill(pid, 'SIGSTOP');
+  try {
+    await use();
+  } finally {
+    process.kill(pid, 'SIGCONT');
+  }
+}
+
+test('F11 while the core stands still: EMCON is on when it goes on', async ({ page }) => {
+  try {
+    await standsStill(page, async () => {
+      await page.keyboard.press(fkey('emcon'));
+      // Past the time limit of a status read (5 s), inside that of EMCON on (20 s).
+      await page.waitForTimeout(8000);
+    });
+    await expect.poll(emcon, { timeout: 15_000 }).toBe(true);
+    await expect(page.getByTestId('confirm')).toHaveCount(0);
+  } finally {
+    await releaseEmcon();
+  }
+});
+
+test('the core stands still: the strip says no answer, not "connected"; F11 asks for EMCON ON', async ({ page }) => {
+  try {
+    await standsStill(page, async () => {
+      await expect(page.getByTestId('st-core')).toHaveText(words('strip.core-no-answer'), { timeout: 15_000 });
+      await page.keyboard.press(fkey('emcon'));
+      await expect(page.getByTestId('st-emcon')).toHaveAttribute('data-text-id', 'strip.emcon-asked');
+    });
+    await expect(page.getByTestId('st-core')).toHaveText(words('strip.core-up'), { timeout: 20_000 });
+    await expect(page.getByTestId('st-emcon')).toHaveText(words('strip.emcon-on'), { timeout: 20_000 });
+  } finally {
+    await releaseEmcon();
+  }
+});
+
+test('the refusal of an EMCON ON with no reply goes away when the strip says ON', async ({ page }) => {
+  test.setTimeout(90_000);
+  const help = page.getByTestId('help-line');
+  const noReply = words('core.no-reply-in', { s: 20 });
+  try {
+    await standsStill(page, async () => {
+      await page.keyboard.press(fkey('emcon'));
+      await expect(help).toContainText(noReply, { timeout: 30_000 });
+    });
+    await expect(page.getByTestId('st-emcon')).toHaveText(words('strip.emcon-on'), { timeout: 20_000 });
+    await expect(help).not.toContainText(noReply);
+  } finally {
+    await releaseEmcon();
+  }
+});
+
+// An old "on" from a core that does not answer: the strip (parts.tsx) and SETTINGS (Settings.tsx) do not say it.
+test('EMCON on, then the core stands still: the strip and SETTINGS say not known', async ({ page }) => {
+  test.setTimeout(60_000);
+  try {
+    await standsStill(page, async () => {
+      await expect(page.getByTestId('st-core')).toHaveText(words('strip.core-no-answer'), { timeout: 15_000 });
+      await expect(page.getByTestId('st-emcon')).toHaveText(words('strip.emcon-unknown'));
+      await expect(page.getByTestId('settings-emcon')).toHaveText(words('settings-emcon.unknown'));
+      await expect(page.getByTestId('settings-emcon-restart')).toHaveCount(0);
+    }, true);
+    await expect(page.getByTestId('st-emcon')).toHaveText(words('strip.emcon-on'), { timeout: 20_000 });
+    expect(await emcon()).toBe(true);
+  } finally {
+    await releaseEmcon();
+  }
+});

@@ -21,6 +21,7 @@
 // it. A core without channels_list answers "unknown cmd": the screen says so and asks again only
 // every RX_BACKOFF_MS.
 
+import { BOX_KEYS } from '../../keys';
 import { useCallback, useEffect, useState } from 'react';
 import { useActions, useFrame, type Action } from '../../state/context';
 import { t, textIdOf, tt } from '../../sheet';
@@ -201,7 +202,7 @@ export function Channels() {
   ];
   useActions(actions);
   const enter = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.ctrlKey) {
+    if (e.key === BOX_KEYS.enter.key && !e.ctrlKey) {
       e.preventDefault();
       save();
     }

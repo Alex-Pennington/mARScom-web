@@ -509,6 +509,11 @@ select.input option {
   text-align: right !important;
 }
 
+/* Stronger than `.list td`, which wraps. */
+.list td.nowrap {
+  white-space: nowrap;
+}
+
 .tNew {
   color: var(--bright);
   font-weight: 700;

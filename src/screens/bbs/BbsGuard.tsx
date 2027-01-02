@@ -15,6 +15,7 @@ import { askAliasDel, askAliasSet, askGuardSet } from './acts';
 import { riProblem, stationOrRiProblem } from '../../core/addresses';
 import { keyDef } from './keydef';
 import { layoutOf, t, tt } from '../../sheet';
+import { BOX_KEYS } from '../../keys';
 
 type Alias = { id: string; ri: string; members: string[] };
 type Item = { id: string };
@@ -133,7 +134,7 @@ export function BbsGuard() {
   useActions(actions);
 
   const enterRuns = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.ctrlKey) {
+    if (e.key === BOX_KEYS.enter.key && !e.ctrlKey) {
       e.preventDefault();
       runKey('Ctrl+Enter');
     }

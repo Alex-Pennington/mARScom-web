@@ -8,6 +8,7 @@
 // last minute shows at the top as INCOMING. `/` filters by station; HEARD's Enter opens it on one
 // station. Enter shows the picked transmission in full; s opens HEARD.
 
+import { BOX_KEYS } from '../../keys';
 import { useCallback, useEffect, useState } from 'react';
 import { useActions, useFrame, type Action } from '../../state/context';
 import { readAgain } from '../../frame/read-again';
@@ -122,7 +123,7 @@ export function Calls() {
           <label data-testid="calls-station-label" className={css.fieldLabel} htmlFor="calls-station" {...tt('calls-station-label')} />
           <input id="calls-station" className={css.input} style={{ width: '16ch' }} data-testid="calls-filter" value={station} autoFocus={filtering}
             spellCheck={false} autoComplete="off" onChange={(e) => setStation(e.target.value.toUpperCase())}
-            onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), setFiltering(false), (e.currentTarget as HTMLInputElement).blur())} />
+            onKeyDown={(e) => e.key === BOX_KEYS.enter.key && (e.preventDefault(), setFiltering(false), (e.currentTarget as HTMLInputElement).blur())} />
           {station && <span data-testid="calls-showing" className={css.dim} {...tt('calls-showing', { station })} />}
         </p>
       )}

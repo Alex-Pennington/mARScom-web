@@ -20,6 +20,7 @@ import { REPORTS_KEYS } from './keys';
 import { keysOf, t, tt } from '../../sheet';
 import { errText } from './text';
 import { useRemembered } from './MsgList';
+import { BOX_KEYS } from '../../keys';
 
 /** The three reports; each key is the key table's (msg-reports) and each label the sheet's (report-<kind>). */
 export const REPORT_KINDS = [
@@ -185,7 +186,7 @@ export function Reports() {
             if (step && !e.ctrlKey && !e.altKey && !e.metaKey) {
               e.preventDefault();
               move(step[0], step[1]);
-            } else if (e.key === 'Enter') {
+            } else if (e.key === BOX_KEYS.enter.key) {
               e.preventDefault();
               e.currentTarget.blur();
             }
@@ -211,7 +212,7 @@ export function Reports() {
           <label style={{ display: 'contents' }}>
             <span data-testid="reports-lines-label" className={css.fieldLabel} {...tt('r-per')} />
             <input className={css.input} style={{ width: '6ch' }} data-testid="r-per" aria-label={t('r-per')} name="lines_per_page" value={per} inputMode="numeric" maxLength={3}
-              onChange={(e) => setPer(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), e.currentTarget.blur())}
+              onChange={(e) => setPer(e.target.value)} onKeyDown={(e) => e.key === BOX_KEYS.enter.key && (e.preventDefault(), e.currentTarget.blur())}
               onFocus={() => { setFocus(null); hover(t('r-per.help', { min: LINES_MIN, max: LINES_MAX })); }} onBlur={() => hover(null)} />
           </label>
         </div>
