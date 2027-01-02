@@ -1,6 +1,6 @@
 {
  "audit": "4, simple case",
- "source_digest": "0e53cd7c1b1bae14",
+ "source_digest": "673426178e574a75",
  "core_ref": "84aa5dd3e3d3a89eb6201117f5a8654857bf80e2",
  "definitions": {
   "keys": "buttons that take a key: key-rail entries, action-bar keys, F-key bar keys, question buttons",
@@ -59,14 +59,14 @@
     "keys": 90,
     "fields": 66,
     "rows": 41,
-    "words": 503,
+    "words": 502,
     "unknown_rows": 0
    },
    "total_needed": {
     "keys": 3,
     "fields": 7,
     "rows": 10,
-    "words": 35
+    "words": 34
    }
   },
   {
@@ -88,7 +88,7 @@
    "backed_by": [
     {
      "call": "compose_form / compose_check / compose_send",
-     "basis": "apps/gale-web/src/screens/Compose.tsx:551"
+     "basis": "apps/gale-web/src/screens/Compose.tsx:558"
     },
     {
      "call": "the send question's y, then the controller keys",
@@ -101,14 +101,14 @@
     "keys": 54,
     "fields": 56,
     "rows": 40,
-    "words": 496,
+    "words": 495,
     "unknown_rows": 0
    },
    "total_needed": {
     "keys": 3,
     "fields": 3,
     "rows": 5,
-    "words": 89
+    "words": 88
    }
   },
   {
@@ -136,14 +136,14 @@
     "keys": 55,
     "fields": 42,
     "rows": 34,
-    "words": 348,
+    "words": 347,
     "unknown_rows": 0
    },
    "total_needed": {
     "keys": 1,
     "fields": 4,
     "rows": 2,
-    "words": 27
+    "words": 26
    }
   },
   {
@@ -168,7 +168,7 @@
     "why": "MAIN says 'Answer and Decline: not available' (panels.ts). The core's command list has ale_call_prepare/confirm/cancel/release and no answer or decline command; answering is the standing 'ale' grant (SETTINGS a). ROADMAP.md names no Answer/Decline item as not built: NOT DETERMINABLE from the roadmap which stage owns them.",
     "basis": [
      "apps/gale-web/src/screens/main/panels.ts:167",
-     "apps/gale-web/src/core/core-api.json:STALE",
+     "apps/gale-web/src/core/core-api.json:41",
      "ROADMAP.md: \"The standing mode `ale` is ruled\""
     ]
    },
@@ -177,7 +177,7 @@
     "keys": 28,
     "fields": 18,
     "rows": 29,
-    "words": 197,
+    "words": 196,
     "unknown_rows": 0
    },
    "total_needed": {
@@ -212,7 +212,7 @@
     "keys": 28,
     "fields": 18,
     "rows": 29,
-    "words": 197,
+    "words": 196,
     "unknown_rows": 0
    },
    "total_needed": {
@@ -1133,7 +1133,7 @@
     "keys": 28,
     "fields": 18,
     "rows": 29,
-    "words": 197,
+    "words": 196,
     "unknown_rows": 0
    },
    "total_needed": {
@@ -1179,7 +1179,7 @@
     "keys": 213,
     "fields": 80,
     "rows": 73,
-    "words": 1211,
+    "words": 1210,
     "unknown_rows": 2
    },
    "total_needed": {
@@ -1220,7 +1220,7 @@
     "keys": 160,
     "fields": 57,
     "rows": 123,
-    "words": 970,
+    "words": 969,
     "unknown_rows": 0
    },
    "total_needed": {
@@ -1281,7 +1281,7 @@
    "finding": "To send, the member fills 3 fields; the screen also shows 4 pickers and a 'Filled in for you' table of 17 rows. 9 of them are elements the standards make part of the message and are not reduction candidates (Addressees (heading line), To (TO lines), Precedence, Your call sign (after DE), From (FM line), Your name in the message ID, Classification, Date-time group, Serial); 8 are not (Info copies (INFO lines), Channel letters, Station to send to over the air, Break lines at 69 characters, Exercise name, Route, Service, Key).",
    "there_for": "Section 8: everything not asked is shown, so the member sees what the core will send.",
    "source": [
-    "apps/gale-web/src/screens/Compose.tsx:1046",
+    "apps/gale-web/src/screens/Compose.tsx:1060",
     "phoenix_nest_mars:src/appliance-core/src/compose.cpp: \"std::vector<Field> envelope(\""
    ],
    "suggestion": "Keep the 9 standard rows shown. The other 8 could fold under one line ('8 more, filled in') in a mockup, opened by a key; no core change. Annex I's own note that full plaindress is no longer needed supports showing less of the envelope.",
@@ -1328,23 +1328,7 @@
    "standard_basis": "none found"
   }
  ],
- "stale_anchors": [
-  {
-   "anchor": "To send a message, press <b>c</b>",
-   "element": "operate hint",
-   "file": "apps/gale-web/src/screens/Main.tsx"
-  },
-  {
-   "anchor": "\"ale_call_prepare\": {\"class\": \"change\"}",
-   "element": "",
-   "file": "apps/gale-web/src/core/core-api.json"
-  },
-  {
-   "anchor": "s turns a service off or on. A service off has its channels out",
-   "element": "services note",
-   "file": "apps/gale-web/src/screens/parity/Settings.tsx"
-  }
- ],
+ "stale_anchors": [],
  "profiles": [
   "new"
  ]

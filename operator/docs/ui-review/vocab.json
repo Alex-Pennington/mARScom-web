@@ -904,7 +904,7 @@
    "layer": "both"
   }
  },
- "source_digest": "de29ea1a3bdac4101404dbe102107868574f22b41d734c0c36c92c69859044be",
+ "source_digest": "6b9cd81de5a3d46bdadcb7f30083de73769bed516cf03d34bd65d9107dc4e24c",
  "standard_terms": [
   {
    "first_uses": [
@@ -924,7 +924,7 @@
   {
    "first_uses": [
     "apps/gale-web/src/screens.ts:58",
-    "apps/gale-web/src/screens/Compose.tsx:989",
+    "apps/gale-web/src/screens/Compose.tsx:1003",
     "apps/gale-web/src/screens/msg/Inbox.tsx:30",
     "apps/gale-web/src/screens/msg/Outbox.tsx:87",
     "apps/gale-web/src/screens/msg/Pending.tsx:22"
