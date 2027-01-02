@@ -20,19 +20,19 @@ book-not-messages	OPEN	This draft	No entry marked unsuitable for messaging in th
 book-to	OPEN	This draft	No station controller or active ALE session. Calls and station control are out of scope.
 call-inactive	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L29 on the integration pair.
 call-prompt	PROVED	952b7c8 frame-panels.spec.ts:72	Lookup L86 on the integration pair.
-calls-detail	OPEN	368adc9 station-units.md	units-heard (requires proof)
-calls-detail-title	OPEN	368adc9 station-units.md	units-heard (requires proof)
+calls-detail	OPEN	368adc9 units-heard.spec.ts:42	#90 L53 covers a received call with AMD text. Awaiting evidence of a passing run.
+calls-detail-title	OPEN	368adc9 units-heard.spec.ts:42	#90 L51 covers a received call with AMD text. Awaiting evidence of a passing run.
 calls-filter	PROVED	952b7c8 station-work.spec.ts:78	Lookup L97 on the integration pair.
-calls-incoming	OPEN	368adc9 station-units.md	units-heard (requires proof)
-captures-folder	OPEN	368adc9 station-units.md	units-captures (requires proof)
-captures-folders	OPEN	368adc9 station-units.md	units-captures (requires proof)
-captures-list	OPEN	368adc9 station-units.md	units-captures (requires proof)
-captures-no-source	OPEN	368adc9 station-units.md	units-captures, the core starts again while the controller does not answer (requires proof)
-captures-playing	OPEN	368adc9 station-units.md	units-captures (requires proof)
+calls-incoming	OPEN	368adc9 units-heard.spec.ts:61	#90 L64 covers an incoming call to the station. Awaiting evidence of a passing run.
+captures-folder	OPEN	368adc9 units-captures.spec.ts:14	#90 L28 covers the replay recorder and its folders. Awaiting evidence of a passing run.
+captures-folders	OPEN	368adc9 units-captures.spec.ts:14	#90 L27 covers the replay recorder and its folders. Awaiting evidence of a passing run.
+captures-list	OPEN	368adc9 units-captures.spec.ts:14	#90 L25 covers the replay recorder and its folders. Awaiting evidence of a passing run.
+captures-no-source	OPEN	368adc9 units-captures.spec.ts:57	#90 L64 covers a restarted core with an unavailable controller. Awaiting evidence of a passing run.
+captures-playing	OPEN	368adc9 units-captures.spec.ts:34	#90 L45 covers playback of a scanner recording. Awaiting evidence of a passing run.
 channels-edit	PROVED	952b7c8 record-work.spec.ts:157	Lookup L166 on the integration pair.
 channels-edit-ant-note	PROVED	952b7c8 record-work.spec.ts:157	Lookup L170 on the integration pair.
 channels-record	PROVED	952b7c8 record-work.spec.ts:157	Lookup L197 on the integration pair.
-check-mark	OPEN	This draft	No matching receive, decode or check record in these walks. The practice list exercises MSG rows.
+check-mark	OPEN	f12f132 src/screens/msg/MsgList.tsx:19	Requires a displayed message with a live burst check object (check.ts:47). #90 checks the RX-LOG mark separately.
 clock	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L19 on the integration pair.
 compose-dual	OPEN	3814903 compose.spec	Reserved by the sending-side owner. Awaiting a passing run.
 compose-error	OPEN	This draft	Separate COMPOSE work. No positive assertion for this field in a passing walk here.
@@ -46,11 +46,11 @@ confirm-line	OPEN	This draft	Separate confirmation work. Checking the surroundin
 confirm-no	OPEN	3814903 outbox.spec	Reserved by the sending-side owner. Awaiting a passing run.
 confirm-question	OPEN	This draft	Separate confirmation work. Checking the surrounding question is insufficient.
 confirm-title	OPEN	3814903 outbox.spec	Reserved by the sending-side owner. Awaiting a passing run.
-contact	OPEN	This draft	Separate controller history work. No corresponding call or heard station in the empty pair.
+contact	PROVED	340fd01 receive-only.spec.ts:10	L19. The real pair returns five ordered favourites without a word log.
 coredown-band	OPEN	This draft	No disconnect after the healthy WebSocket opens in these walks.
-decode-tag	OPEN	This draft	No matching receive, decode or check record in these walks. The practice list exercises MSG rows.
+decode-tag	OPEN	f12f132 src/screens/msg/MsgList.tsx:23	Requires an unverified message row (rows.ts:55). The fallback without a heard block is at L24.
 details-calls	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L19 on the integration pair.
-details-gps	OPEN	This draft	No receiver counters or GPS source. Equipment inputs are assigned separately.
+details-gps	OPEN	f12f132 src/screens/parity/Details.tsx:74	Requires a fitted clock and GPS. Core station_view.cpp:1138,1204 uses a local GPS status file (test_station_shapes.cpp:281). No physical fix required.
 details-health	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L24 on the integration pair.
 details-lqa	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L20 on the integration pair.
 f-ant_rx	PROVED	952b7c8 record-work.spec.ts:157	Lookup L168 on the integration pair.
@@ -101,23 +101,23 @@ guide-steps	PROVED	952b7c8 guide-work.spec.ts:8	Lookup L31 on the integration pa
 health-check	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L39 on the integration pair.
 health-clock	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L38 on the integration pair.
 health-engine	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L40 on the integration pair.
-health-gps	OPEN	This draft	No receiver counters or GPS source. Equipment inputs are assigned separately.
-health-no-scanner	OPEN	368adc9 station-units.md	units-main (requires proof)
-health-radio	OPEN	This draft	Health.tsx:158 draws this legacy line only without a radio_table object. This core provides a table even when its radios array is empty.
+health-gps	OPEN	f12f132 src/screens/radio/Health.tsx:152	Requires a fitted clock and GPS. Core station_view.cpp:1138,1204 uses a local GPS status file (test_station_shapes.cpp:281). No physical fix required.
+health-no-scanner	OPEN	368adc9 units-main.spec.ts:61	#90 L63 covers a station with no scanner. Awaiting evidence of a passing run.
+health-radio	CANNOT HAPPEN	f12f132 src/screens/radio/Health.tsx:158	Requires a successful station_health reply without a radio_table object. Core station_view.cpp:1356 always writes this object.
 health-radios	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L52 on the integration pair.
 health-scanlog	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L42 on the integration pair.
-heard-source	OPEN	368adc9 station-units.md	units-heard (requires proof)
+heard-source	OPEN	368adc9 units-heard.spec.ts:19	#90 L24 covers the word log and filtered calls. Awaiting evidence of a passing run.
 help-frame	PROVED	952b7c8 guide-panels.spec.ts:224	Lookup L234 on the integration pair.
 help-from	PROVED	952b7c8 guide-panels.spec.ts:224	Lookup L230 on the integration pair.
 help-own	PROVED	952b7c8 guide-panels.spec.ts:224	Lookup L231 on the integration pair.
 help-states	PROVED	952b7c8 guide-panels.spec.ts:224	Lookup L240 on the integration pair.
 inbox	PROVED	952b7c8 message-work.spec.ts:46	Lookup L52 on the integration pair.
-inbox-check-legend	OPEN	This draft	No matching receive, decode or check record in these walks. The practice list exercises MSG rows.
-inc-call	OPEN	368adc9 station-units.md	units-main (requires proof)
-inc-detail	OPEN	368adc9 station-units.md	units-main (requires proof)
-inc-noradio	OPEN	This draft	No station controller or active ALE session. Calls and station control are out of scope.
+inbox-check-legend	OPEN	f12f132 src/screens/msg/Inbox.tsx:148	Needs a visible inbox row with a check from the real decoder.
+inc-call	OPEN	368adc9 units-main.spec.ts:36	#90 L39 covers a replayed incoming call and resumed scan. Awaiting evidence of a passing run.
+inc-detail	OPEN	368adc9 units-main.spec.ts:36	#90 L41 covers a replayed incoming call and resumed scan. Awaiting evidence of a passing run.
+inc-noradio	OPEN	f12f132 src/screens/main/panels.ts:172	Requires no controller, no active scanner and a launcher no-radio record with the store available (radio-state.ts:112 and test_station_view.cpp:735).
 inc-own	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L26 on the integration pair.
-inc-scanning	OPEN	368adc9 station-units.md	units-main (requires proof)
+inc-scanning	OPEN	368adc9 units-main.spec.ts:36	#90 L46 covers a replayed incoming call and resumed scan. Awaiting evidence of a passing run.
 key-list	OPEN	This draft	Key screens and tape controls are separately assigned. The walks do not handle key material.
 keys-cipher	OPEN	3814903 keys.spec	Reserved by the sending-side owner. Awaiting a passing run.
 keys-now	OPEN	3814903 keys.spec	Reserved by the sending-side owner. Awaiting a passing run.
@@ -125,21 +125,21 @@ keys-published	OPEN	3814903 keys.spec	Reserved by the sending-side owner. Awaiti
 keys-rally	OPEN	3814903 keys.spec	Reserved by the sending-side owner. Awaiting a passing run.
 keys-tape	OPEN	3814903 keys.spec	Reserved by the sending-side owner. Awaiting a passing run.
 listen-only	PROVED	952b7c8 frame-panels.spec.ts:72	Lookup L86 on the integration pair.
-main-ale-up	OPEN	This draft	No station controller or active ALE session. Calls and station control are out of scope.
+main-ale-up	OPEN	f12f132 src/screens/main/link.ts:45	Requires a live linked entry in ale_calls. Initiating a link is outside this offline check.
 main-call	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L28 on the integration pair.
 main-contacts	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L27 on the integration pair.
-main-decode	OPEN	368adc9 station-units.md	units-main (requires proof)
-main-decode-close	OPEN	368adc9 station-units.md	units-main (requires proof)
-main-decode-view	OPEN	368adc9 station-units.md	units-main (requires proof)
+main-decode	OPEN	368adc9 units-main.spec.ts:14	#90 L23 covers a received modem decode and its detail panel. Awaiting evidence of a passing run.
+main-decode-close	OPEN	368adc9 units-main.spec.ts:14	#90 L28 covers a received modem decode and its detail panel. Awaiting evidence of a passing run.
+main-decode-view	OPEN	368adc9 units-main.spec.ts:14	#90 L27 covers a received modem decode and its detail panel. Awaiting evidence of a passing run.
 main-last-call	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L30 on the integration pair.
 main-received	PROVED	952b7c8 message-work.spec.ts:27	Lookup L32 on the integration pair.
-main-received-heard	OPEN	368adc9 station-units.md	units-main (requires proof)
+main-received-heard	OPEN	368adc9 units-main.spec.ts:14	#90 L19 covers a received modem decode and its detail panel. Awaiting evidence of a passing run.
 main-rx	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L25 on the integration pair.
 main-rx-none	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L25 on the integration pair.
 main-services	OPEN	This draft	The service name on the start screen is assigned separately.
 main-signal	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L31 on the integration pair.
 main-title	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L20 on the integration pair.
-main-trim	OPEN	368adc9 station-units.md	units-main (requires proof)
+main-trim	OPEN	368adc9 units-main.spec.ts:50	#90 L53 covers a long scan offering trim. Awaiting evidence of a passing run.
 main-tx-indicator	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L24 on the integration pair.
 more	OPEN	This draft	The selected practice list does not prove a further page is available.
 msg-list-group	OPEN	This draft	Separate OUTBOX work. The existing real-core return from the untouched draft is red.
@@ -153,28 +153,28 @@ panel-bbs-edit	PROVED	952b7c8 retention.spec.ts:7	Lookup L30 on the integration 
 panel-purge	PROVED	952b7c8 retention.spec.ts:7	Lookup L25 on the integration pair.
 panel-tag	OPEN	This draft	Separate message view work. The current selection and edit tests do not check this element.
 panel-transmit	OPEN	3814903 view.spec	Reserved by the sending-side owner. Awaiting a passing run.
-panel-tune	OPEN	368adc9 station-units.md	units-tuner (requires proof)
+panel-tune	PROVED	83e7551 units-tuner.spec.ts:91	L96. #92 reports 6 of 7 passed with the simulated tuner. Only the refusal reason failed.
 pending-counts-format-errors	OPEN	3814903 pending.spec	Reserved by the sending-side owner. Awaiting a passing run.
 pending-counts-needs-action	OPEN	This draft	Separate PENDING work. Existing row selection does not check this element.
 preview	OPEN	3814903 compose.spec	Reserved by the sending-side owner. Awaiting a passing run.
 r-per	PROVED	952b7c8 lookup-work.spec.ts:119	Lookup L137 on the integration pair.
-radio-audio	OPEN	368adc9 station-units.md	units-radio (requires proof)
-radio-audio-error	OPEN	368adc9 station-units.md	units-radio, the controller stops answering (requires proof)
-radio-channels	OPEN	368adc9 station-units.md	units-radio (requires proof)
-radio-eng-decoder	OPEN	368adc9 station-units.md	units-radio, with the engineering setting on (requires proof)
-radio-eng-visits	OPEN	368adc9 station-units.md	units-radio, with the engineering setting on (requires proof)
-radio-hold	OPEN	368adc9 station-units.md	units-radio (requires proof)
-radio-incoming	OPEN	368adc9 station-units.md	units-radio (requires proof)
-radio-no-scanner	OPEN	368adc9 station-units.md	units-radio, at station B: no scanner, and its data disk is not there (requires proof)
-radio-not-served	OPEN	368adc9 station-units.md	NONE. Only for a core that does not know the scanner call. This core knows it (requires proof)
-radio-plan	OPEN	368adc9 station-units.md	units-radio (requires proof)
-radio-radios	OPEN	368adc9 station-units.md	units-radio (requires proof)
-radio-radios-why	OPEN	368adc9 station-units.md	units-radio, the controller stops answering (requires proof)
-radio-receivers	OPEN	368adc9 station-units.md	NONE. Only for a core that does not send the table of radios. This core always sends it (requires proof)
-radio-stale	OPEN	368adc9 station-units.md	units-radio, the scanner stops answering (requires proof)
-radio-state	OPEN	368adc9 station-units.md	units-radio (requires proof)
-radio-store	OPEN	368adc9 station-units.md	units-radio, at station B: no scanner, and its data disk is not there (requires proof)
-radio-window	OPEN	368adc9 station-units.md	units-radio (requires proof)
+radio-audio	PROVED	4fad4a3 units-radio.spec.ts:12	L37. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
+radio-audio-error	PROVED	4fad4a3 units-radio.spec.ts:159	L165. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
+radio-channels	PROVED	4fad4a3 units-radio.spec.ts:12	L23. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
+radio-eng-decoder	PROVED	4fad4a3 units-radio.spec.ts:134	L138. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
+radio-eng-visits	PROVED	4fad4a3 units-radio.spec.ts:134	L139. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
+radio-hold	PROVED	4fad4a3 units-radio.spec.ts:12	L28. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
+radio-incoming	PROVED	4fad4a3 units-radio.spec.ts:125	L130. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
+radio-no-scanner	PROVED	4fad4a3 units-radio.spec.ts:172	L174. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
+radio-not-served	CANNOT HAPPEN	f12f132 src/screens/radio/Radio.tsx:191	Requires an unknown scanner_status command (common.ts:111). Core station_view.cpp:3796 handles it even without a scanner.
+radio-plan	PROVED	4fad4a3 units-radio.spec.ts:12	L17. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
+radio-radios	PROVED	4fad4a3 units-radio.spec.ts:12	L31. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
+radio-radios-why	PROVED	4fad4a3 units-radio.spec.ts:159	L164. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
+radio-receivers	CANNOT HAPPEN	f12f132 src/screens/radio/Radio.tsx:204	Legacy table at L204 needs receiver rows without a radios array (fit.ts:74, rx.ts:308). Core station_view.cpp:2743,2818 always writes radios, even when empty.
+radio-stale	PROVED	4fad4a3 units-radio.spec.ts:147	L153. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
+radio-state	PROVED	4fad4a3 units-radio.spec.ts:12	L16. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
+radio-store	OPEN	368adc9 units-radio.spec.ts:172	#90 L176 covers the absent data drive on the second station, added after the reported run. Awaiting evidence of a passing run.
+radio-window	PROVED	4fad4a3 units-radio.spec.ts:12	L22. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
 reference-log	OPEN	This draft	Separate COMPOSE work. No positive assertion for this field in a passing walk here.
 reference-log-row	OPEN	This draft	Separate COMPOSE work. No positive assertion for this field in a passing walk here.
 reference-old	OPEN	This draft	Separate COMPOSE work. No positive assertion for this field in a passing walk here.
@@ -185,42 +185,42 @@ resends-net	OPEN	This draft	The resend queue is separately assigned.
 resends-service	OPEN	This draft	The resend queue is separately assigned.
 resends-summary	OPEN	This draft	The resend queue is separately assigned.
 resends-when	OPEN	This draft	The resend queue is separately assigned.
-roundtrip	OPEN	368adc9 station-units.md	units-steps (requires proof)
+roundtrip	PROVED	452bc09 units-steps.spec.ts:69	L80. #90 reports 4 of 5 passed on the controller stand. Only the round-trip question failed.
 routes-standing	OPEN	This draft	Routing controls are separately assigned.
 routes-why-not	OPEN	This draft	Routing controls are separately assigned.
-rt-unit	OPEN	368adc9 station-units.md	units-steps (requires proof)
+rt-unit	PROVED	452bc09 units-steps.spec.ts:69	L81. #90 reports 4 of 5 passed on the controller stand. Only the round-trip question failed.
 rule-service	OPEN	This draft	Routing controls are separately assigned.
 rxlog-absent	PROVED	952b7c8 station-work.spec.ts:65	Lookup L70 on the integration pair.
-rxlog-burst	OPEN	368adc9 station-units.md	units-rxlog (requires proof)
-rxlog-burst-capture	OPEN	368adc9 station-units.md	units-rxlog (requires proof)
-rxlog-burst-detail	OPEN	368adc9 station-units.md	units-rxlog (requires proof)
-rxlog-burst-play	OPEN	368adc9 station-units.md	units-rxlog (requires proof)
-rxlog-burst-title	OPEN	368adc9 station-units.md	units-rxlog (requires proof)
-rxlog-count	OPEN	368adc9 station-units.md	units-rxlog (requires proof)
-rxlog-filters	OPEN	368adc9 station-units.md	units-rxlog (requires proof)
-rxlog-list	OPEN	368adc9 station-units.md	units-rxlog (requires proof)
-rxlog-mark	OPEN	368adc9 station-units.md	units-rxlog (requires proof)
-rxlog-result	OPEN	368adc9 station-units.md	units-rxlog (requires proof)
-rxlog-stream	OPEN	368adc9 station-units.md	units-rxlog (requires proof)
-rxlog-title	OPEN	368adc9 station-units.md	units-rxlog (requires proof)
+rxlog-burst	OPEN	368adc9 units-rxlog.spec.ts:42	#90 L53 covers an opened burst and recording playback. Awaiting evidence of a passing run.
+rxlog-burst-capture	OPEN	368adc9 units-rxlog.spec.ts:42	#90 L57 covers an opened burst and recording playback. Awaiting evidence of a passing run.
+rxlog-burst-detail	OPEN	368adc9 units-rxlog.spec.ts:42	#90 L55 covers an opened burst and recording playback. Awaiting evidence of a passing run.
+rxlog-burst-play	OPEN	368adc9 units-rxlog.spec.ts:42	#90 L58 covers an opened burst and recording playback. Awaiting evidence of a passing run.
+rxlog-burst-title	OPEN	368adc9 units-rxlog.spec.ts:42	#90 L54 covers an opened burst and recording playback. Awaiting evidence of a passing run.
+rxlog-count	OPEN	368adc9 units-rxlog.spec.ts:14	#90 L35 covers real decoder lines and filters. Awaiting evidence of a passing run.
+rxlog-filters	OPEN	368adc9 units-rxlog.spec.ts:14	#90 L31 covers real decoder lines and filters. Awaiting evidence of a passing run.
+rxlog-list	OPEN	368adc9 units-rxlog.spec.ts:14	#90 L22 covers real decoder lines and filters. Awaiting evidence of a passing run.
+rxlog-mark	OPEN	368adc9 units-rxlog.spec.ts:14	#90 L25 covers real decoder lines and filters. Awaiting evidence of a passing run.
+rxlog-result	OPEN	368adc9 units-rxlog.spec.ts:14	#90 L27 covers real decoder lines and filters. Awaiting evidence of a passing run.
+rxlog-stream	OPEN	368adc9 units-rxlog.spec.ts:14	#90 L26 covers real decoder lines and filters. Awaiting evidence of a passing run.
+rxlog-title	OPEN	368adc9 units-rxlog.spec.ts:14	#90 L17 covers real decoder lines and filters. Awaiting evidence of a passing run.
 s-dtg	PROVED	952b7c8 lookup-work.spec.ts:23	Lookup L32 on the integration pair.
 s-f-delivered	PROVED	952b7c8 lookup-work.spec.ts:23	Lookup L33 on the integration pair.
 s-f-processed	PROVED	952b7c8 lookup-work.spec.ts:23	Lookup L35 on the integration pair.
 s-f-unprocessed	PROVED	952b7c8 lookup-work.spec.ts:23	Lookup L34 on the integration pair.
 s-serial	PROVED	952b7c8 lookup-work.spec.ts:23	Lookup L31 on the integration pair.
 screen-BBS-SETUP	PROVED	952b7c8 retention.spec.ts:7	Lookup L15 on the integration pair.
-screen-CAPTURES	OPEN	368adc9 station-units.md	units-captures (requires proof)
+screen-CAPTURES	OPEN	368adc9 units-captures.spec.ts:14	#90 L16 covers the replay recorder and its folders. Awaiting evidence of a passing run.
 screen-DETAILS	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L14 on the integration pair.
 screen-HEALTH	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L35 on the integration pair.
 screen-MSG-COMPOSE	OPEN	This draft	Separate COMPOSE work. No positive assertion for this field in a passing walk here.
 screen-MSG-OUTBOX	OPEN	This draft	Separate OUTBOX work. The existing real-core return from the untouched draft is red.
 screen-MSG-PENDING	OPEN	This draft	Separate PENDING work. Existing row selection does not check this element.
 screen-MSG-VIEW	OPEN	This draft	Separate message view work. The current selection and edit tests do not check this element.
-screen-RADIO	OPEN	368adc9 station-units.md	units-radio (requires proof)
-screen-RX-LOG	OPEN	368adc9 station-units.md	units-rxlog (requires proof)
+screen-RADIO	PROVED	4fad4a3 units-radio.spec.ts:12	L14. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
+screen-RX-LOG	OPEN	368adc9 units-rxlog.spec.ts:14	#90 L16 covers real decoder lines and filters. Awaiting evidence of a passing run.
 screen-SETTINGS	PROVED	952b7c8 frame-panels.spec.ts:72	Lookup L94 on the integration pair.
-screen-STEPS	OPEN	368adc9 station-units.md	units-steps (requires proof)
-screen-TUNER	OPEN	368adc9 station-units.md	units-tuner (requires proof)
+screen-STEPS	PROVED	452bc09 units-steps.spec.ts:31	L34. #90 reports 4 of 5 passed on the controller stand. Only the round-trip question failed.
+screen-TUNER	PROVED	83e7551 units-tuner.spec.ts:24	L27. #92 reports 6 of 7 passed with the simulated tuner. Only the refusal reason failed.
 screen-label	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L18 on the integration pair.
 search	PROVED	952b7c8 lookup-work.spec.ts:23	Lookup L64 on the integration pair.
 service-pick	PROVED	952b7c8 selection-work.spec.ts:14	Lookup L28 on the integration pair.
@@ -253,7 +253,7 @@ sig-sinad	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L32 on the integration pa
 sig-sync	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L33 on the integration pair.
 st-counts	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L37 on the integration pair.
 st-failed	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L36 on the integration pair.
-st-gale-key	OPEN	This draft	The pair reports no keying service. Only the missing-unit explanation is drawn.
+st-gale-key	OPEN	f12f132 src/frame/parts.tsx:361	Needs a fitted keying service with a non-none status and no contradictory controller role (fit.ts:136 and station_view.cpp:3010). A simulated station can report this.
 st-link	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L38 on the integration pair.
 st-net	PROVED	952b7c8 operator-work.spec.ts:104	Lookup L132 on the integration pair.
 st-queued	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L35 on the integration pair.
@@ -268,18 +268,18 @@ station-next	OPEN	This draft	The startup and first-run workflow is assigned sepa
 station-rows	PROVED	952b7c8 station-work.spec.ts:15	Lookup L23 on the integration pair.
 station-service-call	PROVED	952b7c8 frame-panels.spec.ts:72	Lookup L78 on the integration pair.
 status-strip	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L34 on the integration pair.
-steps	OPEN	368adc9 station-units.md	units-steps (requires proof)
-steps-head	OPEN	368adc9 station-units.md	units-steps, at station B (requires proof)
-steps-next	OPEN	368adc9 station-units.md	units-steps (requires proof)
-steps-note	OPEN	368adc9 station-units.md	units-steps, at station B (requires proof)
+steps	PROVED	452bc09 units-steps.spec.ts:31	L37. #90 reports 4 of 5 passed on the controller stand. Only the round-trip question failed.
+steps-head	PROVED	452bc09 units-steps.spec.ts:117	L122. #90 reports 4 of 5 passed on the controller stand. Only the round-trip question failed.
+steps-next	PROVED	452bc09 units-steps.spec.ts:31	L40. #90 reports 4 of 5 passed on the controller stand. Only the round-trip question failed.
+steps-note	PROVED	452bc09 units-steps.spec.ts:117	L123. #90 reports 4 of 5 passed on the controller stand. Only the round-trip question failed.
 steps-why	PROVED	952b7c8 station-work.spec.ts:47	Lookup L55 on the integration pair.
 title-bar	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L16 on the integration pair.
 tpl-panel	PROVED	952b7c8 station-work.spec.ts:192	Lookup L214 on the integration pair.
-training-old	OPEN	368adc9 station-units.md	units-training, at station B: a core of an earlier release filled its practice store (requires proof)
-training-real	OPEN	368adc9 station-units.md	units-training (requires proof)
-training-state	OPEN	368adc9 station-units.md	units-training (requires proof)
-tuner-body	OPEN	368adc9 station-units.md	units-tuner (requires proof)
-tuner-channel	OPEN	368adc9 station-units.md	units-tuner (requires proof)
+training-old	OPEN	368adc9 units-training.spec.ts:33	#90 L42 covers a practice store from an earlier release. Awaiting evidence of a passing run.
+training-real	OPEN	368adc9 units-training.spec.ts:13	#90 L19 covers practice mode and the outside counts. Awaiting evidence of a passing run.
+training-state	OPEN	368adc9 units-training.spec.ts:13	#90 L17 covers practice mode and the outside counts. Awaiting evidence of a passing run.
+tuner-body	PROVED	83e7551 units-tuner.spec.ts:24	L32. #92 reports 6 of 7 passed with the simulated tuner. Only the refusal reason failed.
+tuner-channel	PROVED	83e7551 units-tuner.spec.ts:24	L33. #92 reports 6 of 7 passed with the simulated tuner. Only the refusal reason failed.
 tuner-not-fitted	PROVED	952b7c8 station-work.spec.ts:163	Lookup L170 on the integration pair.
 tx-indicator	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L22 on the integration pair.
 tx-sends	OPEN	This draft	The receipt, sending and retransmission controls are separately assigned.
@@ -343,12 +343,12 @@ bbs-val-zee_multi	PROVED	952b7c8 retention.spec.ts:7	Lookup L19 on the integrati
 book-row-0	PROVED	952b7c8 record-work.spec.ts:27	Lookup L60 on the integration pair.
 book-row-1	PROVED	952b7c8 list-panels.spec.ts:9	Lookup L47 on the integration pair.
 calls-list-empty	PROVED	952b7c8 station-work.spec.ts:78	Lookup L95 on the integration pair.
-calls-list-row-0	OPEN	This draft	Separate controller history work. No corresponding call or heard station in the empty pair.
-calls-list-row-1	OPEN	This draft	Separate controller history work. No corresponding call or heard station in the empty pair.
-calls-list-row-2	OPEN	This draft	Separate controller history work. No corresponding call or heard station in the empty pair.
-captures-list-row-0	OPEN	This draft	Reserved capture inputs and playback. No recorded source on the ordinary pair.
-captures-list-row-1	OPEN	This draft	Reserved capture inputs and playback. No recorded source on the ordinary pair.
-captures-list-row-3	OPEN	This draft	Reserved capture inputs and playback. No recorded source on the ordinary pair.
+calls-list-row-0	OPEN	368adc9 units-heard.spec.ts:19	#90 L33 covers the word log and filtered calls. Awaiting evidence of a passing run.
+calls-list-row-1	OPEN	f12f132 src/screens/radio/Calls.tsx:129	MsgList.tsx:116 needs at least 2 visible rows of logged transmissions. No passing assertion for this index.
+calls-list-row-2	OPEN	f12f132 src/screens/radio/Calls.tsx:129	MsgList.tsx:116 needs at least 3 visible rows of logged transmissions. No passing assertion for this index.
+captures-list-row-0	OPEN	368adc9 units-captures.spec.ts:34	#90 L37 covers playback of a scanner recording. Awaiting evidence of a passing run.
+captures-list-row-1	OPEN	f12f132 src/screens/radio/Captures.tsx:257	MsgList.tsx:116 needs at least 2 visible rows of scanner recordings. No passing assertion for this index.
+captures-list-row-3	OPEN	f12f132 src/screens/radio/Captures.tsx:257	MsgList.tsx:116 needs at least 4 visible rows of scanner recordings. No passing assertion for this index.
 channels-row-0	PROVED	952b7c8 record-work.spec.ts:157	Lookup L196 on the integration pair.
 channels-row-2	PROVED	952b7c8 list-panels.spec.ts:9	Lookup L54 on the integration pair.
 channels-row-3	PROVED	952b7c8 list-panels.spec.ts:9	Lookup L55 on the integration pair.
@@ -389,9 +389,9 @@ guide-step-SETUP	PROVED	952b7c8 guide-panels.spec.ts:28	Lookup L83 on the integr
 guide-steps-cell-done	PROVED	952b7c8 guide-panels.spec.ts:28	Lookup L82 on the integration pair.
 guide-topic-ask	PROVED	952b7c8 guide-work.spec.ts:69	Lookup L73 on the integration pair.
 guide-topic-screen	PROVED	952b7c8 guide-panels.spec.ts:28	Lookup L38 on the integration pair.
-heard-list-row-0	OPEN	This draft	Separate controller history work. No corresponding call or heard station in the empty pair.
-heard-list-row-1	OPEN	This draft	Separate controller history work. No corresponding call or heard station in the empty pair.
-heard-list-row-4	OPEN	This draft	Separate controller history work. No corresponding call or heard station in the empty pair.
+heard-list-row-0	PROVED	340fd01 receive-only.spec.ts:10	L25. The real pair returns five ordered favourites without a word log.
+heard-list-row-1	PROVED	340fd01 receive-only.spec.ts:10	L27. The real pair returns five ordered favourites without a word log.
+heard-list-row-4	PROVED	340fd01 receive-only.spec.ts:10	L28. The real pair returns five ordered favourites without a word log.
 inbox-row-1	PROVED	952b7c8 message-work.spec.ts:96	Lookup L102 on the integration pair.
 inbox-row-2	PROVED	952b7c8 message-work.spec.ts:46	Lookup L55 on the integration pair.
 inbox-row-3	PROVED	952b7c8 message-work.spec.ts:46	Lookup L56 on the integration pair.
@@ -402,57 +402,57 @@ issue-to_station	OPEN	This draft	Separate COMPOSE work. No positive assertion fo
 keying-world	GONE	f12f132 src/screens/Station.tsx:37	Station.tsx keyingLines emits only ptt_line, engineering_readouts, station and updated_at.
 keys-list-row-0	OPEN	This draft	Key screens and tape controls are separately assigned. The walks do not handle key material.
 list-head-1	OPEN	This draft	Separate PENDING work. Existing row selection does not check this element.
-main-decode-channel	OPEN	This draft	No matching receive, decode or check record in these walks. The practice list exercises MSG rows.
-main-decode-modem	OPEN	This draft	No matching receive, decode or check record in these walks. The practice list exercises MSG rows.
-main-rx-draws857	OPEN	This draft	Reserved receive input work. No receiver has written a log on this pair.
-main-rx-ft897	OPEN	This draft	Reserved receive input work. No receiver has written a log on this pair.
-main-rx-ft897d	OPEN	This draft	Reserved receive input work. No receiver has written a log on this pair.
-main-rx-rsp2	OPEN	This draft	Reserved receive input work. No receiver has written a log on this pair.
-main-rx-rtl-two	OPEN	This draft	Reserved receive input work. No receiver has written a log on this pair.
+main-decode-channel	OPEN	368adc9 units-main.spec.ts:14	#90 L24 covers a received modem decode and its detail panel. Awaiting evidence of a passing run.
+main-decode-modem	OPEN	368adc9 units-main.spec.ts:14	#90 L25 covers a received modem decode and its detail panel. Awaiting evidence of a passing run.
+main-rx-draws857	PROVED	340fd01 receive-only.spec.ts:32	L44. MAIN shows a separate labelled receiver with no decoder, using the receive-only table.
+main-rx-ft897	PROVED	340fd01 receive-only.spec.ts:32	L45. MAIN shows a separate labelled receiver with no decoder, using the receive-only table.
+main-rx-ft897d	PROVED	340fd01 receive-only.spec.ts:32	L46. MAIN shows a separate labelled receiver with no decoder, using the receive-only table.
+main-rx-rsp2	PROVED	340fd01 receive-only.spec.ts:32	L47. MAIN shows a separate labelled receiver with no decoder, using the receive-only table.
+main-rx-rtl-two	PROVED	340fd01 receive-only.spec.ts:32	L48. MAIN shows a separate labelled receiver with no decoder, using the receive-only table.
 main-world	GONE	f12f132 src/testid.test.ts:18	Explicitly retired in src/testid.test.ts (GONE_ON_PURPOSE) and absent from the generated sites.
 outbox-empty	PROVED	952b7c8 lookup-work.spec.ts:155	Line 170 checks the empty list with the 12047af repair.
 outbox-row-0	OPEN	This draft	The practice store has no outgoing items. Creating one by sending is separate work.
 outbox-row-1	OPEN	This draft	The practice store has no outgoing items. Creating one by sending is separate work.
 r-day-14	PROVED	952b7c8 lookup-work.spec.ts:119	Lookup L128 on the integration pair.
 r-day-3	PROVED	952b7c8 lookup-work.spec.ts:119	Lookup L131 on the integration pair.
-radio-audio-ft897d-card	OPEN	This draft	Separate radio panel work. The controller-free pair provides no fitted radios.
-radio-audio-rsp2-card	OPEN	This draft	Separate radio panel work. The controller-free pair provides no fitted radios.
-radio-audio-rsp2-why	OPEN	This draft	Separate radio panel work. The controller-free pair provides no fitted radios.
-radio-radio-alpha	OPEN	This draft	Separate radio panel work. The controller-free pair provides no fitted radios.
-radio-radio-draws857-channel	OPEN	This draft	Separate radio panel work. The controller-free pair provides no fitted radios.
-radio-radio-draws857-name	OPEN	This draft	Separate radio panel work. The controller-free pair provides no fitted radios.
-radio-radio-ft897d	OPEN	This draft	Separate radio panel work. The controller-free pair provides no fitted radios.
-radio-radio-ft897d-channel	OPEN	This draft	Separate radio panel work. The controller-free pair provides no fitted radios.
-radio-radio-ft897d-name	OPEN	This draft	Separate radio panel work. The controller-free pair provides no fitted radios.
-radio-radio-rsp2	OPEN	This draft	Separate radio panel work. The controller-free pair provides no fitted radios.
-radio-radio-rsp2-channel	OPEN	This draft	Separate radio panel work. The controller-free pair provides no fitted radios.
-radio-radio-rsp2-mode	OPEN	This draft	Separate radio panel work. The controller-free pair provides no fitted radios.
-radio-radio-rsp2-name	OPEN	This draft	Separate radio panel work. The controller-free pair provides no fitted radios.
-radio-receiver-ft897d	OPEN	This draft	Separate radio panel work. The controller-free pair provides no fitted radios.
-radio-receiver-rsp2-label	OPEN	This draft	Separate radio panel work. The controller-free pair provides no fitted radios.
-radio-receiver-rsp2-state	OPEN	This draft	Separate radio panel work. The controller-free pair provides no fitted radios.
-radio-receiver-rsp2-why	OPEN	This draft	Separate radio panel work. The controller-free pair provides no fitted radios.
+radio-audio-ft897d-card	PROVED	4fad4a3 units-radio.spec.ts:12	L38. #90 reports the scanner walk passed. The lookup selects the only capture card on station A (station/tests/rt_stand.py:563 and tools/audio_setup.py:150,194).
+radio-audio-rsp2-card	OPEN	f12f132 src/screens/radio/AudioRows.tsx:30	Requires the rsp2 row of audio_status, even with no card. #90 checks only the row with a capture level.
+radio-audio-rsp2-why	OPEN	f12f132 src/screens/radio/AudioRows.tsx:33	Requires the rsp2 row of audio_status, even with no card. #90 checks only the row with a capture level.
+radio-radio-alpha	OPEN	f12f132 src/screens/radio/RadioRows.tsx:35	Requires a alpha controller status row. A receive-only table alone does not supply radios (station_view.cpp:2746). No #90 assertion on this element.
+radio-radio-draws857-channel	OPEN	f12f132 src/screens/radio/RadioRows.tsx:37	Requires a draws857 controller status row. A receive-only table alone does not supply radios (station_view.cpp:2746). No #90 assertion on this element.
+radio-radio-draws857-name	OPEN	f12f132 src/screens/radio/RadioRows.tsx:36	Requires a draws857 controller status row. A receive-only table alone does not supply radios (station_view.cpp:2746). No #90 assertion on this element.
+radio-radio-ft897d	OPEN	f12f132 src/screens/radio/RadioRows.tsx:35	Requires a ft897d controller status row. A receive-only table alone does not supply radios (station_view.cpp:2746). No #90 assertion on this element.
+radio-radio-ft897d-channel	PROVED	4fad4a3 units-radio.spec.ts:12	L34. #90 reports the scanner walk passed. The loop checks both station A radios (station/tests/rt_stand.py:563 and examples/plans/radios.json:5,20).
+radio-radio-ft897d-name	PROVED	4fad4a3 units-radio.spec.ts:12	L33. #90 reports the scanner walk passed. The loop checks both station A radios (station/tests/rt_stand.py:563 and examples/plans/radios.json:5,20).
+radio-radio-rsp2	OPEN	f12f132 src/screens/radio/RadioRows.tsx:35	Requires a rsp2 controller status row. A receive-only table alone does not supply radios (station_view.cpp:2746). No #90 assertion on this element.
+radio-radio-rsp2-channel	PROVED	4fad4a3 units-radio.spec.ts:12	L34. #90 reports the scanner walk passed. The loop checks both station A radios (station/tests/rt_stand.py:563 and examples/plans/radios.json:5,20).
+radio-radio-rsp2-mode	OPEN	f12f132 src/screens/radio/RadioRows.tsx:39	Requires a rsp2 controller status row. A receive-only table alone does not supply radios (station_view.cpp:2746). No #90 assertion on this element.
+radio-radio-rsp2-name	PROVED	4fad4a3 units-radio.spec.ts:12	L33. #90 reports the scanner walk passed. The loop checks both station A radios (station/tests/rt_stand.py:563 and examples/plans/radios.json:5,20).
+radio-receiver-ft897d	CANNOT HAPPEN	f12f132 src/screens/radio/Radio.tsx:208	Legacy table at L204 needs receiver rows without a radios array (fit.ts:74, rx.ts:308). Core station_view.cpp:2743,2818 always writes radios, even when empty.
+radio-receiver-rsp2-label	CANNOT HAPPEN	f12f132 src/screens/radio/Radio.tsx:211	Legacy table at L204 needs receiver rows without a radios array (fit.ts:74, rx.ts:308). Core station_view.cpp:2743,2818 always writes radios, even when empty.
+radio-receiver-rsp2-state	CANNOT HAPPEN	f12f132 src/screens/radio/Radio.tsx:210	Legacy table at L204 needs receiver rows without a radios array (fit.ts:74, rx.ts:308). Core station_view.cpp:2743,2818 always writes radios, even when empty.
+radio-receiver-rsp2-why	CANNOT HAPPEN	f12f132 src/screens/radio/Radio.tsx:212	Legacy table at L204 needs receiver rows without a radios array (fit.ts:74, rx.ts:308). Core station_view.cpp:2743,2818 always writes radios, even when empty.
 rail-BBS-SETUP	PROVED	952b7c8 retention.spec.ts:7	Lookup L14 on the integration pair.
 rail-DETAILS	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L13 on the integration pair.
 rail-MSG-COMPOSE	PROVED	952b7c8 frame-panels.spec.ts:54	Lookup L56 on the integration pair.
 rail-MSG-INBOX	PROVED	952b7c8 frame-panels.spec.ts:54	Lookup L57 on the integration pair.
-rail-RADIO	OPEN	This draft	Shortcut on a separately owned equipment or status panel. No proven button lookup here.
-rail-TUNER	OPEN	This draft	Shortcut on a separately owned equipment or status panel. No proven button lookup here.
-recv-AMD	OPEN	This draft	No matching receive, decode or check record in these walks. The practice list exercises MSG rows.
+rail-RADIO	OPEN	f12f132 src/frame/parts.tsx:110	Requires the Station layer rail. See L139.
+rail-TUNER	OPEN	f12f132 src/frame/parts.tsx:110	Requires the Station layer rail with a fitted tuner. See L139.
+recv-AMD	OPEN	f12f132 src/screens/Main.tsx:221	Needs AMD text in word_feed.transmissions (panels.ts:219 and test_station_view.cpp:271).
 recv-MSG	PROVED	952b7c8 message-work.spec.ts:27	Lookup L34 on the integration pair.
 resends-empty	OPEN	This draft	The resend queue is separately assigned.
 resends-row-0	OPEN	This draft	The resend queue is separately assigned.
 resends-row-1	OPEN	This draft	The resend queue is separately assigned.
 resends-row-2	OPEN	This draft	The resend queue is separately assigned.
 resends-row-3	OPEN	This draft	The resend queue is separately assigned.
-rt-last	OPEN	This draft	The core refuses steps without a station controller. Unit panels are assigned separately.
-rt-last-text	OPEN	This draft	The core refuses steps without a station controller. Unit panels are assigned separately.
-rxlog-burst-line-0	OPEN	This draft	Reserved receive input work. No receiver has written a log on this pair.
-rxlog-burst-line-2	OPEN	This draft	Reserved receive input work. No receiver has written a log on this pair.
-rxlog-list-empty	OPEN	This draft	Reserved receive input work. No receiver has written a log on this pair.
-rxlog-list-row-0	OPEN	This draft	Reserved receive input work. No receiver has written a log on this pair.
-rxlog-list-row-1	OPEN	This draft	Reserved receive input work. No receiver has written a log on this pair.
-rxlog-list-row-2	OPEN	This draft	Reserved receive input work. No receiver has written a log on this pair.
+rt-last	OPEN	f12f132 src/screens/steps/Steps.tsx:248	Requires a successful roundtrip_status with a non-null unit. #90 checks the unit line only.
+rt-last-text	OPEN	f12f132 src/screens/steps/Steps.tsx:250	Requires a non-null roundtrip_status unit with nonempty last.text. No existing result checked.
+rxlog-burst-line-0	OPEN	f12f132 src/screens/rxlog/RxLog.tsx:291	Needs an opened burst with at least 1 decoder lines. #90 checks the summary and recording separately.
+rxlog-burst-line-2	OPEN	f12f132 src/screens/rxlog/RxLog.tsx:291	Needs an opened burst with at least 3 decoder lines. #90 checks the summary and recording separately.
+rxlog-list-empty	PROVED	340fd01 receive-only.spec.ts:51	L59. RX-LOG shows an available empty log, with no absent-source warning.
+rxlog-list-row-0	OPEN	f12f132 src/screens/rxlog/RxLog.tsx:252	MsgList.tsx:116 needs at least 1 visible rows of decoder events. No passing assertion for this index.
+rxlog-list-row-1	OPEN	f12f132 src/screens/rxlog/RxLog.tsx:252	MsgList.tsx:116 needs at least 2 visible rows of decoder events. No passing assertion for this index.
+rxlog-list-row-2	OPEN	f12f132 src/screens/rxlog/RxLog.tsx:252	MsgList.tsx:116 needs at least 3 visible rows of decoder events. No passing assertion for this index.
 schedule-row-0	PROVED	952b7c8 record-work.spec.ts:89	Lookup L112 on the integration pair.
 schedule-row-1	PROVED	952b7c8 list-panels.spec.ts:9	Lookup L50 on the integration pair.
 screen-DEV-CONFIRM	GONE	f12f132 src/screens.ts:46	No DEV-CONFIRM screen in src/screens.ts or src/screens/index.tsx. Placeholder renders only registered IDs.
@@ -476,10 +476,10 @@ shown-remarks	OPEN	This draft	Separate COMPOSE work. No positive assertion for t
 shown-subj	OPEN	This draft	Separate COMPOSE work. No positive assertion for this field in a passing walk here.
 shown-to	OPEN	This draft	Separate COMPOSE work. No positive assertion for this field in a passing walk here.
 shown-to_station	OPEN	This draft	Separate COMPOSE work. No positive assertion for this field in a passing walk here.
-st-gaps	OPEN	This draft	No receiver counters or GPS source. Equipment inputs are assigned separately.
-st-gps	OPEN	This draft	No receiver counters or GPS source. Equipment inputs are assigned separately.
+st-gaps	OPEN	f12f132 src/frame/radio-state.ts:180	Requires a word log with a gap in the last hour (station_view.cpp:1402 and test_station_view.cpp:427).
+st-gps	OPEN	f12f132 src/frame/radio-state.ts:158	Requires a fitted clock and GPS. Core station_view.cpp:1138,1204 uses a local GPS status file (test_station_shapes.cpp:281). No physical fix required.
 st-health	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L40 on the integration pair.
-st-overloads	OPEN	This draft	No receiver counters or GPS source. Equipment inputs are assigned separately.
+st-overloads	OPEN	f12f132 src/frame/radio-state.ts:177	Needs a fitted scanner with overloads or restarts in the scanner log since startup (station_view.cpp:3283 and test_station_view.cpp:738).
 station-rows-row-0	PROVED	952b7c8 frame-panels.spec.ts:72	Lookup L81 on the integration pair.
 tab-TEXT	OPEN	This draft	Separate message view work. The current selection and edit tests do not check this element.
 toggle-D	PROVED	952b7c8 message-work.spec.ts:46	Lookup L69 on the integration pair.
