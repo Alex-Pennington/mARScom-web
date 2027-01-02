@@ -138,6 +138,19 @@ test('a loaded key enciphers one message that the other station reads; wiped, th
   }
 });
 
+/** The stand works a service with a published key; the pair has none, so there the line is not drawn (the first test). */
+test('KEYS names each published key that the core lists, with its service', CONTROLLER, async ({ page }) => {
+  await needsController();
+  type Published = { indicator: string; service: string; check: string };
+  const published = ((await line(API, { cmd: 'keys_list' })).published ?? []) as Published[];
+  expect(published.length, 'the stand works a service with a published key').toBeGreaterThan(0);
+  for (const k of published) expect(k.indicator, 'a published key has an indicator').toMatch(/\S/);
+  await keysScreen(page);
+  await expect(page.getByTestId('keys-published')).toHaveText(words('keys-published', {
+    keys: published.map((k) => words('keys-published.one', { indicator: k.indicator, service: k.service, check: k.check })).join(', '),
+  }));
+});
+
 /** The other station's card, loaded from its text: no message and no air. The mark comes off again. */
 test('KEYS: the other station is accepted as keymaster with the fingerprint typed and how it was checked', async ({ page }) => {
   const card = (await line(PEER_API, { cmd: 'station_card' })) as unknown as { station: string; fingerprint: string; card: string };

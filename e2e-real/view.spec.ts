@@ -65,6 +65,7 @@ test('VIEW: a receipted message shows its three marks, and the receipt names the
   await expect(page.getByTestId('view-arrived')).toBeVisible();
   await expect(page.getByTestId('view-mark-ack')).toHaveText(ack);
   await expect(page.getByTestId('view-mark-delivery')).toHaveText(words('delivery-next_hop_receipted'));
+  await expect(page.getByTestId('view-arrived')).toContainText(words('delivery-next_hop_receipted'));
   await expect(page.getByTestId('view-mark-receipt')).toContainText(String(m.receipt.by));
   await page.keyboard.press(act('msg-view', 'back'));
   await view(page, 'inbox', String(m.receipt.receipt_id));
