@@ -53,6 +53,8 @@ export interface FrameCtx {
   api: Api;
   ask: (spec: ConfirmSpec) => void;
   setActions: (actions: Action[]) => void;
+  /** Whether a press of F11 or SETTINGS e asks for a release of EMCON now; else it turns EMCON on. */
+  emconReleases: () => boolean;
   say: (text: string, error?: boolean, detail?: string) => void;
   /**
    * Run this screen's action for `key` through the frame's checks (question open, layer,

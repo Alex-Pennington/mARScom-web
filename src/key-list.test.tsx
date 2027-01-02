@@ -57,7 +57,8 @@ const own = (key: string, more: Partial<Action> = {}): Action => ({
 });
 const question: ConfirmSpec = { title: 'T', lines: ['L'], question: 'Q', notTraffic: 'a test', act: async () => { probe.ran.push('act'); return { text: 'done' }; } } as ConfirmSpec;
 
-interface Page { core: StubCore; t: StubTransport }
+/** `emcons`: the EMCON calls the page sent. With the link down the client still sends ON, on its second socket, which the stub lacks. */
+interface Page { core: StubCore; t: StubTransport; emcons: unknown[] }
 interface Case { name: string; initial?: Partial<FrameState>; actions?: Action[]; field?: boolean; setup?: boolean; prep?: (p: Page) => Promise<void> }
 
 const tick = (ms = 0) => act(async () => { await new Promise((r) => setTimeout(r, ms)); });
@@ -71,11 +72,14 @@ async function open(c: Case): Promise<Page> {
   const core = new StubCore();
   if (c.setup) core.setupNeeded = true;
   const t = new StubTransport(core, 0);
+  const emcons: unknown[] = [];
+  const request = t.request.bind(t);
+  t.request = (req, ms) => { if (req.cmd === 'emcon') emcons.push(req); return request(req, ms); };
   render(<App transport={t} initial={{ screen: 'MSG-INBOX', scale: 110, ...c.initial }} />);
   await waitFor(() => expect(screen.getByTestId('station').textContent).not.toBe(''));
   await tick(5);
   if (c.setup) await waitFor(() => expect(screen.getByTestId('screen-id').textContent).toBe('first-run'));
-  const p = { core, t };
+  const p = { core, t, emcons };
   await c.prep?.(p);
   return p;
 }
@@ -94,7 +98,7 @@ function press(key: string) {
 const seen = (p: Page) => JSON.stringify([
   screen.getByTestId('screen-id').textContent, screen.getByTestId('layer').getAttribute('data-text-id'), document.documentElement.dataset.theme,
   document.documentElement.style.getPropertyValue('--scale'), screen.queryByTestId('confirm') !== null, screen.queryByTestId('help-marks') !== null,
-  document.activeElement?.id === 'probe-field', probe.ran.length, p.core.calls.filter((x) => x.cmd === 'emcon').length,
+  document.activeElement?.id === 'probe-field', probe.ran.length, p.emcons.length,
 ]);
 
 /** Press each key of the list, each on a fresh page, and compare: ready is true exactly when the key did something. */
@@ -129,9 +133,9 @@ describe('data-key-ready is what the keypress does', () => {
     const r = await agrees({ name: 'screen', actions: ACTS });
     expect(r).toMatchObject({ k: true, K: true, u: false, 'Ctrl+Enter': true, Escape: true, F1: true, F3: false, F4: false, F10: true, F11: true, F12: true, q: true, '?': true, 'Shift+F1': true, 'Ctrl+=': true });
   }, 60_000);
-  it('the link is down: what changes the core is refused, and so is radio silence', async () => {
+  it('the link is down: what changes the core is refused, and radio silence still goes', async () => {
     const r = await agrees({ name: 'down', actions: ACTS, prep: down });
-    expect(r).toMatchObject({ k: true, K: false, 'Ctrl+Enter': false, F11: false, F2: true });
+    expect(r).toMatchObject({ k: true, K: false, 'Ctrl+Enter': false, F11: true, F2: true });
   }, 60_000);
   it('a Station screen in the Operate layer', async () => {
     const r = await agrees({ name: 'layer', initial: { screen: 'TUNER', layer: 'operate' }, actions: ACTS });
@@ -272,6 +276,18 @@ describe('a question', () => {
     await waitFor(() => expect(p.core.emcon).toBe(true));
     await act(async () => { answer({ ok: false, text: 'no' }); });
   });
+  it('with the link down F11 is ready, also under a question: it turns radio silence on', async () => {
+    const silent: Case = { name: 'down silent', prep: async (p) => {
+      press('F11');
+      await waitFor(() => expect(p.core.emcon).toBe(true));
+      await waitFor(() => expect(screen.getByTestId('st-emcon').getAttribute('data-text-id')).toBe('strip.emcon-on'), { timeout: 4000 });
+      await down(p);
+    } };
+    await open(silent);
+    expect(row('F11')!.ready).toBe(true);
+    await open({ name: 'down question', prep: async (p) => { await asked()(); await armed(); await down(p); } });
+    expect(row('F11')!.ready).toBe(true);
+  }, 20_000);
   it('a letter on MAIN just after it closes is swallowed, once', async () => {
     const c: Case = { name: 'settle', initial: { screen: 'MAIN' }, prep: async () => { await asked()(); press('n'); await tick(); } };
     await open(c);

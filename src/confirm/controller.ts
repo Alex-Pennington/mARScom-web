@@ -236,6 +236,8 @@ export interface ConfirmDeps {
   sign?: (of: 'real' | 'practice' | null) => void;
   /** The y of a release of EMCON is in work: F11 and SETTINGS e then turn it on. */
   releasing?: (on: boolean) => void;
+  /** The core has not answered a release of EMCON (Transport.releaseUnanswered). */
+  releaseHeld?: () => boolean;
   /** A status read that took the sign down, so that the strip shows what it said. */
   read?: (status: CoreReply) => void;
   /** Tests: how long to wait without a recognized write state (default WRITTEN_WAIT_MS). */
@@ -351,6 +353,14 @@ export class Confirmer {
   /** An act is running, after its y. */
   get acting(): boolean {
     return this.actRunning;
+  }
+
+  /**
+   * An EMCON on sent behind a held release is unanswered. The core may have answered the release already, and the
+   * page may still show EMCON on: F11 and SETTINGS e turn it on until this answer is here.
+   */
+  get onBehindRelease(): boolean {
+    return !!this.silence?.pending && !!this.silence.behind;
   }
 
   async ask(spec: ConfirmSpec, emconKey?: { training: boolean }): Promise<void> {
@@ -683,6 +693,8 @@ export class Confirmer {
     if (first) s = this.silence = { practice: key.training, act, pending: 0, off: false };
     const silence = s!;
     silence.pending++;
+    // Sent again behind a release's answer (afresh), it is behind that release too, though none is held now.
+    if (afresh || this.d.releaseHeld?.()) silence.behind = true;
     const run = this.actRunning ? this.run : null;
     if (run) {
       run.silence = silence;
@@ -1271,7 +1283,7 @@ export class Confirmer {
 interface KeyAnswer { ok: boolean; lost: boolean; text: string; unsure?: boolean; moved?: Moved; detail?: string; emcon?: string }
 
 /** A request to turn EMCON on: how many of its sends are unanswered, and what the answer was. */
-interface Silence { practice: boolean; act: () => Promise<SilenceDone>; pending: number; done?: SilenceDone; /** The core told EMCON off after it failed. */ off: boolean }
+interface Silence { practice: boolean; act: () => Promise<SilenceDone>; pending: number; done?: SilenceDone; /** The core told EMCON off after it failed. */ off: boolean; /** Sent while the core held a release. */ behind?: boolean }
 
 /** The y in work, or the last one: what it came to, and the EMCON request that goes before its line. */
 interface YRun { release: boolean; result: string; silence: Silence | null; /** EMCON was asked after this y. */ asked: boolean }

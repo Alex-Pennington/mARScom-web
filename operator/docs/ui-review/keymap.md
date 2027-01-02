@@ -186,7 +186,7 @@ Rule: pass: a conventional key name (Enter, Esc, Delete, Tab, arrows, Page keys,
 | NET | j/k | Pick station | none | no word of the label starts with or holds 'j' | apps/gale-web/src/screens/net/Net.tsx:222 |
 | DETAILS | k | Calls | none | no word of the label starts with or holds 'k' | apps/gale-web/src/screens/parity/Details.tsx:41 |
 | DETAILS | w | Stations | none | no word of the label starts with or holds 'w' | apps/gale-web/src/screens/parity/Details.tsx:42 |
-| SETTINGS | n | Schedule | none | no word of the label starts with or holds 'n' | apps/gale-web/src/screens/parity/Settings.tsx:299 |
+| SETTINGS | n | Schedule | none | no word of the label starts with or holds 'n' | apps/gale-web/src/screens/parity/Settings.tsx:301 |
 | CALLS | x | All stations | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/radio/Calls.tsx:85 |
 | RADIO | a | Pick a level | none | no word of the label starts with or holds 'a' | apps/gale-web/src/screens/radio/Radio.tsx:111 |
 | RADIO | ] | Level up | none | no word of the label starts with or holds ']' | apps/gale-web/src/screens/radio/Radio.tsx:112 |
@@ -221,9 +221,9 @@ Rule: pass: a conventional key name (Enter, Esc, Delete, Tab, arrows, Page keys,
 | NET | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/net/Net.tsx:217 |
 | NET | k | Pick station | weak | 'k' is inside 'Pick' | apps/gale-web/src/screens/net/Net.tsx:221 |
 | DETAILS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/parity/Details.tsx:44 |
-| SETTINGS | e | Radio silence OFF \| Radio silence ON | weak | 'e' is inside 'silence' | apps/gale-web/src/screens/parity/Settings.tsx:295 |
-| SETTINGS | p | Steps | weak | 'p' is inside 'Steps' | apps/gale-web/src/screens/parity/Settings.tsx:302 |
-| SETTINGS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/parity/Settings.tsx:303 |
+| SETTINGS | e | Radio silence OFF \| Radio silence ON | weak | 'e' is inside 'silence' | apps/gale-web/src/screens/parity/Settings.tsx:297 |
+| SETTINGS | p | Steps | weak | 'p' is inside 'Steps' | apps/gale-web/src/screens/parity/Settings.tsx:304 |
+| SETTINGS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/parity/Settings.tsx:305 |
 | CALLS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/radio/Calls.tsx:86 |
 | CAPTURES | A | Play | weak | 'A' is inside 'Play' | apps/gale-web/src/screens/radio/Captures.tsx:221 |
 | CAPTURES | t | Stop | weak | 't' is inside 'Stop' | apps/gale-web/src/screens/radio/Captures.tsx:222 |
@@ -1019,19 +1019,19 @@ Layer: station. File: apps/gale-web/src/screens/parity/Settings.tsx.
 | s | Services | yes | action bar: s Services | strong (first letter of 'Services') | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:291 |
 | a | ALE answers OFF \| ALE answers ON | yes | action bar: a ALE answers OFF \| ALE answers ON | strong (first letter of 'ALE') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:292 |
 | f | ALE follow-on replies OFF \| ALE follow-on replies ON (conditional) | yes | action bar: f ALE follow-on replies OFF \| ALE follow-on replies ON | ok (first letter of 'follow') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:293 |
-| e | Radio silence OFF \| Radio silence ON | yes | action bar: e Radio silence OFF \| Radio silence ON | weak ('e' is inside 'silence') | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:295 |
-| / | Find |  | action bar: / Find; body text apps/gale-web/src/screens/parity/Settings.tsx:334 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:298 |
-| n | Schedule |  | action bar: n Schedule | none (no word of the label starts with or holds 'n') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:299 |
-| c | Channels |  | action bar: c Channels | strong (first letter of 'Channels') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:300 |
-| b | Book |  | action bar: b Book | strong (first letter of 'Book') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:301 |
-| p | Steps |  | action bar: p Steps | weak ('p' is inside 'Steps') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:302 |
-| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:303 |
-| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:305 |
-| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:305 |
-| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:305 |
-| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:305 |
-| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:305 |
-| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:305 |
+| e | Radio silence OFF \| Radio silence ON |  | action bar: e Radio silence OFF \| Radio silence ON | weak ('e' is inside 'silence') | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:297 |
+| / | Find |  | action bar: / Find; body text apps/gale-web/src/screens/parity/Settings.tsx:336 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:300 |
+| n | Schedule |  | action bar: n Schedule | none (no word of the label starts with or holds 'n') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:301 |
+| c | Channels |  | action bar: c Channels | strong (first letter of 'Channels') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:302 |
+| b | Book |  | action bar: b Book | strong (first letter of 'Book') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:303 |
+| p | Steps |  | action bar: p Steps | weak ('p' is inside 'Steps') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:304 |
+| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:305 |
+| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:307 |
+| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:307 |
+| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:307 |
+| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:307 |
+| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:307 |
+| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:307 |
 
 ### STATION (This station (STATION))
 
@@ -1154,7 +1154,7 @@ Layer: both. File: apps/gale-web/src/screens/guide/Guide.tsx.
 | MSG-REPORTS | Enter | `onChange={(e) => setPer(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), e.current` | apps/gale-web/src/screens/msg/Reports.tsx:214 |
 | MSG-SEARCH | Enter | `if (e.key === 'Enter' && !e.ctrlKey && !e.altKey && !e.metaKey) {` | apps/gale-web/src/screens/msg/Search.tsx:134 |
 | MSG-VIEW | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/msg/View.tsx:425 |
-| SETTINGS | Enter | `onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />` | apps/gale-web/src/screens/parity/Settings.tsx:336 |
+| SETTINGS | Enter | `onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />` | apps/gale-web/src/screens/parity/Settings.tsx:338 |
 | CALLS | Enter | `onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), setFiltering(false), (e.currentTarget as HTMLInput` | apps/gale-web/src/screens/radio/Calls.tsx:125 |
 | RADIO | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/radio/Radio.tsx:176 |
 | RESENDS | Enter | `onChange={(e) => setWhen({ when: 'NET', net: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && (e.prev` | apps/gale-web/src/screens/resends/Resends.tsx:189 |

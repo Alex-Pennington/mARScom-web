@@ -54,13 +54,16 @@ interface Pending {
   sock: SocketLike;
 }
 
-/** The first reply the core itself gave; with none from either, `a`. */
+/**
+ * The first reply the core itself gave. With none from either, `a`, but never "not sent" when `b` went out: the core
+ * may have done it.
+ */
 function faster(a: Promise<CoreReply>, b: Promise<CoreReply>): Promise<CoreReply> {
   return new Promise((resolve) => {
     let none = 0;
     const take = (r: CoreReply) => {
       if (r.delivery === undefined) resolve(r);
-      else if (++none === 2) void a.then(resolve);
+      else if (++none === 2) void Promise.all([a, b]).then(([x, y]) => resolve(x.delivery === 'not-sent' && y.delivery === 'unknown' ? y : x));
     };
     void a.then(take);
     void b.then(take);
@@ -157,6 +160,9 @@ export class WsTransport implements Transport {
       const timer = setTimeout(() => {
         this.pending.delete(rid);
         resolve({ ok: false, error: t('core.no-reply-in', { s: Math.round(timeoutMs / 1000) }), delivery: 'unknown' });
+        // The second socket can be open and dead, and with the link down it is the only way: a new one for the next
+        // EMCON on. The one given is not sent again: a release asked since would be undone by it.
+        if (sock === this.urgent) this.connectUrgent();
       }, timeoutMs);
       this.pending.set(rid, { cmd: req.cmd, resolve, timer, sock });
       try {

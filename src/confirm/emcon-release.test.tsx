@@ -10,7 +10,7 @@ import { StubCore, StubTransport } from '../core/stub';
 import type { LinkState } from '../core/types';
 import { askEmcon, emconOffLines } from '../screens/settings/acts';
 import { forgetRemembered } from '../screens/msg/MsgList';
-import { applyScreenRow, setLang, setProfile, t } from '../sheet';
+import { applyScreenRow, keysOf, setLang, setProfile, t } from '../sheet';
 import { Confirmer, connLost, KEY_PROBE_ID, waitingKey, type OpenConfirm } from './controller';
 import { CONTROLLER_ROUTE } from './gate';
 import { withYes } from '../core/yes';
@@ -720,6 +720,29 @@ describe('EMCON ON that was asked is never lost, and nothing says more than is k
       await waitFor(() => expect(strip()).toBe(t('strip.emcon-on')), { timeout: 4000 });
     }, 20_000);
 
+  it('while the EMCON ON sent again behind a done release is unanswered, F11 sends ON and asks for no release', async () => {
+    let ons = 0;
+    // The second EMCON ON is the one sent again after the release's answer: the core has not taken it yet.
+    const again = hold();
+    const r = await releasing((k) => (req, core) => {
+      if (isRelease(req)) return k.take(core);
+      return req.cmd === 'emcon' && req.on === 'Y' && ++ons === 2 ? again.take(core) : null;
+    }, true);
+    f11();
+    await waitFor(() => expect(r.ons()).toHaveLength(1));
+    await r.k.letGo();
+    await waitFor(() => expect(r.ons()).toHaveLength(2));
+    await waitFor(() => expect(strip()).toBe(t('strip.emcon-on')), { timeout: 4000 });
+    f11();
+    await waitFor(() => expect(r.ons()).toHaveLength(3));
+    await pause(200);
+    expect(screen.queryByTestId('confirm')).toBeNull();
+    expect(r.releases()).toHaveLength(1);
+    expect(r.core.emcon).toBe(true);
+    // A call that never settles would keep its store for the tests after this one (confirm/store.ts sentFor).
+    await again.letGo();
+  }, 20_000);
+
   it('a release with no answer and F11 meanwhile: EMCON ON is sent again, and the release never is', async () => {
     const r = await releasing((k) => (req, core) => (isRelease(req) ? k.take(core, NO_ANSWER) : null));
     f11();
@@ -798,11 +821,14 @@ describe('EMCON ON through the real transport: its two sockets (#70)', () => {
 
   /** The App on WsTransport, its two sockets served by one stub core. */
   async function sockets(screenName = 'MAIN') {
+    // MSG-OUTBOX lists one queued message: otherQuestion cancels it.
     const core = new StubCore();
     core.modem = CONTROLLER_ROUTE;
     const h = {
       /** The second socket is open for the browser and dead in fact. */
       urgentDead: false,
+      /** This many of the second sockets, counted from the first, are dead; one opened later is not. */
+      deadUrgents: 0,
       /** Holds a request before the core sees it, until its entry in `held` is run. */
       hold: null as null | ((r: Req) => boolean),
       /** The core acts; its reply never comes. */
@@ -813,13 +839,15 @@ describe('EMCON ON through the real transport: its two sockets (#70)', () => {
       stores: [] as string[],
     };
     let normal: SocketLike | null = null;
+    let urgents = 0;
     const factory = (url: string): SocketLike => {
       const urgent = url.endsWith('?emcon');
+      const nth = urgent ? ++urgents : 0;
       const s: SocketLike = {
         readyState: 0, onopen: null, onclose: null, onerror: null, onmessage: null,
         send(d: string) {
           const r = JSON.parse(d) as Req;
-          if (urgent && h.urgentDead) return;
+          if (urgent && (h.urgentDead || nth <= h.deadUrgents)) return;
           const { rid, ...req } = r;
           if (r.cmd === 'emcon' && r.on === 'Y') {
             h.ons.push(urgent ? 'urgent' : 'normal');
@@ -843,7 +871,11 @@ describe('EMCON ON through the real transport: its two sockets (#70)', () => {
     const tr = new WsTransport('ws://x/ws', factory);
     close = () => tr.close();
     await pause(30);
-    render(<App transport={tr} initial={{ screen: screenName as never }} />);
+    if (screenName === 'MSG-OUTBOX') {
+      core.writes = false;
+      await withYes(() => makeApi(new StubTransport(core, 0)).compose_send({ template: 'GENADMIN_SIMPLE', service: 'mars', routing: 'AAM492', to: 'AAM492', subj: 'S', remarks: 'T' }));
+    }
+    render(<App transport={tr} initial={{ screen: screenName as never, layer: screenName === 'SETTINGS' ? 'station' : 'operate' }} />);
     const dropNormal = () => act(() => { (normal as unknown as { readyState: number }).readyState = 3; normal!.onclose?.({}); });
     return { core, h, dropNormal };
   }
@@ -996,5 +1028,140 @@ describe('EMCON ON through the real transport: its two sockets (#70)', () => {
     await pause(500);
     expect(screen.queryByTestId('confirm')).toBeNull();
     expect(r.core.emcon).toBe(true);
+  }, 30_000);
+
+  it('the link down and a dead second socket: no reply after 20 s, and the next F11 reaches the core on a new one', async () => {
+    const r = await sockets();
+    await pause(1500);
+    r.h.deadUrgents = 1;
+    r.dropNormal();
+    await waitFor(() => expect(screen.getByTestId('coredown-band')).toBeTruthy());
+    vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      f11();
+      await act(async () => { await vi.advanceTimersByTimeAsync(21_000); });
+    } finally {
+      vi.useRealTimers();
+    }
+    await pause(100);
+    expect(r.core.emcon).toBe(false);
+    expect(strip()).toBe(t('strip.emcon-asked'));
+    const help = screen.getByTestId('help-line').textContent;
+    expect(help).toContain(t('core.no-reply-in', { s: 20 }));
+    expect(help).not.toContain(t('core.down-not-connected'));
+    f11();
+    await waitFor(() => expect(r.core.emcon).toBe(true), { timeout: 2000 });
+  }, 30_000);
+
+  /** MSG-OUTBOX: ask to cancel a queued message, a question that holds nothing in the core and stays with the link down. */
+  async function otherQuestion() {
+    await waitFor(() => expect(screen.getByTestId('outbox-row-0')).toBeTruthy(), { timeout: 4000 });
+    fireEvent.keyDown(window, { key: 'ArrowDown' });
+    fireEvent.keyDown(window, { key: 'x' });
+    await screen.findByTestId('confirm', undefined, { timeout: 4000 });
+  }
+
+  /** EMCON on, then a release that the core holds and does not answer, until the screen has given up on it. */
+  async function unansweredRelease(screenName: string) {
+    const r = await sockets(screenName);
+    await pause(1500);
+    f11();
+    await waitFor(() => expect(strip()).toBe(t('strip.emcon-on')), { timeout: 4000 });
+    f11();
+    const q = await armed();
+    r.h.lose = (x) => x.cmd === 'emcon' && x.on === 'N';
+    r.h.hold = (x) => x.cmd === 'emcon' && x.on === 'N' && x.confirm === 'Y';
+    vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      fireEvent.keyDown(q, { key: 'y' });
+      await act(async () => { await vi.advanceTimersByTimeAsync(21_000); });
+    } finally {
+      vi.useRealTimers();
+    }
+    await pause(1500);
+    r.h.lose = null;
+    r.h.ons.length = 0;
+    return r;
+  }
+
+  it('F11 under another question with the link down sends EMCON ON', async () => {
+    const r = await sockets('MSG-OUTBOX');
+    await pause(1500);
+    f11();
+    await waitFor(() => expect(strip()).toBe(t('strip.emcon-on')), { timeout: 4000 });
+    await otherQuestion();
+    r.dropNormal();
+    await waitFor(() => expect(screen.getByTestId('coredown-band')).toBeTruthy());
+    expect(screen.getByTestId('confirm')).toBeTruthy();
+    r.h.ons.length = 0;
+    f11();
+    await waitFor(() => expect(r.h.ons).toEqual(['urgent']));
+  }, 20_000);
+
+  it('F11 under another question with a release unanswered sends EMCON ON', async () => {
+    const r = await unansweredRelease('MSG-OUTBOX');
+    await otherQuestion();
+    f11();
+    await waitFor(() => expect(r.h.ons).toContain('normal'));
+    expect(r.core.emcon).toBe(true);
+  }, 30_000);
+
+  const eLabel = () => screen.getByTestId('action-e').textContent;
+  const onLabel = () => keysOf('radio-SETTINGS')['emcon-on'].label;
+
+  it('SETTINGS e with a release unanswered sends EMCON ON at once, with no read first and no second release', async () => {
+    const r = await unansweredRelease('SETTINGS');
+    expect(eLabel()).toContain(onLabel());
+    // The core takes one request after the other: a read waits behind the held release.
+    r.h.hold = (x) => x.cmd === 'status';
+    fireEvent.keyDown(window, { key: 'e' });
+    await waitFor(() => expect(r.h.ons).toContain('urgent'), { timeout: 2000 });
+    expect(screen.queryByTestId('confirm')).toBeNull();
+    expect(r.core.emcon).toBe(true);
+  }, 30_000);
+
+  it('after the held release is answered, and before EMCON ON is, neither e nor F11 asks for the release again', async () => {
+    const r = await unansweredRelease('SETTINGS');
+    // The core takes one request after the other: reads and EMCON ON wait behind the held release.
+    r.h.hold = (x) => x.cmd === 'status' || (x.cmd === 'emcon' && x.on === 'Y');
+    fireEvent.keyDown(window, { key: 'e' });
+    await waitFor(() => expect(r.h.ons).toContain('normal'), { timeout: 2000 });
+    // The release is done and answered; EMCON ON is still with the core, and the page still shows EMCON on.
+    await act(async () => { r.h.held.shift()!(); await new Promise((res) => setTimeout(res, 50)); });
+    fireEvent.keyDown(window, { key: '=', ctrlKey: true }); // the page is drawn again
+    expect(strip()).not.toBe(t('strip.emcon-off'));
+    expect(eLabel()).toContain(onLabel());
+    r.h.ons.length = 0;
+    f11();
+    await waitFor(() => expect(r.h.ons).toContain('normal'), { timeout: 2000 });
+    expect(screen.queryByTestId('confirm')).toBeNull();
+    r.h.hold = null;
+    await act(async () => { r.h.held.splice(0).forEach((go) => go()); });
+    await waitFor(() => expect(r.core.emcon).toBe(true), { timeout: 4000 });
+  }, 30_000);
+
+  it('SETTINGS e with the link down sends EMCON ON on the second socket, as F11 does', async () => {
+    const r = await sockets('SETTINGS');
+    await pause(1500);
+    r.dropNormal();
+    await waitFor(() => expect(screen.getByTestId('coredown-band')).toBeTruthy());
+    fireEvent.keyDown(window, { key: 'e' });
+    await waitFor(() => expect(r.core.emcon).toBe(true), { timeout: 2000 });
+    expect(r.h.ons).toEqual(['urgent']);
+    expect(screen.queryByTestId('confirm')).toBeNull();
+  }, 20_000);
+
+  it('SETTINGS e asks for no release while its label still says EMCON on', async () => {
+    const r = await unansweredRelease('SETTINGS');
+    // The core does the held release and answers late, and no status read has told the page: the label is the old one.
+    r.h.hold = (x) => x.cmd === 'status';
+    await act(async () => { r.h.held.shift()!(); await new Promise((res) => setTimeout(res, 20)); });
+    expect(eLabel()).toContain(onLabel());
+    fireEvent.keyDown(window, { key: 'e' });
+    r.h.hold = null;
+    await act(async () => { r.h.held.splice(0).forEach((go) => go()); });
+    const q = await screen.findByTestId('confirm', undefined, { timeout: 4000 });
+    expect(q.textContent).toContain(t('act.emcon.on.ask'));
+    expect(q.textContent).not.toContain(t('act.emcon.off.ask'));
   }, 30_000);
 });

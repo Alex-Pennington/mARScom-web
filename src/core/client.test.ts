@@ -303,4 +303,53 @@ describe('EMCON ON has a socket of its own (#70)', () => {
     expect(urgent).toHaveLength(1);
     expect(sockets).toHaveLength(1);
   });
+
+  it('a second socket that gives no reply is replaced, and the EMCON ON given is not sent again', async () => {
+    const t = station();
+    urgent[0].open();
+    sockets[0].close();
+    const p = t.request(on, 1000);
+    vi.advanceTimersByTime(1000);
+    await p;
+    expect(urgent).toHaveLength(2);
+    expect(urgent[0].readyState).toBe(3);
+    urgent[1].open();
+    vi.advanceTimersByTime(60_000);
+    expect(urgent[1].sent).toEqual([]);
+    const next = t.request(on);
+    expect(sent(urgent[1])).toMatchObject([on]);
+    urgent[1].reply({ ok: true, emcon: true, rid: sent(urgent[1])[0].rid });
+    expect(await next).toEqual({ ok: true, emcon: true });
+  });
+
+  it('with the link down and no reply on the second socket, it does not say "not sent"', async () => {
+    const t = station();
+    urgent[0].open();
+    sockets[0].close();
+    const p = t.request(on, 1000);
+    expect(sent(urgent[0])).toMatchObject([on]);
+    vi.advanceTimersByTime(1000);
+    expect((await p).delivery).toBe('unknown');
+  });
+
+  const release = { cmd: 'emcon', on: 'N', prepare_id: 'a', confirm: 'Y' };
+
+  it('a release counts as unanswered until the core answers it, late or not', async () => {
+    const t = station();
+    expect(t.releaseUnanswered()).toBe(false);
+    const p = t.request(release, 100);
+    vi.advanceTimersByTime(100);
+    await p;
+    expect(t.releaseUnanswered()).toBe(true);
+    sockets[0].reply({ ok: true, emcon: false, rid: sent(sockets[0])[0].rid });
+    expect(t.releaseUnanswered()).toBe(false);
+  });
+
+  it('a lost link ends the record of an unanswered release', () => {
+    const t = station();
+    void t.request(release);
+    expect(t.releaseUnanswered()).toBe(true);
+    sockets[0].close();
+    expect(t.releaseUnanswered()).toBe(false);
+  });
 });

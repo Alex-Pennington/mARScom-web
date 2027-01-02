@@ -75,6 +75,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
       working: (on) => rawDispatch({ type: 'working', on }),
       sign: (of) => rawDispatch({ type: 'emconSign', of }),
       releasing: (on) => rawDispatch({ type: 'releasing', on }),
+      releaseHeld: () => !!transport.releaseUnanswered?.(),
       read: (status) => rawDispatch({ type: 'status', status }),
       where: () => `${stateRef.current.screen}|${stateRef.current.layer}|${stateRef.current.inst}|${stateRef.current.setup}`,
     }),
@@ -109,7 +110,12 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
     setActionsState(a);
   }, []);
 
-  const ask = useCallback((spec: ConfirmSpec) => void confirmer.ask(spec), [confirmer]);
+  // EMCON on (spec.silence) where its question cannot work (the link down, a release the core still holds, which the
+  // question's reads wait behind) goes as F11 sends it: at once, on the second socket too.
+  const ask = useCallback((spec: ConfirmSpec) => {
+    const atOnce = !!spec.silence && (transport.state !== 'up' || !!transport.releaseUnanswered?.());
+    void confirmer.ask(spec, atOnce ? spec.silence : undefined);
+  }, [confirmer, transport]);
 
   // When the last question closed (keys.ts QUESTION_SETTLE_MS): a screen letter on MAIN as the first
   // key after it, such as a double-tapped y, is swallowed rather than opening a screen.
@@ -339,7 +345,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
       sawField.current = key.inField;
       const a = answersRef.current.of === confirmer.open ? answersRef.current.ask() : NO_ANSWERS;
       keyStore.put(screen, keyList({
-        state: stateRef.current, actions: actionsRef.current, key, guard: guardCtx(), askBlocked: confirmer.blocked !== null, marks: marksWaiting(screen),
+        state: stateRef.current, actions: actionsRef.current, key, guard: guardCtx(), askBlocked: confirmer.blocked !== null, releases: f11Releases(), marks: marksWaiting(screen),
         ...(confirmer.open ? { answers: { ...a, yes: a.yes && !confirmer.down } } : {}),
       }));
       // A letter on MAIN is swallowed for a moment after a question: the list is worked out again when that ends.
@@ -391,12 +397,12 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
     a.run(k);
   }, [guardCtx, confirmer]);
 
-  // F11 asks for a release only where EMCON is told on and nothing can still change that. Else it turns EMCON on:
+  // F11 (and SETTINGS e) asks for a release only where EMCON is told on and nothing can still change that. Else it turns EMCON on:
   // also with the link down, and while a release is in work or the core has not answered it.
   const f11Releases = useCallback(() => {
     const s = stateRef.current;
-    return emconOf(s.status) === true && !s.releasing && !transport.releaseUnanswered?.() && transport.state === 'up';
-  }, [transport]);
+    return emconOf(s.status) === true && !s.releasing && !transport.releaseUnanswered?.() && !confirmer.onBehindRelease && transport.state === 'up';
+  }, [transport, confirmer]);
 
   const onFKey = useCallback((fkey: string, fromKeyboard = false) => {
     const cmd = fkeyCommand(fkey, guardCtx());
@@ -546,7 +552,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
   }, [runAction]);
   // This showing's keypress: made when the screen is shown (state.inst), not on every render.
   const shown = useMemo<Keypress>(() => Object.freeze({ training: stateRef.current.training }), [state.inst]);
-  const ctx: FrameCtx = { state, dispatch, api, ask, setActions, say, runKey, questionOpen: confirm !== null, shown };
+  const ctx: FrameCtx = { state, dispatch, api, ask, emconReleases: f11Releases, setActions, say, runKey, questionOpen: confirm !== null, shown };
 
   return (
     <FrameContext.Provider value={ctx}>
