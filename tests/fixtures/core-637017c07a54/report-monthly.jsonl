@@ -23,7 +23,7 @@
 {"cmd":"list","dir":"in","limit":8}
 {"ok":true,"dir":"in","messages":[],"more":false,"last_id":"","store_mode":"real"}
 {"cmd":"log","after":0,"limit":500}
-{"ok":true,"events":[{"seq":1,"ts":1798860450,"id":"","text":"station NCS-A starting on loopback 600 bps"},{"seq":2,"ts":1798860450,"id":"","text":"EMCON is on because the station started again: nothing is sent until the operator releases it"},{"seq":3,"ts":1798860450,"id":"","text":"EMCON off: released by the operator; 0 message(s) waited"}],"last":3,"store_mode":"real"}
+{"ok":true,"events":[{"seq":1,"ts":1798860687,"id":"","text":"station NCS-A starting on loopback 600 bps"},{"seq":2,"ts":1798860687,"id":"","text":"EMCON is on because the station started again: nothing is sent until the operator releases it"},{"seq":3,"ts":1798860687,"id":"","text":"EMCON off: released by the operator; 0 message(s) waited"}],"last":3,"store_mode":"real"}
 {"cmd":"rx_log","limit":100}
 {"ok":true,"available":false,"why":"no receive log yet: no receiver has written one on this station","lines":[],"store_why":"no store-root is set: the core does not check that a data store is mounted","store_mode":"real"}
 {"cmd":"ale_calls"}

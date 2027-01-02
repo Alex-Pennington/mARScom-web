@@ -19,9 +19,14 @@ python3 -I tests/fixtures/core-637017c07a54/record.py \
 
 The request lines are in `requests/<name>.jsonl`. They are the calls of the earlier captures plus the two reads the screens make on every page, `settings_list` and `tx_state`, so the replay specs hold a true reply for each. A line that starts `#setup ` or `#setup-peer ` is sent to NCS-A or to the peer and answered, but is not recorded: it sets the link format for the pair to `plain`.
 
-Before the first request the recorder releases EMCON on each station (`emcon` with `on` `N`, then the `y`): every start of the core is in EMCON and sends nothing. It waits 3 s after each `send_chat` and `net_callup` so that the next read sees the message after its simulated airtime.
+The recorder takes two set-up steps before the first request, as the operator would:
 
-The copy of the amateur table has its identity file unset, so the core uses the placeholder station name as the address, and `listen_only_without_call` false, so the station works the service. Every station call, operator sign and entry is a placeholder.
+1. It releases EMCON on each station, in the operator's two steps (`emcon` with `on` `N`, which asks, then the same call with `prepare_id` and `confirm` `Y`). Every start of the core is in EMCON and sends nothing.
+2. It sets `listen_only_without_call` to false in the copied amateur test table (see below), so the station works the service.
+
+It waits 3 s after each `send_chat` and `net_callup` so that the next read sees the message after its simulated airtime.
+
+The copy of the amateur table has its identity file unset, so the core uses the placeholder station name as the address, and `listen_only_without_call` false (set-up step 2). Every station call, operator sign and entry is a placeholder.
 
 ## Captures
 
@@ -36,4 +41,5 @@ The copy of the amateur table has its identity file unset, so the core uses the 
 
 `report-monthly.jsonl` holds the month of its recording as the default month; the spec reads it from the recording.
 
-In `net.jsonl` the call-up for the channel `ABC` is refused by this core: a broadcast needs its service named. The core of the earlier captures accepted it. No spec replays that call-up.
+The net call-ups are sent with `service`, as the page sends them (`src/core/api.ts`, `net_callup`); the core requires it.
+The call-up for the placeholder channel `CH01` is refused (a channel designator is 3 letters); the one for `ABC` and the one with only the service succeed.

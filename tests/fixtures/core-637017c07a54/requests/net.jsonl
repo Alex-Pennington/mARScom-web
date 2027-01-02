@@ -23,9 +23,9 @@
 {"cmd":"net_checkin","net":"NET-1","station":"STA-Z","traffic":0,"remark":""}
 {"cmd":"net_status","net":"NET-1"}
 {"cmd":"net_list","limit":20}
-{"cmd":"net_callup","net":"NET-1","who":"missing","channel":"CH01"}
+{"cmd":"net_callup","net":"NET-1","who":"missing","channel":"CH01","service":"amateur"}
 {"cmd":"channel_put","name":"ABC","service":"amateur"}
-{"cmd":"net_callup","net":"NET-1","who":"missing","channel":"ABC"}
+{"cmd":"net_callup","net":"NET-1","who":"missing","channel":"ABC","service":"amateur"}
 {"cmd":"net_callup","net":"NET-1","who":"missing","service":"amateur"}
 {"cmd":"key_prepare","msg_id":"NCS-A-2"}
 {"cmd":"net_checkout","net":"NET-1","station":"STA-C"}

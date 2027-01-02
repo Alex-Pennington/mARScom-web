@@ -23,7 +23,7 @@
 {"cmd":"list","dir":"in","limit":8}
 {"ok":true,"dir":"in","messages":[],"more":false,"last_id":"","store_mode":"real"}
 {"cmd":"log","after":0,"limit":500}
-{"ok":true,"events":[{"seq":1,"ts":1798860449,"id":"","text":"station NCS-A starting on loopback 600 bps"},{"seq":2,"ts":1798860449,"id":"","text":"EMCON is on because the station started again: nothing is sent until the operator releases it"},{"seq":3,"ts":1798860449,"id":"","text":"EMCON off: released by the operator; 0 message(s) waited"}],"last":3,"store_mode":"real"}
+{"ok":true,"events":[{"seq":1,"ts":1798860686,"id":"","text":"station NCS-A starting on loopback 600 bps"},{"seq":2,"ts":1798860686,"id":"","text":"EMCON is on because the station started again: nothing is sent until the operator releases it"},{"seq":3,"ts":1798860686,"id":"","text":"EMCON off: released by the operator; 0 message(s) waited"}],"last":3,"store_mode":"real"}
 {"cmd":"rx_log","limit":100}
 {"ok":true,"available":false,"why":"no receive log yet: no receiver has written one on this station","lines":[],"store_why":"no store-root is set: the core does not check that a data store is mounted","store_mode":"real"}
 {"cmd":"ale_calls"}
@@ -37,23 +37,23 @@
 {"cmd":"duty_on","operator":"OP-A","note":"PRACTICE SHIFT"}
 {"ok":true,"store_mode":"real"}
 {"cmd":"duty_status"}
-{"ok":true,"on_duty":true,"operator":"OP-A","since":1798860449,"last_turnover":"","store_mode":"real"}
+{"ok":true,"on_duty":true,"operator":"OP-A","since":1798860686,"last_turnover":"","store_mode":"real"}
 {"cmd":"station_log","limit":200}
-{"ok":true,"entries":[{"id":1,"at":1798860449,"kind":"duty","text":"OP-A on duty: PRACTICE SHIFT","net":"","exercise":false}],"store_mode":"real"}
+{"ok":true,"entries":[{"id":1,"at":1798860686,"kind":"duty","text":"OP-A on duty: PRACTICE SHIFT","net":"","exercise":false}],"store_mode":"real"}
 {"cmd":"duty_on","operator":"OP-B","note":""}
 {"ok":false,"error":"OP-A is on duty; go off duty first","store_mode":"real"}
 {"cmd":"log_add","kind":"note","text":"PRACTICE NOTE"}
 {"ok":true,"id":2,"store_mode":"real"}
 {"cmd":"station_log","limit":200}
-{"ok":true,"entries":[{"id":1,"at":1798860449,"kind":"duty","text":"OP-A on duty: PRACTICE SHIFT","net":"","exercise":false},{"id":2,"at":1798860449,"kind":"note","text":"PRACTICE NOTE","net":"","exercise":false}],"store_mode":"real"}
+{"ok":true,"entries":[{"id":1,"at":1798860686,"kind":"duty","text":"OP-A on duty: PRACTICE SHIFT","net":"","exercise":false},{"id":2,"at":1798860686,"kind":"note","text":"PRACTICE NOTE","net":"","exercise":false}],"store_mode":"real"}
 {"cmd":"log_add","kind":"comspot","text":"PRACTICE COMSPOT"}
 {"ok":true,"id":3,"store_mode":"real"}
 {"cmd":"station_log","limit":200}
-{"ok":true,"entries":[{"id":1,"at":1798860449,"kind":"duty","text":"OP-A on duty: PRACTICE SHIFT","net":"","exercise":false},{"id":2,"at":1798860449,"kind":"note","text":"PRACTICE NOTE","net":"","exercise":false},{"id":3,"at":1798860449,"kind":"comspot","text":"PRACTICE COMSPOT","net":"","exercise":false}],"store_mode":"real"}
+{"ok":true,"entries":[{"id":1,"at":1798860686,"kind":"duty","text":"OP-A on duty: PRACTICE SHIFT","net":"","exercise":false},{"id":2,"at":1798860686,"kind":"note","text":"PRACTICE NOTE","net":"","exercise":false},{"id":3,"at":1798860686,"kind":"comspot","text":"PRACTICE COMSPOT","net":"","exercise":false}],"store_mode":"real"}
 {"cmd":"log_add","kind":"beadwindow","text":"PRACTICE BEADWINDOW"}
 {"ok":true,"id":4,"store_mode":"real"}
 {"cmd":"station_log","limit":200}
-{"ok":true,"entries":[{"id":1,"at":1798860449,"kind":"duty","text":"OP-A on duty: PRACTICE SHIFT","net":"","exercise":false},{"id":2,"at":1798860449,"kind":"note","text":"PRACTICE NOTE","net":"","exercise":false},{"id":3,"at":1798860449,"kind":"comspot","text":"PRACTICE COMSPOT","net":"","exercise":false},{"id":4,"at":1798860449,"kind":"beadwindow","text":"PRACTICE BEADWINDOW","net":"","exercise":false}],"store_mode":"real"}
+{"ok":true,"entries":[{"id":1,"at":1798860686,"kind":"duty","text":"OP-A on duty: PRACTICE SHIFT","net":"","exercise":false},{"id":2,"at":1798860686,"kind":"note","text":"PRACTICE NOTE","net":"","exercise":false},{"id":3,"at":1798860686,"kind":"comspot","text":"PRACTICE COMSPOT","net":"","exercise":false},{"id":4,"at":1798860686,"kind":"beadwindow","text":"PRACTICE BEADWINDOW","net":"","exercise":false}],"store_mode":"real"}
 {"cmd":"log_add","kind":"note","text":""}
 {"ok":false,"error":"text: say what to log","store_mode":"real"}
 {"cmd":"duty_off","turnover":"PRACTICE HANDOVER"}
@@ -61,4 +61,4 @@
 {"cmd":"duty_status"}
 {"ok":true,"on_duty":false,"operator":"","since":0,"last_turnover":"PRACTICE HANDOVER","store_mode":"real"}
 {"cmd":"station_log","limit":200}
-{"ok":true,"entries":[{"id":1,"at":1798860449,"kind":"duty","text":"OP-A on duty: PRACTICE SHIFT","net":"","exercise":false},{"id":2,"at":1798860449,"kind":"note","text":"PRACTICE NOTE","net":"","exercise":false},{"id":3,"at":1798860449,"kind":"comspot","text":"PRACTICE COMSPOT","net":"","exercise":false},{"id":4,"at":1798860449,"kind":"beadwindow","text":"PRACTICE BEADWINDOW","net":"","exercise":false},{"id":5,"at":1798860449,"kind":"duty","text":"OP-A off duty after 0.0 h","net":"","exercise":false},{"id":6,"at":1798860449,"kind":"turnover","text":"PRACTICE HANDOVER","net":"","exercise":false}],"store_mode":"real"}
+{"ok":true,"entries":[{"id":1,"at":1798860686,"kind":"duty","text":"OP-A on duty: PRACTICE SHIFT","net":"","exercise":false},{"id":2,"at":1798860686,"kind":"note","text":"PRACTICE NOTE","net":"","exercise":false},{"id":3,"at":1798860686,"kind":"comspot","text":"PRACTICE COMSPOT","net":"","exercise":false},{"id":4,"at":1798860686,"kind":"beadwindow","text":"PRACTICE BEADWINDOW","net":"","exercise":false},{"id":5,"at":1798860686,"kind":"duty","text":"OP-A off duty after 0.0 h","net":"","exercise":false},{"id":6,"at":1798860686,"kind":"turnover","text":"PRACTICE HANDOVER","net":"","exercise":false}],"store_mode":"real"}
