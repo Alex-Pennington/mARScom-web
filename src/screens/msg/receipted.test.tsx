@@ -55,6 +55,10 @@ describe('the receipt on a row', () => {
     expect(isReceipted(n)).toBe(false);
     expect(outStateHelp(n)).toBe(expectedSheetText('out-state-help-unacked'));
   });
+  it('names the real key of "Send again" in the help of an unacked message', () => {
+    // The letter is from the key table: a capital A does nothing on the outbox.
+    expect(expectedSheetText('out-state-help-unacked')).toMatch(/send it again \(a\)$/);
+  });
 });
 
 describe('the reception lines', () => {

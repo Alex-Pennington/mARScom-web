@@ -205,7 +205,7 @@
     "out-state-help-held": "képt báck: {key:msg-outbox.release} réléásés ít, {key:msg-outbox.sendAgain} sénds ít ágáín",
     "out-state-help-queued": "wáítíng íts túrn tó gó",
     "out-state-help-sent": "lócállý tránsmíttéd; délívérý úncónfírméd",
-    "out-state-help-unacked": "wént óút ánd nó frámé ÁCK cámé báck: ít stáýs héré úntíl ýóú sénd ít ágáín (Á)",
+    "out-state-help-unacked": "wént óút ánd nó frámé ÁCK cámé báck: ít stáýs héré úntíl ýóú sénd ít ágáín ({key:msg-outbox.sendAgain})",
     "out-state-help-written": "ín Wáítíng tó sénd (ÓÚTBÓX), wáítíng fór thé ý thát kéýs ít",
     "out-state-queued": "Wáítíng",
     "out-state-sending": "Ón thé áír",

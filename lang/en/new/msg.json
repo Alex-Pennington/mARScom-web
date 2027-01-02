@@ -214,7 +214,7 @@
     "out-state-help-queued": "waiting its turn to go",
     "out-state-help-sending": "on the air now",
     "out-state-help-sent": "locally transmitted; delivery unconfirmed",
-    "out-state-help-unacked": "went out and no frame ACK came back: it stays here until you send it again (A)",
+    "out-state-help-unacked": "went out and no frame ACK came back: it stays here until you send it again ({key:msg-outbox.sendAgain})",
     "out-state-help-written": "in Waiting to send (OUTBOX), waiting for the y that keys it",
     "out-state-queued": "Waiting",
     "out-state-sending": "On the air",
