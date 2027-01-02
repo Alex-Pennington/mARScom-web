@@ -20,7 +20,8 @@ function keyLines(ids, { keys, text }, slots) {
     rows.push([keycap(show || key), words.filter(Boolean).join(' — ')]);
   }
   for (const { pages, table, actions } of groups) {
-    if (pages.some(page => ids.has(page))) {
+    // The box table's keys have no words of their own: no row in a key list.
+    if (table !== 'box' && pages.some(page => ids.has(page))) {
       for (const action of actions) add(keys[table][action], action);
     }
   }
