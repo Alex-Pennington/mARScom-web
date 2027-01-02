@@ -219,6 +219,27 @@ export function formRequest(form: string, values: Record<string, string>): Recor
   return req;
 }
 
+/**
+ * The service the form itself names: its fixed value, else its own Service field. '' when it names
+ * none: an empty box counts as absent.
+ */
+export function boxService(values: Record<string, string>, fixed: Record<string, string>): string {
+  const of = (k: string) => (Object.hasOwn(fixed, k) ? fixed[k] : values[k] ?? '').trim().toLowerCase();
+  return of('service') || of('world');
+}
+
+/**
+ * The one service of a traffic form, for its question and for form_submit. A filled box wins and goes
+ * as it is. Else the settled service goes, and the empty box is left out: the core would read
+ * service="" as the field's answer and take the station book's, which the question did not name.
+ */
+export function withService(req: Record<string, string> & { form: string }, fixed: Record<string, string>, settled?: string): { service?: string; sent: Record<string, string> & { form: string } } {
+  const box = boxService(req, fixed);
+  if (box) return { service: box, sent: req };
+  const { service: _service, world: _world, ...rest } = req;
+  return { service: settled, sent: (settled ? { ...rest, service: settled } : rest) as Record<string, string> & { form: string } };
+}
+
 /** The core's form_check problems, as one line. */
 export function problemsText(r: CoreReply): string {
   const p = Array.isArray(r.problems) ? (r.problems as { field?: string; problem?: string }[]) : [];
@@ -284,17 +305,23 @@ export function askSubmit(ask: Ask, api: Api, p: {
     }
   }
   const traffic = g.kind === 'traffic' || g.kind === 'unknown';
-  // A send carries its service, and none is ever assumed.
-  if (traffic && !p.service) {
+  // A send carries its service, and none is ever assumed. A box the form has wins over the screen's.
+  const named = withService(formRequest(p.form, p.values), p.fixed, p.service);
+  if (traffic && !named.service) {
     p.refuse(t('forms-gates.refuse-service', { form: p.form, verb: t(g.kind === 'traffic' ? 'forms-gates.queues' : 'forms-gates.may-queue') }));
     return;
   }
   // What form_check reads, and what form_submit gets: the same fields, with the service for a
-  // send (the core passes it to the form's call, unless a field of the form names one itself).
-  const req = formRequest(p.form, p.values);
-  const sent = traffic && !('service' in req) && !('world' in req) ? { ...req, service: p.service! } : req;
-  const serviceLine = t('forms-gates.service-line', { service: p.serviceText || shownService(p.service || '') });
-  const values = valueLines(p.fields, p.values, p.fixed, whenKey(p.actions ?? []) ?? (p.form === 'KEYMASTER' ? 'answer' : null));
+  // send (the core passes it to the form's call). A send's empty Service box is left out of both.
+  const full = formRequest(p.form, p.values);
+  const box = boxService(full, p.fixed);
+  const req = traffic && !box ? withService(full, p.fixed).sent : full;
+  const sent = traffic ? named.sent : full;
+  const service = traffic ? named.service : undefined;
+  const serviceLine = t('forms-gates.service-line', { service: box ? shownService(box) : p.serviceText || shownService(p.service || '') });
+  // An empty box is not shown beside the service the question names.
+  const drawn = traffic && !box ? p.fields.filter((f) => f.key !== 'service') : p.fields;
+  const values = valueLines(drawn, p.values, p.fixed, whenKey(p.actions ?? []) ?? (p.form === 'KEYMASTER' ? 'answer' : null));
   const check = async () => {
     const r = await api.form_check(req);
     if (!r.ok) return { ok: false as const, text: t('forms-gates.not-run', { why: hidePaths(r.error ?? t('bbs.no-reply')) }) };
@@ -324,7 +351,7 @@ export function askSubmit(ask: Ask, api: Api, p: {
       ask({
         title,
         gate: 'traffic',
-        service: { items: [p.service], what: t('forms-gates.what-form', { form: p.form }), text: () => Object.values(req).join('\n') },
+        service: { items: [service], what: t('forms-gates.what-form', { form: p.form }), text: () => Object.values(req).join('\n') },
         typed: p.form,
         check: check,
         lines,
@@ -341,7 +368,7 @@ export function askSubmit(ask: Ask, api: Api, p: {
     ask({
       title,
       gate: 'traffic',
-      service: { items: [p.service], what: t('forms-gates.what-form', { form: p.form }), text: () => Object.values(req).join('\n') },
+      service: { items: [service], what: t('forms-gates.what-form', { form: p.form }), text: () => Object.values(req).join('\n') },
       check: check,
       lines,
       question: t('forms-gates.queue-question'),
