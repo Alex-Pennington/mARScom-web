@@ -138,7 +138,7 @@ async function ourTraffic(): Promise<string[]> {
 /**
  * Waits until this station has nothing on the air and nothing that waits for its turn, before the other station sends.
  * Two stations transmitted at once: the other one sent while this one still keyed a message, so this one could not
- * hear it. Known limit 1: a steady signal can read as free after about 6 s, so the sender's own wait is not enough.
+ * hear it. A plain message goes out on its y without a question to ale-link, so the other station does not wait for us.
  */
 async function ourAirClear(): Promise<void> {
   await expect.poll(async () => (await ourTraffic()).join(', '), { timeout: AIR_MS, message: `${ME} still has traffic on the air or going by itself` }).toBe('');
