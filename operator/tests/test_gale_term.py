@@ -1667,7 +1667,7 @@ class Views(Base):
         out = self.view("help")
         for part in ("GALE-TERM  Help", "q        quit", "F1       help", "?  the guide", "h  hold the window",
                      "C  record a channel", "Answer, Decline, Call, End Call: link control", "Linked    stage 6",
-                     "t        send", "k: 6a, dummy load only", "O / F2   settings", "A   play it",
+                     "t        send", "O / F2   settings", "A   play it",
                      "R  release the hold", "P  switch plan",
                      "(needs --control: read only now)", "Esc back"):
             self.assertIn(part, out)
@@ -4806,8 +4806,6 @@ class Training(TrainingBase):
         self.assertIsNone(a._frm["confirm"])
         gale_term.send_start(a, lambda: "FAKE", lambda q: "y")
         self.assertEqual(a._send_msg, "not written: training: nothing is sent")
-        gale_term.key6a_start(a, lambda q: "y")
-        self.assertEqual(a._send_msg, "6a: not keyed: training: nothing is sent")
         gale_term.mm_main(a)
         self.g("m")
         self.g("K")
@@ -7205,7 +7203,7 @@ class ServicesCore(MouseBase):
 
 
 class ServicesFile(ScreenBase):
-    """The file route (Send's Enter), the 6a key and the amateur-ask check."""
+    """The file route (Send's Enter) and the amateur-ask check."""
     fake_tx, finish = Send.fake_tx, Send.finish  # its helpers, not its tests
 
     def tagged(self, a):
@@ -7229,60 +7227,6 @@ class ServicesFile(ScreenBase):
             gale_term.send_start(a, lambda: self.fail("asked"), lambda q: self.fail("asked"))
             self.assertIn(why, a._send_msg)
             self.assertIsNone(a._send_job)
-
-    def queue(self, a, service):
-        """One complete queued WAV in --tx-dir, its record tagged service (None: untagged)."""
-        os.makedirs(a.tx_dir, exist_ok=True)
-        base = os.path.join(a.tx_dir, "20261126T000000Z-600S")
-        with wave.open(base + ".wav", "wb") as w:
-            w.setnchannels(1)
-            w.setsampwidth(2)
-            w.setframerate(8000)
-            w.writeframes(bytes(1600))
-        rec = {"wav": os.path.basename(base) + ".wav", "state": gale_ctl.QUEUED, "mode": "600S", "gale_tx": {}}
-        if service:
-            rec["service"] = service
-        with open(base + ".json", "w") as f:
-            json.dump(rec, f)
-
-    def key6a(self, a, answer, channel_service=SVC):
-        """k against a stand-in gale-key service: prepare answers with a token, a key fails the
-        test. The radio's channel is a made-up label of channel_service."""
-        import unittest.mock
-
-        def svc(path, req, timeout):
-            if req.get("cmd") != "prepare":
-                self.fail(f"gale-key asked {req.get('cmd')}: keyed")
-            return {"ok": True, "exit": 0, "token": "FAKETOKEN", "confirm": {
-                "kind": "bench", "service": req["service"], "channel": req["channel"], "control": "local", "id": False,
-                "ptt": "rts"}}, True
-        a._key_chan.update(t=None)
-        with unittest.mock.patch.object(gale_term, "key6a_channel_now",
-                                        lambda a: ("FAKE-CH", None, channel_service)), \
-                unittest.mock.patch.object(gale_term, "svc_ask", svc), \
-                unittest.mock.patch.object(gale_term.subprocess, "Popen", lambda *x, **k: self.fail("keyed")):
-            gale_term.key6a_start(a, answer)
-
-    def test_6a_refuses_a_wav_of_no_service(self):
-        a = gale_term.parse_args(["--dir", self.d])
-        self.queue(a, None)
-        self.key6a(a, lambda q: self.fail("asked"))
-        self.assertIn("6a: not keyed: the WAV it names no service", a._send_msg)
-
-    def test_6a_refuses_a_channel_of_another_service(self):
-        a = gale_term.parse_args(["--dir", self.d])
-        self.queue(a, SVC)
-        self.key6a(a, lambda q: self.fail("asked"), channel_service="amateur")
-        self.assertIn(f"the radio's channel is a amateur channel, and this WAV is of service {SVC}", a._send_msg)
-
-    def test_6a_asks_with_the_service_named(self):
-        a = gale_term.parse_args(["--dir", self.d])
-        self.queue(a, SVC)
-        asked = []
-        self.key6a(a, lambda q: asked.append(q) or "n")
-        self.assertEqual(len(asked), 1)
-        self.assertIn(f"service {SVC}", asked[0])
-        self.assertEqual(a._send_msg, "6a: not keyed")
 
     def private_station(self):
         """Made-up names of the fixture service that keeps its names private (test-svc: its table's
