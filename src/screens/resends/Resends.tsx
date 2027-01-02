@@ -147,7 +147,7 @@ export function Resends() {
   const columns: Column<Shown>[] = layoutOf('resends.columns').map((c) => ({ head: t(`resends.col.${c}`), ...cellOf[c] }));
 
   const actions: Action[] = [
-    { ...keyDef('resends', 'read'), run: () => (cur ? open(sel) : none()) },
+    { ...keyDef('resends', 'read'), run: () => (cur ? open(sel) : unproven ? say(t('resends.no-message', { request: unproven.request }), true) : none()) },
     {
       ...keyDef('resends', 'send'), changes: true,
       run: () => {
