@@ -48,6 +48,8 @@ async function compose(page: Page, what: string, to: string, two: boolean): Prom
   await page.keyboard.press(fkey('compose'));
   await expect(page.getByTestId('f-to_station')).toBeFocused();
   await page.keyboard.type(to);
+  // The page draws the service field when both lists have answered: a Tab before that goes past it.
+  if (two) await expect(page.getByTestId('f-service')).toBeVisible({ timeout: AIR_MS });
   await page.keyboard.press('Tab');
   if (two) {
     // A station the book does not hold, with two services on: the operator picks one.
@@ -61,6 +63,8 @@ async function compose(page: Page, what: string, to: string, two: boolean): Prom
   await page.keyboard.press('Tab');
   await page.keyboard.type('ALL WELL HERE');
   console.log(`[${what}] TYPES: ${fkey('compose')}, ${to}, Tab, ${two ? 'ArrowDown (the service), Tab, ' : ''}subject, Tab, text, ${act('compose', 'send')}, y`);
+  // As a person does: the page refuses a send while the form for the service loads, and says so.
+  await expect(page.getByTestId('shown')).toHaveAttribute('data-compose-ready', 'ready', { timeout: AIR_MS });
   await page.keyboard.press(act('compose', 'send'));
   const question = await answer(page, what);
   expect(question).toContain(`service ${SERVICE.toUpperCase()}`);

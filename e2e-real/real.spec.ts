@@ -103,6 +103,8 @@ test('section 8 walk on the real core: a first-time member sends one message in 
   await page.keyboard.type('WALK CHECK-IN');
   await press('Tab');
   await page.keyboard.type('ALL WELL HERE');
+  // As a person does: the page refuses a send while the form for the service loads, and says so.
+  await expect(page.getByTestId('shown')).toHaveAttribute('data-compose-ready', 'ready', { timeout: AIR_MS });
   await press(act('compose', 'send'));
   await expect(page.getByTestId('confirm')).toContainText(routeWords(), { timeout: AIR_MS });
   await expect(page.getByTestId('confirm')).not.toContainText(words('gate.will-key', { route: '' }).replace(/ \.$/, ''));
