@@ -117,7 +117,7 @@ test('section 8 walk on the real core: a first-time member sends one message in 
   // It left this station and the peer holds it: the real queue took it.
   await expect.poll(async () => {
     const l = await line(PEER_API, { cmd: 'list', dir: 'in', include_processed: 'Y', limit: '200' });
-    return (l.messages as { from: string; serial: string }[]).some((m) => m.from === ME);
+    return (l.messages as { id: string }[]).some((m) => m.id === id);
   }, { timeout: AIR_MS }).toBe(true);
   const out = await line(API, { cmd: 'list', dir: 'out', limit: '200' });
   expect((out.messages as { id: string }[]).map((m) => m.id)).toContain(id);
