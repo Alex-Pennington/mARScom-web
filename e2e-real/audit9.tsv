@@ -34,7 +34,7 @@ channels-edit-ant-note	PROVED	952b7c8 record-work.spec.ts:157	Lookup L170 on the
 channels-record	PROVED	952b7c8 record-work.spec.ts:157	Lookup L197 on the integration pair.
 check-mark	OPEN	f12f132 src/screens/msg/MsgList.tsx:19	Requires a displayed message with a live burst check object (check.ts:47). #90 checks the RX-LOG mark separately.
 clock	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L19 on the integration pair.
-compose-dual	OPEN	3814903 compose.spec	Reserved by the sending-side owner. Awaiting a passing run.
+compose-dual	OPEN	c85d070 compose.spec.ts:7	L27. Awaiting sending owner logs.
 compose-error	PROVED	03250d7 forms-ledger.spec.ts:137	L156. COMPOSE shows the real listen-only compose_form refusal, the payload choices from services_list and a disabled voice button. The queue stays unchanged.
 compose-leave	PROVED	952b7c8 message-work.spec.ts:144	Lookup L180 on the integration pair.
 compose-leave-title	PROVED	03250d7 forms-ledger.spec.ts:38	L64. COMPOSE compares the GENADMIN_SIMPLE defaults and fixes with compose_form and compose_check. No keeps the edit and leaves the queue unchanged.
@@ -43,9 +43,9 @@ compose-payload-mode-label	PROVED	03250d7 forms-ledger.spec.ts:137	L158. COMPOSE
 compose-send-voice-clip	PROVED	03250d7 forms-ledger.spec.ts:137	L162. COMPOSE shows the real listen-only compose_form refusal, the payload choices from services_list and a disabled voice button. The queue stays unchanged.
 compose-title	PROVED	03250d7 forms-ledger.spec.ts:38	L42. COMPOSE compares the GENADMIN_SIMPLE defaults and fixes with compose_form and compose_check. No keeps the edit and leaves the queue unchanged.
 confirm-line	PROVED	03250d7 forms-ledger.spec.ts:188	L209. PENDING opens via F4. The batch and count match pending, and No preserves every pending row.
-confirm-no	OPEN	3814903 outbox.spec	Reserved by the sending-side owner. Awaiting a passing run.
+confirm-no	OPEN	c85d070 outbox.spec.ts:20	L37. Click, then verify dismissal and held state at L38–39. Awaiting sending owner logs.
 confirm-question	PROVED	03250d7 forms-ledger.spec.ts:188	L210. PENDING opens via F4. The batch and count match pending, and No preserves every pending row.
-confirm-title	OPEN	3814903 outbox.spec	Reserved by the sending-side owner. Awaiting a passing run.
+confirm-title	OPEN	c85d070 outbox.spec.ts:20	L35. Awaiting sending owner logs.
 contact	PROVED	b6c3bd4 receive-only.spec.ts:10	L19. The real pair returns five ordered favourites without a word log.
 coredown-band	PROVED	03250d7 audit-status.spec.ts:61	L83–96 close only the browser socket. Check warnings during the outage, the station through the line API and the new real WebSocket reply after recovery.
 decode-tag	PROVED	a6cf214 receive-replay.spec.ts:47	L55. Raw copy checked against list and the recording event. Two fresh runs passed. See receive-replay.md for the broken page.
@@ -57,22 +57,22 @@ f-ant_rx	PROVED	952b7c8 record-work.spec.ts:157	Lookup L168 on the integration p
 f-ant_tx	PROVED	952b7c8 record-work.spec.ts:157	Lookup L169 on the integration pair.
 f-broadcast	PROVED	b6c3bd4 audit-navigation.spec.ts:34	L38–55 open routing, check the refusal against route_list and dismiss both editors with unchanged rules.
 f-correct	PROVED	952b7c8 message-work.spec.ts:96	Lookup L126 on the integration pair.
-f-how	OPEN	3814903 keys.spec	Reserved by the sending-side owner. Awaiting a passing run.
+f-how	OPEN	c85d070 keys.spec.ts:142	L152. Confirm the resulting log at L159. Awaiting sending owner logs.
 f-label	PROVED	952b7c8 record-work.spec.ts:157	Lookup L167 on the integration pair.
 f-payload-mode	PROVED	03250d7 forms-ledger.spec.ts:137	L159. COMPOSE shows the real listen-only compose_form refusal, the payload choices from services_list and a disabled voice button. The queue stays unchanged.
-f-procedure	OPEN	3814903 other	Reserved by the sending-side owner. Awaiting a passing run.
+f-procedure	OPEN	c85d070 keys.spec.ts:89	L103. Awaiting sending owner logs.
 f-rule-key	PROVED	b6c3bd4 audit-navigation.spec.ts:34	L38–55 open routing, check the refusal against route_list and dismiss both editors with unchanged rules.
 f-service	PROVED	952b7c8 record-work.spec.ts:27	Lookup L37 on the integration pair.
 f-setting	PROVED	952b7c8 record-work.spec.ts:216	Lookup L235 on the integration pair.
 f-tag	PROVED	952b7c8 message-work.spec.ts:96	Lookup L120 on the integration pair.
-f-tape	OPEN	3814903 other	Reserved by the sending-side owner. Awaiting a passing run.
-f-tx-de	OPEN	3814903 view.spec	Reserved by the sending-side owner. Awaiting a passing run.
-f-tx-key	OPEN	3814903 view.spec	Reserved by the sending-side owner. Awaiting a passing run.
+f-tape	OPEN	c85d070 keys.spec.ts:51	L37. Focus in load(), called at L60, L64 and L69. Awaiting sending owner logs.
+f-tx-de	OPEN	c85d070 view.spec.ts:17	L40. Awaiting sending owner logs.
+f-tx-key	OPEN	c85d070 view.spec.ts:17	L43. Awaiting sending owner logs.
 f-use	PROVED	952b7c8 record-work.spec.ts:157	Lookup L171 on the integration pair.
-ff-service	OPEN	3814903 forms.spec	Reserved by the sending-side owner. Awaiting a passing run.
+ff-service	OPEN	c85d070 forms.spec.ts:20	L30. Selection changes the service shown at L31. Awaiting sending owner logs.
 filter	PROVED	952b7c8 message-work.spec.ts:46	Lookup L77 on the integration pair.
-form-result	OPEN	3814903 forms.spec	Reserved by the sending-side owner. Awaiting a passing run.
-form-service	OPEN	3814903 forms.spec	Reserved by the sending-side owner. Awaiting a passing run.
+form-result	OPEN	c85d070 forms.spec.ts:35	L68. Awaiting sending owner logs.
+form-service	OPEN	c85d070 forms.spec.ts:20	L26. Compare the chosen service at L31. Awaiting sending owner logs.
 guide-ask-answer	OPEN	This draft	No answering help service on the pair. The two refusal paths cannot prove an answer or choices.
 guide-ask-choices	OPEN	This draft	No answering help service on the pair. The two refusal paths cannot prove an answer or choices.
 guide-ask-error	PROVED	952b7c8 guide-work.spec.ts:69	Lookup L86 on the integration pair.
@@ -119,11 +119,11 @@ inc-noradio	PROVED	0e2b6ed no-radio.spec.ts:5	L13–15. MAIN displayed the reaso
 inc-own	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L26 on the integration pair.
 inc-scanning	PROVED	021d12a units-main.spec.ts:36	L46. #90 owner reports pass and broken-page failure, 07d129f station-units-results.md L58.
 key-list	PROVED	03250d7 forms-ledger.spec.ts:188	L202. The hidden key list reports MSG-PENDING and a ready allDone key. The question names the pending IDs. No leaves the records unchanged.
-keys-cipher	OPEN	3814903 keys.spec	Reserved by the sending-side owner. Awaiting a passing run.
-keys-now	OPEN	3814903 keys.spec	Reserved by the sending-side owner. Awaiting a passing run.
-keys-published	OPEN	3814903 keys.spec	Reserved by the sending-side owner. Awaiting a passing run.
-keys-rally	OPEN	3814903 keys.spec	Reserved by the sending-side owner. Awaiting a passing run.
-keys-tape	OPEN	3814903 keys.spec	Reserved by the sending-side owner. Awaiting a passing run.
+keys-cipher	OPEN	c85d070 keys.spec.ts:51	L80. Awaiting sending owner logs.
+keys-now	OPEN	c85d070 keys.spec.ts:51	L78. Awaiting sending owner logs.
+keys-published	OPEN	c85d070 keys.spec.ts:51	L82. Require a nonempty list and an indicator match at L83. Awaiting sending owner logs.
+keys-rally	OPEN	c85d070 keys.spec.ts:51	L77. Awaiting sending owner logs.
+keys-tape	OPEN	c85d070 keys.spec.ts:51	L72. Awaiting sending owner logs.
 listen-only	PROVED	952b7c8 frame-panels.spec.ts:72	Lookup L86 on the integration pair.
 main-ale-up	OPEN	f12f132 src/screens/main/link.ts:45	Requires a live linked entry in ale_calls. Initiating a link is outside this offline check.
 main-call	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L28 on the integration pair.
@@ -146,17 +146,17 @@ msg-list-group	PROVED	03250d7 forms-ledger.spec.ts:273	L295. OUTBOX opens via F5
 msg-list-head	PROVED	952b7c8 message-work.spec.ts:46	Lookup L57 on the integration pair.
 no-header	PROVED	a6cf214 receive-replay.spec.ts:47	L56. Raw copy checked against list and the recording event. Two fresh runs passed. See receive-replay.md for the broken page.
 nodata-why	PROVED	952b7c8 missing-store.spec.ts:10	Lookup L30 on the absent-store pair.
-outbox-counts	OPEN	3814903 outbox.spec	Reserved by the sending-side owner. Awaiting a passing run.
-outbox-state-help	OPEN	3814903 outbox.spec	Reserved by the sending-side owner. Awaiting a passing run.
+outbox-counts	OPEN	c85d070 outbox.spec.ts:20	L29. Awaiting sending owner logs.
+outbox-state-help	OPEN	c85d070 outbox.spec.ts:20	L31. Awaiting sending owner logs.
 own-error	PROVED	b6c3bd4 fixture-services.spec.ts:14	L22. The pair distinguishes the unreadable disposable identity file from a missing one.
 panel-bbs-edit	PROVED	952b7c8 retention.spec.ts:7	Lookup L30 on the integration pair.
 panel-purge	PROVED	952b7c8 retention.spec.ts:7	Lookup L25 on the integration pair.
 panel-tag	PROVED	03250d7 forms-ledger.spec.ts:216	L237. VIEW checks list and get for the selected practice message. Closing the tag and retransmission panels preserves the tag, correction and outbox.
-panel-transmit	OPEN	3814903 view.spec	Reserved by the sending-side owner. Awaiting a passing run.
+panel-transmit	OPEN	c85d070 view.spec.ts:17	L39. Awaiting sending owner logs.
 panel-tune	PROVED	83e7551 units-tuner.spec.ts:91	L96. #92 reports 6 of 7 passed with the simulated tuner. Only the refusal reason failed.
-pending-counts-format-errors	OPEN	3814903 pending.spec	Reserved by the sending-side owner. Awaiting a passing run.
+pending-counts-format-errors	OPEN	c85d070 pending.spec.ts:12	L21. Called with format-errors at L23 and L30, before and after discard. Awaiting sending owner logs.
 pending-counts-needs-action	PROVED	03250d7 forms-ledger.spec.ts:188	L200. PENDING opens via F4. The batch and count match pending, and No preserves every pending row.
-preview	OPEN	3814903 compose.spec	Reserved by the sending-side owner. Awaiting a passing run.
+preview	OPEN	c85d070 compose.spec.ts:7	L24. Awaiting sending owner logs.
 r-per	PROVED	952b7c8 lookup-work.spec.ts:119	Lookup L137 on the integration pair.
 radio-audio	PROVED	4fad4a3 units-radio.spec.ts:12	L37. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
 radio-audio-error	PROVED	4fad4a3 units-radio.spec.ts:159	L165. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
@@ -243,12 +243,12 @@ shown-caption	PROVED	03250d7 forms-ledger.spec.ts:38	L43. COMPOSE compares the G
 shown-class	PROVED	03250d7 forms-ledger.spec.ts:70	L95. COMPOSE matches the COMSPOT, SVC, PLAIN and alternate FREE_FORM fields to compose_form and the area issue to compose_check.
 shown-dtg	PROVED	03250d7 forms-ledger.spec.ts:70	L96. COMPOSE matches the COMSPOT, SVC, PLAIN and alternate FREE_FORM fields to compose_form and the area issue to compose_check.
 shown-key	PROVED	03250d7 forms-ledger.spec.ts:70	L97. COMPOSE matches the COMSPOT, SVC, PLAIN and alternate FREE_FORM fields to compose_form and the area issue to compose_check.
-shown-more	OPEN	3814903 compose.spec	Reserved by the sending-side owner. Awaiting a passing run.
-shown-more-label	OPEN	3814903 compose.spec	Reserved by the sending-side owner. Awaiting a passing run.
+shown-more	OPEN	c85d070 compose.spec.ts:7	L32. Check the label and expansion at L34–35. Awaiting sending owner logs.
+shown-more-label	OPEN	c85d070 compose.spec.ts:7	L31. Check the expanded row count at L35. Awaiting sending owner logs.
 shown-more-value	PROVED	952b7c8 message-work.spec.ts:144	Lookup L164 on the integration pair.
-shown-service	OPEN	3814903 compose.spec	Reserved by the sending-side owner. Awaiting a passing run.
+shown-service	OPEN	c85d070 compose.spec.ts:7	L23. Awaiting sending owner logs.
 shown-service-label	PROVED	03250d7 forms-ledger.spec.ts:38	L60. COMPOSE compares the GENADMIN_SIMPLE defaults and fixes with compose_form and compose_check. No keeps the edit and leaves the queue unchanged.
-shown-service-value	OPEN	3814903 compose.spec	Reserved by the sending-side owner. Awaiting a passing run.
+shown-service-value	OPEN	c85d070 compose.spec.ts:7	L22. Awaiting sending owner logs.
 sig-sinad	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L32 on the integration pair.
 sig-sync	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L33 on the integration pair.
 st-counts	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L37 on the integration pair.
@@ -283,25 +283,25 @@ tuner-channel	PROVED	83e7551 units-tuner.spec.ts:24	L33. #92 reports 6 of 7 pass
 tuner-not-fitted	PROVED	952b7c8 station-work.spec.ts:163	Lookup L170 on the integration pair.
 tx-indicator	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L22 on the integration pair.
 tx-sends	PROVED	03250d7 forms-ledger.spec.ts:216	L244. VIEW checks the explanation against get.corrected_text. Esc closes the panel without any retransmission. The outbox and correction stay unchanged.
-view-arrived	OPEN	3814903 view.spec	Reserved by the sending-side owner. Awaiting a passing run.
+view-arrived	OPEN	c85d070 view.spec.ts:53	L65. Visible on receipt. L37 in the other case checks absence. Awaiting sending owner logs.
 view-arrived-title	PROVED	03250d7 forms-ledger.spec.ts:273	L307. OUTBOX opens via F5. Two records are held in practice under radio silence. list and get confirm the row IDs and missing receipt. The queue stays unchanged.
-view-check	OPEN	3814903 view.spec	Reserved by the sending-side owner. Awaiting a passing run.
+view-check	OPEN	c85d070 view.spec.ts:74	L83. Awaiting sending owner logs.
 view-error	PROVED	5bfb156 view-reload.spec.ts:11	L43. VIEW opens a held ID during a dedicated practice reload. The error must name the ID and either the status timeout or the get refusal. A direct get verifies the record is gone.
 view-from	PROVED	03250d7 forms-ledger.spec.ts:216	L231. VIEW checks list and get for the selected practice message. Closing the tag and retransmission panels preserves the tag, correction and outbox.
-view-head	OPEN	3814903 view.spec	Reserved by the sending-side owner. Awaiting a passing run.
-view-head-dtg	OPEN	3814903 view.spec	Reserved by the sending-side owner. Awaiting a passing run.
-view-head-prec	OPEN	3814903 view.spec	Reserved by the sending-side owner. Awaiting a passing run.
+view-head	OPEN	c85d070 view.spec.ts:17	L35. Awaiting sending owner logs.
+view-head-dtg	OPEN	c85d070 view.spec.ts:17	L32. Awaiting sending owner logs.
+view-head-prec	OPEN	c85d070 view.spec.ts:17	L30. Awaiting sending owner logs.
 view-head-prec-label	PROVED	03250d7 forms-ledger.spec.ts:216	L230. VIEW checks list and get for the selected practice message. Closing the tag and retransmission panels preserves the tag, correction and outbox.
-view-head-record	OPEN	3814903 view.spec	Reserved by the sending-side owner. Awaiting a passing run.
-view-heading	OPEN	3814903 view.spec	Reserved by the sending-side owner. Awaiting a passing run.
-view-mark-ack	OPEN	3814903 view.spec	Reserved by the sending-side owner. Awaiting a passing run.
+view-head-record	OPEN	c85d070 view.spec.ts:17	L34. Awaiting sending owner logs.
+view-heading	OPEN	c85d070 view.spec.ts:17	L33. Awaiting sending owner logs.
+view-mark-ack	OPEN	c85d070 view.spec.ts:53	L66. Awaiting sending owner logs.
 view-mark-ack-label	PROVED	03250d7 forms-ledger.spec.ts:273	L308. OUTBOX opens via F5. Two records are held in practice under radio silence. list and get confirm the row IDs and missing receipt. The queue stays unchanged.
-view-mark-delivery	OPEN	3814903 view.spec	Reserved by the sending-side owner. Awaiting a passing run.
+view-mark-delivery	OPEN	c85d070 view.spec.ts:53	L67. Awaiting sending owner logs.
 view-mark-delivery-label	PROVED	03250d7 forms-ledger.spec.ts:273	L309. OUTBOX opens via F5. Two records are held in practice under radio silence. list and get confirm the row IDs and missing receipt. The queue stays unchanged.
 view-mark-receipt	PROVED	03250d7 forms-ledger.spec.ts:273	L311. OUTBOX opens via F5. Two records are held in practice under radio silence. list and get confirm the row IDs and missing receipt. The queue stays unchanged.
 view-mark-receipt-label	PROVED	03250d7 forms-ledger.spec.ts:273	L310. OUTBOX opens via F5. Two records are held in practice under radio silence. list and get confirm the row IDs and missing receipt. The queue stays unchanged.
-view-receipt-for	OPEN	3814903 view.spec	Reserved by the sending-side owner. Awaiting a passing run.
-view-to	OPEN	3814903 view.spec	Reserved by the sending-side owner. Awaiting a passing run.
+view-receipt-for	OPEN	c85d070 view.spec.ts:53	L71. Awaiting sending owner logs.
+view-to	OPEN	c85d070 view.spec.ts:17	L29. Awaiting sending owner logs.
 view-unverified	PROVED	a6cf214 receive-replay.spec.ts:47	L60. Raw copy checked against list and the recording event. Two fresh runs passed. See receive-replay.md for the broken page.
 view-voice	OPEN	f12f132 e2e-roundtrip/voice.spec.ts:72	voice.ts:261–273 checks the exact received message and speech profile after voice_audio. The local pair has no voice reception. See audit9-proof.md for the missing stand results.
 action-/	PROVED	952b7c8 message-work.spec.ts:46	Lookup L74 on the integration pair.
