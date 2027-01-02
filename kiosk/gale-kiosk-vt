@@ -42,7 +42,7 @@
 #                        has settled before OnFailure= fires, so no timing decides it. A
 #                        missing record counts as not asked for, so tty1 is never blank.
 #
-# It switches no VT unless asked: on Gangleri the operator moves between gale-term (tty1)
+# It switches no VT unless asked: the operator may move between a text console (tty1)
 # and the kiosk with Ctrl+Alt+F-keys, and a kiosk restart must not pull the screen away.
 #
 # Settings, from the unit's environment:

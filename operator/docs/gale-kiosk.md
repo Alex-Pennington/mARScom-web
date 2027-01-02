@@ -2,8 +2,9 @@
 
 gale-web (`apps/gale-web/`) is the one operator interface. On Gangleri it runs full screen on
 tty1: cage, a one-window Wayland compositor, runs chromium on the operator screen the message
-core serves on `http://127.0.0.1:4101/`. gale-term is frozen and has no place in the field
-build (Alex, 2026-11-25): the kiosk takes tty1 in its place. Labels: **measured** (a command
+core serves on `http://127.0.0.1:4101/`. gale-term, the old text terminal, had no place in the
+field build (Alex, 2026-11-25): the kiosk takes tty1 in its place. gale-term was removed from
+this repo on 2 January 2027; a host that still has its tty1 drop-in is handled as below. Labels: **measured** (a command
 was run), **read** (from a file), **Inference**.
 
 Gangleri is a Dell OptiPlex 5070 running Linux Mint 22.3, station user `mint`. The core's
@@ -95,12 +96,9 @@ Run from munin. The script's header has every step and refusal. In short:
   puts gale-term's drop-in back from the backup the install recorded, and enables and starts
   getty@tty1 again.
 - The host's login shell must be bash: the commands the installer sends are quoted for it.
-- **gale-term's installer refuses a kiosk host.** `scripts/install_gale_term.sh` is frozen.
-  Every mode of it (an install, `--remove-core`, `--uninstall`) refuses, changing nothing, on
-  a host where `/etc/systemd/system/gale-kiosk.service` is there, or where appliance-core's
-  unit was written by `scripts/install_core.sh`. Its `--uninstall` would otherwise stop the
-  core and remove its unit, and restart getty@tty1, which stops the kiosk. To give tty1 back
-  to gale-term's getty, use `scripts/install_gale_kiosk.sh HOST --uninstall`.
+- gale-term's installer is no longer shipped (removed 2 January 2027). To give tty1 back to
+  the getty (with gale-term's drop-in, where the install moved one aside), use
+  `scripts/install_gale_kiosk.sh HOST --uninstall`.
 
 ## The pieces
 
