@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The real message core, built and started by the installer's --core stage, against a fake
+"""The real message core, built and started by scripts/install_core.sh, against a fake
 host on this machine; and the helpers other tests import (Fake, FakeSystemd, Reaped,
 free_port, stop_popen, tearDownModule).
 
   python3 -I tests/test_real_core.py
 
 Every run uses --local --root DIR, with DIR a new directory under the repo's .tmp/: the host
-side runs with bash here, every host path (the drop-in under /etc included) is under DIR,
+side runs with bash here, every host path (the unit under /etc included) is under DIR,
 and no systemctl command of this host runs. Nothing is written outside .tmp/, and the
-scratch directories are left there for inspection. The installer's on-host names
-(~/gale-term, the getty@tty1 drop-in gale-term.conf, scripts/install_gale_term.sh) are the
-ones it writes and are checked as they are.
+scratch directories are left there for inspection.
 
 The message core tests (--core) run when a phoenix_nest_mars checkout is there:
 GALE_CORE_REPO, default ~/src/phoenix_nest_mars, at GALE_CORE_REF (default HEAD). They
@@ -36,13 +34,11 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
-SCRIPT = os.path.join(REPO, "scripts", "install_gale_term.sh")
 CORE_SCRIPT = os.path.join(REPO, "scripts", "install_core.sh")
 TMP = os.path.join(REPO, ".tmp")
 CORE_REPO = os.environ.get("GALE_CORE_REPO", os.path.expanduser("~/src/phoenix_nest_mars"))
 CORE_REF = os.environ.get("GALE_CORE_REF", "HEAD")
 HOME = os.path.expanduser("~")
-DROPIN = "etc/systemd/system/getty@tty1.service.d/gale-term.conf"
 UNIT = "etc/systemd/system/appliance-core.service"
 WANTS = "etc/systemd/system/multi-user.target.wants/appliance-core.service"
 IMAGE_CORE_LAUNCH = os.path.join(REPO, "image", "mkosi.extra", "opt", "greybeard-ale", "libexec",
@@ -172,7 +168,7 @@ class Fake:
 
     def __init__(self, build=None, data=True):
         os.makedirs(TMP, exist_ok=True)
-        self.base = reap_under(tempfile.mkdtemp(prefix="install_gale_term.", dir=TMP))
+        self.base = reap_under(tempfile.mkdtemp(prefix="install_core.", dir=TMP))
         self.root = os.path.join(self.base, "root")
         self.build = build or os.path.join(self.base, "build")
         os.makedirs(self.root)
@@ -185,21 +181,24 @@ class Fake:
             rel = os.path.join(HOME, rel[2:]).lstrip("/")
         return os.path.join(self.root, rel)
 
-    def run(self, *args, tx=False, env=None, systemctl=False, codec2=None):
-        """systemctl=True leaves out --no-systemctl: env must then put a fake systemctl
-        (FakeSystemd) first on PATH. codec2: a directory for --codec2-debs; None gives
-        --no-codec2."""
-        cmd = ["bash", SCRIPT, "testhost", "--local", "--root", self.root, "--build-dir", self.build]
+    def run(self, *args, env=None, systemctl=False, new=True):
+        """scripts/install_core.sh on this fake host. systemctl=True leaves out --no-systemctl:
+        env must then put a fake systemctl (FakeSystemd) first on PATH. new=True gives
+        --new-station (a host with no station data yet); a run on a host whose core has
+        made its identity passes new=False. --no-web: no gale-web port, as the core was
+        started before (and 4101 may be held on the build host)."""
+        cmd = ["bash", CORE_SCRIPT, "testhost", "--local", "--root", self.root, "--build-dir", self.build,
+               "--no-web"]
         if not systemctl:
             assert not env or "FAKE_STATE" not in env
             cmd.append("--no-systemctl")
-        cmd += [] if tx else ["--no-tx"]
-        cmd += ["--codec2-debs", codec2] if codec2 else ["--no-codec2"]
+        if new:
+            cmd.append("--new-station")
         return subprocess.run(cmd + list(args), capture_output=True, text=True, timeout=900, env=env)
 
     def backups(self):
-        """The dated backup directories under ~/gale-term/prev/, oldest first."""
-        prev = self.p("~/gale-term/prev")
+        """The dated backup directories under ~/.local/lib/greybeard-ale/prev/, oldest first."""
+        prev = self.p("~/.local/lib/greybeard-ale/prev")
         if not os.path.isdir(prev):
             return []
         return sorted(os.path.join(prev, d) for d in os.listdir(prev)
@@ -478,8 +477,7 @@ class ImageCoreLaunch(Reaped):
     scripts/test_image_qemu.sh."""
 
     def test_both_launchers_refuse_the_same_keys(self):
-        # The installers' launcher is written by scripts/install_core.sh, which
-        # install_gale_term.sh sources for its --core stage.
+        # The installers' launcher is written by scripts/install_core.sh.
         with open(CORE_SCRIPT) as fh:
             installer = fh.read()
         with open(IMAGE_CORE_LAUNCH) as fh:
@@ -517,7 +515,7 @@ class Core(Reaped):
     @classmethod
     def setUpClass(cls):
         os.makedirs(TMP, exist_ok=True)
-        cls.build = tempfile.mkdtemp(prefix="install_gale_term.corebuild.", dir=TMP)
+        cls.build = tempfile.mkdtemp(prefix="install_core.corebuild.", dir=TMP)
         cls.core_commit = subprocess.run(["git", "-C", CORE_REPO, "rev-parse", CORE_REF + "^{commit}"],
                                          capture_output=True, text=True, check=True).stdout.strip()
 
@@ -580,7 +578,7 @@ class Core(Reaped):
             return fh.read()
 
     def assert_only_allowed_calls(self, calls):
-        """System calls touch appliance-core and getty@tty1 only (and daemon-reload);
+        """System calls touch appliance-core only (and daemon-reload);
         --user calls are is-active on the scanner's units and cat appliance-core only."""
         self.assertTrue(calls)
         for c in calls:
@@ -590,7 +588,7 @@ class Core(Reaped):
                                               ("cat", "appliance-core.service")}, c)
             elif w != ["daemon-reload"]:
                 self.assertIn(w[0], ("restart", "stop", "disable", "is-active", "show"), c)
-                self.assertIn(w[-1], ("appliance-core.service", "getty@tty1.service"), c)
+                self.assertEqual(w[-1], "appliance-core.service", c)
 
     # ---- the install, with --no-systemctl ----------------------------------------------
     def test_install(self):
@@ -608,13 +606,11 @@ class Core(Reaped):
         for key in ("After=", "Wants=", "Requires=", "BindsTo=", "PartOf="):
             self.assertNotIn("\n" + key, unit)
         self.assertEqual(os.readlink(self.f.p(WANTS)), "../appliance-core.service")
-        self.assertIn(f" --core-port {self.port}\n", self.read(self.f.p(DROPIN)).decode())
-        self.assertIn(f"core={self.core_commit}", self.read(self.f.p("~/gale-term/DEPLOYED_COMMIT")).decode().splitlines())
         launcher = self.read(self.lib("appliance-core-launch")).decode()
         self.assertIn(f"PORT={self.port}\n", launcher)
         self.assertIn(f"TX={self.f.p('~/.local/bin/gale-tx')}\n", launcher)
         self.assertFalse(any(".incoming." in x for x in self.f.files()))
-        # --no-tx with --core: neither gale-tx nor m110a_tx_file is built, copied or run.
+        # install_core.sh builds, copies and runs neither gale-tx nor m110a_tx_file.
         self.assertFalse(os.path.exists(self.f.p("~/.local/bin/gale-tx")))
         self.assertFalse(os.path.exists(self.lib("m110a_tx_file")))
         self.assertNotIn("gale-tx with the new", r.stdout)
@@ -622,14 +618,13 @@ class Core(Reaped):
     def test_core_port_default(self):
         r = self.f.run("--core", CORE_REPO, "--core-ref", CORE_REF, "--own-address", "K9TEST", *self.BURST)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn(" --core-port 4100\n", self.read(self.f.p(DROPIN)).decode())
+        self.assertIn("PORT=4100\n", self.read(self.lib("appliance-core-launch")).decode())
 
     def test_refuses_without_a_station(self):
         r = self.run_core(own=None)
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
         self.assertIn("no station", r.stderr)
         self.assertFalse(os.path.exists(self.f.p(UNIT)))
-        self.assertFalse(os.path.exists(self.f.p("~/gale-term")))
         # A station in the settings file is enough.
         with open(self.data("appliance.conf"), "w") as fh:
             fh.write("station = K9CONF\ntx-mode = 600S\n")
@@ -640,7 +635,6 @@ class Core(Reaped):
         r = f.run("--core", CORE_REPO, "--core-ref", CORE_REF, "--core-port", str(self.port), *self.BURST)
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
         self.assertIn("no data directory", r.stderr)
-        self.assertFalse(os.path.exists(f.p("~/gale-term")))
 
     def test_refuses_a_port_in_use(self):
         s = socket.socket()
@@ -654,7 +648,6 @@ class Core(Reaped):
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
         self.assertIn(f"port {self.port}", r.stderr)
         self.assertFalse(os.path.exists(self.f.p(UNIT)))
-        self.assertFalse(os.path.exists(self.f.p("~/gale-term")))
 
     # ---- the launcher, run here --------------------------------------------------------
     def test_no_station(self):
@@ -681,8 +674,13 @@ class Core(Reaped):
 
     def test_runs_without_link_socket_and_fixed_places_win(self):
         """No scanner socket; an outbox named in the file is ignored, and a send leaves the
-        burst only in DIR/core/outbox."""
-        self.install()
+        burst only in DIR/core/outbox. The install starts the core once (the fake systemd) and
+        stops it: install_core.sh's launcher starts the core only on the station's identity,
+        which a new station's first start under the install makes."""
+        sd = self.fake_systemd()
+        self.install(systemctl=True, env=sd.env)
+        self.wait_status()
+        subprocess.run(["systemctl", "stop", "appliance-core.service"], env=sd.env, check=True)
         elsewhere = os.path.join(self.f.base, "elsewhere")
         conf = self.read(self.lib("appliance.conf.default")).decode()
         with open(self.data("appliance.conf"), "w") as fh:
@@ -716,46 +714,36 @@ class Core(Reaped):
         sd = self.fake_systemd()
         r = self.install(systemctl=True, env=sd.env)
         self.assertIn(f"appliance-core: active, answering on 127.0.0.1:{self.port}", r.stdout)
-        for u in ("ale-scan", "ale-engine-link"):
-            self.assertIn(f"{u} on testhost before: active", r.stdout)
-            self.assertIn(f"{u} on testhost after: active", r.stdout)
         self.assert_only_allowed_calls(sd.calls())
-        self.assertEqual(sd.changes(), ["daemon-reload", "restart appliance-core.service",
-                                        "daemon-reload", "restart getty@tty1.service"])
+        self.assertEqual(sd.changes(), ["daemon-reload", "restart appliance-core.service"])
         self.assertIn("--user cat appliance-core.service", sd.calls())
         self.assertEqual(self.wait_status().get("station"), "K9TEST")
         # Again (a reinstall): the port is held by this installer's own core, which is allowed.
-        r = self.install(systemctl=True, env=sd.env)
+        # The first start made the station's identity, so this is no new station.
+        r = self.install(systemctl=True, env=sd.env, new=False)
         self.assert_only_allowed_calls(sd.calls())
         self.assertEqual(self.wait_status().get("station"), "K9TEST")
 
-    def test_core_failure_leaves_tty1_as_it_was(self):
-        """gale-term without the core first; then a core that never answers (a settings
-        file it refuses): the run stops with the journal, and tty1's drop-in and gale-term's
-        files are byte for byte as they were, and getty@tty1 is not restarted."""
-        r = self.f.run()
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        before = {p: self.read(self.f.p(p)) for p in (DROPIN, "~/gale-term/gale_term.py", "~/gale-term/DEPLOYED_COMMIT")}
+    def test_core_failure_rolls_back(self):
+        """A core that never answers (a settings file it refuses): the run stops, the core
+        says why, and the install is rolled back: the failed core is stopped and its unit
+        removed, not left restarting; its files stay."""
         with open(self.data("appliance.conf"), "w") as fh:
             fh.write("station = K9TEST\ntx-mode = 600S\ntx-arg = --x\n")
         sd = self.fake_systemd(GALE_CORE_WAIT_S="2")
         r = self.run_core(systemctl=True, env=sd.env)
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
         self.assertIn("nothing listened on 127.0.0.1:", r.stderr)
-        self.assertIn("appliance-core not started; bad settings: tx-arg is set", r.stderr)  # the journal
-        self.assertIn("tty1 was not touched", r.stderr)
-        for p, data in before.items():
-            self.assertEqual(self.read(self.f.p(p)), data, p)
-        self.assertNotIn("restart getty@tty1.service", sd.calls())
+        self.assertIn('"core": "bad settings"', self.core_json())
         self.assert_only_allowed_calls(sd.calls())
-        # The failed core is stopped and disabled, not left restarting; its files stay.
+        # The failed core is stopped and its unit removed, not left restarting; its files stay.
         self.assertEqual(sd.changes(), ["daemon-reload", "restart appliance-core.service",
-                                        "stop appliance-core.service", "disable -q appliance-core.service"])
-        self.assertIn("stopped and disabled appliance-core", r.stderr)
+                                        "stop appliance-core.service", "daemon-reload"])
+        self.assertIn("rolled back: there was no core before this run, and none is installed now", r.stderr)
         self.assertEqual(subprocess.run(["systemctl", "is-active", "appliance-core.service"], env=sd.env,
                                         capture_output=True, text=True).stdout.strip(), "failed")
         self.assertTrue(os.path.exists(self.lib("appliance-core")))
-        self.assertTrue(os.path.exists(self.f.p(UNIT)))
+        self.assertFalse(os.path.exists(self.f.p(UNIT)))
 
     def test_user_unit_refused(self):
         sd = self.fake_systemd(FAKE_USER_CORE="1")
@@ -763,7 +751,6 @@ class Core(Reaped):
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
         self.assertIn("user unit appliance-core", r.stderr)
         self.assertEqual(sd.changes(), [])
-        self.assertFalse(os.path.exists(self.f.p("~/gale-term")))
         self.assertFalse(os.path.exists(self.f.p(UNIT)))
 
     def test_user_unit_check_error_refused(self):
@@ -773,45 +760,39 @@ class Core(Reaped):
         self.assertIn("cannot check for a user unit appliance-core", r.stderr)
         self.assertIn("Access denied", r.stderr)
         self.assertEqual(sd.changes(), [])
-        self.assertFalse(os.path.exists(self.f.p("~/gale-term")))
         self.assertFalse(os.path.exists(self.f.p(UNIT)))
 
     def test_remove_core(self):
         sd = self.fake_systemd()
         self.install(systemctl=True, env=sd.env)
         self.wait_status()
-        unit, dropin = self.read(self.f.p(UNIT)), self.read(self.f.p(DROPIN))
+        unit = self.read(self.f.p(UNIT))
         n = len(sd.calls())
-        r = self.f.run("--remove-core", systemctl=True, env=sd.env)
+        r = self.f.run("--remove", systemctl=True, env=sd.env, new=False)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         new = sd.calls()[n:]
         self.assert_only_allowed_calls(new)
         self.assertEqual([c for c in new if c.split()[0] not in ("is-active", "show", "--user")],
                          ["stop appliance-core.service", "disable -q appliance-core.service",
-                          "daemon-reload", "restart getty@tty1.service"])
+                          "daemon-reload"])
         self.assertFalse(os.path.exists(self.f.p(UNIT)))
         self.assertFalse(os.path.lexists(self.f.p(WANTS)))
-        d = self.read(self.f.p(DROPIN)).decode()
-        self.assertNotIn("--core-port", d)
-        self.assertEqual(d, dropin.decode().replace(f" --core-port {self.port}", ""))
         bk = self.f.backups()[-1]
         self.assertEqual(self.read(os.path.join(bk, "appliance-core.service")), unit)
-        self.assertEqual(self.read(os.path.join(bk, "gale-term.conf")), dropin)
         self.assertTrue(os.path.exists(self.lib("appliance-core")))
         self.assertTrue(os.path.exists(self.data("core")))
         self.assertFalse(gale_msg.status(self.port).get("ok"))
 
-    def test_uninstall(self):
+    def test_remove_without_systemctl(self):
         self.install()
         unit = self.read(self.f.p(UNIT))
-        r = self.f.run("--uninstall")
+        r = self.f.run("--remove", new=False)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertFalse(os.path.exists(self.f.p(UNIT)))
         self.assertFalse(os.path.lexists(self.f.p(WANTS)))
-        self.assertFalse(os.path.exists(self.f.p(DROPIN)))
         self.assertEqual(self.read(os.path.join(self.f.backups()[-1], "appliance-core.service")), unit)
         self.assertTrue(os.path.exists(self.lib("appliance-core")))
-        r = self.f.run("--uninstall")
+        r = self.f.run("--remove", new=False)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("no appliance-core unit", r.stdout)
 
@@ -822,8 +803,7 @@ class Core(Reaped):
         self.install()
         self.assertEqual(self.read(self.data("appliance.conf")), b"station = MINE\n")
         bk = self.f.backups()[-1]
-        for f in ("appliance-core", "appliance-core-launch", "appliance.conf.default", "appliance-core.service",
-                  "gale-term.conf", "gale_term.py", "DEPLOYED_COMMIT"):
+        for f in ("appliance-core", "appliance-core-launch", "appliance.conf.default", "appliance-core.service"):
             self.assertTrue(os.path.exists(os.path.join(bk, f)), f)
 
 
