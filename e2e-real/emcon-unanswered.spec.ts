@@ -36,9 +36,17 @@ test('a y with no answer from the core: the line says the result is not known, n
   // The core stops as the screen's key_confirm leaves. The request goes on to it unchanged.
   let stop = false;
   let stopped = false;
+  // The page then drops its question (key_cancel). A core that goes on takes the y and that drop in either order, and
+  // the message is sent or waits accordingly. Here the drop is late, so the y comes first.
+  const late: (() => void)[] = [];
+  let y = false;
   await page.routeWebSocket(/\/ws$/, (ws) => {
     const core = ws.connectToServer();
     ws.onMessage((m) => {
+      if (stopped && !y && String(m).includes('"cmd":"key_cancel"')) {
+        late.push(() => core.send(m));
+        return;
+      }
       if (stop && String(m).includes('"cmd":"key_confirm"')) {
         stop = false;
         stopped = true;
@@ -66,6 +74,9 @@ test('a y with no answer from the core: the line says the result is not known, n
     // The core goes on, and does what the y asked: the line was right not to say that it did not.
     process.kill(pid, 'SIGCONT');
     await expect.poll(() => stateOf(API, id), { timeout: AIR_MS }).toBe('sent');
+    expect(late.length, 'the page dropped its question').toBeGreaterThan(0);
+    y = true;
+    for (const send of late.splice(0)) send();
     expect(await emcon()).toBe(false);
     await expect.poll(async () => (await line(API, { cmd: 'tx_state' })).state, { timeout: AIR_MS }).toBe('off');
   } finally {
