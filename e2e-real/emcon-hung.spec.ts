@@ -22,14 +22,21 @@ function corePid(): number {
 
 const emcon = async () => (await line(API, { cmd: 'status' })).emcon;
 
-/** SETTINGS, out of EMCON, with the core then standing still for `use`; it goes on afterwards in every case. */
-async function standsStill(page: Page, use: () => Promise<void>): Promise<void> {
+/**
+ * SETTINGS, out of EMCON (`silent`: turned on with F11 first), with the core then standing still for `use`; it goes
+ * on afterwards in every case.
+ */
+async function standsStill(page: Page, use: () => Promise<void>, silent = false): Promise<void> {
   await releaseEmcon();
   await open(page);
   await page.keyboard.press(fkey('layer-station'));
   await page.keyboard.press(screenKey('SETTINGS'));
   await expect(page.getByTestId(actionId('radio-SETTINGS', 'emcon-on'))).toBeVisible();
   await expect(page.getByTestId('st-emcon')).toHaveAttribute('data-text-id', 'strip.emcon-off');
+  if (silent) {
+    await page.keyboard.press(fkey('emcon'));
+    await expect(page.getByTestId('st-emcon')).toHaveText(words('strip.emcon-on'), { timeout: 20_000 });
+  }
   const pid = corePid();
   process.kill(pid, 'SIGSTOP');
   try {
@@ -78,6 +85,23 @@ test('the refusal of an EMCON ON with no reply goes away when the strip says ON'
     });
     await expect(page.getByTestId('st-emcon')).toHaveText(words('strip.emcon-on'), { timeout: 20_000 });
     await expect(help).not.toContainText(noReply);
+  } finally {
+    await releaseEmcon();
+  }
+});
+
+// An old "on" from a core that does not answer: the strip (parts.tsx) and SETTINGS (Settings.tsx) do not say it.
+test('EMCON on, then the core stands still: the strip and SETTINGS say not known', async ({ page }) => {
+  test.setTimeout(60_000);
+  try {
+    await standsStill(page, async () => {
+      await expect(page.getByTestId('st-core')).toHaveText(words('strip.core-no-answer'), { timeout: 15_000 });
+      await expect(page.getByTestId('st-emcon')).toHaveText(words('strip.emcon-unknown'));
+      await expect(page.getByTestId('settings-emcon')).toHaveText(words('settings-emcon.unknown'));
+      await expect(page.getByTestId('settings-emcon-restart')).toHaveCount(0);
+    }, true);
+    await expect(page.getByTestId('st-emcon')).toHaveText(words('strip.emcon-on'), { timeout: 20_000 });
+    expect(await emcon()).toBe(true);
   } finally {
     await releaseEmcon();
   }

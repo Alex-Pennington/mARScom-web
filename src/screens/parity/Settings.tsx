@@ -327,7 +327,7 @@ export function Settings() {
       <Fragment key="emcon">
         {unknown ? <p data-testid="settings-emcon" className={css.errorText} {...tt('settings-emcon.unknown')} />
           : <p data-testid="settings-emcon">{t('settings-emcon.before')}<b {...tt(silent ? 'settings-emcon.on' : 'settings-emcon.off')} />{t(practice && silent ? 'practice-emcon.settings-after' : silent ? 'settings-emcon.after.off' : 'settings-emcon.after.on')}</p>}
-        {emconByRestart(state.status) && <p data-testid="settings-emcon-restart" className={css.errorText} {...tt('settings-emcon-restart')} />}
+        {!unknown && emconByRestart(state.status) && <p data-testid="settings-emcon-restart" className={css.errorText} {...tt('settings-emcon-restart')} />}
         {practice && state.realEmcon !== null && (
           <p data-testid="settings-emcon-real"><span data-testid="settings-emcon-real-label" {...tt('practice-emcon.settings-real')} /><b {...tt(state.realEmcon ? 'settings-emcon.on' : 'settings-emcon.off')} /></p>
         )}
