@@ -209,6 +209,9 @@ test('no transmitter: the question asked again for a new channel says no station
   const table = JSON.parse(readFileSync(file, 'utf8')) as { receive: { park_channel: string } };
   const was = table.receive.park_channel;
   const now = was === 'QAF3' ? 'QAF1' : 'QAF3';
+  // The installer puts every channel of the table in the core's plan, so the new one is there too.
+  const planned = await line(API, { cmd: 'channel_put', name: now, service: SERVICE });
+  expect(planned.ok, String(planned.error)).toBe(true);
   table.receive.park_channel = now;
   writeFileSync(file, JSON.stringify(table));
   const stopped = new Promise((r) => station.once('exit', r));
