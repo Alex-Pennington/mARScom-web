@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test, type Page, type WebSocketRoute } from '@playwright/test';
 import {
   act, actionId, AIR_MS, API, CONTROLLER, fkey, line, needsController, open, PEER, releaseEmcon, screenKey,
-  SERVICE, stateOf, words,
+  SERVICE, STAND, stateOf, words,
 } from './core';
 
 test.skip(!['pair', 'stand'].includes(process.env.GALE_REAL_MODE ?? ''), 'stops the core process: a disposable core only');
@@ -97,7 +97,7 @@ test('F11 with the normal link down: EMCON ON goes over the second socket', asyn
     await expect(help(page)).toContainText(words('act.emcon.on.done'));
     await expect(page.getByTestId('confirm')).toHaveCount(0);
     await expect(page.getByTestId('st-core')).toHaveText(words('strip.core-down'));
-    expect((await line(API, { cmd: 'tx_state' })).state).toBe('off');
+    await nothingKeyed();
   } finally {
     await releaseEmcon();
   }
@@ -108,6 +108,7 @@ test('F11 after Practice traffic came on while an EMCON ON is unanswered: the se
   let hold = false;
   const rids = new Set<unknown>();
   const held: (() => void)[] = [];
+  let trained: unknown; // the core's reply to the probe's training on
   let normal: WebSocketRoute | undefined;
   await page.routeWebSocket(/.*/, (ws) => {
     const core = ws.connectToServer();
@@ -119,11 +120,12 @@ test('F11 after Practice traffic came on while an EMCON ON is unanswered: the se
     });
     core.onMessage((m) => {
       const rid = (JSON.parse(String(m)) as { rid?: unknown }).rid;
-      if (rid === 'probe-training') return;
+      if (rid === 'probe-training') return void (trained = JSON.parse(String(m)));
       if (rids.has(rid)) held.push(() => ws.send(m));
       else ws.send(m);
     });
   });
+  test.setTimeout(60_000);
   try {
     await line(API, { cmd: 'training', on: 'N' });
     await releaseEmcon();
@@ -135,7 +137,13 @@ test('F11 after Practice traffic came on while an EMCON ON is unanswered: the se
     await expect.poll(() => held.length).toBeGreaterThan(0);
     hold = false;
     // On the screen's own connection, as another client's request (core.ts sameConnection).
+    const asked = Date.now();
     normal!.send(JSON.stringify({ cmd: 'training', on: 'Y', rid: 'probe-training' }));
+    // A core's first training on fills the practice store before it answers, and this connection's status polls wait
+    // behind it. The limit is the screen's for the unanswered EMCON ON (EMCON_TIMEOUT_MS), which this test is inside.
+    await expect.poll(() => trained, { timeout: 20_000 }).toMatchObject({ ok: true, on: true });
+    test.info().annotations.push({ type: 'training-on-ms', description: String(Date.now() - asked) });
+    // The next TX or status poll says training (250 ms, 1 s).
     await expect(page.getByTestId('st-emcon')).toHaveText(words('strip.emcon-off-practice'));
     expect((await status()).practice_emcon).toBe(false);
     await page.keyboard.press(fkey('emcon'));
@@ -144,7 +152,7 @@ test('F11 after Practice traffic came on while an EMCON ON is unanswered: the se
     await expect(help(page)).not.toContainText(words('core.clash'));
     await expect(page.getByTestId('st-emcon')).toHaveText(words('strip.emcon-on-practice'));
     expect(await status()).toMatchObject({ training: true, emcon: true, practice_emcon: true });
-    expect((await line(API, { cmd: 'tx_state' })).state).toBe('off');
+    await nothingKeyed();
     // The first one was still unanswered: the screen gives a request up after 20 s.
     expect(Date.now() - pressed).toBeLessThan(20_000);
   } finally {
@@ -198,9 +206,20 @@ test('F11 when a release has had no answer for 20 s: EMCON ON is sent, and no re
     expect(await emcon()).toBe(true);
     await expect(strip).toHaveText(words('strip.emcon-on'));
     await expect(q).toHaveCount(0);
-    expect((await line(API, { cmd: 'tx_state' })).state).toBe('off');
+    await nothingKeyed();
   } finally {
     process.kill(pid, 'SIGCONT');
     await releaseEmcon();
   }
 });
+
+/**
+ * Nothing transmits. With a station controller the transmitter reads "off". The loopback pair has no controller, so
+ * tx_state is "unread" there whatever the core does: there, no message is on its way out.
+ */
+async function nothingKeyed(): Promise<void> {
+  if (STAND) return void expect((await line(API, { cmd: 'tx_state' })).state).toBe('off');
+  const q = await line(API, { cmd: 'queue', limit: '1000' });
+  expect(q.ok).toBe(true);
+  expect((q.messages as { state: string }[]).filter((m) => m.state === 'sending')).toEqual([]);
+}
