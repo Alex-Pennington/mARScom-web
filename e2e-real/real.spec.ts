@@ -104,7 +104,7 @@ test('section 8 walk on the real core: a first-time member sends one message in 
   await press('Tab');
   await page.keyboard.type('ALL WELL HERE');
   await press(act('compose', 'send'));
-  await expect(page.getByTestId('confirm')).toContainText(routeWords());
+  await expect(page.getByTestId('confirm')).toContainText(routeWords(), { timeout: AIR_MS });
   await expect(page.getByTestId('confirm')).not.toContainText(words('gate.will-key', { route: '' }).replace(/ \.$/, ''));
   await page.waitForTimeout(400);
   await press(act('confirm', 'yes'));
