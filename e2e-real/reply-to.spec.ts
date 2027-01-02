@@ -194,7 +194,8 @@ test('the question names every station in To, also one that is not in the book',
 
 test('a book the page cannot read: the question has the call the core gives a short name, and every other station', CONTROLLER, async ({ page }) => {
   const { added, end } = await start();
-  const short = `T1${letters()}`;
+  // Under 3 characters: a longer name has the form of a routing indicator, and the core leaves that as written.
+  const short = 'T1';
   try {
     const put = await line(API, { cmd: 'book_put', name: short, kind: 'station', call: OTHER, service: SERVICE });
     expect(put.ok, String(put.error)).toBe(true);
