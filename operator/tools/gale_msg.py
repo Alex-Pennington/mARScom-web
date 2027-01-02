@@ -146,9 +146,10 @@ def compose_check(port, template, values, procedure=None):
     return request(port, draft("compose_check", template, procedure, values))
 
 
-def compose_send(port, template, values, procedure=None):
-    """Queue a draft. The core refuses it, with the issues, while any error stands."""
-    return request(port, draft("compose_send", template, procedure, values))
+def compose_send(port, template, values, procedure=None, service=None):
+    """Queue a draft in `service`. The core refuses it, with the issues, while any error stands."""
+    extra = {"service": service} if service else {}  # never drop a form's own "service" field for none
+    return request(port, draft("compose_send", template, procedure, values, **extra))
 
 
 def compose_advise(port, template, values, field=None, procedure=None, kind="explain", question=None,

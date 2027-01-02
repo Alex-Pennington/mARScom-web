@@ -3744,10 +3744,10 @@ class FakeGuideCore(FakeFormsCore):
         self.pages_put = []
         self.resends = [{"request": "AAM497-20", "message": "AAM498-12", "kind": "tape", "tag": "4HNPQ2XR",
                          "title": "tape 4HNPQ2XR", "station": "AAM497", "parts": "2 4", "asked": 1700000000,
-                         "age_s": 5400, "state": "WAIT", "service": SVC},
+                         "age_s": 5400, "state": "WAIT"},
                         {"request": "AAM496-21", "message": "AAM498-12", "kind": "tape", "tag": "4HNPQ2XR",
                          "title": "tape 4HNPQ2XR", "station": "AAM496", "parts": "3", "asked": 1700000000,
-                         "age_s": 120, "state": "FLAGGED", "service": SVC}]
+                         "age_s": 120, "state": "FLAGGED"}]
         super().__init__(**kw)
 
     # ---- the in box -------------------------------------------------------------------
@@ -4809,6 +4809,39 @@ class TrainingNotServed(TrainingBase):
 
 # ---- the mouse ----------------------------------------------------------------------
 
+class MessageService(GuideBase):
+    """COMPOSE names the service of a message the core would else refuse."""
+
+    def compose_to(self, to, ask):
+        a = self.a
+        a._view, a._send_route = "send", "core"
+        gale_term.compose_open(a)
+        gale_term.compose_key(a, 10, lambda t, n: "")
+        for field, value in (("routing", to), ("text", "FAKE"), ("to_station", to)):
+            gale_term.compose_set(a, field, value)
+        self.assertTrue(gale_term.compose_ready(a), gale_term.compose_issues(a))
+        gale_term.compose_key(a, ord("s"), ask)
+
+    def test_compose_unbooked_and_all_take_the_only_service(self):
+        for to in ("AAM777", "ALL"):
+            self.compose_to(to, lambda t, n: "")
+            self.assertIn("service mars (the only service on)", self.screen())
+            self.g("y")
+            self.assertEqual(self.fc.cmds("compose_send")[-1]["service"], "mars")
+            self.assertIn("core queued", self.a._send_msg)
+            gale_term.compose_close(self.a)
+
+    def test_compose_two_services_no_default(self):
+        self.fc.services.append({"service": SVC, "worked": True, "transmit": True})
+        self.compose_to("AAM777", lambda t, n: "")
+        self.assertIn("pick its service", self.a._send_msg)
+        self.assertEqual(self.fc.cmds("compose_send"), [])
+        gale_term.compose_key(self.a, ord("s"), lambda t, n: SVC)
+        self.assertIn(f"service {SVC} (picked)", self.screen())
+        self.g("y")
+        self.assertEqual(self.fc.cmds("compose_send")[-1]["service"], SVC)
+
+
 class MouseBase(GuideBase):
     spec_ops = True
 
@@ -5617,6 +5650,83 @@ class RealCoreScreens(RealCore):
 # ---- the 3576ee5 additions: RESENDS (e), purge, the outbox's own ops, copy and export -------
 
 class Resends(MouseBase):
+    def setUp(self):
+        super().setUp()
+        self.fc.services = [{"service": SVC, "worked": True, "transmit": True}]  # one the terminal has a table for
+
+    def two_on(self):
+        self.fc.services.append({"service": "mars", "worked": True, "transmit": True})
+
+    def ask_for(self, *picks):
+        """(ask, the service prompts it saw): Enter to every other prompt."""
+        seen, answers = [], iter(picks)
+
+        def ask(text, n):
+            if not text.startswith("service ("):
+                return ""
+            seen.append(text)
+            return next(answers, "")
+        return ask, seen
+
+    def test_the_question_names_the_only_service(self):
+        self.open_resends()
+        ask, seen = self.ask_for()
+        gale_term.mm_key(self.a, ord("s"), ask)
+        self.assertEqual(seen, [])
+        self.assertIn(f"Service {SVC} (the only service on).", self.screen())
+
+    def test_the_book_s_service_is_taken(self):
+        self.two_on()
+        self.fc.book = [{"name": "AAM497", "call": "AAM497", "service": SVC}]
+        self.open_resends()
+        ask, seen = self.ask_for()
+        gale_term.mm_key(self.a, ord("s"), ask)
+        self.assertEqual(seen, [])
+        self.assertIn(f"Service {SVC} (from the Station book).", self.screen())
+
+    def test_two_services_the_operator_chooses_or_nothing_goes(self):
+        self.two_on()
+        self.open_resends()
+        for key_pressed in ("s", "A"):
+            ask, seen = self.ask_for("")
+            gale_term.mm_key(self.a, ord(key_pressed), ask)
+            self.assertEqual(seen, [f"service ({SVC}, mars; Enter: none): "])
+            self.assertIsNone(self.a._mm["confirm"])
+            self.assertIn("pick its service", self.a._mm["msg"])
+        ask, _ = self.ask_for(SVC)
+        gale_term.mm_key(self.a, ord("s"), ask)
+        self.assertIn(f"Service {SVC} (picked).", self.screen())
+        self.g("y")
+        self.assertEqual(self.fc.cmds("parts_queue_send")[-1]["service"], SVC)
+
+    def test_send_all_refuses_rows_of_two_services(self):
+        self.two_on()
+        self.fc.resends[1]["state"] = "WAIT"
+        self.fc.book = [{"name": "AAM497", "call": "AAM497", "service": SVC},
+                        {"name": "AAM496", "call": "AAM496", "service": "mars"}]
+        self.open_resends()
+        ask, _ = self.ask_for()
+        gale_term.mm_key(self.a, ord("A"), ask)
+        self.assertIn("two services", self.a._mm["msg"])
+        self.assertEqual(self.fc.cmds("parts_queue_send"), [])
+
+    def test_send_all_shows_each_reason(self):
+        self.open_resends()
+        real = self.fc.answer
+        reasons = ["4HNPQ2XR part 2: fake reason one", "4HNPQ2XR part 4: fake reason two"]
+        self.fc.answer = lambda req: (dict(real(req), failed=reasons) if req.get("cmd") == "parts_queue_send"
+                                      else real(req))
+        ask, _ = self.ask_for()
+        gale_term.mm_key(self.a, ord("A"), ask)
+        self.g("y")
+        out = self.screen()
+        for reason in reasons:
+            self.assertIn(reason, out)
+        self.assertIn("Any key closes", out)
+        self.g("y")  # closes it; nothing more is sent
+        self.assertEqual(len(self.fc.cmds("parts_queue_send")), 1)
+        self.assertNotIn(reasons[0], self.screen())
+
     def open_resends(self):
         self.a._view = "main"
         self.g("e")
@@ -5648,7 +5758,7 @@ class Resends(MouseBase):
         self.assertEqual(self.fc.cmds("parts_queue_send"), [])
         self.g("y")
         self.assertEqual(self.fc.cmds("parts_queue_send")[-1], {"cmd": "parts_queue_send", "request": "AAM497-20",
-                                                                "when": "NOW"})
+                                                                "when": "NOW", "service": SVC})
         self.assertIn("SENT", self.screen())  # redrawn from parts_queue
         answers = iter(["n", "TUESDAY NET"])
         gale_term.mm_key(self.a, ord("s"), lambda t, n: next(answers, ""))
@@ -5670,7 +5780,8 @@ class Resends(MouseBase):
         self.assertIsNone(self.a._mm["confirm"])
         gale_term.mm_key(self.a, ord("A"), lambda t, n: "")
         self.g("y")
-        self.assertEqual(self.fc.cmds("parts_queue_send")[-1], {"cmd": "parts_queue_send", "when": "NOW"})
+        self.assertEqual(self.fc.cmds("parts_queue_send")[-1], {"cmd": "parts_queue_send", "when": "NOW",
+                                                                "service": SVC})
 
     def test_a_click_cannot_fire_send_all(self):
         self.open_resends()
@@ -5805,6 +5916,127 @@ class RealCoreResendsPurge(RealCore):
         gale_term.key(a, None, ord("b"))
         gale_term.mm_key(a, ord("P"), lambda t, n: "")
         self.assertIn("nothing to purge", gale_term.render(a, time.time(), 80, 25).text())
+
+
+@unittest.skipUnless(os.environ.get("PNA_CORE_BIN") and os.access(os.environ.get("PNA_CORE_BIN", ""), os.X_OK),
+                     "PNA_CORE_BIN (an appliance-core binary) not given")
+class RealCoreMessageService(RealCore):
+    """The real core refuses a message of no service to an address not in the book, and to ALL.
+    One service on (mars): the terminal names it."""
+
+    def test_send_screen_unbooked_and_all(self):
+        a = self.start(peers=[])
+        for to in ("AAM777", "ALL"):
+            asked = []
+            gale_term.send_core(a, lambda: to, lambda: "FAKE TEXT", lambda q: asked.append(q) or "y")
+            self.assertIn("core queued", a._send_msg)
+            self.assertIn("service mars (the only service on)", asked[0])
+
+    def test_compose_unbooked(self):
+        a = self.start(peers=[])
+        a._view, a._send_route = "send", "core"
+        gale_term.compose_open(a)
+        a._cmp["sel"] = [t["id"] for t in a._cmp["templates"]].index("FREE_FORM")
+        gale_term.compose_key(a, 10, lambda t, n: "")
+        names = [f["key"] for f in gale_term.compose_fields(a)]
+        for field, value in (("routing", "AAM777"), ("to_station", "AAM777"), ("to", "AAM777/FAKE STATION"),
+                             ("text", "FAKE TEXT")):
+            gale_term.compose_set(a, field, value)
+        for _ in range(len(names)):
+            errors = gale_term.compose_errors(a)
+            if not errors:
+                break
+            a._cmp["fsel"] = names.index(errors[0]["field"])
+            gale_term.compose_key(a, ord("f"), lambda t, n: "")
+        self.assertTrue(gale_term.compose_ready(a), gale_term.compose_issues(a))
+        gale_term.compose_key(a, ord("s"), lambda t, n: "")
+        self.assertIn("service mars (the only service on)", gale_term.render(a, time.time(), 100, 40).text())
+        gale_term.compose_key(a, ord("y"), lambda t, n: "")
+        self.assertIn("core queued", a._send_msg)
+
+
+@unittest.skipUnless(os.environ.get("PNA_CORE_BIN") and os.access(os.environ.get("PNA_CORE_BIN", ""), os.X_OK),
+                     "PNA_CORE_BIN (an appliance-core binary) not given")
+class RealCoreResendService(unittest.TestCase):
+    """Two real cores on a loopback pair: A sends B a bundle in parts, B asks for part 1 again, and
+    A's resend queue holds the request, with the rows the real core gives. Nothing keys."""
+    free_pair = RealCoreMessages.free_pair
+
+    def test_resend_one_and_all(self):
+        d = tempfile.mkdtemp(prefix="gale_resend_real_")
+        self.addCleanup(shutil.rmtree, d)
+        port = self.free_pair()
+        err = open(os.path.join(d, "core.stderr"), "w")
+        self.addCleanup(err.close)
+        core_opts, term_opts = core_services(d)
+        p = subprocess.Popen([os.environ["PNA_CORE_BIN"], "--loopback-pair", "FAKEA1,FAKEB1", "--db-dir", d,
+                              "--api-port", str(port), *core_opts, "--rx-service", "mars"],
+                             stdout=subprocess.DEVNULL, stderr=err)
+
+        def stop():
+            p.terminate()
+            try:
+                p.wait(10)
+            except subprocess.TimeoutExpired:
+                p.kill()
+        self.addCleanup(stop)
+        gm = gale_term.gale_msg
+        for _ in range(200):
+            if gm.status(port).get("ok") and gm.status(port + 1).get("ok"):
+                break
+            time.sleep(0.1)
+        core_ready(port, ["FAKEB1"])
+        core_ready(port + 1, ["FAKEA1"])
+        side_a, side_b = port, port + 1
+
+        def call(where, **req):
+            r = gm.request(where, req)
+            self.assertTrue(r.get("ok"), (req["cmd"], r))
+            return r
+
+        def until(what, f):
+            for _ in range(150):
+                got = f()
+                if got:
+                    return got
+                time.sleep(0.1)
+            self.fail(what)
+
+        def arrived(where, mid):
+            return until(f"{mid} never arrived", lambda: gm.request(where, {"cmd": "get", "id": mid}).get("ok"))
+
+        # each side takes and checks the other's card
+        for sender, receiver, to in ((side_a, side_b, "FAKEB1"), (side_b, side_a, "FAKEA1")):
+            mid = call(sender, cmd="card_send", to=to, service="mars")["id"]
+            arrived(receiver, mid)
+            card = call(receiver, cmd="card_import", id=mid)
+            call(receiver, cmd="card_check", station=card["station"], fingerprint=card["fingerprint"])
+        sent = call(side_a, cmd="bundle_send", to="FAKEB1", service="mars")
+        self.assertEqual(sent["failed"], [])
+        tag = sent["sent"][0]["tag"]
+        arrived(side_b, sent["sent"][0]["ids"][0])
+        a = gale_term.parse_args(["--dir", os.path.join(d, "ta"), "--once", "--core-port", str(port), *term_opts])
+
+        def ask_again():
+            body = f"PNA PARTS REQUEST BUNDLE {tag}\nMISSING 1\nEND REQUEST\n"
+            call(side_b, cmd="compose_send", template="FREE_FORM", procedure="ACP127_PLAINDRESS", service="mars",
+                 prec="R", routing="FAKEA1", to="FAKEA1", to_station="FAKEA1", text=body)
+
+            def waiting():
+                rows = gm.request(side_a, {"cmd": "parts_queue", "limit": 100}).get("rows") or []
+                return [r for r in rows if r.get("state") == "WAIT"]
+            return until("the request never reached the resend queue", waiting)
+
+        for pressed in ("s", "A"):
+            rows = ask_again()
+            self.assertNotIn("service", rows[0])  # what the fake core must not invent
+            a._view = "main"
+            gale_term.key(a, None, ord("e"))
+            a._mm["resends"]["sel"] = [r["request"] for r in a._mm["resends"]["rows"]].index(rows[0]["request"])
+            gale_term.mm_key(a, ord(pressed), lambda t, n: "")
+            self.assertIsNotNone(a._mm["confirm"], a._mm["msg"])
+            gale_term.key(a, None, ord("y"))
+            self.assertIn("1 send(s)", a._mm["msg"])
 
 
 # ---- TUNER (l): the LDG AT-200PC, through the core, against the real simulator ---------------

@@ -2348,9 +2348,10 @@ def compose_confirm_values(a):
     return out
 
 
-def compose_send(a):
+def compose_send(a, ask=None):
     """s: when the check is clean, the one question (only on the gale-tx or loopback
-    route); y sends compose_send. Nothing else sends."""
+    route); y sends compose_send. Nothing else sends. The question names the message's
+    service (message_service); ask reads the operator's choice when more than one is on."""
     cm = a._cmp
     if not compose_ready(a):
         n = len(compose_errors(a))
@@ -2361,16 +2362,30 @@ def compose_send(a):
         compose_say(a, "not sent: " + modem, True)
         return
     ck, form = cm["check"], cm["form"] or {}
+    # The addresses the core routes by, in its order (api_server.cpp draft_service).
+    addresses = next((cm["vals"][n] for n in ("to_station", "routing", "calls", "call") if cm["vals"].get(n)),
+                     ck.get("to_station"))
+    picked = cm["vals"].get("service") or (item_service(cm["reply"]) if cm["reply"] else "")
+    service, words = message_service(a, ask, addresses, str(picked or "").strip().lower())
+    if service is None:
+        compose_say(a, "not sent: " + words, True)
+        return
+    if cm["reply"]:
+        ok, modem = burst_route(a, {"service": service})
+        if not ok:
+            compose_say(a, "not sent: " + modem, True)
+            return
     targets = " ".join(printable(t) for t in (ck.get("to_targets") or []) if t)
     what = "a reply to " + printable(cm["reply"]["id"]) if cm["reply"] else "a message"
     lines = [f"{printable(form.get('title', compose_template(a)))}: {what} queued for the air (compose_send).",
              WAV_NOT_KEYED + ".",
              f"  to {printable(ck.get('to_station', '?'))}" + (f" (goes to {targets})" if targets else ""),
              f"  precedence {gale_msg.PRECS.get(str(ck.get('prec', '')), printable(ck.get('prec', '?')))}, "
-             f"procedure {printable(cm['proc'] or ck.get('procedure') or form.get('procedure') or '?')}"]
+             f"procedure {printable(cm['proc'] or ck.get('procedure') or form.get('procedure') or '?')}",
+             f"  {words}"]
     flush_keys()
     cm["confirm"] = {"kind": "traffic", "title": "Queue traffic", "lines": lines + compose_confirm_values(a),
-                     "question": "Queue it?", "modem": modem}
+                     "question": "Queue it?", "modem": modem, "service": service}
 
 
 def compose_confirm_key(a, k):
@@ -2385,13 +2400,13 @@ def compose_confirm_key(a, k):
         compose_say(a, "not queued: the core's route changed since the question" if ok else "not queued: " + modem,
                     True)
         return
-    compose_send_now(a)
+    compose_send_now(a, c.get("service"))
 
 
-def compose_send_now(a):
+def compose_send_now(a, service=None):
     """compose_send; the core's reply in a box."""
     cm = a._cmp
-    r = gale_msg.compose_send(a.core_port, compose_template(a), cm["vals"], cm["proc"])
+    r = gale_msg.compose_send(a.core_port, compose_template(a), cm["vals"], cm["proc"], service)
     if not r.get("ok"):
         if isinstance(r.get("issues"), list):  # refused with the issues: show them beside their fields
             cm["check"] = {"ok": True, "ready": False, "issues": r["issues"], "procedure": cm["proc"]}
@@ -2512,7 +2527,7 @@ def compose_key(a, k, ask, ask_secret=None):
     elif k == ord("r"):
         compose_preview(a)
     elif k in SEND_KEYS:  # either one: the same question, the same route check
-        compose_send(a)
+        compose_send(a, ask)
     elif k == ord("x"):
         f = compose_current(a)
         if f:
@@ -3996,7 +4011,8 @@ def keymaster_lines(a, iw):
 def draw_confirm(c, cf, w, room):
     """A yes/No question in a box: its lines, then the question; No is the default."""
     bw = min(w - 2, 78)
-    lines = list(cf["lines"]) + ["", cf["question"] + "  y: yes.  Any other key: No (the default)."]
+    lines = list(cf["lines"]) + ["", "Any key closes." if cf.get("notice")
+                                 else cf["question"] + "  y: yes.  Any other key: No (the default)."]
     bh = min(max(4, room + 1), 2 + sum(len(wrap(ln, bw - 4, 999) or [""]) for ln in lines))
     draw_box(c, 2, max(1, (w - bw) // 2), bh, bw, cf["title"], lines)
 
@@ -4222,8 +4238,16 @@ def mm_ask(a, title, lines, question, then, traffic=False, refused="not sent", i
                         "item": item}
 
 
+def mm_notice(a, title, lines):
+    """Lines the operator reads, in the question's box; any key closes it. Nothing is asked."""
+    flush_keys()
+    a._mm["confirm"] = {"title": title, "lines": list(lines), "notice": True}
+
+
 def mm_answer(a, k):
     c, a._mm["confirm"] = a._mm["confirm"], None
+    if c.get("notice"):
+        return
     if k not in (ord("y"), ord("Y")):
         mm_say(a, "No: nothing was done")
         return
@@ -4861,7 +4885,7 @@ def draw_mm(a, m, w, h):
     if mm["confirm"]:
         draw_confirm(c, mm["confirm"], w, max(1, h - 6))
     if mm["confirm"]:
-        ks = [("y", "yes"), ("any other key, Enter too", "No")]
+        ks = [("any key", "close")] if mm["confirm"].get("notice") else [("y", "yes"), ("any other key, Enter too", "No")]
     else:
         ks = MM_HELP.get(sid, lambda a: [("?", "guide"), ("Esc", "back"), ("q", "main")])(a)
     rows = key_rows(ks, w - 2, 2 if sid != "MSG-VIEW" else 1)  # every key shown: a second help row (line 23)
@@ -5780,35 +5804,66 @@ def yn(v):
     return "Y" if v is True or str(v).upper() in YES_WORDS else "N"
 
 
-def rule_service(a, ask, ale, picked):
-    """(service, None) or (None, why): the service of a routing rule, as the web page settles it (ruleService).
-    The core refuses a rule without one. The Station book's service of the ALE addresses; two services are
-    refused. Else the operator's: `picked` is the service of the rule being changed, and the operator is
-    asked when the station sends in more than one. Else the one service the station sends in. Never a guess."""
+def settle_service(a, ask, addresses, picked="", offer=False):
+    """The one rule for the service of a send or of a routing rule, as the web page settles it
+    (serviceChoice): the Station book's service of the addresses; else `picked`; else the one service the
+    station sends in; else the operator's choice. Never a guess. offer: ask when the station sends in more
+    than one service even with a picked one, which Enter keeps.
+    (service or None, "book" | "pick" | "only" | "two" | "none", the book's services, those the station
+    sends in, whether the book was read). ask None: no choice can be made."""
     r = mm_call(a, "book_list")
     book = [e for e in (r.get("entries") or []) if isinstance(e, dict)] if r.get("ok") else []
-    found = set()
-    for addr in ale.split(","):
-        for e in book:
-            names = [str(e.get(k) or "").strip().upper() for k in ("name", "call", "ri", "ale")]
-            if addr.strip().upper() in names and item_service(e):
-                found.add(item_service(e))
+
+    def of(address):
+        return [item_service(e) for e in book if item_service(e) and address in
+                [str(e.get(k) or "").strip().upper() for k in ("name", "call", "ri", "ale")]]
+    whole = str(addresses or "").strip().upper()
+    held = of(whole) or [s for word in re.split(r"[\s,;]+", whole) if word for s in of(word)]
+    found = sorted(set(held))
     if len(found) > 1:
-        return None, (f"its ALE addresses are of two services ({', '.join(sorted(printable(s) for s in found))}): "
-                      "a rule routes traffic of one service")
+        return None, "two", found, [], r.get("ok") is True
     if found:
-        return found.pop(), None
+        return found[0], "book", found, [], True
     rows = mm_call(a, "services_list").get("services") or []
     can = [str(s.get("service") or "").strip().lower() for s in rows
            if isinstance(s, dict) and s.get("worked") is True and s.get("transmit") is True]
     can = [s for s in can if s]
-    svc = picked or (can[0] if len(can) == 1 else "")
-    if len(can) > 1:
+    svc, kind = picked, "pick"
+    if not svc and len(can) == 1:
+        svc, kind = can[0], "only"
+    if len(can) > 1 and ask is not None and (offer or not svc):
         shown = ", ".join(printable(s) for s in can)[:40]
-        svc = (ask(f"service ({shown}; Enter: {printable(picked or '') or 'none'}): ", 32) or svc).strip().lower()
+        typed = ask(f"service ({shown}; Enter: {printable(picked or '') or 'none'}): ", 32)
+        svc, kind = (typed or svc or "").strip().lower(), "pick"
+    return svc or None, kind if svc else "none", found, can, r.get("ok") is True
+
+
+def message_service(a, ask, addresses, picked=""):
+    """(service, words for the question) or (None, why): the service a message or a resend to these
+    addresses goes in (settle_service). With more than one on, the operator chooses."""
+    svc, kind, found, can, read = settle_service(a, ask, addresses, picked)
+    if kind == "two":
+        return None, (f"the addresses are of two services ({', '.join(printable(s) for s in found)}): "
+                      "send each service its own message")
+    not_held = ("it is not in the Station book (BOOK)" if read else "the Station book (BOOK) can't be read")
+    if kind == "pick" and not picked and svc not in can:
+        return None, f"{printable(svc)} is not a service this station sends in"
+    if not svc:
+        return None, not_held + (": pick its service" if can else ", and the core lists no service to send it in")
+    how = {"book": "from the Station book", "only": "the only service on", "pick": "picked"}[kind]
+    return svc, f"service {printable(svc)} ({how})"
+
+
+def rule_service(a, ask, ale, picked):
+    """(service, None) or (None, why): the service of a routing rule (settle_service). The core refuses
+    a rule without one. `picked` is the service of the rule being changed."""
+    svc, kind, found, can, read = settle_service(a, ask, ale, picked, offer=True)
+    if kind == "two":
+        return None, (f"its ALE addresses are of two services ({', '.join(printable(s) for s in found)}): "
+                      "a rule routes traffic of one service")
     if svc:
         return svc, None
-    not_held = ("none of its ALE addresses is in the Station book (BOOK)" if r.get("ok")
+    not_held = ("none of its ALE addresses is in the Station book (BOOK)" if read
                 else "the Station book (BOOK) can't be read")
     return None, not_held + (": pick the rule's service first" if can else ", and the core lists no service for the rule")
 
@@ -6041,7 +6096,7 @@ def resends_send(a, ask, all_=False):
     if not all_ and not row:
         mm_say(a, "no request picked", True)
         return
-    ok, why = burst_route(a, row)  # nothing offered off the pinned route, in training or of no service
+    ok, why = burst_route(a)  # nothing offered off the pinned route or in training
     if not ok:
         mm_say(a, "not sent: " + why, True)
         return
@@ -6054,12 +6109,34 @@ def resends_send(a, ask, all_=False):
                  "Each send is pooled: it answers every station that asked for that part."]
         args = {"when": when, "net": net}
         question, what = "Send them all?", "send all"
+        going = [x for x in rs["rows"] if x.get("state") in ("WAIT", "HELD-EMCON")]
     else:
         lines = [f"Resend {printable(row.get('title') or row.get('tag'))} parts {printable(row.get('parts'))} "
                  f"asked by {printable(row.get('station'))}.",
                  "Pooled: it answers every station that asked for the same part."]
         args = {"request": row["request"], "when": when, "net": net}
         question, what = "Send it?", f"request {printable(row['request'])}"
+        going = [row]
+    # The service, before the question: a resend carries its own (the core's rows name none).
+    # One parts_queue_send is one service, so rows of two services refuse them all.
+    settled, picked = {}, ""
+    for x in going:
+        svc, words = message_service(a, ask, x.get("station"), picked)
+        if svc is None:
+            mm_say(a, f"not sent: request {printable(x['request'])} of {printable(x.get('station', '?'))}: {words}",
+                   True)
+            return
+        settled[svc] = words
+        if words.endswith("(picked)"):
+            picked = svc
+    if len(settled) > 1:
+        mm_say(a, f"not sent: the requests are of two services ({', '.join(sorted(map(printable, settled)))}): "
+                  "send each with s", True)
+        return
+    item = None
+    for svc, words in settled.items():  # none when nothing waits: the core says so
+        args["service"], item = svc, {"service": svc}
+        lines.append(words[0].upper() + words[1:] + ".")
     lines.append("When: now." if when == "NOW" else f"When: the net slot ({printable(net or 'the next to sit')}).")
 
     def go():
@@ -6067,7 +6144,10 @@ def resends_send(a, ask, all_=False):
         text, err = resend_result(r, what)
         mm_say(a, text, err)
         resends_fetch(a)  # one send can clear other rows: redraw from the queue
-    mm_ask(a, "Resend" + (" all" if all_ else ""), lines, question, go, traffic=True, item=row)
+        failed = r.get("failed")
+        if r.get("ok") and isinstance(failed, list) and failed:
+            mm_notice(a, "Not sent", [printable(f) for f in failed])
+    mm_ask(a, "Resend" + (" all" if all_ else ""), lines, question, go, traffic=True, item=item)
 
 
 def resends_drop(a):
@@ -7616,7 +7696,7 @@ def key(a, scr, k):
         elif k in (10, 13, curses.KEY_ENTER) and core:
             send_core(a, lambda: prompt(scr, "to STATION: ", ms, 16),
                       lambda: prompt(scr, f"message ({gale_msg.PRECS[a._core_prec]}): ", ms, gale_ctl.TX_MAX_CHARS),
-                      lambda text: prompt(scr, text, ms, 1))
+                      lambda text: prompt(scr, text, ms, 1), lambda text, n: prompt(scr, text, ms, n))
         elif k in (10, 13, curses.KEY_ENTER):
             send_start(a, lambda: prompt(scr, f"message ({a._send_mode}): ", ms, gale_ctl.TX_MAX_CHARS),
                        lambda text: prompt(scr, text, ms, 1))
@@ -7854,11 +7934,12 @@ def tag_service(base, service):
     return f"its record could not be tagged with its service ({err}): removed, not keyable"
 
 
-def send_core(a, ask_to, ask_text, confirm=None):
+def send_core(a, ask_to, ask_text, confirm=None, ask=None):
     """Enter on the Send screen's core route: the station, then the text, checked as
     gale_msg.parse_send checks them; then, only on the gale-tx or loopback route, one
     question (confirm(question) returns the answer; y alone sends, and no confirm sends
-    nothing); then the route again, and one send to the core with the picked precedence."""
+    nothing); then the route again, and one send to the core with the picked precedence.
+    The question names the service (message_service); ask reads the operator's choice."""
     if not a.core_port:
         return
     to = (ask_to() or "").strip().upper()
@@ -7871,17 +7952,20 @@ def send_core(a, ask_to, ask_text, confirm=None):
     if why is None:
         to, prec, body, why = gale_msg.parse_send(f"{to} {a._core_prec} {text}")
     ok, modem = (False, "") if why else burst_route(a)
+    service, words = message_service(a, ask, to) if ok else (None, "")
     if why:
         a._send_msg, a._send_err = "not sent: " + why, True
     elif not ok:
         a._send_msg, a._send_err = "not sent: " + modem, True
-    elif (confirm(f"queue {gale_msg.PRECS[prec]} to {to} on the core's outbox as WAV, not keyed? y/N: ") if confirm is not None and
+    elif service is None:
+        a._send_msg, a._send_err = "not sent: " + words, True
+    elif (confirm(f"queue {gale_msg.PRECS[prec]} to {to}, {words}, as WAV, not keyed? y/N: ") if confirm is not None and
           not flush_keys() else "").strip().lower() != "y":
         a._send_msg, a._send_err = "not queued (No): nothing was sent", False
     elif burst_route(a) != (True, modem):
         a._send_msg, a._send_err = "not queued: the core's route changed since the question", True
     else:
-        r = gale_msg.send(a.core_port, to, prec, body)
+        r = gale_msg.send(a.core_port, to, prec, body, service)
         a._send_msg, a._send_err = ((f"core queued {r.get('id', '')} to {to} ({gale_msg.PRECS[prec]})", False)
                                     if r.get("ok") else ("core refused: " + str(r.get("error", "")), True))
     a._msg = a._send_msg

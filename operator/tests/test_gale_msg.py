@@ -121,6 +121,10 @@ class FakeCore:
                     **getattr(self, "status_extra", {})}
         if cmd == "list":
             return {"ok": True, "messages": self.messages[:int(req.get("limit", 50))]}
+        if cmd == "book_list":
+            return {"ok": True, "entries": []}
+        if cmd == "services_list":
+            return {"ok": True, "services": [{"service": "mars", "worked": True, "transmit": True}]}
         if cmd == "send":
             return {"ok": True, "id": "A-3"}
         if cmd == "compose_templates":
@@ -362,7 +366,8 @@ class Panel(unittest.TestCase):
         out = self.screen(a, view="send").text()
         self.assertIn("[2] IMMEDIATE <", out)
         gale_term.send_core(a, lambda: "b", lambda: "FAKE TEXT", lambda q: "y")
-        self.assertEqual(self.fc.requests[-1], {"cmd": "send", "to": "B", "prec": "O", "body": "FAKE TEXT"})
+        self.assertEqual(self.fc.requests[-1], {"cmd": "send", "to": "B", "prec": "O", "body": "FAKE TEXT",
+                                                "service": "mars"})
         self.assertIn("core queued A-3 to B (IMMEDIATE)", a._send_msg)
         self.assertIn("to B", self.screen(a, view="send").text())
 
@@ -374,7 +379,7 @@ class Panel(unittest.TestCase):
             self.assertEqual(a._send_msg, "not queued (No): nothing was sent")
         gale_term.send_core(a, lambda: "B", lambda: "FAKE TEXT")  # no question asked: nothing sent either
         self.assertEqual(a._send_msg, "not queued (No): nothing was sent")
-        self.assertEqual(asked[0], "queue ROUTINE to B on the core's outbox as WAV, not keyed? y/N: ")
+        self.assertEqual(asked[0], "queue ROUTINE to B, service mars (the only service on), as WAV, not keyed? y/N: ")
         self.assertFalse([r for r in self.fc.requests if r.get("cmd") == "send"])
 
     def test_no_question_off_the_burst_route(self):
