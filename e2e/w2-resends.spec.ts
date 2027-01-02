@@ -57,14 +57,12 @@ test('RESENDS: A names exactly which requests; the y sends those by id and no ot
   await expect(page.locator('[data-id="AAM492-41"]')).toContainText('MARS');
   await page.keyboard.press('A');
   await yes(page, new RegExp([
-    literal(words('resends-acts.all-head-all', { sends: 2, named: upTo(words('resends-acts.all-named', { n: 2 }), '{list}') })), 'AAM492-41 ', 'AAM493-12 ',
-    literal(upTo(words('resends-acts.all-left'), '{list}')),
-    literal(words('resends-acts.left-head', { request: 'AAM494-8', what: words('resends-acts.part-state', { part: 4, state: words('resends-acts.waits-for-you') }) })),
+    literal(words('resends-acts.all-head-all', { sends: 3, named: upTo(words('resends-acts.all-named', { n: 3 }), '{list}') })), 'AAM492-41 ', 'AAM493-12 ', 'AAM494-8 ',
   ].join('[^]*')));
-  await expect(page.getByTestId('help-line')).toContainText(`${words('resends-acts.all-done', { sent: 2, held: '' })}; ${words('resends-acts.all-answered', { n: 1 })}`);
-  expect((await sent(page)).map((c) => c.request)).toEqual(['AAM492-41']);
+  await expect(page.getByTestId('help-line')).toContainText(`${words('resends-acts.all-done', { sent: 3, held: '' })}; ${words('resends-acts.all-answered', { n: 1 })}`);
+  expect((await sent(page)).map((c) => c.request)).toEqual(['AAM492-41', 'AAM494-8']);
   const states = await page.evaluate(() => (window as unknown as Stub).__galeStub.core.partAsks.map((a) => `${a.request}:${a.state}`));
-  expect(states).toContain('AAM494-8:flagged');
+  expect(states).toContain('AAM494-8:sent');
 });
 
 test('RESENDS by mouse: d drops after a y; w and the net box hold s for the slot; EMCON refuses NOW', async ({ page }) => {

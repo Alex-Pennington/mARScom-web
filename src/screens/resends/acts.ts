@@ -74,8 +74,8 @@ export interface When {
 
 /** Rows A sends: they have a part waiting in the queue (the core's send-all sends those). */
 export const ELIGIBLE = ['WAIT', 'HELD-EMCON'] as const;
-/** Rows with something left to drop: a part waiting or flagged. */
-export const DROPPABLE = ['WAIT', 'HELD-EMCON', 'FLAGGED'] as const;
+/** Rows with something left to drop: a part waiting. */
+export const DROPPABLE = ['WAIT', 'HELD-EMCON'] as const;
 /** The most rows one read of the queue holds (the core's limit; A names them all). */
 export const QUEUE_READ = 1000;
 
@@ -195,32 +195,13 @@ async function settle(api: Api, rows: readonly ResendRow[], q: CoreReply, servic
   return settleStations(rows, q, came, serviceOf);
 }
 
-/** Rows s may send: a part waiting or flagged. */
-export const SENDABLE = ['WAIT', 'HELD-EMCON', 'FLAGGED'] as const;
-
-/**
- * Where a request's parts stand in one fresh read of the queue (W2 review N6): `waiting` are in a
- * pooled send (items asked_by the station, same kind and tag), `flagged` were asked for again
- * after two resends (the queue's flagged list names the request), and `done` is the rest (sent,
- * held for a net slot, or dropped). `known` is false when the core gives no flagged list: then
- * the parts not waiting can't be told apart.
- */
-export function partsOf(row: ResendRow, q: CoreReply): { waiting: number[]; flagged: number[]; done: number[]; known: boolean } {
-  const all = String(row.parts ?? '').split(/\s+/).filter(Boolean).map(Number).filter(Number.isInteger);
-  const items = Array.isArray(q.items) ? (q.items as ResendItem[]) : [];
-  const same = (it: { kind?: string; tag?: string }) => String(it.tag) === String(row.tag) && String(it.kind ?? '').toLowerCase() === String(row.kind ?? '').toLowerCase();
-  const waiting = all.filter((n) => items.some((it) => same(it) && Number(it.part) === n && (it.asked_by ?? []).includes(String(row.station))));
-  const known = Array.isArray(q.flagged);
-  const flaggedList = known ? (q.flagged as { request?: string | number; part?: unknown }[]) : [];
-  const flagged = all.filter((n) => !waiting.includes(n) && flaggedList.some((f) => String(f?.request ?? '') === row.request && Number(f?.part) === n));
-  const done = all.filter((n) => !waiting.includes(n) && !flagged.includes(n));
-  return { waiting, flagged, done, known };
-}
+/** Rows s may send: a part waiting. */
+export const SENDABLE = ['WAIT', 'HELD-EMCON'] as const;
 
 const partWord = (ns: number[]) => t('resends-acts.part-word', { word: t(ns.length === 1 ? 'resends-acts.part' : 'resends-acts.parts'), list: ns.join(' ') });
 
 /**
- * s: send one row's parts (its flagged ones too: the operator chose to). Traffic. The question
+ * s: send one row's parts. Traffic. The question
  * reads the queue inside its own check (W2 review N3), so what it says (the row's state, its
  * parts, EMCON) is the queue as it is when the question opens, not as the
  * screen last read it.
@@ -261,7 +242,6 @@ export function askResend(ask: Ask, api: Api, row: ResendRow, w: When, after: ()
       t('resends-acts.send-pooled'),
       ...goesTo(items),
       t('resends-acts.send-service', { service: serviceText }),
-      ...(cur.state === 'FLAGGED' ? [t('resends-acts.send-flagged')] : []),
       whenText(w),
       t('resends-acts.send-route', { modem: String(modem) }),
     ],
@@ -283,9 +263,9 @@ export function askResend(ask: Ask, api: Api, row: ResendRow, w: When, after: ()
 }
 
 /** The states parts_queue_drop drops (api_server.cpp parts_queue_drop): the rest are not touched. */
-export const DROPPED_STATES = ['waiting', 'flagged', 'unchecked', 'not_ours'] as const;
+export const DROPPED_STATES = ['waiting', 'unchecked', 'not_ours'] as const;
 /** A part's state in words (resends-acts.state.<state>); a state the sheet has no words for shows as the core gave it. */
-const STATE_WORDS = ['waiting', 'flagged', 'unchecked', 'not_ours', 'held', 'sent', 'dropped'];
+const STATE_WORDS = ['waiting', 'unchecked', 'not_ours', 'held', 'sent', 'dropped'];
 const stateWord = (s: string): string => (STATE_WORDS.includes(s) ? t(`resends-acts.state.${s}`) : s);
 
 /** One request's parts with each one's own state, from parts_list (coordinator ruling on W3, point 3). */
@@ -298,7 +278,7 @@ export function requestParts(list: CoreReply, request: string): { part: number; 
 }
 
 /**
- * d: drop one row: its parts still waiting or flagged are not resent. Asked; sends nothing. The
+ * d: drop one row: its parts still waiting are not resent. Asked; sends nothing. The
  * question reads parts_list in its own check, each part's own state, and names exactly the parts
  * the core drops (W2 review N6; coordinator ruling on W3, point 3): sent, held and dropped parts
  * are named as not touched.
@@ -338,25 +318,6 @@ export function askDrop(ask: Ask, api: Api, row: ResendRow, after: () => void): 
 }
 
 /**
- * A leaves a request with a flagged part for the operator, but a named row's pooled send still
- * answers that request's waiting part for the same tape part (W2 review N6). So it names, per
- * request left, the parts that wait for the operator and the parts that go anyway.
- */
-function leftWords(l: ResendRow, named: readonly ResendRow[], q: CoreReply): string {
-  const p = partsOf(l, q);
-  const goes = p.waiting.filter((n) => named.some((r) => {
-    const rp = partsOf(r, q);
-    return String(r.tag) === String(l.tag) && String(r.kind ?? '').toLowerCase() === String(l.kind ?? '').toLowerCase() && rp.waiting.includes(n);
-  }));
-  const stays = p.waiting.filter((n) => !goes.includes(n));
-  const verb = (ns: number[], one: string, many: string) => t('resends-acts.verb', { parts: partWord(ns), verb: t(ns.length === 1 ? one : many) });
-  const bits = [t('resends-acts.left-head', { request: l.request, what: p.flagged.length ? verb(p.flagged, 'resends-acts.waits-for-you', 'resends-acts.wait-for-you') : t('resends-acts.flagged-waits') })];
-  if (goes.length) bits.push(t('resends-acts.left-goes', { what: verb(goes, 'resends-acts.goes', 'resends-acts.go'), requests: named.filter((r) => partsOf(r, q).waiting.some((n) => goes.includes(n))).map((r) => r.request).join(', ') }));
-  if (stays.length) bits.push(t('resends-acts.left-stays', { what: verb(stays, 'resends-acts.stays', 'resends-acts.stay') }));
-  return bits.join(', ');
-}
-
-/**
  * A: send every eligible row, protected. The question reads the queue first and names the rows,
  * the sends; the act sends each named row by its request id, reading the
  * queue again before each so a row an earlier pooled send already answered is not sent twice.
@@ -367,8 +328,6 @@ export function askResendAll(ask: Ask, api: Api, w: When, after: () => void, ser
   let items: ResendItem[] = [];
   let asked: ReturnType<typeof snapshot> = { sends: [], requests: [] };
   let rows: ResendRow[] = [];
-  let left: ResendRow[] = [];
-  let q: CoreReply | null = null;
   let sends = 0;
   ask({
     title: t('resends-acts.all-title'),
@@ -382,13 +341,8 @@ export function askResendAll(ask: Ask, api: Api, w: When, after: () => void, ser
       if (!r.ok) return { ok: false, text: t('resends-acts.not-sent', { why: err(r) }) };
       if (w.when === 'NOW' && r.emcon === true) return { ok: false, text: t('resends-acts.not-sent', { why: emconNow(r.training === true) }) };
       const all = Array.isArray(r.rows) ? (r.rows as ResendRow[]).filter((x) => x && typeof x.request === 'string' && x.request) : [];
-      const flagged = new Set(Array.isArray(r.flagged) ? (r.flagged as { request?: string | number }[]).map((f) => String(f?.request ?? '')) : []);
-      const open = all.filter((x) => (ELIGIBLE as readonly string[]).includes(String(x.state)));
-      // A request with a part asked for again after two resends is the operator's call (spec):
-      // A leaves it, since sending it by id would send that part too. s sends it.
-      rows = open.filter((x) => !flagged.has(x.request));
-      left = all.filter((x) => flagged.has(x.request) && (x.state === 'FLAGGED' || (ELIGIBLE as readonly string[]).includes(String(x.state))));
-      if (rows.length === 0) return { ok: false, text: left.length ? t('resends-acts.all-flagged', { list: left.map((x) => x.request).join(', ') }) : t('resends-acts.all-none'), error: !!left.length };
+      rows = all.filter((x) => (ELIGIBLE as readonly string[]).includes(String(x.state)));
+      if (rows.length === 0) return { ok: false, text: t('resends-acts.all-none') };
       // The service of each, before any question: a send carries its own, and none is ever assumed.
       services.clear();
       // Every station a send answers, not only the named rows'.
@@ -397,7 +351,6 @@ export function askResendAll(ask: Ask, api: Api, w: When, after: () => void, ser
       for (const x of rows) services.set(x.request, sv);
       items = sendsFor(rows, itemsOf(r));
       asked = snapshot(rows, r);
-      q = r;
       sends = items.length;
       return { ok: true };
     },
@@ -413,7 +366,6 @@ export function askResendAll(ask: Ask, api: Api, w: When, after: () => void, ser
         t('resends-acts.send-service', { service: [...new Set(rows.map((x) => services.get(x.request)?.text ?? t('resends.unknown')))].join('; ') }),
         t('resends-acts.all-pooled'),
         ...goesTo(items),
-        ...(left.length ? [t('resends-acts.all-left', { list: left.map((x) => leftWords(x, rows, q!)).join('; ') })] : []),
         t('resends-acts.all-when-route', { when: whenText(w), modem: String(modem) }),
       ];
     },
@@ -425,8 +377,7 @@ export function askResendAll(ask: Ask, api: Api, w: When, after: () => void, ser
       let answered = 0;
       const failed: string[] = [];
       for (const row of rows) {
-        // Read the queue again: a pooled send may already have answered this row, and a row
-        // that has gained a flagged part is left for the operator (s).
+        // Read the queue again: a pooled send may already have answered this row.
         const now = await api.parts_queue(QUEUE_READ);
         if (!now.ok) {
           failed.push(t('resends-acts.failed-item', { request: row.request, why: err(now) }));
@@ -434,8 +385,7 @@ export function askResendAll(ask: Ask, api: Api, w: When, after: () => void, ser
           continue;
         }
         const cur = (Array.isArray(now.rows) ? (now.rows as ResendRow[]) : []).find((x) => x.request === row.request);
-        const flaggedNow = Array.isArray(now.flagged) && (now.flagged as { request?: string | number }[]).some((f) => String(f?.request ?? '') === row.request);
-        if (!cur || !(ELIGIBLE as readonly string[]).includes(String(cur.state)) || flaggedNow) {
+        if (!cur || !(ELIGIBLE as readonly string[]).includes(String(cur.state))) {
           answered++;
           continue;
         }

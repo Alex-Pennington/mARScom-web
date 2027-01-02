@@ -284,8 +284,8 @@ function inRow(record: number, from: string, serial: string, prec: string, state
 
 /**
  * One part a station asked for again (the real core's Store::PartAsk): one row per request and
- * part. state: waiting (in the queue), flagged (asked again after two resends), held (sent into
- * the outbox for a net slot), sent, dropped.
+ * part. state: waiting (in the queue), held (sent into the outbox for a net slot), sent,
+ * dropped.
  */
 export interface PartAsk {
   request: string;
@@ -294,7 +294,7 @@ export interface PartAsk {
   tag: string;
   part: number;
   asked: number;
-  state: 'waiting' | 'flagged' | 'held' | 'sent' | 'dropped';
+  state: 'waiting' | 'held' | 'sent' | 'dropped';
   sentId: string;
   at: number;
 }
@@ -795,8 +795,8 @@ export class StubCore {
   /**
    * A practice resend queue: this station sent tape PRAC1 (parts 1 to 4) to AAM492, AAM493 and
    * AAM494, and bundle PRAC2 (parts 1 to 3) to AAM495; they asked for parts again. AAM492 and
-   * AAM493 asked for the same part 2 (one pooled send to ALL); AAM494 asked for part 4 again
-   * after two resends (FLAGGED); AAM495's request was answered already (SENT).
+   * AAM493 asked for the same part 2 (one pooled send to ALL); AAM494 asked for part 4;
+   * AAM495's request was answered already (SENT).
    */
   practiceResends(): void {
     const sent = (to: string, kind: 'TAPE' | 'BUNDLE', tag: string, part: number) => {
@@ -810,7 +810,7 @@ export class StubCore {
     ask('AAM492-41', 'AAM492', 'TAPE', 'PRAC1', 2, STUB_NOW - 3000);
     ask('AAM492-41', 'AAM492', 'TAPE', 'PRAC1', 3, STUB_NOW - 3000);
     ask('AAM493-12', 'AAM493', 'TAPE', 'PRAC1', 2, STUB_NOW - 2400);
-    ask('AAM494-8', 'AAM494', 'TAPE', 'PRAC1', 4, STUB_NOW - 1800, 'flagged');
+    ask('AAM494-8', 'AAM494', 'TAPE', 'PRAC1', 4, STUB_NOW - 1800);
     ask('AAM495-30', 'AAM495', 'BUNDLE', 'PRAC2', 1, STUB_NOW - 9000, 'sent');
     // Each request came in as a message with that id, as in the real core: get gives its service.
     for (const [from, n, what] of [['AAM492', '0041', 'TAPE PRAC1 PARTS 2 3'], ['AAM493', '0012', 'TAPE PRAC1 PART 2'], ['AAM494', '0008', 'TAPE PRAC1 PART 4'], ['AAM495', '0030', 'BUNDLE PRAC2 PART 1']]) {
@@ -855,7 +855,6 @@ export class StubCore {
     const label = (as: PartAsk[]) => {
       const st = new Set(as.map((a) => a.state));
       if (st.has('waiting')) return this.emcon ? 'HELD-EMCON' : 'WAIT';
-      if (st.has('flagged')) return 'FLAGGED';
       if (st.has('held')) return 'HELD-NET';
       if (st.has('sent')) return 'SENT';
       return 'DROPPED';
@@ -876,18 +875,16 @@ export class StubCore {
     return {
       ok: true, summary: this.queueSummary(gs), sends: gs.length, stations: new Set(gs.flatMap((g) => g.stations)).size,
       items: gs.map((g) => ({ kind: g.kind === 'TAPE' ? 'tape' : 'bundle', tag: g.tag, part: g.part, to: g.stations.length === 1 ? g.stations[0] : 'ALL', asked_by: [...g.stations] })),
-      flagged: this.partAsks.filter((a) => a.state === 'flagged').map((a) => ({ station: a.station, tag: a.tag, part: a.part, request: a.request })),
       held: [], unchecked: 0, not_ours: 0, emcon: this.emcon, rows,
     };
   }
 
-  /** parts_queue_send as the real core: one request (its flagged parts too) or the whole queue. */
+  /** parts_queue_send as the real core: one request or the whole queue. */
   private partsQueueSend(req: CoreRequest): CoreReply {
     const only = req.request === undefined ? '' : String(req.request);
     if (only) {
       const mine = this.partAsks.filter((a) => a.request === only);
       if (!mine.length) return { ok: false, error: `no request ${only} in the resend queue` };
-      for (const a of mine) if (a.state === 'flagged') a.state = 'waiting';
       if (!mine.some((a) => a.state === 'waiting')) return { ok: false, error: 'nothing left to send in that request: its parts were sent or dropped' };
     }
     let gs = this.resendGroups();
@@ -941,7 +938,7 @@ export class StubCore {
     return reply;
   }
 
-  /** parts_queue_drop as the real core: a request's parts still waiting or flagged are dropped. */
+  /** parts_queue_drop as the real core: a request's parts still waiting are dropped. */
   private partsQueueDrop(req: CoreRequest): CoreReply {
     const rid = req.request === undefined ? '' : String(req.request);
     if (!rid) return { ok: false, error: 'give the request to drop (parts_queue rows[].request)' };
@@ -950,7 +947,7 @@ export class StubCore {
     let dropped = 0;
     for (const a of mine) {
       if (req.part !== undefined && String(a.part) !== String(req.part)) continue;
-      if (a.state !== 'waiting' && a.state !== 'flagged') continue;
+      if (a.state !== 'waiting') continue;
       a.state = 'dropped';
       a.at = STUB_NOW;
       dropped++;
@@ -1520,11 +1517,11 @@ export class StubCore {
         return this.partsQueueDrop(req);
       case 'parts_list': {
         // As the real core 76390b1: {hold_s, sets, requests[{id, from, kind, tag, missing, states}]};
-        // open requests (a part waiting, flagged or held) unless all.
+        // open requests (a part waiting or held) unless all.
         const by = new Map<string, PartAsk[]>();
         for (const a of this.partAsks) by.set(a.request, [...(by.get(a.request) ?? []), a]);
         const requests = [...by.entries()]
-          .filter(([, as]) => this.yes(req.all) || as.some((a) => a.state === 'waiting' || a.state === 'flagged' || a.state === 'held'))
+          .filter(([, as]) => this.yes(req.all) || as.some((a) => a.state === 'waiting' || a.state === 'held'))
           .map(([id, as]) => ({ id, from: as[0].station, kind: as[0].kind === 'TAPE' ? 'tape' : 'bundle', tag: as[0].tag, missing: as.map((a) => a.part), states: as.map((a) => a.state) }));
         return { ok: true, hold_s: 259200, sets: [], requests };
       }

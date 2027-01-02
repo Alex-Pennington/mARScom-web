@@ -64,8 +64,8 @@ describe('RESENDS', () => {
     expect([0, 1, 2, 3].map((i) => screen.getByTestId(`resends-row-${i}`).getAttribute('data-id'))).toEqual(['AAM492-41', 'AAM493-12', 'AAM494-8', 'AAM495-30']);
     expect(screen.getByTestId('resends-row-0').textContent).toContain('tape PRAC1AAM4922 3');
     expect(screen.getByTestId('resends-row-0').textContent).toContain(stateWords('WAIT'));
-    expect(screen.getByTestId('resends-row-2').textContent).toContain(stateWords('FLAGGED'));
-    expect(screen.getByTestId('resends-summary').textContent).toMatch(/Resend queue: 2 sends for 2 stations \(tape PRAC1 parts 2 and 3\)/);
+    expect(screen.getByTestId('resends-row-2').textContent).toContain(stateWords('WAIT'));
+    expect(screen.getByTestId('resends-summary').textContent).toMatch(/Resend queue: 3 sends for 3 stations \(tape PRAC1 parts 2, 3 and 4\)/);
     expect(selected('resends')).toBeUndefined();
   });
 
@@ -147,9 +147,10 @@ describe('RESENDS', () => {
     const list = [
       sheetT('resends-acts.all-row', { request: 'AAM492-41', row: resendRow('AAM492', '2 3') }),
       sheetT('resends-acts.all-row', { request: 'AAM493-12', row: resendRow('AAM493', '2') }),
+      sheetT('resends-acts.all-row', { request: 'AAM494-8', row: resendRow('AAM494', '4') }),
     ].join(', ');
-    const named = sheetT('resends-acts.all-named', { n: 2, list, more: '' });
-    await waitFor(() => expect(screen.getByTestId('confirm').textContent).toContain(sheetT('resends-acts.all-head-net', { sends: 2, named })));
+    const named = sheetT('resends-acts.all-named', { n: 3, list, more: '' });
+    await waitFor(() => expect(screen.getByTestId('confirm').textContent).toContain(sheetT('resends-acts.all-head-net', { sends: 3, named })));
     expect(screen.getByTestId('confirm').textContent).toContain(whenNet('PRACTICE NET'));
     fireEvent.keyDown(screen.getByTestId('confirm'), { key: 'y' }); // untrusted: not a yes
     fireEvent.click(screen.getByTestId('confirm-yes'));

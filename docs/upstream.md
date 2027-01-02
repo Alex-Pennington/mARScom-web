@@ -99,7 +99,7 @@ else.
 
 `?stub=1&resends=1` fills the stub's resend queue with practice requests (`core.practiceResends()`):
 - AAM492 and AAM493 asked for the same part 2 of tape PRAC1, one pooled send to ALL;
-- AAM494 asked for part 4 again after two resends (FLAGGED);
+- AAM494 asked for part 4;
 - AAM495's request was answered already (SENT).
 
 `?stub=1&decodes=1` puts a practice modem decode in the in box (`core.practiceDecodes()`), as
@@ -325,12 +325,10 @@ The four W2 screens require F8 first (spec section 8). F11 works in both layers.
     one, so a request an earlier pooled send already answered is not sent twice.
   - A request that arrives after the question is not sent. A pooled send still answers every
     station asking for that same part, because it is one transmission.
-  - FLAGGED requests are the operator's call. `A` leaves them out, along with a waiting request that
-    also carries a flagged part, because sending it by id would send that part too. It names them,
-    and `s` sends each.
+  - A request that comes again waits like any other.
   - A lost reply stops `A` with "unknown: check Waiting to send (OUTBOX) and RESENDS". Nothing more
     is sent blind.
-- **RESENDS: `d`** drops a request's waiting or flagged parts after one question. It sends nothing,
+- **RESENDS: `d`** drops a request's waiting parts after one question. It sends nothing,
   so it carries no traffic gate.
 
 ## The W3 screens
@@ -741,7 +739,7 @@ question. Traffic acts carry the gate.
 RESENDS after the W2 review:
 - `s` and `d` read the queue in their own check, so the question shows the row as it is now (N3).
 - `d` reads `parts_list` (a read: every request a station sent, each part's own state) in its
-  check and names exactly the parts the core drops (waiting, flagged, unchecked, not ours), and the
+  check and names exactly the parts the core drops (waiting, unchecked, not ours), and the
   rest as not touched. It is right even when one station asked twice for the same part.
   `parts_list` on 76390b1: `{ok, hold_s, sets, requests: [{id, from, kind, tag, missing: [n],
   states: [s]}]}`, open requests only unless `all`.

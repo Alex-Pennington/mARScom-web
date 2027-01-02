@@ -33,7 +33,7 @@ import { emconOf } from '../../core/emcon';
 import { dropRow, selectionOf, stationText, uncheckedLines, uncheckedMore, uncheckedRows } from './unchecked';
 
 /** Row states, plain words first and the core's word second. */
-const RESEND_STATES = ['WAIT', 'HELD-EMCON', 'FLAGGED', 'HELD-NET', 'SENT', 'DROPPED'];
+const RESEND_STATES = ['WAIT', 'HELD-EMCON', 'HELD-NET', 'SENT', 'DROPPED'];
 
 export function resendStateText(s: string | undefined, training = false): string {
   const k = String(s ?? '?').toUpperCase();
@@ -153,7 +153,7 @@ export function Resends() {
       run: () => {
         if (unproven) return say(t('resends.unchecked.no-send', { request: unproven.request }), true);
         if (!cur) return none();
-        if (!['WAIT', 'HELD-EMCON', 'FLAGGED'].includes(String(cur.state))) return say(t('resends.nothing-to-send', { request: cur.request, state: resendStateText(cur.state, state.training) }), true);
+        if (!['WAIT', 'HELD-EMCON'].includes(String(cur.state))) return say(t('resends.nothing-to-send', { request: cur.request, state: resendStateText(cur.state, state.training) }), true);
         if (emconOn) return say(t('resends-acts.not-sent', { why: emconNow(state.training) }), true);
         askResend(ask, api, cur, when, after, serviceOf);
       },

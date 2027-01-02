@@ -3,7 +3,6 @@
 // after the y), refused NOW under EMCON, and reach the core only after the yes. A names exactly
 // the rows it sends, and sends each of them by its request id. d asks and
 // is not traffic.
-import { t as expectedSheetText } from '../../sheet';
 import { withYes } from '../../core/yes';
 import { describe, expect, it } from 'vitest';
 import { makeApi } from '../../core/api';
@@ -134,12 +133,7 @@ const namedRequests = (...requests: [string, string, string][]) => t('resends-ac
     }),
   })).join(', '),
 });
-const bothRequests = () => namedRequests(['AAM492-41', 'AAM492', '2 3'], ['AAM493-12', 'AAM493', '2']);
-const partVerb = (part: number, verb: string) => t('resends-acts.verb', {
-  parts: t('resends-acts.part-word', { word: t('resends-acts.part'), list: part }),
-  verb: t(`resends-acts.${verb}`),
-});
-const flaggedRequest = (request: string) => t('resends-acts.left-head', { request, what: partVerb(4, 'waits-for-you') });
+const allRequests = () => namedRequests(['AAM492-41', 'AAM492', '2 3'], ['AAM493-12', 'AAM493', '2'], ['AAM494-8', 'AAM494', '4']);
 
 describe('RESENDS s', () => {
   it('sends the one request by id, NOW, and says what went', async () => {
@@ -160,11 +154,10 @@ describe('RESENDS s', () => {
     expect((await r.row('AAM493-12')).state).toBe('SENT');
   });
 
-  it('a FLAGGED row says it goes once more; NET names the net', async () => {
+  it('a request sent at the net slot names the net', async () => {
     const r = rig();
     askResend(r.ask, r.api, await r.row('AAM494-8'), { when: 'NET', net: 'PRACTICE NET' }, noop);
     await r.asked();
-    expect(r.c.open!.lines.join('\n')).toContain(expectedSheetText('resends-acts.send-flagged'));
     await r.c.yes(r.c.open!);
     expect(r.calls('parts_queue_send')).toEqual([{ cmd: 'parts_queue_send', request: 'AAM494-8', when: 'NET', net: 'PRACTICE NET', service: 'mars' }]);
     expect(r.notes.at(-1)).toContain(sheetT('resends-acts.result-held', { net: ' (PRACTICE NET)' }));
@@ -206,7 +199,7 @@ describe('RESENDS: a resend carries its service (the core\'s docs/api.md, "Servi
     askResendAll(r.ask, r.api, NOW, noop);
     await r.asked();
     expect(r.c.open!.lines).toContain('Service: MARS (from the address book).');
-    expect(r.calls('parts_queue_send').map((x) => [x.request, x.service])).toEqual([['AAM492-41', 'mars']]);
+    expect(r.calls('parts_queue_send').map((x) => [x.request, x.service])).toEqual([['AAM492-41', 'mars'], ['AAM494-8', 'mars']]);
     r.c.no();
     const r2 = rig();
     askResendAll(r2.ask, r2.api, NOW, noop, BY_STATION);
@@ -222,7 +215,7 @@ describe('RESENDS: a resend carries its service (the core\'s docs/api.md, "Servi
     await r.asked();
     expect(r.c.open).toBeNull();
     expect(r.notes.at(-1)).toBe(t('resends-acts.all-no-service', {
-      request: 'AAM492-41', why: t('resends-acts.two-services', { stations: 'AAM492, AAM493', services: 'MARS, ARS' }),
+      request: 'AAM492-41', why: t('resends-acts.two-services', { stations: 'AAM492, AAM493, AAM494', services: 'MARS, ARS' }),
     }));
     expect(r.calls('parts_queue_send')).toHaveLength(0);
   });
@@ -276,63 +269,22 @@ describe('RESENDS A: exactly the rows it names', () => {
     expect(r.core.partAsks.filter((a) => a.state === 'sent')).toHaveLength(13);
   });
 
-  it('names the waiting requests and pooled sends and leaves flagged requests out', async () => {
+  it('names every waiting request and the pooled sends', async () => {
     const r = rig();
     askResendAll(r.ask, r.api, NOW, noop);
     await r.asked();
-    expect(r.c.open!.lines).toContain(t('resends-acts.all-head-all', { sends: 2, named: bothRequests() }));
-    expect(r.c.open!.lines).toContain(t('resends-acts.all-left', { list: flaggedRequest('AAM494-8') }));
+    expect(r.c.open!.lines).toContain(t('resends-acts.all-head-all', { sends: 3, named: allRequests() }));
     expect(r.c.open!.spec.question).toBe(sheetT('resends-acts.all-question'));
   });
 
-  it('sends each named request by id, skipping one a pooled send already answered; never the flagged one', async () => {
+  it('sends each named request by id, skipping one a pooled send already answered', async () => {
     const r = rig();
     askResendAll(r.ask, r.api, NOW, noop);
     await r.asked();
-    expect(r.calls('parts_queue_send')).toEqual([{ cmd: 'parts_queue_send', request: 'AAM492-41', when: 'NOW', service: 'mars' }]);
-    expect(r.c.open!.lines).toContain([t('resends-acts.all-done', { sent: 2, held: '' }), t('resends-acts.all-answered', { n: 1 })].join('; '));
+    expect(r.calls('parts_queue_send')).toEqual(['AAM492-41', 'AAM494-8'].map((request) => ({ cmd: 'parts_queue_send', request, when: 'NOW', service: 'mars' })));
+    expect(r.c.open!.lines).toContain([t('resends-acts.all-done', { sent: 3, held: '' }), t('resends-acts.all-answered', { n: 1 })].join('; '));
     await r.c.yes(r.c.open!);
-    expect(r.core.partAsks.find((a) => a.request === 'AAM494-8')!.state).toBe('flagged');
-  });
-
-  it('a waiting request that also has a flagged part is left out and named: sending it by id would send that part too', async () => {
-    const r = rig();
-    r.core.partAsks.push({ request: 'AAM492-41', station: 'AAM492', kind: 'TAPE', tag: 'PRAC1', part: 4, asked: 1, state: 'flagged', sentId: '', at: 0 });
-    expect((await r.row('AAM492-41')).state).toBe('WAIT');
-    askResendAll(r.ask, r.api, NOW, noop);
-    await r.asked();
-    expect(r.c.open!.lines).toContain(t('resends-acts.all-head-all', { sends: 1, named: namedRequests(['AAM493-12', 'AAM493', '2']) }));
-    // W2 review N6: AAM492-41 is left, but AAM493-12's pooled send for part 2 answers its part 2 too.
-    const left = [
-      flaggedRequest('AAM492-41'),
-      t('resends-acts.left-goes', { what: partVerb(2, 'goes'), requests: 'AAM493-12' }),
-      t('resends-acts.left-stays', { what: partVerb(3, 'stays') }),
-    ].join(', ');
-    expect(r.c.open!.lines).toContain(t('resends-acts.all-left', { list: [left, flaggedRequest('AAM494-8')].join('; ') }));
-    expect(r.calls('parts_queue_send').map((x) => x.request)).toEqual(['AAM493-12']);
-    expect(r.core.partAsks.filter((a) => a.state === 'flagged')).toHaveLength(2);
-    // What the question said is what the core did.
-    const mine = (n: number) => r.core.partAsks.find((a) => a.request === 'AAM492-41' && a.part === n)!.state;
-    expect([mine(2), mine(3), mine(4)]).toEqual(['sent', 'waiting', 'flagged']);
-  });
-
-  it('a named request that gains a flagged part during the write is left for the operator, not sent', async () => {
-    const r = rig();
-    r.core.partAsks.push({ request: 'AAM495-31', station: 'AAM495', kind: 'BUNDLE', tag: 'PRAC2', part: 3, asked: 1, state: 'waiting', sentId: '', at: 0 });
-    // The write reads the queue again before each request: a part flagged after the first send
-    // keeps the second from going.
-    const handle = r.core.handle.bind(r.core);
-    r.core.handle = (req) => {
-      const out = handle(req);
-      if (req.cmd === 'parts_queue_send' && req.request === 'AAM492-41') {
-        r.core.partAsks.push({ request: 'AAM495-31', station: 'AAM495', kind: 'BUNDLE', tag: 'PRAC2', part: 2, asked: 1, state: 'flagged', sentId: '', at: 0 });
-      }
-      return out;
-    };
-    askResendAll(r.ask, r.api, NOW, noop);
-    await r.asked();
-    expect(r.calls('parts_queue_send').map((x) => x.request)).toEqual(['AAM492-41']);
-    expect(r.core.partAsks.filter((a) => a.request === 'AAM495-31').map((a) => a.state)).toEqual(['waiting', 'flagged']);
+    expect(r.core.partAsks.find((a) => a.request === 'AAM494-8')!.state).toBe('sent');
   });
 
   it('a lost reply part way stops A: unknown, check the outbox and RESENDS; nothing more is sent blind', async () => {
@@ -348,29 +300,13 @@ describe('RESENDS A: exactly the rows it names', () => {
     expect(r.notes.at(-1)).toBe(t('resends-acts.all-lost', { unknown: t('confirm.unknown-send'), request: 'AAM492-41', sent: 0 }));
   });
 
-  it('a FLAGGED row is never sent by A, even from a core that gives no flagged list', async () => {
-    const r = rig();
-    const handle = r.core.handle.bind(r.core);
-    r.core.handle = (req) => {
-      const out = handle(req);
-      if (req.cmd === 'parts_queue') delete out.flagged;
-      return out;
-    };
-    askResendAll(r.ask, r.api, NOW, noop);
-    await r.asked();
-    expect(r.c.open!.lines.join('\n')).not.toMatch(/AAM494-8/);
-    await r.c.yes(r.c.open!);
-    expect(r.calls('parts_queue_send').map((x) => x.request)).not.toContain('AAM494-8');
-    expect(r.core.partAsks.find((a) => a.request === 'AAM494-8')!.state).toBe('flagged');
-  });
-
   it('a request that comes in after the question is not sent by it', async () => {
     const r = rig();
     askResendAll(r.ask, r.api, NOW, noop);
     await r.asked();
     r.core.partAsks.push({ request: 'AAM495-31', station: 'AAM495', kind: 'BUNDLE', tag: 'PRAC2', part: 3, asked: 1, state: 'waiting', sentId: '', at: 0 });
     await r.c.yes(r.c.open!);
-    expect(r.calls('parts_queue_send').map((x) => x.request)).toEqual(['AAM492-41']);
+    expect(r.calls('parts_queue_send').map((x) => x.request)).toEqual(['AAM492-41', 'AAM494-8']);
     expect(r.calls('parts_queue_send').every((x) => x.request !== undefined)).toBe(true);
     expect(r.core.partAsks.find((a) => a.request === 'AAM495-31')!.state).toBe('waiting');
   });
@@ -381,7 +317,7 @@ describe('RESENDS A: exactly the rows it names', () => {
     askResendAll(r.ask, r.api, NOW, noop);
     await r.asked();
     expect(r.c.open).toBeNull();
-    expect(r.notes.at(-1)).toBe(sheetT('resends-acts.all-flagged', { list: "AAM494-8" }));
+    expect(r.notes.at(-1)).toBe(sheetT('resends-acts.all-none'));
   });
 
   it('counts pooled sends once: two stations asking for one part is one send', () => {
@@ -446,23 +382,15 @@ describe('W2 review leftovers (N2, N3, N6, N7)', () => {
     expect(r.c.open).toBeNull();
     expect(r.notes.at(-1)).toBe(t('resends-acts.not-sent', { why: emconNow() }));
   });
-  it('N3: the question shows the row as it is now (FLAGGED since the screen read it)', async () => {
-    const r = rig();
-    const stale = await r.row('AAM493-12');
-    r.core.partAsks.find((a) => a.request === 'AAM493-12')!.state = 'flagged';
-    askResend(r.ask, r.api, stale, NOW, noop);
-    await r.asked();
-    expect(r.c.open!.lines.join('\n')).toContain(expectedSheetText('resends-acts.send-flagged'));
-  });
   it('N6: d names only the parts the core will drop, and says the rest are not touched', async () => {
     const r = rig();
-    // AAM492-41: part 2 sent already, part 3 waiting, part 4 flagged.
+    // AAM492-41: part 2 sent already, parts 3 and 4 waiting.
     r.core.partAsks.find((a) => a.request === 'AAM492-41' && a.part === 2)!.state = 'sent';
-    r.core.partAsks.push({ request: 'AAM492-41', station: 'AAM492', kind: 'TAPE', tag: 'PRAC1', part: 4, asked: 1, state: 'flagged', sentId: '', at: 0 });
+    r.core.partAsks.push({ request: 'AAM492-41', station: 'AAM492', kind: 'TAPE', tag: 'PRAC1', part: 4, asked: 1, state: 'waiting', sentId: '', at: 0 });
     askDrop(r.ask, r.api, await r.row('AAM492-41'), noop);
     await r.asked();
     const text = r.c.open!.lines.join('\n');
-    expect(text).toContain(dropLine('AAM492', 'AAM492-41', [3, 4], [partState(3, 'waiting'), partState(4, 'flagged')].join(', ')));
+    expect(text).toContain(dropLine('AAM492', 'AAM492-41', [3, 4], [partState(3, 'waiting'), partState(4, 'waiting')].join(', ')));
     expect(text).toContain(t('resends-acts.drop-kept', { words: partState(2, 'sent') }));
     expect(r.calls('parts_list').map((c) => c.all)).toEqual(['Y']);
     await r.c.yes(r.c.open!);
