@@ -46,6 +46,8 @@ export interface ResendRow {
   asked?: string;
   age_s?: number;
   state?: string;
+  /** True on a dropped row whose station no signature proves (parts_queue). */
+  name_unproven?: boolean;
 }
 
 /**

@@ -1,7 +1,7 @@
 // The lines RESENDS shows for a request whose signature can't be checked (unchecked.ts). The
 // reply's shape is the core's docs/api.md, parts_queue unchecked_rows.
 import { describe, expect, it } from 'vitest';
-import { dropRow, selectionOf, uncheckedLines, uncheckedMore, uncheckedRows, type UncheckedRow } from './unchecked';
+import { dropRow, selectionOf, stationText, uncheckedLines, uncheckedMore, uncheckedRows, type UncheckedRow } from './unchecked';
 
 const row: UncheckedRow = { request: 'R1', station: 'STA-B', signer: 'STA-C', kind: 'tape', tag: 'ABCDEFGH', parts: '2 4', why: 'no_card', reason: 'r' };
 const ids = (x: UncheckedRow) => uncheckedLines(x).map((l) => l['data-text-id']);
@@ -13,6 +13,14 @@ describe('uncheckedRows', () => {
   });
   it('takes the rows that name a request', () => {
     expect(uncheckedRows({ ok: true, unchecked_rows: [row, { station: 'STA-D' }] })).toEqual([row]);
+  });
+});
+
+describe('stationText', () => {
+  it('says that a name with no proof is not proven', () => {
+    expect(stationText({ request: 'R1', station: 'STA-B', name_unproven: true })).toContain('not proven');
+    expect(stationText({ request: 'R1', station: 'STA-B', name_unproven: false })).toBe('STA-B');
+    expect(stationText({ request: 'R1', station: 'STA-B' })).toBe('STA-B');
   });
 });
 

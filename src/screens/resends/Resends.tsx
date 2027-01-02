@@ -30,7 +30,7 @@ import { keyDef } from '../bbs/keydef';
 import { fmt, layoutOf, t, tt } from '../../sheet';
 import { shownService } from '../../core/services';
 import { emconOf } from '../../core/emcon';
-import { dropRow, selectionOf, uncheckedLines, uncheckedMore, uncheckedRows } from './unchecked';
+import { dropRow, selectionOf, stationText, uncheckedLines, uncheckedMore, uncheckedRows } from './unchecked';
 
 /** Row states, plain words first and the core's word second. */
 const RESEND_STATES = ['WAIT', 'HELD-EMCON', 'FLAGGED', 'HELD-NET', 'SENT', 'DROPPED'];
@@ -53,7 +53,7 @@ type Shown = ResendRow & { id: string };
 /** The list's columns, by id: what each shows. Which, and in what order, is the sheet's layout (resends.columns). */
 const CELLS: Record<string, Pick<Column<Shown>, 'cell' | 'right'>> = {
   message: { cell: (r) => r.title || `${r.kind ?? ''} ${r.tag ?? ''}` },
-  station: { cell: (r) => r.station ?? t('resends.unknown') },
+  station: { cell: stationText },
   parts: { cell: (r) => r.parts ?? '' },
   asked: { cell: (r) => ageText(r.age_s), right: true },
   state: { cell: (r) => resendStateText(r.state) },

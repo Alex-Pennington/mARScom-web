@@ -1102,6 +1102,7 @@
     "resends.empty-unchecked": "nothing can be sent now: see the requests below",
     "resends.loading": "the Station book (BOOK) and the services list are not ready. Wait. Then press the key again",
     "resends.mixed": "{station} is in the Station book (BOOK) in two services ({services})",
+    "resends.name-unproven": "{station} (no proof of name)",
     "resends.next-to-sit": "the next to sit",
     "resends.no-message": "{request}: the core names no message this station sent for it",
     "resends.none-no-service": "{notHeld}, and the core lists no service to send in",

@@ -4,7 +4,7 @@
 // such list.
 
 import type { CoreReply } from '../../core/types';
-import { tt, type TextProps } from '../../sheet';
+import { t, tt, type TextProps } from '../../sheet';
 import type { ResendRow } from './acts';
 
 export interface UncheckedRow {
@@ -42,6 +42,12 @@ export function selectionOf<T extends { id: string }>(rows: T[], unchecked: Unch
 /** An unchecked request as the drop question takes a row. */
 export function dropRow(x: UncheckedRow): ResendRow {
   return { request: x.request, station: x.station, kind: x.kind, tag: x.tag, parts: x.parts };
+}
+
+/** A queue row's station as the list shows it: a name with no proof says so. */
+export function stationText(r: ResendRow): string {
+  const station = r.station ?? t('resends.unknown');
+  return r.name_unproven === true ? t('resends.name-unproven', { station }) : station;
 }
 
 /** Why the request waits, and what to do about it. */
