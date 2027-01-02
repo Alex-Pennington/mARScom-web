@@ -38,7 +38,8 @@
 // with the traffic gate (it queues traffic, or gale-web can't tell what it runs) goes with the
 // service the screen settled: the address book's for the stations the form names
 // (formDestinations), else the operator's pick (compose/service.ts). None is ever assumed: with no
-// service it is refused before any question. A form that queues nothing carries none.
+// service it is refused before any question. A bundle to make or load queues nothing and is of one
+// service too (BUNDLE_ACTIONS). Any other form carries none.
 //
 // The deciding values (KEYMASTER answer, CARD_CHECK keymaster, NET_TAPE send) are read from what
 // gale-web sends: the editor sends every field it shows, and a template can't fix a trust answer
