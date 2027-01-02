@@ -1,15 +1,27 @@
 // Use --store-root pointing to an absent path under the disposable scratch
-// directory. The core supplies a real unmounted result while messages still work.
+// directory and GALE_EXPECT_MISSING_STORE=1 for the unmounted path.
+// An ordinary pair supplies the opposite case without skipping this walk.
 import { expect, test } from '@playwright/test';
-import { act, ME, words } from './core';
-import { read } from './replies';
+import { act, ME, open, words } from './core';
+import { observe, read } from './replies';
 
 test.skip(process.env.GALE_REAL_MODE !== 'pair', 'disposable loopback pair only');
 
-test('NO-DATA reports the core reason without a path, can be left and reopened from the band', async ({ page }) => {
+test('NO-DATA follows the actual store state and never displays the root path', async ({ page }) => {
   const health = await read('station_health');
   const store = health.store as { mounted: boolean; why: string; root: string } | undefined;
-  test.skip(!store, 'needs --store-root pointing at an absent scratch folder');
+  if (process.env.GALE_EXPECT_MISSING_STORE !== '1') {
+    expect(store).toBeUndefined();
+    expect(health.store_why).toContain('no store-root is set');
+    const opening = observe(page)();
+    await open(page);
+    const shown = await opening('station_health');
+    expect(shown.store).toBeUndefined();
+    expect(shown.store_why).toBe(health.store_why);
+    await expect(page.getByTestId('screen-id')).toHaveText('MAIN');
+    await expect(page.getByTestId('nodata-band')).toHaveCount(0);
+    return;
+  }
   expect(store).toMatchObject({ mounted: false, why: 'no store folder' });
   // NO-DATA takes the place of MAIN before MAIN can offer its identity prompt.
   await page.goto('/');

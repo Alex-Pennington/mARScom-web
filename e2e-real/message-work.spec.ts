@@ -30,6 +30,7 @@ test('MAIN moves between real received rows and opens the selected message', asy
   await open(page);
   const shown = page.getByTestId('main-received').locator('[data-id]');
   await expect.poll(() => shown.evaluateAll(els => els.map(el => el.getAttribute('data-id')))).toEqual(ids(rows));
+  await expect(page.getByTestId('recv-MSG').first()).toHaveAttribute('data-id', rows[0].id);
   const main = (key: string) => page.keyboard.press(act('main', key));
   for (let n = 0; n <= index; n++) await main('received-down');
   await main('received-up');
@@ -50,6 +51,9 @@ test('INBOX follows core filters, keeps selection by id and exports only the cho
   const list = page.getByTestId('inbox').locator('[data-id]');
   const visibleIds = () => list.evaluateAll(els => els.map(el => el.getAttribute('data-id')));
   await expect.poll(visibleIds).toEqual(ids(rows));
+  await expect(page.getByTestId('inbox-row-2')).toHaveAttribute('data-id', rows[2].id);
+  await expect(page.getByTestId('inbox-row-3')).toHaveAttribute('data-id', rows[3].id);
+  await expect(page.getByTestId('msg-list-head').last()).toHaveAttribute('data-text-id', 'msg-col-state');
   for (const [move, n] of [['home', 0], ['down', 1], ['pageDown', 11], ['pageUp', 1], ['up', 0], ['end', rows.length - 1]] as const) {
     await page.keyboard.press(act('msg-list', move));
     await expect(list.nth(n)).toHaveAttribute('data-selected', 'true');
@@ -61,9 +65,12 @@ test('INBOX follows core filters, keeps selection by id and exports only the cho
       await key(action);
       const filtered = await answer('list', { dir: 'in', [field]: value });
       expect(filtered.training).toBe(true);
+      if (field === 'hide_delivered') await expect(page.getByTestId('toggle-D')).toHaveAttribute('aria-pressed', String(value === 'Y'));
+      if (field === 'include_processed') await expect(page.getByTestId('toggle-P')).toHaveAttribute('aria-pressed', String(value === 'Y'));
       await expect.poll(visibleIds).toEqual(ids(filtered.messages));
     }
   }
+  await expect(page.getByTestId('action-/')).toBeEnabled();
   await key('find');
   const id = rows[0].id;
   await expect(page.getByTestId('filter')).toBeFocused();
@@ -72,8 +79,10 @@ test('INBOX follows core filters, keeps selection by id and exports only the cho
   await expect.poll(visibleIds).toEqual([id]);
   await list.first().click();
   const answer = checkpoint();
+  await expect(page.getByTestId('action-e')).toBeEnabled();
   await key('export');
   expect((await answer('export', { id, expect_store: 'training' })).files).toContain(id + '.txt');
+  await expect(page.getByTestId('action-Enter')).toBeEnabled();
   await key('read');
   await expect(page.getByTestId('view-title')).toContainText(id);
   await expect.poll(() => entry(id)).toMatchObject([{ id, read: true }]);

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { act, actionId, fkey, open, screenKey, yes } from './core';
+import { act, actionId, fkey, open, screenKey, words, yes } from './core';
 import { observe, read } from './replies';
 
 test.skip(process.env.GALE_REAL_MODE !== 'pair', 'disposable loopback pair only');
@@ -47,7 +47,22 @@ test('GUIDE navigates the core index and keeps a cancelled page edit out of stor
   await key('topic-prev');
   await expect(page.getByTestId('guide-steps')).toBeVisible();
   await key('start');
-  await expect(page.getByTestId('screen-id')).toHaveText('MAIN');
+  const screen = page.getByTestId('screen-id');
+  await expect(screen).toHaveText('MAIN');
+  const reopened = checkpoint();
+  await page.keyboard.press(fkey('guide'));
+  expect((await reopened('guide_start')).next_screen).toBe(start.next_screen);
+  await expect(page.getByTestId(actionId('guide', 'next'))).toBeVisible();
+  await expect(card).toHaveAttribute('data-page', 'MAIN');
+  await key('topic-next');
+  await expect(page.getByTestId('guide-steps')).toBeVisible();
+  // The pair's next step is a form guide page. Stay in the reader.
+  expect(start.next_screen).toMatch(/^FORM-/);
+  const next = checkpoint();
+  await key('next');
+  expect(await next('guide_get', { id: start.next_screen })).toMatchObject({ found: true });
+  await expect(screen).toHaveText('guide');
+  await expect(card).toHaveAttribute('data-page', String(start.next_screen));
 });
 
 test('GUIDE shows the real missing help-unit refusal, then clears the conversation', async ({ page }) => {
@@ -66,7 +81,7 @@ test('GUIDE shows the real missing help-unit refusal, then clears the conversati
   const answer = checkpoint();
   await field.press(act('guide', 'ask-send'));
   const refusal = await answer('help_ask', { question }, false);
-  expect(refusal.error).toContain('help-unit is not set');
+  expect(refusal.error).toContain('Ask is not installed on this station, or it is not running');
   await expect(page.getByTestId('guide-ask-error')).toContainText(String(refusal.error));
   await expect(page.getByTestId('guide-ask-question-text')).toHaveText(question);
   await page.keyboard.press(act('guide', 'new-conversation'));
@@ -119,12 +134,16 @@ test('BBS-SETUP cancels an edit and BBS-GUARD puts the guard list back after a r
   await expect(row).toHaveAttribute('data-id', two);
   await row.click();
   await key('g-remove');
+  await expect(page.getByTestId('confirm')).toBeFocused();
   await yes(page, two);
   await expect.poll(guards).toEqual(before);
   const aliases = async () => (await read('alias_list')).aliases;
   const original = await aliases();
+  expect(original).toEqual([]);
+  await expect(page.getByTestId('alias-pane').getByTestId('alias-empty')).toHaveText(words('bbs-guard.alias-empty'));
   const ri = 'DESKXX';
   await key('g-tab');
+  await expect(page.getByTestId('alias-pane')).toHaveAttribute('data-active', 'true');
   await key('a-add');
   await page.getByTestId('f-alias-ri').fill(ri);
   await page.getByTestId('f-alias-members').fill(one);
@@ -134,11 +153,13 @@ test('BBS-SETUP cancels an edit and BBS-GUARD puts the guard list back after a r
   const alias = page.getByTestId('alias').locator('[data-id="' + ri + '"]');
   await alias.click();
   await key('a-edit');
+  await expect(page.getByTestId('action-Escape')).toBeVisible();
   await expect(page.getByTestId('f-alias-ri')).toHaveAttribute('readonly', '');
   await page.getByTestId('f-alias-members').fill(two);
   await key('save');
   await yes(page, ri);
   await expect.poll(aliases).toContainEqual({ ri, members: [two] });
+  await expect(page.getByTestId('action-Delete')).toBeEnabled();
   await alias.click();
   await key('a-remove');
   await yes(page, ri);
