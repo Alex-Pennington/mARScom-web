@@ -928,7 +928,7 @@
     "settings.cant-turn-on": "you cannot turn on {name} here: this station does not work its table",
     "settings.cipher": "the cipher module: I installs one, R removes it (KEYS)",
     "settings.locked": "{label} is locked: {why}",
-    "settings.locked.default": "the kiosk shows it and cannot change it",
+    "settings.locked.default": "this screen shows it and cannot change it",
     "settings.no-service": "the core lists no service",
     "settings.pick": "pick a setting first: Up and Down move, a click picks",
     "settings.row-set-with": "{label} is set with {call}",

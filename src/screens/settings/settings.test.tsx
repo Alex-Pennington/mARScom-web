@@ -1221,3 +1221,13 @@ describe('SETTINGS e: radio silence (EMCON), each way with its own y; on revokes
     await waitFor(() => expect(screen.getByTestId('settings-emcon').querySelector('[data-text-id="settings-emcon.on"]')).not.toBeNull(), { timeout: 8000 });
   });
 });
+
+describe('why a setting is locked', () => {
+  // A station can show this screen in a browser: the words must not name a kiosk.
+  it('says "this screen", not "the kiosk"', () => {
+    for (const tag of ['settings.host-why', 'settings.locked-why-default', 'settings.locked.default']) {
+      expect(t(tag)).toContain('this screen');
+      expect(t(tag)).not.toMatch(/kiosk/);
+    }
+  });
+});

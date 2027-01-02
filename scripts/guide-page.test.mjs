@@ -44,12 +44,13 @@ const additions = {
 // The practice count, own addresses with no file, the send title with no subject, a log line's whole check and the
 // count of a part check changed their words; no key entry changed.
 // Key helps and screen helps name keys by their {key:table.action} token (web#36); the shown words did not change.
-// The help of an unacked message names the real key of "Send again".
+// The help of an unacked message names the real key of "Send again", and why a setting is locked says "this
+// screen", not "the kiosk".
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
     'sheets/new': '1ad89483d6a1fc522d2870be32695da28871cf8cfae4e32094a2f1a8ec3e441a',
-    'lang/en/new': '58f22605ef6454ff126a8b9de2767873c067f09889488d7093a125231cd6ba9f',
-    'lang/ste/new': 'db0360d9d143ad5481d3cebff362fd842dd945f2e86a79295b373581a0084c28',
+    'lang/en/new': '52577d8805b6dfd1c6ec579acfe52863c465665762a3d1143517b21e55fb0f80',
+    'lang/ste/new': '6acb4f4b1a3c08bd9316497b6329f1fcfb109dc45bb3b4e157451707442866b8',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {

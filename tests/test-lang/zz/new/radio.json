@@ -520,7 +520,7 @@
     "settings.cant-turn-on": "{name} cán't bé túrnéd ón héré: íts táblé ís nót wórkéd ón thís státíón",
     "settings.cipher": "thé cíphér módúlé: Í ínstálls óné, R rémóvés ít (KÉÝS)",
     "settings.locked": "{label} ís lóckéd: {why}",
-    "settings.locked.default": "thé kíósk shóws ít ánd cánnót chángé ít",
+    "settings.locked.default": "thís scréén shóws ít ánd cánnót chángé ít",
     "settings.no-service": "thé córé lísts nó sérvícé",
     "settings.pick": "píck á séttíng fírst: Úp ánd Dówn móvé, á clíck sélécts",
     "settings.row-set-with": "{label} ís sét wíth {call}",
