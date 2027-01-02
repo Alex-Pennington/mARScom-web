@@ -21,6 +21,7 @@ decoder and its check. Station A is a station with a scanner and a tuner. Statio
 ## The elements of these screens
 
 59 of the 305 belong to these eight screens. [station-units-count.mjs](station-units-count.mjs) counts them by name.
+A walk asks for 57. 56 are seen in a green walk here. Results: [station-units-results.md](station-units-results.md).
 
 | Screen | Element | Test, or the reason why none can reach it |
 | --- | --- | --- |
@@ -29,7 +30,8 @@ decoder and its check. Station A is a station with a scanner and a tuner. Statio
 | RADIO | screen-RADIO, radio-state, radio-plan, radio-window, radio-channels, radio-hold, radio-radios, radio-audio, radio-incoming | units-radio |
 | RADIO | radio-eng-decoder, radio-eng-visits | units-radio, with the engineering setting on |
 | RADIO | radio-stale | units-radio, the scanner stops answering |
-| RADIO | radio-radios-why, radio-audio-error | units-radio, the controller stops answering |
+| RADIO | radio-audio-error | units-radio, the controller stops answering |
+| RADIO | radio-radios-why | units-radio, the controller stops answering. Red here, green with the repair in draft 94 |
 | RADIO | radio-no-scanner, radio-store | units-radio, at station B: no scanner, and its data disk is not there |
 | RADIO | radio-not-served | NONE. Only for a core that does not know the scanner call. This core knows it |
 | RADIO | radio-receivers | NONE. Only for a core that does not send the table of radios. This core always sends it |

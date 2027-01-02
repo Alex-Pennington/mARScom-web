@@ -7,7 +7,8 @@ import { API, PEER, PEER_API, act, fkey, line, open, screenKey, words } from './
 /** Every file of these walks: only on station-units.py. Anywhere else it is a failure to run, not a pass. */
 export function unitsOnly(): void {
   test.skip(process.env.GALE_REAL_MODE !== 'units', 'needs the station programs: run it with e2e-real/station-units.py');
-  // The made air runs at its real speed: a call and its recording keep the scanner on one window for up to 50 s.
+  // The made air runs at its real speed: a call and its recording keep the scanner on one window.
+  // This is a limit for waiting. It is not a result: these walks measure no time.
   test.describe.configure({ timeout: 120_000 });
 }
 
