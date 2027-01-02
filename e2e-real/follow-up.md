@@ -1,6 +1,6 @@
 # Audit 9 follow-up on 2027-01-02
 
-**117 of 485 open.** Two additional rows now have evidence. The complete
+**117 of 485 open at this checkpoint.** See the [later count](audit9-proof.md). Two additional rows now have evidence. The complete
 suite has yet to pass twice. The prior full-run failures remain in
 [the first report](audit9-proof.md).
 
