@@ -18,7 +18,7 @@ The three retired IDs have source evidence in the ledger. Conditional elements s
 
 ### Build and commands
 
-The [suite index](https://github.com/Alex-Pennington/mARScom-index/tree/98b9e4af3b9232cc4c8df9ad9d37b78d3bdec612) pins apps `7ed132f7fc7ff035d1ec9312f5bf41b8a5803a9d` and Web `f12f132ad2a5d4d25adec03132b7015c81e4465a`. The assembled P tree was `637017c07a5432c77846fdc124ae89999e46cd9a`. The appliance-core executable SHA256 was `383f45e7a00ec46f4247c7be10acb93b2428e142629974744dcc2b4e572db55b`. The client built at the Web pin with `npm run build`, including the offline check, has JS SHA256 `833efd6cc2f54b657f7f06797619a3f3beea9cf98c557836bccd8368a7a03c30`. It matches the earlier original build. All IDs are assessed against that client.
+The [suite index](https://github.com/Alex-Pennington/mARScom/tree/98b9e4af3b9232cc4c8df9ad9d37b78d3bdec612) pins apps `7ed132f7fc7ff035d1ec9312f5bf41b8a5803a9d` and Web `f12f132ad2a5d4d25adec03132b7015c81e4465a`. The assembled P tree was `637017c07a5432c77846fdc124ae89999e46cd9a`. The appliance-core executable SHA256 was `383f45e7a00ec46f4247c7be10acb93b2428e142629974744dcc2b4e572db55b`. The client built at the Web pin with `npm run build`, including the offline check, has JS SHA256 `833efd6cc2f54b657f7f06797619a3f3beea9cf98c557836bccd8368a7a03c30`. It matches the earlier original build. All IDs are assessed against that client.
 
 Use the integration tree with the changes from this draft applied, including the integration version of `e2e-real/core.ts`. The pair, environment and shutdown commands under [Reproduce](#reproduce) below apply with this executable, its own fixture services and that client. Run each of the last three commands on a separate fresh pair. Keep Chromium pointed at the client served by that core. Nothing needs a station, controller, device or network service.
 
@@ -53,6 +53,20 @@ The first GUIDE failure expected FORM-CARD_SAVE and got START. The walk now chec
 The ordinary integration run keeps the OUTBOX regression red. Both the outgoing list and the queue match the core before opening the draft. The destination, subject and text are empty. Back still raises `compose-leave` for a classification change. The test expects zero dialogs and sees one. No ID is credited through this failing case.
 
 On the separate [leave-dialog correction](https://github.com/Alex-Pennington/mARScom-web/pull/87) at `8a5b70b`, the full `fb5e513` selection passed 45 of 45 in 172.5 seconds, with no skips or flaky cases. The corrected client SHA256 was `a3b09472f48903e6726ed0d936726de98e6c051011e9d7a9c3c2844ecc1eecfd`. Rebuilding with the generated references refreshed at `12047af` produced the same bytes. This result uses the 45-test selection before `form-fields` was added. It is excluded from the inventory count against the original client.
+
+### Integration check with the separate repair
+
+With the same pinned core and fixture services, apply the 17 changed files from `952b7c8` on Web `f12f132`, then the four files from [#87 at 12047af](https://github.com/Alex-Pennington/mARScom-web/commit/12047af47b4fbf4611d30809e9f769681068f6ac). All 529 files other than the coverage document matched the corresponding Git blobs. The test and app sources matched exactly. `npm run build` passed the six-file offline check and produced the client digest above. `npm test -- src/testid.test.ts` passed 26/26. Use fresh local stores for each selection.
+
+| Selection | Observed |
+| --- | --- |
+| Same 14-file command above, ordinary pair | **47/47 passed** in 140.4 s |
+| `npm run test:real -- compose-leave lookup-work -g 'COMPOSE\|OUTBOX'`, ordinary pair | 3/3 passed in 13.1 s, including the repeated OUTBOX walk |
+| `GALE_REAL_MODE=controller-write npm run test:real -- compose-after-write`, [disconnected local controller fixture](https://github.com/Alex-Pennington/mARScom-web/pull/87) | 1/1 passed in 7.5 s |
+
+There were no skips or retries. The form reset case matches the accepted message ID to the outbox, checks the core's default classification, checks three blank fields and returns to MAIN without a discard dialog. No keying was confirmed. Peer delivery, the installed kiosk and the controller stand remain untested.
+
+The primary ledger remains at **276 open** on the original client. Two additional IDs have positive evidence specifically with the separate repair. [outbox-empty](lookup-work.spec.ts#L170) is now in a passing case, and [compose-leave-typed](https://github.com/Alex-Pennington/mARScom-web/blob/12047af47b4fbf4611d30809e9f769681068f6ac/e2e-real/compose-leave.spec.ts#L34) shows the label of the deliberately cleared default. Counting both changes together gives 208 exercised, 3 gone and **274 open**. This keeps the original regression and owner split visible.
 
 Running the generated-ID tests on the old topic branch alone also flagged 16 obsolete development confirmation translations. Its generated-ID test also read six string prefixes as complete IDs. Integration already removed the obsolete translations. Six dynamically composed IDs now use the existing `tid` validator on the complete value. The targeted TypeScript check passed. All 26 `src/testid.test.ts` checks passed on the unmodified integration pin and on that tree with this draft applied.
 
@@ -99,7 +113,7 @@ Each test consults a real reply or reads back stored state. `replies.ts` observe
 
 ## Reproduce
 
-Use only disposable loopback stores, in an environment with no attached controller. The runs used [index 56583c1](https://github.com/Alex-Pennington/mARScom-index/tree/56583c125dac3bb50f4d99367e8ebb6f2f1b0a26) and its apps pin `97694d325dc38e0a39f3555e7667eb41755f9560`. The assembled tree was `f0c8ecb0250f150f73e081df22f8facfba5267d3`. The build used the following commands in the assembly workspace.
+Use only disposable loopback stores, in an environment with no attached controller. The runs used [index 56583c1](https://github.com/Alex-Pennington/mARScom/tree/56583c125dac3bb50f4d99367e8ebb6f2f1b0a26) and its apps pin `97694d325dc38e0a39f3555e7667eb41755f9560`. The assembled tree was `f0c8ecb0250f150f73e081df22f8facfba5267d3`. The build used the following commands in the assembly workspace.
 
 ```sh
 cmake -S pair/station-core/P/src/appliance-core -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS_DEBUG=-O0

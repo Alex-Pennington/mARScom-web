@@ -89,6 +89,8 @@ The comparison includes the deletions in `git diff --name-status 2f77f11...0a68c
 
 The linked line identifies the lookup, and the case line identifies the Playwright test. The MAIN navigation helper clicks each named button and checks the destination. Guide entry checks use a loop over three explicit pages. Pending label checks observe the rendered element before a fast reply removes it. The PDF checks verify frame URLs only. No reference documents are installed. Reserved items stay in the count until verified in a passing test or shown to be gone.
 
+The separate [#87 comparison](screen-results.md#integration-check-with-the-separate-repair) covers two additional entries with the repair applied. They remain open in this original-client ledger.
+
 ### Literal IDs
 
 122 tested, 0 gone, **183 open**.
@@ -134,7 +136,7 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `compose-error` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
 | `compose-leave` | tested | [message-work L180](message-work.spec.ts#L180), case L144 |
 | `compose-leave-title` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
-| `compose-leave-typed` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
+| `compose-leave-typed` | open | The deliberate clear is checked in the [separate repair](screen-results.md#integration-check-with-the-separate-repair) only. |
 | `compose-payload-mode-label` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
 | `compose-send-voice-clip` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
 | `compose-title` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
