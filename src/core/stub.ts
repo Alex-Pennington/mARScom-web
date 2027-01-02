@@ -812,6 +812,10 @@ export class StubCore {
     ask('AAM493-12', 'AAM493', 'TAPE', 'PRAC1', 2, STUB_NOW - 2400);
     ask('AAM494-8', 'AAM494', 'TAPE', 'PRAC1', 4, STUB_NOW - 1800, 'flagged');
     ask('AAM495-30', 'AAM495', 'BUNDLE', 'PRAC2', 1, STUB_NOW - 9000, 'sent');
+    // Each request came in as a message with that id, as in the real core: get gives its service.
+    for (const [from, n, what] of [['AAM492', '0041', 'TAPE PRAC1 PARTS 2 3'], ['AAM493', '0012', 'TAPE PRAC1 PART 2'], ['AAM494', '0008', 'TAPE PRAC1 PART 4'], ['AAM495', '0030', 'BUNDLE PRAC2 PART 1']]) {
+      this.inbox.unshift(inRow(this.inbox.length + 1, from, n, 'R', 'READ', 'PARTS REQUEST', `SEND ${what} AGAIN`));
+    }
   }
 
   /** The core's resend_groups: waiting parts, one send per kind, tag and part, oldest ask first. */
