@@ -17,11 +17,12 @@
 // compose-resends.spec.ts: the last step is a send that the screen confirms. On a loopback pair the
 // test is skipped with the reason.
 //
-// Needs a pair on which this station holds no card of the other station: the core has no command
-// that takes a card away (api_server.cpp kCmds: card_import, cards_list, card_check, card_send,
-// card_keymaster), so the test cannot set that up on a used stand. The file name puts it before
-// bundle.spec.ts and compose-resends.spec.ts, which load the cards; a stand that already holds the
-// card fails the test at once with the reason, never skips it.
+// Needs a fresh stand: a pair on which this station holds no card of the other station. The core
+// has no command that takes a card away (api_server.cpp kCmds: card_import, cards_list, card_check,
+// card_send, card_keymaster), and a spec here cannot start a pair of its own (the stand is started
+// outside Playwright, operator/tools/agent_walk.py run_real_core_phase: rt_stand.Stand(...).up()).
+// A stand that already holds the card (bundle.spec.ts, compose-resends.spec.ts and others load
+// cards) fails this test at once with that reason; it is never skipped.
 import { existsSync, readFileSync } from 'node:fs';
 import { randomInt } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
