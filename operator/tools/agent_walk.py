@@ -3086,8 +3086,9 @@ EMCON_GRANTS_S = 10   # the wait for EMCON's revoke to show in the core's status
 
 
 def ale_emcon_steps(A, B, station_b, b_addr, record, walked):
-    """The end of the ALE case: during EMCON a station does not answer an ALE call by itself. A (gale-key) calls
-    station B (the radio head), from A's BOOK each time: B grants ALE answers and answers; EMCON on at B by the
+    """2G ALE only (3G and the AQC-ALE call form are not covered): during EMCON a station does not answer a call
+    by itself. The end of the ALE case. A (gale-key) calls station B
+    (the radio head), from A's BOOK each time: B grants ALE answers and answers; EMCON on at B by the
     core's own command, and the call is heard and not answered; EMCON off by its two steps, still not answered,
     as EMCON took the grant away; granted again, answered. "Keys nothing" is read from the key record of B's
     simulated radio (its aplay.jsonl, which the fake draws-send writes), any new line, and from B's controller
