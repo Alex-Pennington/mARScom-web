@@ -75,7 +75,8 @@ test.beforeAll(async () => {
 test('BUNDLE_LOAD that waits for the yes does not say done: nothing is loaded yet', async ({ page }) => {
   test.skip(STAND, PAIR);
   const held = (await line(API, { cmd: 'cards_list' })).cards as { station: string; checked: boolean }[];
-  test.skip(held.some((c) => c.station === PEER && c.checked), 'this pair has checked the other card already');
+  // A missing condition is a failure, never a silent skip: this test needs a fresh pair and runs first.
+  expect(held.some((c) => c.station === PEER && c.checked), 'this pair has checked the other card already: run on a fresh pair').toBe(false);
   const name = `UN${RUN}`;
   await entry(PEER_API, name);
   const made = await line(PEER_API, { cmd: 'bundle_make', service: SERVICE });
