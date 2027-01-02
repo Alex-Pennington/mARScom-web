@@ -55,7 +55,7 @@ const additions = {
 // shown, and a bad signature no longer advises a new card; no key entry changed.
 // The bundle forms name and choose the service of the bundle: seven added entries; one RESENDS entry moved into order.
 // A form reply that leaves something open or refused no longer says done: its words are added, one old entry is gone.
-// A core that does not answer added its words, and SETTINGS e says that radio silence goes on with no question
+// A core that does not answer added its words
 // (web#78); no key entry changed.
 // Our own message has its own words for its text, not "as received" (web#79).
 test('only the eight off-bar references differ from the pinned working sheets', () => {
