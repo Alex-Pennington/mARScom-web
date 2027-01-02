@@ -3479,6 +3479,40 @@ class Resolved(FormsBase):
 GALE_TX_STANDIN = "#!/bin/sh\n# a stand-in named gale-tx: makes no WAV, keys nothing\nexit 1\n"
 
 
+# What a real core needs before a message or a channel is accepted: a service table, and for a
+# send a release of the EMCON that each start is in, and the peer in the Station book.
+
+def core_services(tmp):
+    """The made-up mars table (test_gale_msg.REAL_SERVICE) in tmp/services: (the core's options, the terminal's)."""
+    from test_gale_msg import REAL_SERVICE
+    d = os.path.join(tmp, "services")
+    os.mkdir(d)
+    os.chmod(d, 0o755)  # neither may be writable by others, whatever the umask here
+    table = os.path.join(d, "mars.json")
+    with open(table, "w") as fh:
+        json.dump(REAL_SERVICE, fh)
+    os.chmod(table, 0o644)
+    opts = ["--services-dir", d, "--services-unlocked"]
+    return opts, opts + ["--service", "mars"]
+
+
+def core_ready(port, peers=()):
+    import emcon_start  # tools/ of the assembled station
+    gm = gale_term.gale_msg
+    emcon_start.release(lambda req: gm.request(port, req), lambda line: None, "test core")
+    for peer in peers:
+        r = gm.request(port, {"cmd": "book_put", "name": peer, "kind": "station", "call": peer, "service": "mars"})
+        assert r.get("ok"), r
+
+
+def with_field(template, line):
+    """The CHANNEL template with one more field. The built-in form has no frequency field now, so a
+    member's own template is how a frequency still gets typed into a form."""
+    out = template.replace("FIELD service Service(@services)", line + "\nFIELD service Service(@services)")
+    assert out != template, "CHANNEL has no service field"
+    return out
+
+
 @unittest.skipUnless(os.environ.get("PNA_CORE_BIN") and os.access(os.environ.get("PNA_CORE_BIN", ""), os.X_OK),
                      "PNA_CORE_BIN (an appliance-core binary) not given")
 class RealCoreProbes(FormsBase):
@@ -3588,10 +3622,13 @@ class RealCoreProbes(FormsBase):
         self.assertEqual(self.accepted(), ["FAKEB"])
 
     def test_probe2_secrets(self):
+        t = self.gm.form_template_get(self.port, "CHANNEL")["text"]
+        marked = with_field(t, "FIELD dial Dial(X) required secret check=frequency")
+        self.assertTrue(self.gm.form_template_put(self.port, "CHANNEL", marked).get("ok"))
         gale_term.form_load(self.a, "CHANNEL")
         self.a._view = "forms"
         self.setv("name", "!!")
-        self.setv("frequency", FAKE_FREQ)
+        self.setv("dial", FAKE_FREQ)
         self.key("s")
         self.assertNotIn(FAKE_FREQ, self.screen() + self.a._frm["msg"] + self.a._msg)
         self.key("?")
@@ -3601,10 +3638,7 @@ class RealCoreProbes(FormsBase):
         self.key("s")
         self.assertNotIn(FAKE_FREQ, self.screen() + str(self.a._frm["box"]))
         self.assertEqual(self.a._frm["secrets"], {})
-        t = self.gm.form_template_get(self.port, "CHANNEL")["text"]
-        weak = t.replace("FIELD frequency Frequency(X) required secret check=frequency",
-                         "FIELD dial Dial(X) required as=frequency")
-        self.assertNotEqual(weak, t)
+        weak = with_field(t, "FIELD dial Dial(X) required as=frequency")
         self.assertTrue(self.gm.form_template_put(self.port, "CHANNEL", weak).get("ok"))
         self.a._frm["box"] = None
         gale_term.form_load(self.a, "CHANNEL")
@@ -3622,7 +3656,7 @@ class RealCoreProbes(FormsBase):
                      "PNA_CORE_BIN (an appliance-core binary) not given")
 class RealCoreForms(FormsBase):
     """The real appliance-core (PNA_CORE_BIN): first start in setup mode, SETUP, CHANNEL
-    with its secret frequency, keymaster_list. Nothing is sent: no bundle or card send,
+    with a secret frequency field of a member's template, keymaster_list. Nothing is sent: no bundle or card send,
     and the core's gale-tx is /bin/false (it never runs)."""
 
     def setUp(self):
@@ -3630,15 +3664,17 @@ class RealCoreForms(FormsBase):
         self.port = gale_term_free_port()
         os.makedirs(os.path.join(self.d, "cap"))
         self.log = open(os.path.join(self.d, "core.log"), "w")
+        core_opts, term_opts = core_services(self.d)
         self.p = subprocess.Popen([os.environ["PNA_CORE_BIN"], "--db-dir", os.path.join(self.d, "db"),
                                    "--api-port", str(self.port), "--tx-mode", "600S", "--captures",
-                                   os.path.join(self.d, "cap"), "--tx-cmd", "/bin/false"],
+                                   os.path.join(self.d, "cap"), "--tx-cmd", "/bin/false", *core_opts],
                                   stdout=self.log, stderr=subprocess.STDOUT)
         for _ in range(50):
             if gale_term.gale_msg.request(self.port, {"cmd": "setup_status"}).get("ok"):
                 break
             time.sleep(0.1)
-        self.a = gale_term.parse_args(["--dir", os.path.join(self.d, "term"), "--once", "--core-port", str(self.port)])
+        self.a = gale_term.parse_args(["--dir", os.path.join(self.d, "term"), "--once", "--core-port", str(self.port),
+                                       *term_opts])
 
     def tearDown(self):
         self.p.terminate()
@@ -3666,10 +3702,17 @@ class RealCoreForms(FormsBase):
         self.assertNotIn("SETUP", ids)
         self.assertGreaterEqual(len(ids), 20)  # every built-in but SETUP (21 at 5f05c5f; the core adds more)
         self.open_form("CHANNEL")
+        self.assertNotIn("frequency", [f["key"] for f in gale_term.form_fields(self.a)])
+        gm = gale_term.gale_msg
+        t = gm.form_template_get(self.port, "CHANNEL")["text"]
+        marked = with_field(t, "FIELD dial Dial(X) required secret check=frequency as=frequency")
+        self.assertTrue(gm.form_template_put(self.port, "CHANNEL", marked).get("ok"))
+        self.open_form("CHANNEL")
         self.assertTrue(gale_term.field_secret(next(f for f in gale_term.form_fields(self.a)
-                                                    if f["key"] == "frequency")))
+                                                    if f["key"] == "dial")))
         self.type_into("name", "p9")
-        self.type_into("frequency", FAKE_FREQ)
+        self.pick("service", "mars")
+        self.type_into("dial", FAKE_FREQ)
         self.assertEqual(len(self.last_ask.secret), 1)
         self.assertNotIn(FAKE_FREQ, self.screen())
         self.key("s")
@@ -4571,8 +4614,10 @@ class RealCoreMessages(unittest.TestCase):
         port = self.free_pair()
         err = open(os.path.join(d, "core.stderr"), "w")
         self.addCleanup(err.close)
+        core_opts, term_opts = core_services(d)
         p = subprocess.Popen([os.environ["PNA_CORE_BIN"], "--loopback-pair", "FAKEA1,FAKEB1", "--db-dir", d,
-                              "--api-port", str(port)], stdout=subprocess.DEVNULL, stderr=err)
+                              "--api-port", str(port), *core_opts, "--rx-service", "mars"],
+                             stdout=subprocess.DEVNULL, stderr=err)
 
         def stop():
             p.terminate()
@@ -4586,8 +4631,10 @@ class RealCoreMessages(unittest.TestCase):
             if gm.status(port).get("ok") and gm.status(port + 1).get("ok"):
                 break
             time.sleep(0.1)
-        a = gale_term.parse_args(["--dir", os.path.join(d, "ta"), "--once", "--core-port", str(port)])
-        b = gale_term.parse_args(["--dir", os.path.join(d, "tb"), "--once", "--core-port", str(port + 1)])
+        core_ready(port, ["FAKEB1"])
+        core_ready(port + 1, ["FAKEA1"])
+        a = gale_term.parse_args(["--dir", os.path.join(d, "ta"), "--once", "--core-port", str(port), *term_opts])
+        b = gale_term.parse_args(["--dir", os.path.join(d, "tb"), "--once", "--core-port", str(port + 1), *term_opts])
         gale_term.send_core(a, lambda: "FAKEB1", lambda: "FAKE FIRST MESSAGE", lambda q: "y")
         self.assertIn("core queued", a._send_msg)
 
@@ -5415,7 +5462,8 @@ class RealCore(unittest.TestCase):
     """One appliance-core (PNA_CORE_BIN) with a gale-tx stand-in that makes nothing (its
     route check passes; nothing keys), call AAM499."""
 
-    def start(self, setup=True):
+    def start(self, setup=True, peers=None):
+        """peers: with a service table, out of EMCON and these calls in the Station book."""
         d = tempfile.mkdtemp(prefix="gale_real_")
         self.addCleanup(shutil.rmtree, d)
         port = gale_term_free_port()
@@ -5426,8 +5474,9 @@ class RealCore(unittest.TestCase):
         os.chmod(tx, 0o755)
         log = open(os.path.join(d, "core.log"), "w")
         self.addCleanup(log.close)
+        core_opts, term_opts = core_services(d) if peers is not None else ([], [])
         p = subprocess.Popen([os.environ["PNA_CORE_BIN"], "--db-dir", os.path.join(d, "db"), "--api-port", str(port),
-                              "--tx-mode", "600S", "--captures", os.path.join(d, "cap"), "--tx-cmd", tx],
+                              "--tx-mode", "600S", "--captures", os.path.join(d, "cap"), "--tx-cmd", tx, *core_opts],
                              stdout=log, stderr=subprocess.STDOUT)
 
         def stop():
@@ -5449,7 +5498,9 @@ class RealCore(unittest.TestCase):
                     break
                 time.sleep(0.1)
         self.gm, self.port = gm, port
-        return gale_term.parse_args(["--dir", os.path.join(d, "term"), "--once", "--core-port", str(port)])
+        if peers is not None:
+            core_ready(port, peers)
+        return gale_term.parse_args(["--dir", os.path.join(d, "term"), "--once", "--core-port", str(port), *term_opts])
 
 
 @unittest.skipUnless(os.environ.get("PNA_CORE_BIN") and os.access(os.environ.get("PNA_CORE_BIN", ""), os.X_OK),
@@ -5485,7 +5536,7 @@ class RealCoreScreens(RealCore):
         self.assertEqual(self.gm.request(self.port, {"cmd": "queue"}).get("messages"), [])
 
     def test_training_in_box_and_view(self):
-        a = self.start()
+        a = self.start(peers=[])
         a._view = "main"
         gale_term.key(a, None, ord("T"))
         out = gale_term.render(a, time.time(), 80, 25).text()
@@ -5524,7 +5575,7 @@ class RealCoreScreens(RealCore):
         self.assertFalse(a._training)
 
     def test_bbs_routes_on_the_real_core(self):
-        a = self.start()
+        a = self.start(peers=["AAM498", "AAM497"])
         a._view = "main"
         gale_term.key(a, None, ord("u"))
         answers = iter(["RAAM*", "MAIN", "AAM498,AAM497", "", "", "n", "y"])
@@ -5532,6 +5583,7 @@ class RealCoreScreens(RealCore):
         self.assertIn("saved", a._mm["msg"])
         rules = self.gm.request(self.port, {"cmd": "route_list"})["rules"]
         self.assertEqual(rules[0]["ale"], ["AAM498", "AAM497"])
+        self.assertEqual(rules[0].get("service") or rules[0].get("world"), "mars")
         gale_term.key(a, None, ord("R"))
         self.assertIn("Route all 0?", gale_term.render(a, time.time(), 80, 25).text())
         gale_term.key(a, None, 10)  # No
