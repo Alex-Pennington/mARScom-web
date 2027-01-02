@@ -1,11 +1,11 @@
 // After an update of the station, a page that stayed open gets the new build (web#69, item 1): it loads itself
 // one time where nothing is typed, and says so where something is typed. This holds for an update that restarts
-// the core, and for an update of the page only, where the core keeps running.
+// the core, and for an update of the page only, where the core keeps running. There it loads only in EMCON.
 //
 // Two real page builds and one real core. Nothing on the page's side is routed or mocked: the test only watches
 // its requests and sockets.
 //
-// An open page must look for a new build at a long step of minutes (LOOK_WAIT_MS) and when it comes to the front.
+// An open page must look for a new build in steps of minutes (BUILD_LOOK_MS) and when it comes to the front.
 //
 // Needs, and fails without (it never skips):
 //  - GALE_OLD_DIST and GALE_NEW_DIST: the dist/ folders of two builds with different script names.
@@ -15,8 +15,8 @@
 //  - port 4101 free. The other ports and all folders are the test's own, the folders under TMPDIR.
 //  - GALE_CHROME or Playwright's Chromium. GALE_HEADED=1 shows the browser of the tests that change tabs.
 //
-// The station controller has radio = none: it opens no port and no sound card, and nothing keys. The core
-// stays in EMCON.
+// The station controller has radio = none: it opens no port and no sound card, and nothing keys. The core is in
+// EMCON from its start; one test turns it off.
 //
 // The update is in the order of the station's installer (mARScom-station scripts/install.sh): stage 5 removes the
 // web folder and copies the new dist/ to it; stage 6 restarts the core only when something else needs it.
@@ -27,10 +27,11 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { chromium, expect, test, type Browser, type Page } from '@playwright/test';
 import { releaseEmcon } from '../e2e-roundtrip/emcon';
+import { BUILD_LOOK_MS } from '../src/core/build';
 import { fkey, line, words } from '../e2e-real/core';
 
-/** The longest wait for the page's own look while it stays in front. Its long step must be shorter than this. */
-const LOOK_WAIT_MS = 6 * 60_000;
+/** The longest wait for the page's own look while it stays in front: one step, and time for the look and the load. */
+const LOOK_WAIT_MS = BUILD_LOOK_MS + 60_000;
 
 const ME = 'QQ9AAA1';
 const PEER = 'QQ9BBB2';
@@ -363,37 +364,59 @@ test('an open page with typed text does not load itself: it says so and keeps th
   await typed();
 });
 
-test('page-only update, nothing typed, the page stays in front: it loads itself one time', async ({ page }) => {
+test('page-only update in EMCON, nothing typed, the page stays in front: it loads itself one time', async ({ page }) => {
   test.setTimeout(LOOK_WAIT_MS + 150_000);
-  // EMCON off before the page opens, so that F11 after the load has something to turn on. Nothing waits to go.
-  await releaseEmcon((f) => line(api, { cmd: 'emcon', ...f }));
   const seen = await openOld(page);
-  await expect(page.getByTestId('st-emcon')).toHaveText(words('strip.emcon-off'));
+  await expect(page.getByTestId('st-emcon')).toHaveText(words('strip.emcon-on-restart'));
   const { pid } = core.p;
 
   await updatePageOnly();
   await expect.poll(() => scriptsRun(page), { message: 'the open page runs the new build', timeout: LOOK_WAIT_MS, intervals: [5000] })
     .toEqual(newBuild.scripts);
   await expect(page.getByTestId('st-core')).toHaveText(words('strip.core-up'));
+  await expect(page.getByTestId('st-emcon')).toHaveText(words('strip.emcon-on-restart'));
 
-  // F11 right after the load turns EMCON on. A key press clears the line, so the line is read before it and after.
+  // F11 right after the load is taken: in EMCON it asks before it releases. Nothing is answered.
   const help = page.getByTestId('help-line');
   await expect(help).not.toContainText(words('note.new-build'));
-  expect((await coreState()).emcon).toBe(false);
   await page.keyboard.press(fkey('emcon'));
-  await expect.poll(async () => (await coreState()).emcon, { message: 'F11 right after the load turns EMCON on' }).toBe(true);
+  await expect(page.getByTestId('confirm')).toBeVisible();
+  expect((await coreState()).emcon, 'neither the load nor the question releases EMCON').toBe(true);
 
   await page.waitForTimeout(5000);
   expect(seen.loads, 'the first load and one load by the page itself').toBe(2);
-  await expect(help).not.toContainText(words('note.new-build'));
   sameCore(pid, seen);
 });
 
-test('page-only update, typed text, the page comes to the front: no load, it says so and keeps the text', async () => {
+test('page-only update with EMCON off, nothing typed, the page stays in front: no load, it says so', async ({ page }) => {
+  test.setTimeout(LOOK_WAIT_MS + 150_000);
+  // EMCON off before the page opens. Nothing waits to go.
+  await releaseEmcon((f) => line(api, { cmd: 'emcon', ...f }));
+  const seen = await openOld(page);
+  await expect(page.getByTestId('st-emcon')).toHaveText(words('strip.emcon-off'));
+  const { pid } = core.p;
+
+  await updatePageOnly();
+  await expect(page.getByTestId('help-line'), 'the old page says that it is old')
+    .toHaveText(words('note.new-build'), { timeout: LOOK_WAIT_MS });
+  await page.waitForTimeout(5000);
+  expect(seen.loads, 'the first load only').toBe(1);
+  expect(await scriptsRun(page), 'the page still runs the old build').toEqual(oldBuild.scripts);
+
+  // The page that did not load takes F11 at once, and EMCON goes on.
+  expect((await coreState()).emcon).toBe(false);
+  await page.keyboard.press(fkey('emcon'));
+  await expect.poll(async () => (await coreState()).emcon, { message: 'F11 turns EMCON on' }).toBe(true);
+  sameCore(pid, seen);
+});
+
+test('page-only update in EMCON, typed text, the page comes to the front: no load, it says so and keeps the text', async () => {
   await knowPeer();
   const page = await tabPage();
   const seen = await openOld(page);
   const typed = await writeText(page);
+  // EMCON is on, so only the typed text holds the load back.
+  expect((await coreState()).emcon).toBe(true);
   const { pid } = core.p;
 
   const toFront = await otherTab(page);
@@ -407,7 +430,7 @@ test('page-only update, typed text, the page comes to the front: no load, it say
   sameCore(pid, seen);
 });
 
-test('page-only update under an open question, the page comes to the front: no load, nothing changes', async () => {
+test('page-only update in EMCON under an open question, the page comes to the front: no load, nothing changes', async () => {
   const page = await tabPage();
   const seen = await openOld(page);
   // F11 in EMCON asks before it releases. Nothing is typed, so only the question holds the load back.
