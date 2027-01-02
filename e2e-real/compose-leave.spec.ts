@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { act, actionId, API, fkey, knowPeer, line, open, PEER, words } from './core';
+import { act, actionId, API, fkey, knowPeer, line, open, PEER, SERVICE, words } from './core';
 import { read } from './replies';
 
 test.skip(process.env.GALE_REAL_MODE !== 'pair', 'disposable controller-free pair only');
@@ -132,6 +132,43 @@ test('COMPOSE names a To call that is not in the Station book before any questio
     expect((await read('queue')).messages).toEqual(queue);
     expect((await read('list', { dir: 'out' })).messages).toEqual(out);
   } finally {
+    if (!held) expect((await line(API, { cmd: 'book_remove', name: PEER })).ok).toBe(true);
+  }
+});
+
+// The case that web#69 saw: with one service the page asks for none, so nothing but this line names the call.
+test('COMPOSE on a station with one service names a To call that is not in the Station book, with nothing opened', async ({ page }) => {
+  const call = 'QQ9CCC5'; // a test call, in no book
+  type Row = { service: string; worked: boolean; transmit: boolean };
+  const worked = async () => ((await read('services_list')).services as Row[]).filter((s) => s.worked);
+  const set = async (on: string[]) => {
+    const r = await line(API, { cmd: 'settings_set', key: 'services', value: on.join(','), confirm: 'Y' });
+    expect(r.ok, String(r.error)).toBe(true);
+    expect((await worked()).map((s) => s.service).sort()).toEqual([...on].sort());
+  };
+  const before = (await worked()).map((s) => s.service);
+  const held = ((await read('book_list')).entries as { name: string }[]).some((e) => e.name === PEER);
+  if (!held) await knowPeer();
+  try {
+    await set([SERVICE]);
+    const queue = (await read('queue')).messages;
+    const remark = page.getByTestId('compose-not-held');
+    const to = page.getByTestId('f-to_station');
+    await compose(page);
+    await expect(to).toBeFocused();
+    await expect(remark).toHaveCount(0);
+    await page.keyboard.type(call);
+    await expect(remark).toBeVisible();
+    await expect(remark).toHaveText(words('compose-not-held', { to: call }));
+    await expect(page.getByTestId('f-service')).toHaveCount(0);
+    await expect(page.getByTestId('shown-service')).toHaveCount(0);
+    for (const known of [PEER, 'ALL']) {
+      await to.fill(known);
+      await expect(remark).toHaveCount(0);
+    }
+    expect((await read('queue')).messages).toEqual(queue);
+  } finally {
+    await set(before);
     if (!held) expect((await line(API, { cmd: 'book_remove', name: PEER })).ok).toBe(true);
   }
 });
