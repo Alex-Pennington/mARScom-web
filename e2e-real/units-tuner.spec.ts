@@ -1,6 +1,6 @@
 // TUNER with the real tuner service behind the core (ldg_tuner.py serve --simulate: the repositories' own tuner
 // simulator). Every key is proved by the service's own state, read from the core after it. Nothing is tuned: a tune
-// is a transmission, so each question for one is answered with No.
+// is a transmission, and the walks prove that none is sent.
 import { expect, test, type Page } from '@playwright/test';
 import { act, actionId, words, yes } from './core';
 import { observe } from './replies';
@@ -101,18 +101,21 @@ test('TUNER opens the choice of tune and closes it again with nothing sent', asy
   expect((await tuner()).last_tune).toBeNull();
 });
 
-test('TUNER asks before a memory and a full tune, and No sends nothing', async ({ page }) => {
+test('TUNER refuses a memory and a full tune on a station with a controller, sends nothing and gives the reason', async ({ page }) => {
   const sent = commands(page);
   await station(page, 'TUNER');
   await expect(page.getByTestId(body)).toContainText(words('tuner.line.not-blocked').trim());
   for (const kind of ['memory', 'full'] as const) {
     await press(page, 'TUNER', 'tune');
+    await expect(page.getByTestId('panel-tune')).toBeVisible();
     await press(page, 'TUNER', kind);
-    await expect(page.getByTestId('confirm')).toContainText(words('tuner.tune.question', { kind: words(`tuner.kind.${kind}`) }));
-    await page.keyboard.press(act('confirm', 'no'));
+    await expect(page.getByTestId('panel-tune')).toHaveCount(0);
+    await expect(help(page)).toContainText(words('tuner.tune.refused'));
     await expect(page.getByTestId('confirm')).toHaveCount(0);
+    expect(sent).not.toContain('tuner_tune');
+    // The tuner is ready, so the reason is the route: a tune is not a send that the controller asks for.
+    await expect(help(page)).toContainText(words('gate.controller-sends-only'));
   }
-  expect(sent).not.toContain('tuner_tune');
   expect((await tuner()).last_tune).toBeNull();
 });
 

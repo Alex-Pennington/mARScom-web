@@ -10,6 +10,7 @@ adds the programs that the stand leaves out, each one the real program:
 
   ale-scan, ale-engine   the scanner and its decoder, with modem_verdict.py after each recording
   ldg_tuner.py serve     the tuner service
+  gale_key.py --approver the keying service's approver: it writes the dummy-load confirmation
 
 Only the hardware and the air are simulated, by the simulators that the repositories already have:
 
@@ -22,7 +23,8 @@ No reply, recording, log line or heard station is written here. This file writes
 signals only. Nothing opens a device or leaves this computer. Use it in an environment with no radio.
 
 With a COMMAND it runs it with the addresses in its environment, and stops everything after it. Without
-one it waits for SIGTERM or Ctrl+C. Run it as an ordinary user with a systemd user manager.
+one it waits for SIGTERM or Ctrl+C. Run it as an ordinary user on a computer where systemd runs: the
+station controller asks it which program is the core, and the core asks it for the round-trip service.
 """
 import argparse
 import json
@@ -169,6 +171,9 @@ def main():
             else:
                 self.rx_conf["draws-dry-run"] = "yes"  # B keys nothing, and its STEPS screen says so
             self.write_rx_conf()
+            with open(p("gk/gale-key.conf"), "a", encoding="utf-8") as f:  # the stand's tables, not this computer's
+                f.write(f"radio-table = {p('etc/radios.json')}\nchannels-dir = {p('etc/channels')}\n"
+                        f"keyer-unit = {self.units.name(self.kind('key'))}\n")
             self.core_argv += self.extra
 
     rt_stand.Station = UnitStation
@@ -191,6 +196,10 @@ def main():
             a.wait(lambda: os.path.exists(a.tuner), "the tuner service")
         a.build = with_tuner
         stand.up()
+
+        # On a station it runs as root. Here this user stands for root, by the program's own test setting.
+        stand.units.start("a-approver", [*[x for x in a.key_argv if x != "--serve"], "--approver"], a.d,
+                          dict(a.env, GALE_KEY_TEST_ROOT_UID=str(os.getuid())))
 
         own, peer = a.call, b.call
         say("making the signals")

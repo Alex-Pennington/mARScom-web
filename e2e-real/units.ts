@@ -27,13 +27,6 @@ export async function station(page: Page, id: string): Promise<void> {
   await at(page, id);
 }
 
-/** An Operate screen of this station, opened by its key. */
-export async function operate(page: Page, id: string): Promise<void> {
-  await open(page);
-  await page.keyboard.press(screenKey(id));
-  await at(page, id);
-}
-
 /** A Station screen of the other station: a radio head with no scanner and no tuner. */
 export async function headStation(page: Page, id: string): Promise<void> {
   // The built page asks for one fixed address. Its socket goes to the core that served the page, as the two-station
