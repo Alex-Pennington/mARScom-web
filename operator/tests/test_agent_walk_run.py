@@ -49,7 +49,7 @@ def setUpModule():
         check.start()
         unittest.addModuleCleanup(check.stop)
     # Nor the host's port locks: a unit test never waits behind a live T0 or T1 run on this host.
-    for name in ("T1_LOCK",):
+    for name in ("T1_LOCK", "T0_E2E_LOCK"):
         if hasattr(aw, name):
             lock = patch.object(aw, name, os.path.join(scratch.name, f"{name.lower()}.lock"))
             lock.start()
@@ -318,6 +318,41 @@ class Tiers(unittest.TestCase):
         for t in tests[4:]:
             self.assertTrue(os.path.exists(os.path.join(aw.REPO, t)), t)
         self.assertEqual(len(tests[4:]), 5)
+
+    def test_the_replay_e2e_is_the_last_t0_id_and_stub_e2e_is_gone(self):
+        self.assertEqual(aw.t0_ids()[-1], "replay-e2e")
+        self.assertNotIn("stub-e2e", aw.t0_ids())
+        self.assertEqual(aw.t0_check_id(aw.T0_E2E), "replay-e2e")
+
+    def replay_e2e(self, listing, returncode=0):
+        import t1_inputs
+        tmp = tempfile.mkdtemp(dir=os.environ.get("TMPDIR") or None)
+        calls = []
+        real = (t1_inputs.resolve, aw._check)
+        t1_inputs.resolve = lambda *a, **kw: {"env": {"PLAYWRIGHT_BROWSERS_PATH": "/pw"}}
+        aw._check = lambda label, argv, cwd, rundir, env=None, timeout=1800: calls.append((label, argv, env)) or {
+            "label": label, "result": "pass", "seconds": 0, "evidence": []}
+        done = subprocess.CompletedProcess([], returncode, stdout=listing, stderr="")
+        try:
+            with patch.object(aw, "T0_E2E_LOCK", os.path.join(tmp, "state", "lock")), \
+                    patch.object(aw.subprocess, "run", return_value=done):
+                return aw.run_t0_e2e(tmp, out=lambda *_: None), calls
+        finally:
+            t1_inputs.resolve, aw._check = real
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_the_replay_e2e_never_passes_on_zero_tests(self):
+        for listing, rc in (("Total: 0 tests in 0 files\n", 0), ("", 0), ("Total: 11 tests in 5 files\n", 1)):
+            st, calls = self.replay_e2e(listing, rc)
+            self.assertEqual(st["result"], "fail", listing)
+            self.assertEqual(calls, [], "no test was run")
+
+    def test_the_replay_e2e_runs_the_specs_without_a_task_walk_gate(self):
+        st, calls = self.replay_e2e("Total: 11 tests in 5 files\n")
+        self.assertEqual(st["result"], "pass")
+        (label, argv, env), = calls
+        self.assertEqual((label, argv[:3]), (aw.T0_E2E, ["npx", "playwright", "test"]))
+        self.assertNotIn("GALE_TASK_WALK_CHECK", env)
 
     def test_t0_pool_width_and_standalone_defaults(self):
         plan = [("independent", [], ROOT)]
