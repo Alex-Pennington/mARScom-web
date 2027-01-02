@@ -144,6 +144,8 @@ export function Tuner() {
     const c = checked(await api.tuner_status());
     if (!live.current) return;
     seen(c.served, c.block);
+    // No block in the answer: the tuner service did not answer. An older answer must not look like the tuner now.
+    if (!c.block) setReplyBlock(null);
     setLastError(c.ok ? '' : c.why);
     return c.served;
   }, [api, seen]);

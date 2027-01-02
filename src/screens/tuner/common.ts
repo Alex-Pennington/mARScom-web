@@ -36,12 +36,27 @@ export function tunerErr(r: CoreReply): string {
  * A tuner reply checked: not served, a protocol other than ldg-tuner/1, or the reply itself.
  * `served` false only when the core says it has no such call.
  */
-export function checked(r: CoreReply): { served: boolean; ok: boolean; reply: CoreReply; why: string; block: Block | null } {
-  if (notServed(r)) return { served: false, ok: false, reply: r, why: tunerNotAvailable(), block: null };
-  if (('protocol' in r || r.ok) && r.protocol !== TUNER_PROTOCOL) {
-    return { served: true, ok: false, reply: r, why: t('tuner.protocol', { protocol: String(r.protocol ?? t('tuner.protocol.none')), want: TUNER_PROTOCOL }), block: null };
-  }
+export function checked(r: CoreReply): Checked {
   const block = r.tuner && typeof r.tuner === 'object' ? (r.tuner as Block) : null;
+  // The core keeps the tuner's status block as it came, and gives the protocol only there (its docs/api.md, "Tuner").
+  return judged(r, 'protocol' in r ? r.protocol : block?.protocol, block);
+}
+
+/**
+ * A reply checked for a tune. A tune is a transmission, so this rule is left as it was: the protocol at the top of
+ * the reply, where the core does not give it. A change here changes when a tune can start, and is decided by itself.
+ */
+export function checkedForTune(r: CoreReply): Checked {
+  return judged(r, r.protocol, r.tuner && typeof r.tuner === 'object' ? (r.tuner as Block) : null);
+}
+
+export interface Checked { served: boolean; ok: boolean; reply: CoreReply; why: string; block: Block | null }
+
+function judged(r: CoreReply, protocol: unknown, block: Block | null): Checked {
+  if (notServed(r)) return { served: false, ok: false, reply: r, why: tunerNotAvailable(), block: null };
+  if (('protocol' in r || r.ok) && protocol !== TUNER_PROTOCOL) {
+    return { served: true, ok: false, reply: r, why: t('tuner.protocol', { protocol: String(protocol ?? t('tuner.protocol.none')), want: TUNER_PROTOCOL }), block: null };
+  }
   return { served: true, ok: r.ok, reply: r, why: r.ok ? '' : tunerErr(r), block };
 }
 
