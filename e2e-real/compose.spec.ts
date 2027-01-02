@@ -71,6 +71,7 @@ test('two messages from one form: MSG-VIEW shows the classification the core sto
     test.info().annotations.push({ type: 'class of the second', description: (await body(second)).includes(other) ? 'as the first' : 'not as the first' });
     for (const id of [first, second]) {
       await page.keyboard.press(fkey('outbox'));
+      // Read, not a double click: view.spec.ts says why.
       await page.locator(`[data-testid^="outbox-row-"][data-id="${id}"]`).click();
       await page.keyboard.press(act('msg-outbox', 'read'));
       await expect(page.getByTestId('view-title')).toContainText(id);

@@ -11,6 +11,8 @@ const get = async (id: string) => (await line(API, { cmd: 'get', id })) as unkno
 async function view(page: Page, list: 'inbox' | 'outbox', id: string): Promise<void> {
   await page.keyboard.press(fkey(list));
   const row = page.locator(`[data-testid^="${list}-row-"][data-id="${id}"]`);
+  // The double click is not tested here. In OUTBOX it opens nothing on a message not yet selected: the first click
+  // draws the help line above the list, the rows move down, and the second click misses the row.
   await row.click();
   await expect(row).toHaveAttribute('data-selected', 'true');
   await page.keyboard.press(act(`msg-${list}`, 'read'));
