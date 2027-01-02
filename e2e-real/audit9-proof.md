@@ -92,3 +92,52 @@ Only the disposable page changed. All core calls went to the same executable. Ea
 | receive-only L10, 32, 51 | Remove contacts (19), omit just one of the two similar receiver names (42), blank the available-empty log wording (59). |
 | fixture-services L14, 27, 41 | Remove identity error (22), published-key notice (36) and the compose reference panes (50). |
 | gps-fixture, first-start-panels, disconnected-panels and status-strip | See the four linked receipts. Each document names the changed renderer, observed row and failure location. |
+
+## Results and remaining failures
+
+On 2027-01-02 the clean integration rebuild reproduced all six files byte for byte. No automated retry was enabled. Browser reports list each attempt separately. The new specs contain 30 distinct cases. Running the extra tuner variant makes 31 executions per complete set of dedicated fixtures. Both sets passed 31/31, zero skips and zero retries. The table groups cases by the fixture they require, across separate Playwright invocations.
+
+| Fresh pair selection | Passed | Failed | Skipped |
+| --- | ---: | ---: | ---: |
+| Before this draft, receive service omitted | 78 | 3 | 13 |
+| With this draft, receive service omitted | 94 | 3 | 13 |
+| With the T1 receive service, unfiltered | 96 | 1 | 13 |
+| Separate stores for the two compatible groups, first pass | 96 | 1 | 0 |
+| Same two groups, second pass | 97 | 0 | 0 |
+
+The corrected unfiltered command was `GALE_RESTART_FIXTURE=1 npm run test:real -- --reporter=list,json`. The controller stand and the real kiosk were never used. A pair cannot satisfy the suite-wide no-skip requirement. Eleven skips were tagged for a controller, including the separate write fixture. The others are setup.spec.ts, which requires a new unconfigured core, and w3-tuner.spec.ts, which requires an earlier core without the tuner API. The latter skips as soon as this core answers successfully. No existing rule or test was changed.
+
+**What failed and why**
+
+1. The initial command lacked T1's `--rx-service mars`. Incoming messages had no service. Reply stayed in INBOX with a missing-service explanation (radio.spec.ts L152). The BBS routing dry run matched zero messages (w3-bbs.spec.ts L229). Both reproduced separately. Both passed unchanged when started with that argument, including in the corrected unfiltered run.
+2. BOOK succeeded alone and failed after local.spec.ts L6. This two-case sequence reproduced the full-run failure. The earlier case stores the peer in the address book. After adding a second entry the operator sees the peer first. The new entry is in the store. The inherited record-work.spec.ts L60 assumes the new entry sorts first. Select the row by its saved name for review in the owning draft.
+3. On the first split run, message-work.spec.ts L130 saw the corrected practice copy remain in the store after immediate Undo. Two fresh standalone repeats passed, as did the second split run. In a third run of the 65-case group, Undo left the processed flag set instead (L140). The three earlier lookups in that walk are credited to the passing run, not to either failure. The read on L128 can see the saved value before the browser has installed the corresponding Undo handler (View.tsx L191, L303, L317 and direct.ts L138). This is a possible timing explanation. The cause is unconfirmed.
+4. The [mapped GUIDE check](page-comparison.md#guide-difference-reproduced-offline) fails at guide-panels.spec.ts L72. The operator sees an empty reader when the two files are installed. The regular checks on clean builds accept the missing-file response.
+
+**How the two compatible groups were selected**
+
+The 97 case identities match every case executed in the corrected 110-case inventory, including its BOOK failure. These commands use two new pairs per pass to keep the local peer out of the BOOK fixture. Start the pair with the receive service as above. Run each command on a separate empty store. No skipped result is credited as a pass.
+
+```sh
+export GALE_RESTART_FIXTURE=1
+npm run test:real -- addresses.spec.ts:23 local.spec.ts:6 parity.spec.ts:46 parity.spec.ts:63 \
+  parity.spec.ts:118 parity.spec.ts:147 parity.spec.ts:160 parity.spec.ts:176 parity.spec.ts:195 \
+  radio.spec.ts:59 radio.spec.ts:99 radio.spec.ts:117 radio.spec.ts:137 real.spec.ts:32 \
+  real.spec.ts:175 real.spec.ts:321 real.spec.ts:364 real.spec.ts:391 w2.spec.ts:62 w2.spec.ts:84 \
+  w2.spec.ts:100 w3-bbs.spec.ts:45 w3-bbs.spec.ts:92 w3-bbs.spec.ts:141 w3-bbs.spec.ts:152 \
+  w3-bbs.spec.ts:186 w4.spec.ts:31 w4.spec.ts:74 w4.spec.ts:105 w4.spec.ts:197 w4.spec.ts:223 \
+  w4.spec.ts:257
+
+npm run test:real -- detail-panels form-fields frame-panels guide-panels guide-work list-panels \
+  lookup-work message-work missing-store operator-work record-work retention selection-work \
+  station-work compose-leave audit-navigation audit-status forms-ledger
+```
+
+The 32 inherited pair cases ran 32/32 twice. The 65-case group ran 64/65, 65/65 and 64/65. Both failures were in the same inherited VIEW case at the separate Undo assertions above. The direct test-ID check on the untouched 12047af checkout and on this stacked draft returned the same 24 passed and two failed. Only the combined integration checkout with the final #84 tests returned all 26 passing.
+
+
+The disconnected #87 local-write fixture ran compose-after-write.spec.ts twice, 1/1 each. The #84 absent-store and closed help-port checks each passed 1/1 twice alongside those runs. No physical equipment was involved.
+
+### Scope of the screen freeze
+
+All draft changes are additions under e2e-real/. No screen text, application source, test runner, earlier test or station installation changed. The controlled failures used discarded page copies. The GUIDE behavior above needs review at the response type and browser policy boundary. No wording change is proposed.
