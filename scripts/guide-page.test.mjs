@@ -46,12 +46,12 @@ const additions = {
 // Key helps and screen helps name keys by their {key:table.action} token (web#36); the shown words did not change.
 // The help of an unacked message names the real key of "Send again", and why a setting is locked says "this
 // screen", not "the kiosk". The controller's keying line and a y that keyed nothing say that a station has no
-// transmitter (web#67).
+// transmitter (web#67). The `box` key table holds the keys that a box, a field or the frame takes (web#36).
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
-    'sheets/new': '1ad89483d6a1fc522d2870be32695da28871cf8cfae4e32094a2f1a8ec3e441a',
-    'lang/en/new': 'abac98ea9da9bc7211895ec74588db6a3949ffecba6e22782b6e6e39569ada40',
-    'lang/ste/new': '188df3bb451d683e95f4aa63efc4d193f610db6382930b7dc6adb89ed034a0b8',
+    'sheets/new': 'c4ae38a47e3766bd24c477034ec5ecdb72e6aadc68fc096239471338438dc954',
+    'lang/en/new': 'c55c7e4fe28ec31be2d17a07e3e326a4285b7869f5865877ac9b360ee78f4d92',
+    'lang/ste/new': '29999152c5a21a7cfefabde450681dbe691fcb162c7ef7ec6c0b9e2b0d9362a4',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {

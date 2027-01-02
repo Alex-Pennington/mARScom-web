@@ -18,7 +18,7 @@ import { checkNames, keyList } from './frame/key-list';
 import { KeyList, KeyListStore } from './frame/KeyList';
 import { NO_ANSWERS, passesPanel, type Answers } from './confirm/answers';
 import { rememberScreen } from './frame/screen-snapshot';
-import { frameKey, installDevtoolsGuard, QUESTION_SETTLE_MS, textSizeKey, type KeyCtx } from './keys';
+import { BOX_KEYS, frameKey, installDevtoolsGuard, QUESTION_SETTLE_MS, textSizeKey, type KeyCtx } from './keys';
 import { coreScreenId, screenDef } from './screens';
 import { actionBlock, fkeyCommand, type GuardCtx } from './frame/guards';
 import css from './frame/frame.module.css';
@@ -323,7 +323,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
     const s = stateRef.current;
     return {
       screen: s.screen, layer: s.layer, inField: isField(target), actionKeys: actionsRef.current.map((a) => a.key),
-      escClosesBox: actionsRef.current.some((a) => a.key === 'Escape' && a.closesBox),
+      escClosesBox: actionsRef.current.some((a) => a.key === BOX_KEYS.leave.key && a.closesBox),
       sinceQuestionMs: questionClosedAt.current === null ? undefined : performance.now() - questionClosedAt.current,
     };
   }, []);
@@ -497,7 +497,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
         case 'blur': return (e.target as HTMLElement).blur();
         case 'close': {
           (e.target as HTMLElement).blur();
-          const a = actionsRef.current.find((x) => x.key === 'Escape');
+          const a = actionsRef.current.find((x) => x.key === BOX_KEYS.leave.key);
           if (a) runAction(a);
           return;
         }

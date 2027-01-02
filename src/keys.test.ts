@@ -1,6 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { frameKey, QUESTION_SETTLE_MS, type KeyCtx } from './keys';
 import { fkeyBar, SCREENS } from './screens';
+import { BOX_KEYS } from './keys';
+import { fillKeys, keysOf, sheet } from './sheet';
+
+describe('the box keys (web#36)', () => {
+  it('are the keys that the boxes, fields and the frame took before, and texts show them by name', () => {
+    expect([BOX_KEYS.enter.key, BOX_KEYS.leave.key, BOX_KEYS.next.key, BOX_KEYS.keys.key]).toEqual(['Enter', 'Escape', 'Tab', 'F1']);
+    expect(fillKeys('{key:box.enter} {key:box.leave} {key:box.next} {key:box.keys}', sheet().keys)).toBe('Enter Esc Tab Shift+F1');
+  });
+  it('the one Ctrl+Enter that the FORM-EDIT help names is the key of both of its actions', () => {
+    expect(keysOf('form-edit').run.key).toBe(keysOf('form-edit').queue.key);
+  });
+});
 
 const ctx = (over: Partial<KeyCtx> = {}): KeyCtx => ({ screen: 'MAIN', layer: 'operate', inField: false, actionKeys: [], ...over });
 
