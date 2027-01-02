@@ -140,7 +140,12 @@ describe("the summary of a prepare on a station with no transmitter (web#67)", (
     expect(summaryLines(p, CONTROLLER_ROUTE)).toEqual([keys, stationId]);
     expect(summaryLines(p, CONTROLLER_ROUTE, false)).toEqual([keys, stationId]);
   });
-  it('leaves out what is keyed with no transmitter, and keeps the station ID and the time to answer', () => {
-    expect(summaryLines(p, CONTROLLER_ROUTE, true)).toEqual([stationId]);
+  it('gives only the time to answer with no transmitter', () => {
+    expect(summaryLines(p, CONTROLLER_ROUTE, true)).toEqual([t('confirm.answer-within', { s: 30 })]);
+  });
+  it('with no time to answer from the core: nothing with no transmitter, no such words with one', () => {
+    const untimed = { ok: true, confirm: p.confirm };
+    expect(summaryLines(untimed, CONTROLLER_ROUTE, true)).toEqual([]);
+    expect(summaryLines(untimed, CONTROLLER_ROUTE)).toEqual([keys, t('confirm.station-id', { id: t('confirm.id-goes'), more: '', exp: '' })]);
   });
 });

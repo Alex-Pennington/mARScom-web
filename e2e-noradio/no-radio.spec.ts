@@ -1,5 +1,5 @@
 // A station with no transmitter (web#67): the question before y says so, and so does the line after a y
-// that keyed nothing. Neither that question nor the one asked again says what is keyed.
+// that keyed nothing. Neither that question nor the one asked again says what is keyed or a station ID.
 //
 // Needs, and fails without (it never skips):
 //  - PNA_CORE_BIN: an appliance-core that has status.keying.no_radio. That takes both
@@ -162,6 +162,10 @@ async function askToSend(page: Page, subject: string): Promise<void> {
 
 /** The part of the line of what is keyed between the message and the channel, which no run knows before. */
 const keyed = () => words('confirm.keys-line', { msg: '|', service: SERVICE.toUpperCase(), channel: '|' }).split('|')[1];
+/** The start of the station ID line. */
+const stationId = () => words('confirm.station-id', { id: '|', more: '', exp: '' }).split('|')[0];
+/** The line of the time to answer, whole: the seconds are the core's. */
+const answerWithin = () => new RegExp(`^${words('confirm.answer-within', { s: '|' }).replace(/[.()]/g, '\\$&').replace('|', '\\d+')}$`);
 
 test('no transmitter: the question before y and the line after it say so', async ({ page }) => {
   test.setTimeout(120_000);
@@ -173,8 +177,10 @@ test('no transmitter: the question before y and the line after it say so', async
   await expect.poll(async () => (await question.count() ? await question.textContent() : `no question; the help line: ${await help.textContent()}`),
     { timeout: 30_000 }).toContain(words('gate.controller-no-radio'));
   await expect(question).not.toContainText(words('gate.controller-keys'));
-  // Nor what is keyed.
+  // Nor what is keyed, nor a station ID: only the time to answer stands there, on a line of its own.
   await expect(question).not.toContainText(keyed());
+  await expect(question).not.toContainText(stationId());
+  await expect(question.getByTestId('confirm-line').filter({ hasText: answerWithin() })).toHaveCount(1);
   await page.waitForTimeout(600); // the core takes no y under 0.5 s after its question
   await page.keyboard.press(act('confirm', 'yes'));
   await expect(question).toHaveCount(0);
@@ -188,12 +194,16 @@ test('no transmitter: the question before y and the line after it say so', async
 // The channel of a station with no transmitter is the park_channel of the service's table, which the controller
 // reads at its start. A changed table and a restart between the question and the y move it: the core sends
 // nothing and gives a new question, which the screen asks (askAgain).
-test('no transmitter: the question asked again for a new channel does not say what is keyed', async ({ page }) => {
+test('no transmitter: the question asked again for a new channel says no station ID and not what is keyed', async ({ page }) => {
   test.setTimeout(120_000);
   await askToSend(page, 'NO RADIO MOVED');
 
   const question = page.getByTestId('confirm');
   await expect(question).toContainText(words('gate.controller-no-radio'), { timeout: 30_000 });
+  // The message's id, from the line that says it is written.
+  const [before, after] = words('confirm.written-line', { ids: '|' }).split('|');
+  const written = (await question.getByTestId('confirm-line').filter({ hasText: before }).textContent())!;
+  const msg = written.slice(before.length, -after.length);
 
   const file = join(dir, 'services', `${SERVICE}.json`);
   const table = JSON.parse(readFileSync(file, 'utf8')) as { receive: { park_channel: string } };
@@ -213,10 +223,7 @@ test('no transmitter: the question asked again for a new channel does not say wh
   const first = await question.elementHandle();
   await page.keyboard.press(act('confirm', 'yes'));
   await first!.waitForElementState('hidden', { timeout: 30_000 });
-  // The new summary is there: its station ID line.
-  await expect(question).toContainText(words('confirm.station-id', { id: '|', more: '', exp: '' }).split('|')[0], { timeout: 30_000 });
-  await expect(question.getByTestId('confirm-line').first()).toHaveText(words('gate.controller-no-radio'));
-  // No radio moved here, and nothing is keyed.
-  await expect(question).not.toContainText(words('confirm.moved-line', { was, now, msg: '|' }).split('|')[0]);
-  await expect(question).not.toContainText(keyed());
+  // The whole of the second question: no station ID line, no line of what is keyed.
+  await expect(question.getByTestId('confirm-line')).toHaveText(
+    [words('confirm.moved-line', { was, now, msg }), words('gate.controller-no-radio'), answerWithin()], { timeout: 30_000 });
 });
