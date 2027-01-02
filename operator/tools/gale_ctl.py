@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """gale-ctl: talk to ale-scan's control socket, list captures, play one, queue a message.
 
-The terminal's command code, kept apart from any screen layout so that any
-layout (tools/gale_term.py today) calls the same functions. Standard library only.
+Command code kept apart from any screen layout, so that every caller uses the
+same functions. Standard library only.
 
 ale-scan's socket (src/control_socket.h, ale-scan --control PATH) takes one text
 command per line and answers each with one JSON line:
@@ -333,8 +333,8 @@ TX_TIMEOUT_S = 120.0
 # Every typed test message starts with this. Alex, 2026-11-24: "makse sure our test messages
 # allways start with DE AAM402". with_test_prefix() adds it; gale-tx's payload files are untouched.
 TEST_PREFIX = "DE AAM402"
-# The peak level gale-term asks gale-tx for (--level-dbfs), for the Send screen and the Voice
-# view. gale-tx's own default (-6 dBFS, tools/gale_tx.py) is left for its other callers. 6a run 6,
+# The peak level to ask gale-tx for (--level-dbfs), for a typed send and for voice.
+# gale-tx's own default (-6 dBFS, tools/gale_tx.py) is left for its other callers. 6a run 6,
 # 2026-11-24, into the dummy load: 2400S WAVs at -10 dBFS decoded exact; a 2400S WAV at -6 dBFS
 # arrived 8 dB weaker and failed (docs/m8-dummy-load.md, section 7, Run 6).
 SEND_LEVEL_DBFS = -10.0

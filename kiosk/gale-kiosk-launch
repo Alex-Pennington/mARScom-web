@@ -6,7 +6,7 @@
 # the message core serves (apps/gale-web/README.md; the core's gale-web-screens.md v1.1,
 # section 6). It runs as gale-kiosk, a system user of its own, inside the PAM session the
 # unit opens on its VT, so logind hands cage the seat. gale-kiosk is not the station user
-# (the core, the scanner, gale-term), so no other user's program can open its Wayland
+# (the core, the scanner), so no other user's program can open its Wayland
 # socket: a key typed into that socket is a trusted key (docs/gale-kiosk.md, Who can type
 # a trusted key). Installed as /opt/gale/kiosk/gale-kiosk-launch.
 #
@@ -71,7 +71,7 @@
 # (/etc/chromium/policies/managed/gale-kiosk.json) allows remote debugging for that pipe, and
 # allows no URL but the core's and the wait page's: devtools:// is blocked, so the DevTools window
 # cannot open on the screen (docs/gale-kiosk.md, The walk's pipe).
-# cage -s keeps VT switching, so Ctrl+Alt+F1 reaches gale-term on Gangleri; cage -d asks
+# cage -s keeps VT switching, so Ctrl+Alt+F-keys reach the other consoles; cage -d asks
 # for no window decorations.
 set -u
 

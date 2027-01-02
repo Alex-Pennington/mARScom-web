@@ -6,6 +6,10 @@ replaces gale-term on tty1. gale-term stays as the fallback on tty2, SSH and ser
 > **Correction, 2026-11-25 (Alex):** gale-web is the one operator interface. On Gangleri the
 > kiosk takes tty1, and gale-term is frozen and has no place in the field build; the fallback
 > line above is kept as it was written. The kiosk is W5: docs/gale-kiosk.md.
+>
+> **2 January 2027:** gale-term (`tools/gale_term.py`) is removed (Alex, 2 January 2027). There is no
+> fallback: a station with no browser has no operator screen. The gale-term mentions below
+> are history: where a page behaviour came from.
 
 The build spec is phoenix_nest_mars `src/appliance-core/docs/gale-web-screens.md` (v1.1). W1 adds the
 Message Machine screens: MSG-INBOX, MSG-VIEW, MSG-PENDING, MSG-OUTBOX and the full MSG-COMPOSE. W2

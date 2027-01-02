@@ -18,7 +18,7 @@ field values by key, sent as flat keys of the one request.
 The level-zero forms (the core's docs/forms.md): form_list, form_get, form_check,
 form_submit, form_template_get, form_template_put and form_template_reset; first start
 (setup_status); and the member's keymaster choice (keymaster_list, keymaster_accept,
-keymaster_refuse, rally_status). gale_term.py decides when each is sent.
+keymaster_refuse, rally_status). The caller decides when each is sent.
 
 This module never touches the radio, the scanner or the engine. Standard library only.
 
@@ -233,7 +233,7 @@ def keymaster_list(port):
 
 def keymaster_accept(port, station, fingerprint, how):
     """The member's own acceptance of one keymaster. Sent only after the member's
-    keystroke for that keymaster (gale_term: keymaster screen, y at its question)."""
+    keystroke for that keymaster (y at the keymaster screen's question)."""
     return request(port, {"cmd": "keymaster_accept", "station": str(station), "fingerprint": str(fingerprint),
                           "how": str(how)}, ADVISE_TIMEOUT_S)
 
