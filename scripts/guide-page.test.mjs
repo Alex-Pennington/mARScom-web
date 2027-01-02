@@ -64,11 +64,13 @@ const additions = {
 // Left and Right, as MSG-ACTIVITY's do.
 // The help and hint texts name their keys by token too (web#36); the shown words did not change.
 // The day box help names its month keys, and the tick box help names no key (web#36).
+// The day box help says Up and Down again; a request that differs from the Station book and a bundle form with
+// no service have their own words.
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
     'sheets/new': '9a2baa3cce664b8f2ecbd5526ca81a42d6f6a7efe6659cac3c60cccdf8841d68',
-    'lang/en/new': 'ea407450b6c91273b27320fa3f7b10131c87c0d69ec91155bc985f79904ce144',
-    'lang/ste/new': '0e1149d65c3334e408ee68c2068eaa53c41f42717a0a062abfe8ab25c9ce198a',
+    'lang/en/new': 'd183b7d12670a63d5bc39f49f7af302e3c9aa5c8bdbe4be7c0efbe8cafc2c3b0',
+    'lang/ste/new': '13470580235471391cddda51a45f36f543f7026e56d8511cc6af9b3724cf16e5',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {

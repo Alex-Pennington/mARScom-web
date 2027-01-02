@@ -279,7 +279,7 @@
     "report-title": "{title}   {span}   {pages} págé(s)",
     "report-title.now": "ás óf nów",
     "report-title.span": "{from} tó {to}",
-    "reports-day-help": "{label}: ÝÝÝÝ-MM-DD. Thé árrów kéýs móvé á dáý éárlíér ór látér, {key:msg-reports.pageUp}/{key:msg-reports.pageDown} á mónth, thé whéél á dáý pér nótch.",
+    "reports-day-help": "{label}: ÝÝÝÝ-MM-DD. {key:msg-list.up} á dáý éárlíér, {key:msg-list.down} á dáý látér, {key:msg-reports.pageUp}/{key:msg-reports.pageDown} á mónth, thé whéél á dáý pér nótch.",
     "reports-help-comtrafstat": "{label}: státús nów (thé dáýs áré nót úséd).",
     "reports-help-comtrafsum": "{label}: ópéns ín Néw mésságé (CÓMPÓSÉ) ás á dráft; nóthíng ís sént fróm héré. {note}.",
     "reports-help-station_log": "{label} fór thé dáýs píckéd.",
