@@ -23,12 +23,12 @@ import css from '../../frame/frame.module.css';
 import { moveActions, refreshKey, selectionGone } from '../msg/common';
 import { MsgList, useRemembered, type Column } from '../msg/MsgList';
 import type { CoreReply } from '../../core/types';
-import { askDrop, askResend, askResendAll, DROPPABLE, emconNow, QUEUE_READ, type ResendRow, type ServiceOf, type When } from './acts';
-import { choiceText, sendable, serviceChoice } from '../compose/service';
+import { askDrop, askResend, askResendAll, DROPPABLE, emconNow, QUEUE_READ, serviceOfStation, type ResendRow, type When } from './acts';
+import { sendable, serviceChoice } from '../compose/service';
 import { listsRead, useServiceLists } from '../compose/lists';
 import { keyDef } from '../bbs/keydef';
 import { fmt, layoutOf, t, tt } from '../../sheet';
-import { serviceName, shownService } from '../../core/services';
+import { serviceName } from '../../core/services';
 import { emconOf } from '../../core/emcon';
 import { dropRow, selectionOf, stationText, uncheckedLines, uncheckedMore, uncheckedRows } from './unchecked';
 
@@ -118,21 +118,9 @@ export function Resends() {
     else say(t('resends.no-message', { request: x.request }), true);
   };
   const emconOn = when.when === 'NOW' && (q?.emcon === true || emconOf(st) === true);
-  // The service a resend to a station goes in: its request message's, which its address book entry
-  // may not contradict; else that entry's, else the pick, else the one service this station sends in.
-  // Never assumed.
   const read = listsRead(lists);
   const canSend = sendable(lists.services ?? []);
-  const serviceOf: ServiceOf = (station, came) => {
-    if (!listsRead(lists)) return { why: t('resends.loading') };
-    const c = serviceChoice(station, came || picked, lists.book, lists.services);
-    const notHeld = lists.book === null ? t('resends.book-unread') : t('resends.not-held', { station: station || t('resends.unknown') });
-    if (c.kind === 'mixed') return { why: t('resends.mixed', { station, services: c.services.map(shownService).join(', ') }) };
-    if (c.kind === 'none') return { why: t(c.canPick ? 'resends.none-pick' : 'resends.none-no-service', { notHeld }) };
-    if (!came) return { service: c.service, text: choiceText(c, lists.services, notHeld) };
-    if (c.service !== came) return { why: t('resends-acts.two-services', { stations: station, services: [came, c.service].map(shownService).join(', ') }) };
-    return { service: came, text: t('resends-acts.service-of-message', { name: serviceName(lists.services, came) }) };
-  };
+  const serviceOf = serviceOfStation(lists, picked);
   /** A row's service as the list shows it. */
   const serviceCell = (r: Shown): string => {
     if (!listsRead(lists)) return t('resends.cell-loading');

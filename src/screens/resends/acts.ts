@@ -30,7 +30,9 @@ import { sendNote, unknownSend } from '../../confirm/controller';
 import { keyingLine } from '../../confirm/gate';
 import type { CoreReply } from '../../core/types';
 import { t } from '../../sheet';
-import { shownService } from '../../core/services';
+import { serviceName, shownService } from '../../core/services';
+import { choiceText, serviceChoice } from '../compose/service';
+import { listsRead, type ServiceLists } from '../compose/lists';
 
 export type Ask = (spec: ConfirmSpec) => void;
 
@@ -155,6 +157,23 @@ export function cameInOf(r: CoreReply, request: string): CameIn {
   const m = r.ok && Array.isArray(r.messages) ? (r.messages[0] as { service?: unknown } | undefined) : undefined;
   if (!m) return { why: t('resends-acts.request-unread', { request, why: err(r) }) };
   return { service: typeof m.service === 'string' ? m.service.toLowerCase() : '' };
+}
+
+// The service a resend to a station goes in: its request message's, which its address book entry
+// may not contradict; else that entry's, else the pick, else the one service this station sends in.
+// Never assumed.
+export function serviceOfStation(lists: ServiceLists, picked: string): ServiceOf {
+  return (station, came) => {
+    if (!listsRead(lists)) return { why: t('resends.loading') };
+    const c = serviceChoice(station, came || picked, lists.book, lists.services);
+    const notHeld = lists.book === null ? t('resends.book-unread') : t('resends.not-held', { station: station || t('resends.unknown') });
+    if (c.kind === 'mixed') return { why: t('resends.mixed', { station, services: c.services.map(shownService).join(', ') }) };
+    if (c.kind === 'none') return { why: t(c.canPick ? 'resends.none-pick' : 'resends.none-no-service', { notHeld }) };
+    if (!came) return { service: c.service, text: choiceText(c, lists.services, notHeld) };
+    // Here c.kind is 'book': with `came` set, every other kind that reaches this line holds `came` itself.
+    if (c.service !== came) return { why: t('resends-acts.book-differs', { station, asked: shownService(came), book: shownService(c.service) }) };
+    return { service: came, text: t('resends-acts.service-of-message', { name: serviceName(lists.services, came) }) };
+  };
 }
 
 type Settled = { service: string; text: string } | { why: string; request: string };
