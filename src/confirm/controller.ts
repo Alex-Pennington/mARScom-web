@@ -567,7 +567,7 @@ export class Confirmer {
             return;
           }
           prepareIds.push(String(p.prepare_id));
-          keyLines.push(...summaryLines(p, modem));
+          keyLines.push(...summaryLines(p, modem, noRadioOf(st)));
           preparedAt = Date.now();
         }
       } else if (standing) {
@@ -1088,7 +1088,7 @@ export class Confirmer {
     const lines = [
       ...moved.map((m) => t('confirm.moved-line', { ...fromTo(m), msg: m.msg })),
       ...(said.length ? [t('confirm.first-y-stands', { said: said.join('; ') })] : []),
-      ...moved.flatMap((m) => summaryLines(m.reply, c.modem)),
+      ...moved.flatMap((m) => summaryLines(m.reply, c.modem, c.noRadio)),
     ];
     // The messages the first y left unkeyed for another reason stay named in the last line.
     const others = kept.filter((x) => !ids.includes(x));
@@ -1385,8 +1385,9 @@ function undone(id: string, state: string, undoes: 'receipt' | 'held'): { text: 
  * are shown when the core gives them (it has none with the controller link). A standing grant
  * names its mode and its service. `world` is read where `service` is missing, for one release.
  * Each value through safeText; the core already replaces any frequency in the text it passes on.
+ * On a station with no transmitter (`noRadio`) nothing is keyed: the line of what is keyed is left out.
  */
-export function summaryLines(p: CoreReply, modem: string | null = null): string[] {
+export function summaryLines(p: CoreReply, modem: string | null = null, noRadio = false): string[] {
   const c = p.confirm && typeof p.confirm === 'object' ? (p.confirm as Record<string, unknown>) : null;
   const exp = typeof p.expires_s === 'number' ? ` ${t('confirm.answer-within', { s: p.expires_s })}` : '';
   // With no summary, the line names who keys: on the controller route the station controller does
@@ -1398,7 +1399,7 @@ export function summaryLines(p: CoreReply, modem: string | null = null): string[
   const id = t(c.id === true ? 'confirm.id-goes' : c.id === false ? 'confirm.id-none' : 'confirm.id-unsaid');
   const more = [c.control !== undefined ? t('confirm.control', { value: tv(c.control) }) : '', c.ptt !== undefined ? t('confirm.ptt', { value: tv(c.ptt).toUpperCase() }) : ''].join('');
   return [
-    t('confirm.keys-line', { msg: tv(c.msg_id ?? c.burst), service, channel: tv(c.channel) }),
+    ...(noRadio ? [] : [t('confirm.keys-line', { msg: tv(c.msg_id ?? c.burst), service, channel: tv(c.channel) })]),
     t('confirm.station-id', { id, more, exp }),
   ];
 }

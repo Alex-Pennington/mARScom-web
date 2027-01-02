@@ -156,6 +156,9 @@ test('no transmitter: the question before y and the line after it say so', async
   await expect.poll(async () => (await question.count() ? await question.textContent() : `no question; the help line: ${await help.textContent()}`),
     { timeout: 30_000 }).toContain(words('gate.controller-no-radio'));
   await expect(question).not.toContainText(words('gate.controller-keys'));
+  // Nor what is keyed: the part of that line between the message and the channel, which no run knows before.
+  const keyed = words('confirm.keys-line', { msg: '|', service: SERVICE.toUpperCase(), channel: '|' }).split('|')[1];
+  await expect(question).not.toContainText(keyed);
   await page.waitForTimeout(600); // the core takes no y under 0.5 s after its question
   await page.keyboard.press(act('confirm', 'yes'));
   await expect(question).toHaveCount(0);

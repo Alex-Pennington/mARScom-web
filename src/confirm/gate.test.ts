@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Api } from '../core/api';
 import { askRequeue } from '../screens/msg/acts';
 import { aleCallSpec } from '../screens/settings/Book';
-import type { ConfirmSpec } from './controller';
+import { summaryLines, type ConfirmSpec } from './controller';
 import { burstRoute, controllerKeys, CONTROLLER_ROUTE, controllerSendsOnly, keyingLine, loopbackPractice, noRadioLines, noRadioOf, notKeyedText, sendRoute, trainingRefused, wavQueued } from './gate';
 
 describe('burstRoute: the pinned gale-tx WAV route or loopback, never in training', () => {
@@ -129,5 +129,18 @@ describe('the other lines of a question on a station with no transmitter (web#67
       expect(linesOf(spec, true)[0]).toContain('no transmitter');
       expect(linesOf(spec, true)[0]).not.toContain('keys the radio');
     }
+  });
+});
+
+describe("the summary of a prepare on a station with no transmitter (web#67)", () => {
+  const p = { ok: true, expires_s: 30, confirm: { msg_id: 'M1', service: 'afmars', channel: 'QAF2', id: true } };
+  const keys = t('confirm.keys-line', { msg: 'M1', service: 'AFMARS', channel: 'QAF2' });
+  const stationId = t('confirm.station-id', { id: t('confirm.id-goes'), more: '', exp: ` ${t('confirm.answer-within', { s: 30 })}` });
+  it('says what is keyed and the station ID, on a station with a transmitter or not known to have none', () => {
+    expect(summaryLines(p, CONTROLLER_ROUTE)).toEqual([keys, stationId]);
+    expect(summaryLines(p, CONTROLLER_ROUTE, false)).toEqual([keys, stationId]);
+  });
+  it('leaves out what is keyed with no transmitter, and keeps the station ID and the time to answer', () => {
+    expect(summaryLines(p, CONTROLLER_ROUTE, true)).toEqual([stationId]);
   });
 });
