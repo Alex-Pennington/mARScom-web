@@ -149,16 +149,16 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
   useEffect(() => {
     if (state.link !== 'up' || !MINE || !transport.servedBuild) return;
     let live = true;
-    // `open`: a look of a page that stayed open. A page-only update can come at any time, so such a look loads only
-    // in EMCON: a loading page takes no key, and F11 must never be dead while the station can transmit.
+    // It loads only in EMCON: a loading page takes no key, and F11 must never be dead while the station can transmit.
+    // `open`: a look of a page that stayed open, not one of a connection that came up.
     const look = async (open: boolean) => {
       const served = await transport.servedBuild!();
       if (!live) return;
       let hold = false;
-      if (open && served && served !== MINE) {
+      if (served && served !== MINE) {
         const st = await api.status();
         if (!live) return;
-        // `emcon` is the real station's, emconOf the practice one's in training: both must be on.
+        // `emcon` is the real station's, also in training; emconOf is then the practice one's. Both must be on.
         hold = !(st.ok && st.emcon === true && emconOf(st) === true) || changeInWork();
       }
       // Read after the last wait: what was typed or asked meanwhile counts.
