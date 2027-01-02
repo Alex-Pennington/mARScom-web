@@ -6413,6 +6413,21 @@ class RealCoreFormService(FormsBase):
         self.done()
         self.assertEqual(self.booked(self.port_b).get("FAKEZ9"), "mars")
 
+    def test_net_tape_names_a_member_who_gets_no_copy(self):
+        # FAKEC1 is in the book, and this station holds no card of it
+        self.call(self.port_a, cmd="book_put", name="FAKEC1", kind="station", call="FAKEC1", service="mars")
+        before = self.sent()
+        self.load("NET_TAPE", net="FAKENET", members="FAKEB1 FAKEC1", days="1")
+        self.key("s")
+        self.assertIsNotNone(self.a._frm["confirm"], self.a._frm["msg"])
+        self.assertEqual(self.sent(), before)  # nothing went before the y
+        self.key("y")
+        box = self.a._frm["box"]
+        self.assertEqual((box or {}).get("title"), "NET_TAPE: not all sent", (self.a._frm["msg"], box))
+        self.assertEqual(box["lines"][0], "FAKEC1: no copy: no card of this station is held here", box["lines"])
+        self.assertIn("FAKEC1", self.a._frm["msg"])
+        self.assertTrue({i for i in self.sent() if i not in before}, box["lines"])  # FAKEB1 has its copy
+
     def unbook(self):
         self.call(self.port_a, cmd="book_remove", name="FAKEB1")
 

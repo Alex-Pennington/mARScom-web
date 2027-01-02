@@ -3574,12 +3574,17 @@ def set_confirm(a, c):
 
 def submit_refused(r):
     """(why lines, whether anything went) from a submit's reply: the call's own "failed" list, and a net
-    tape's members that got an error. ([], ...) when nothing was refused."""
+    tape's members that got an error or, with no card, no copy. ([], ...) when nothing was refused. A tape
+    not to be sent now has its copies in "sealed" with no "id"."""
     res = r.get("result") if isinstance(r.get("result"), dict) else {}
     failed = [str(f) for f in res.get("failed") or [] if not isinstance(f, (dict, list))]
     rows = [x for k in ("sent", "resent", "members", "sealed") for x in res.get(k) or [] if isinstance(x, dict)]
     failed += [f"{x.get('station')}: {x['error']}" for x in rows if x.get("error")]
-    return failed, any(not x.get("error") and (x.get("ids") or x.get("id")) for x in rows)
+    for name in res.get("no_card") or []:  # "CALL", or "CALL (why the tape was not sealed to its card)"
+        call, _, why = str(name).partition(" (")
+        failed.append(f"{call}: no copy: " + (why[:-1] if why else "no card of this station is held here"))
+    return failed, any(not x.get("error") and (x.get("ids") or x.get("id") or ("text" in x and "id" not in x))
+                       for x in rows)
 
 
 def open_items(a, r):
@@ -3652,7 +3657,9 @@ def form_submit_now(a, service=None, head=()):
     lines = list(head) + result_lines(a, r)
     failed, some = submit_refused(r)
     if failed:  # the call ran, and refused some or all of what it was to send: never under "done"
-        word = "not all sent" if some else "not sent"
+        tapes = (r.get("result") or {}).get("sealed") or []
+        verb = "sealed" if tapes and not any("id" in x for x in tapes) else "sent"
+        word = f"not all {verb}" if some else f"not {verb}"
         fr["box"] = {"title": f"{printable(form_id(a))}: {word}", "lines": [redact(a, f) for f in failed] + lines,
                      "top": 0, "kind": "result"}
         forms_say(a, f"{printable(form_id(a))} {word}: " + redact(a, failed[0]), True)
