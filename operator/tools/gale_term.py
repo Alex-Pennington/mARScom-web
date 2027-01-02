@@ -4122,7 +4122,7 @@ MM_CALLS = {  # op: the core's call name, exactly as the spec gives it
     "route_del": "route_del", "route_move": "route_move", "route_rerun": "route_rerun", "keys_list": "keys_list",
     "purge": "purge", "parts_queue": "parts_queue", "parts_queue_send": "parts_queue_send",
     "parts_queue_drop": "parts_queue_drop", "hold": "hold", "release": "release", "cancel": "cancel",
-    "requeue": "requeue"}
+    "requeue": "requeue", "book_list": "book_list", "services_list": "services_list"}
 MM_TRAFFIC = ("qsl", "retransmit")  # ops that may queue traffic: the route check and a question first
 
 MM_SCREENS = ("MSG-INBOX", "MSG-PENDING", "MSG-OUTBOX", "MSG-VIEW", "MSG-SEARCH", "MSG-ACTIVITY", "MSG-REPORTS",
@@ -5780,6 +5780,39 @@ def yn(v):
     return "Y" if v is True or str(v).upper() in YES_WORDS else "N"
 
 
+def rule_service(a, ask, ale, picked):
+    """(service, None) or (None, why): the service of a routing rule, as the web page settles it (ruleService).
+    The core refuses a rule without one. The Station book's service of the ALE addresses; two services are
+    refused. Else the operator's: `picked` is the service of the rule being changed, and the operator is
+    asked when the station sends in more than one. Else the one service the station sends in. Never a guess."""
+    r = mm_call(a, "book_list")
+    book = [e for e in (r.get("entries") or []) if isinstance(e, dict)] if r.get("ok") else []
+    found = set()
+    for addr in ale.split(","):
+        for e in book:
+            names = [str(e.get(k) or "").strip().upper() for k in ("name", "call", "ri", "ale")]
+            if addr.strip().upper() in names and item_service(e):
+                found.add(item_service(e))
+    if len(found) > 1:
+        return None, (f"its ALE addresses are of two services ({', '.join(sorted(printable(s) for s in found))}): "
+                      "a rule routes traffic of one service")
+    if found:
+        return found.pop(), None
+    rows = mm_call(a, "services_list").get("services") or []
+    can = [str(s.get("service") or "").strip().lower() for s in rows
+           if isinstance(s, dict) and s.get("worked") is True and s.get("transmit") is True]
+    can = [s for s in can if s]
+    svc = picked or (can[0] if len(can) == 1 else "")
+    if len(can) > 1:
+        shown = ", ".join(printable(s) for s in can)[:40]
+        svc = (ask(f"service ({shown}; Enter: {printable(picked or '') or 'none'}): ", 32) or svc).strip().lower()
+    if svc:
+        return svc, None
+    not_held = ("none of its ALE addresses is in the Station book (BOOK)" if r.get("ok")
+                else "the Station book (BOOK) can't be read")
+    return None, not_held + (": pick the rule's service first" if can else ", and the core lists no service for the rule")
+
+
 def route_edit(a, ask, old=None):
     """The edit panel, field by field (Enter keeps a field as it was)."""
     old = old or {}
@@ -5806,8 +5839,11 @@ def route_edit(a, ask, old=None):
         return None, f"key {printable(key)}: not one of this station's cipher keys"
     if sched not in ("NONE", "") and not HHMMZ.match(sched):
         return None, "schedule: none or HHMMZ"
+    service, why = rule_service(a, ask, ale, item_service(old))
+    if why:
+        return None, why
     return {"match": match, "route": route, "ale": ale, "key": key, "sched": "" if sched == "NONE" else sched,
-            "compress": comp == "Y", "mark_processed": proc == "Y"}, None
+            "compress": comp == "Y", "mark_processed": proc == "Y", "service": service}, None
 
 
 def routes_key(a, k, ask):

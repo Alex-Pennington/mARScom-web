@@ -3738,6 +3738,8 @@ class FakeGuideCore(FakeFormsCore):
                                "errors": ["fake: no DTG"]}]
         self.bbs = dict(FAKE_BBS)
         self.rules = [dict(r) for r in FAKE_RULES]
+        self.book = []  # book_list's entries
+        self.services = [{"service": "mars", "worked": True, "transmit": True}]
         self.guard, self.aliases = ["AAM499", "RAAMFK"], [{"ri": "RAAMCOL", "members": ["AAM498", "AAM497"]}]
         self.pages_put = []
         self.resends = [{"request": "AAM497-20", "message": "AAM498-12", "kind": "tape", "tag": "4HNPQ2XR",
@@ -3886,7 +3888,13 @@ class FakeGuideCore(FakeFormsCore):
             return {"ok": True, "routing": self.bbs["routing"], "broadcast_ri": self.bbs["broadcast_ri"],
                     "auto_send": False, "auto_send_why_not": "machine mode is off",
                     "rules": [dict(r, pos=i + 1) for i, r in enumerate(self.rules)], "routed": []}
+        if cmd == "book_list":
+            return {"ok": True, "entries": [dict(e) for e in self.book]}
+        if cmd == "services_list":
+            return {"ok": True, "services": [dict(x) for x in self.services]}
         if cmd == "route_set":
+            if not req.get("id") and not req.get("service"):  # as the core: a change keeps what it does not name
+                return {"ok": False, "error": "refused: a routing rule needs its service"}
             rule = {k: v for k, v in req.items() if k not in ("cmd", "id")}
             rule["ale"] = [x for x in str(rule.get("ale", "")).split(",") if x]
             if req.get("id"):
@@ -5019,7 +5027,8 @@ class Bbs(MouseBase):
         gale_term.mm_key(a, ord("a"), lambda t, n: next(answers, ""))
         self.assertEqual(self.fc.cmds("route_set")[-1], {"cmd": "route_set", "match": "AAM9*", "route": "FAKESTREAM",
                                                          "ale": "AAM493,AAM492", "key": "FAKEK01", "sched": "0930Z",
-                                                         "compress": True, "mark_processed": False})
+                                                         "compress": True, "mark_processed": False,
+                                                         "service": "mars"})
         self.g(gale_term.curses.KEY_DC)
         self.g("y")
         self.assertEqual(self.fc.cmds("route_del")[-1]["cmd"], "route_del")
@@ -5036,6 +5045,62 @@ class Bbs(MouseBase):
         self.assertEqual(self.fc.cmds("bbs_set")[-1], {"cmd": "bbs_set", "routing": False})
         gale_term.mm_key(a, ord("B"), lambda t, n: "rbcast")
         self.assertEqual(self.fc.cmds("bbs_set")[-1], {"cmd": "bbs_set", "broadcast_ri": "RBCAST"})
+
+    def add_rule(self, ale, *picks):
+        """a on BBS-ROUTES with these ALE addresses; picks answer a service question. The prompts asked."""
+        a = self.a
+        a._view = "main"
+        self.g("u")
+        asked, answers, picks = [], iter(["AAM9*", "FAKESTREAM", ale]), iter(picks)
+
+        def ask(text, n):
+            asked.append(text)
+            return next(picks, "") if text.startswith("service (") else next(answers, "")
+        gale_term.mm_key(a, ord("a"), ask)
+        return [p for p in asked if p.startswith("service (")]
+
+    def two_services(self):
+        self.fc.services.append({"service": "test-svc", "worked": True, "transmit": True})
+
+    def test_route_add_takes_the_only_service(self):
+        self.assertEqual(self.add_rule("AAM493"), [])
+        self.assertIn("saved", self.a._mm["msg"])
+        self.assertEqual(self.fc.cmds("route_set")[-1]["service"], "mars")
+
+    def test_route_add_takes_the_book_s_service(self):
+        self.two_services()
+        self.fc.book = [{"name": "ONE", "call": "AAM493", "service": "test-svc"}]
+        self.assertEqual(self.add_rule("AAM493,AAM492"), [])
+        self.assertEqual(self.fc.cmds("route_set")[-1]["service"], "test-svc")
+
+    def test_route_add_refuses_two_book_services(self):
+        self.two_services()
+        self.fc.book = [{"name": "ONE", "call": "AAM493", "service": "mars"},
+                        {"name": "TWO", "call": "AAM492", "service": "test-svc"}]
+        self.add_rule("AAM493,AAM492")
+        self.assertIn("two services (mars, test-svc)", self.a._mm["msg"])
+        self.assertEqual(self.fc.cmds("route_set"), [])
+
+    def test_route_add_asks_the_service_when_the_book_says_nothing(self):
+        self.two_services()
+        self.assertEqual(self.add_rule("AAM493", "test-svc"), ["service (mars, test-svc; Enter: none): "])
+        self.assertEqual(self.fc.cmds("route_set")[-1]["service"], "test-svc")
+
+    def test_route_add_takes_no_service_by_default(self):
+        self.two_services()
+        self.add_rule("AAM493")
+        self.assertIn("pick the rule's service first", self.a._mm["msg"])
+        self.assertEqual(self.fc.cmds("route_set"), [])
+
+    def test_route_change_keeps_its_service(self):
+        self.two_services()
+        self.fc.rules[0]["service"] = "test-svc"
+        self.a._view = "main"
+        self.g("u")
+        asked = []
+        gale_term.mm_key(self.a, 10, lambda text, n: asked.append(text) or "")
+        self.assertIn("service (mars, test-svc; Enter: test-svc): ", asked)
+        self.assertEqual(self.fc.cmds("route_set")[-1]["service"], "test-svc")
 
     def test_guard(self):
         a = self.a
