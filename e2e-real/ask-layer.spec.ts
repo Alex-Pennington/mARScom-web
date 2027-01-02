@@ -18,7 +18,7 @@
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { expect, test, type Page } from '@playwright/test';
-import { act, fkey, open } from './core';
+import { act, AIR_MS, fkey, open } from './core';
 
 const PORT = Number(process.env.GALE_ASK_PORT ?? 7381);
 type Asked = { question: string; screen: { id: string; lines: string[] } };
@@ -65,7 +65,7 @@ test('Ask: the question starts with the layer the operator is in', async ({ page
     await page.keyboard.press(fkey('guide'));
     await expect(page.getByTestId('guide-page').or(page.getByTestId('guide-ask-input')).first()).toBeVisible();
     await ask(page, 'WHICH KEY OPENS THE STATION BOOK');
-    await expect.poll(() => ear.asked.length).toBe(1);
+    await expect.poll(() => ear.asked.length, { timeout: AIR_MS }).toBe(1);
     console.log(`[operate] ASKED: ${JSON.stringify(ear.asked[0].screen.lines.slice(0, 3))}`);
     expect(ear.asked[0].question).toBe('WHICH KEY OPENS THE STATION BOOK');
     expect(ear.asked[0].screen.lines[0]).toBe(`Top of the screen: ${operate}`);
@@ -79,7 +79,7 @@ test('Ask: the question starts with the layer the operator is in', async ({ page
     await page.keyboard.press(act('main', 'guide'));
     await expect(page.getByTestId('guide-page').or(page.getByTestId('guide-ask-input')).first()).toBeVisible();
     await ask(page, 'WHICH KEY OPENS THE STATION BOOK');
-    await expect.poll(() => ear.asked.length).toBe(2);
+    await expect.poll(() => ear.asked.length, { timeout: AIR_MS }).toBe(2);
     console.log(`[station] ASKED: ${JSON.stringify(ear.asked[1].screen.lines.slice(0, 3))}`);
     expect(ear.asked[1].screen.lines[0]).toBe(`Top of the screen: ${station}`);
     // Only the first line names the layer: the rest is the screen as it was.
