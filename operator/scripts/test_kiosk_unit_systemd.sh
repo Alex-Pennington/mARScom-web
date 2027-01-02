@@ -293,6 +293,7 @@ elif [ -z "$CTMP" ] || [ $(( ${#CTMP} + 45 )) -gt 107 ]; then
 else
   SC stop "$ID-getty.service" 2>/dev/null || true
   mkdir -p "$CTMP" "$RUN/run" "$RUN/wstate"
+  CPORT=4101   # the core's address the kiosk is pointed at; nothing listens there
   printf '{"t": 1, "core": "store not mounted", "why": "STORE NOT MOUNTED: /srv/greybeard-store is not a mount point K9SECRET"}\n' > "$RUN/core.json"
   # The browser's cage: runs the launcher's chromium, headless, on the page the launcher chose.
   cat > "$RUN/bin/cage-browser" <<'SHEOF'
