@@ -99,6 +99,11 @@ export function sendResult(r: CoreReply, what: string): string {
   return parts.join('; ');
 }
 
+/** What a parts_queue_send that was taken (ok) did not send: one line for each of its `failed`, with the core's reason. */
+export function failedSends(r: CoreReply, request: string): string[] {
+  return Array.isArray(r.failed) ? r.failed.map((why) => t('resends-acts.failed-item', { request, why: String(why) })) : [];
+}
+
 /** Pooled sends (queue items) that answer any of these rows: what A sends, counted once each. */
 export function sendsFor(rows: readonly ResendRow[], items: readonly ResendItem[]): ResendItem[] {
   return items.filter((it) => rows.some((r) =>
@@ -450,6 +455,7 @@ export function askResendAll(ask: Ask, api: Api, w: When, after: () => void, ser
           continue;
         }
         sent += Number(r.sends ?? 0);
+        failed.push(...failedSends(r, row.request));
         ids.push(...resendIds(r, w));
       }
       after();

@@ -11,7 +11,11 @@ import { STUB_ROUTE, StubCore, StubTransport } from '../../core/stub';
 import { Confirmer, type ConfirmSpec } from '../../confirm/controller';
 import { t } from '../../sheet';
 import { trainingRefused, wavQueued } from '../../confirm/gate';
+<<<<<<< HEAD
 import { askDrop, askResend as askResendOf, askResendAll as askResendAllOf, cameInOf, emconNow, goesTo, sendsFor, settleStations, snapshot, within, type Ask, type ResendRow, type ServiceOf, type When } from './acts';
+=======
+import { askDrop, askResend as askResendOf, askResendAll as askResendAllOf, emconNow, failedSends, sendsFor, type Ask, type ResendRow, type ServiceOf, type When } from './acts';
+>>>>>>> 6222172 (RESENDS: Resend all shows what the core did not send)
 import { t as sheetT } from '../../sheet';
 
 function rig() {
@@ -536,3 +540,13 @@ describe('W2 review leftovers (N2, N3, N6, N7)', () => {
   });
 });
 
+describe('what a taken parts_queue_send did not send', () => {
+  it('gives each entry of failed its own line, with the reason', () => {
+    const why = ['PRAC1 part 2: not in that service', 'PRAC1 part 3: not found'];
+    expect(failedSends({ ok: true, sends: 0, failed: why }, 'R1')).toEqual(why.map((w) => t('resends-acts.failed-item', { request: 'R1', why: w })));
+  });
+  it('is empty when nothing failed', () => {
+    expect(failedSends({ ok: true, sends: 1, failed: [] }, 'R1')).toEqual([]);
+    expect(failedSends({ ok: true, sends: 1 }, 'R1')).toEqual([]);
+  });
+});
