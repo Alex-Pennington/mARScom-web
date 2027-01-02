@@ -78,8 +78,9 @@ test.beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), 'nr-'));
   const p = (...x: string[]) => join(dir, ...x);
   table('services', p('services'), (t) => {
-    // No scanner and no call file here: the station's call is given to the core.
-    Object.assign(t.receive, { scan_plan: null, trim: null });
+    // No trim and no call file here: the station's call is given to the core. The scan plan stays: the
+    // controller refuses a whole table without one, and then it knows no service and names no channel.
+    Object.assign(t.receive, { trim: null });
     Object.assign(t.keying, { identity_file: null, listen_only_without_call: false });
   });
   table('channels', p('channels'));
@@ -101,6 +102,12 @@ test.beforeAll(async () => {
     }
     return (await ctl(sock, { cmd: 'status' })).no_radio;
   }, { message: 'the controller with radio = none answers', timeout: 30_000 }).toBe(true);
+  // A refused table must fail here, with the controller's words, and not later as a missing question.
+  await expect.poll(async () => {
+    const channels = (await ctl(sock, { cmd: 'status' })).send_channel as Record<string, string> | undefined;
+    const log = p('priv', 'gale-rx.log');
+    return channels?.[SERVICE] ?? `no send_channel: ${controller.said()}${existsSync(log) ? readFileSync(log, 'utf8').slice(-2000) : ''}`;
+  }, { message: `the controller names a send channel for ${SERVICE}`, timeout: 30_000 }).not.toMatch(/^no send_channel/);
 
   const server = start(core, [
     '--db-dir', p('db'), '--captures', p('caps'), '--api-port', String(API), '--web-port', '4101', '--web-root', join(REPO, 'dist'),
