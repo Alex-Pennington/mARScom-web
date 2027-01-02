@@ -311,14 +311,34 @@ export function openItems(r: CoreReply, fields: readonly FormField[] = []): stri
   return out;
 }
 
+/**
+ * The messages a form's call wrote that its question does not key: a key tape's copies (`sealed[]`), parts
+ * sent again (`resent[]`) and the resend queue (`sent[]` rows with one `id`). They stay in the OUTBOX, each
+ * for its own y there; `held`: until the net slot first.
+ */
+export function outboxIds(r: CoreReply): { ids: string[]; held: boolean } {
+  const res = (r.result && typeof r.result === 'object' ? r.result : r) as Record<string, unknown>;
+  const rows = (v: unknown) => (Array.isArray(v) ? (v as { id?: unknown; ids?: unknown }[]) : []);
+  const one = (x: { id?: unknown }) => (x?.id ? [String(x.id)] : []);
+  const ids = !r.ok ? [] : [
+    ...rows(res.sealed).flatMap((x) => (Array.isArray(x?.ids) ? x.ids.map(String) : one(x))),
+    ...rows(res.resent).flatMap(one),
+    ...rows(res.sent).flatMap((x) => (Array.isArray(x?.ids) ? [] : one(x))),
+  ].filter(Boolean);
+  return { ids, held: res.held === true };
+}
+
 /** form_submit's reply in one line (the result's blobs never: their size only). */
 export function submitNote(r: CoreReply, form: string, traffic: boolean, fields: readonly FormField[] = []): { text: string; error?: boolean } {
   if (!r.ok && r.problems) return { text: t('forms-gates.not-run', { why: problemsText(r) || hidePaths(r.error ?? t('forms-gates.need-look')) }), error: true };
   const open = openItems(r, fields);
+  const left = outboxIds(r);
+  const waits = left.ids.length ? t(left.held ? 'forms-open.held' : 'forms-open.written', { ids: left.ids.join(', ') }) : '';
   if (open.length) {
     const next = r.next ? t('forms-gates.done-next', { next: hidePaths(r.next) }) : '';
-    return { text: t('forms-gates.not-complete', { form, why: open.join('; '), next }), error: true };
+    return { text: t('forms-gates.not-complete', { form, why: [...open, ...(waits ? [waits] : [])].join('; '), next }), error: true };
   }
+  if (traffic && waits) return { text: t('forms-gates.written', { form, why: waits }) };
   if (traffic) return sendNote(r, t('forms-gates.traffic-done', { form, action: String(r.action ?? t('forms-gates.run')), wav: wavNotKeyed() }), t('forms-gates.not-run-short'));
   if (!r.ok) return { text: r.delivery === 'unknown' ? t('forms-gates.lost', { why: hidePaths(r.error ?? t('bbs.no-reply')) }) : t('forms-gates.not-run', { why: hidePaths(r.error ?? t('bbs.no-reply')) }), error: true };
   return { text: t('forms-gates.done', { form, action: String(r.action ?? t('forms-gates.run')), notDone: '', next: r.next ? t('forms-gates.done-next', { next: hidePaths(r.next) }) : '' }), error: false };
