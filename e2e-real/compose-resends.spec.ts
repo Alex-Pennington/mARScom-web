@@ -111,6 +111,8 @@ async function resend(page: Page, what: string, tag: string): Promise<void> {
   const before = bursts();
 
   await open(page);
+  // RESENDS is in the station layer: its key works after the layer key.
+  await page.keyboard.press(fkey('layer-station'));
   await page.keyboard.press(screenKey('RESENDS'));
   await expect(page.getByTestId('screen-id')).toHaveText('RESENDS');
   const mine = page.locator(`[data-testid^="resends-row-"][data-id="${request}"]`);
@@ -122,7 +124,7 @@ async function resend(page: Page, what: string, tag: string): Promise<void> {
     downs += 1;
   } while ((await mine.getAttribute('aria-selected')) !== 'true' && downs < 10);
   await expect(mine).toHaveAttribute('aria-selected', 'true');
-  console.log(`[${what}] TYPES: ${screenKey('RESENDS')}, ArrowDown x${downs}, ${act('resends', 'send')}, y`);
+  console.log(`[${what}] TYPES: ${fkey('layer-station')}, ${screenKey('RESENDS')}, ArrowDown x${downs}, ${act('resends', 'send')}, y`);
   await page.keyboard.press(act('resends', 'send'));
   const question = await answer(page, what);
   expect(question).toContain(tag);
