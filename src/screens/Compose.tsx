@@ -382,7 +382,7 @@ export function Compose() {
   const notHeld = book === null ? t('compose-not-held-unreadable') : t('compose-not-held', { to: toTyped });
   // The line under To. Where the service field shows, its label says it of all of To (compose-service-label).
   const missing = notInBook(toTyped, book ?? []);
-  const remark = !listsRead || !missing.length || (addr.kind === 'unlisted' && canSend.length > 1) ? ''
+  const remark = !listsRead || !missing.length || (book !== null && addr.kind === 'unlisted' && canSend.length > 1) ? ''
     : book === null ? notHeld
     : missing.length > 1 ? t('form-edit.not-held-pl', { dest: missing.join(' ') })
     : t('compose-not-held', { to: missing[0] });
@@ -797,7 +797,7 @@ export function Compose() {
       <>
         {listsRead && addr.kind === 'unlisted' && !only && canSend.length > 0 && (
           <>
-            <label data-testid="compose-service-label" className={css.fieldLabel} htmlFor="f-service" {...tt('compose-service-label', { to: toTyped })} />
+            <label data-testid="compose-service-label" className={css.fieldLabel} htmlFor="f-service" {...(book === null ? tt('shown-service-label') : tt('compose-service-label', { to: toTyped }))} />
             <select id="f-service" data-testid="f-service" className={css.input} value={picked} disabled={questionOpen}
               onFocus={() => dispatch({ type: 'hover', help: t('compose-help-service') })}
               onChange={(e) => {
