@@ -18,7 +18,7 @@ describe('the services row', () => {
   it('names the services on both sides of the set question, also with an added service', () => {
     servicesOf({ ok: true, services: [{ service: 'amateur', display_name: 'ARS' }, { service: 'mars', display_name: 'MARS' }, { service: 'alpha', display_name: 'XYZ' }] });
     const row: Setting = {
-      id: 'services', key: 'services', group: 'station', label: 'Services', type: 'line', choices: [], unit: '', locked: false, gate: 'none',
+      id: 'services', key: 'services', group: 'station', label: 'Services', type: 'text', choices: [], unit: '', locked: false, gate: 'none',
       guide: '', value: 'mars amateur', why: '', applies: 'now', source: '', def: '', pendingRestart: false, help: '', warning: '', call: '',
     } as Setting;
     let spec: ConfirmSpec | undefined;
