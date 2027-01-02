@@ -178,7 +178,7 @@ export function grouped(rows: Setting[], labels: Record<string, string>): { grou
 
 /** The row's ids as a person reads them: the `services` row holds the core's service ids. Only what is shown. */
 const shownIds = (key: string | undefined, text: string): string =>
-  (key !== undefined && canonKey(key) === 'services' ? text.split(/[\s,]+/).filter(Boolean).map(shownService).join(', ') : text);
+  (key !== undefined && canonKey(key) === 'services' ? text.replace(/[^\s,]+/g, (id) => shownService(id)) : text);
 
 /** The value as shown: with its unit, "-" for empty. The joined text goes through safeText again. */
 export function valueText(s: Pick<Setting, 'value' | 'unit'> & { key?: string }): string {
