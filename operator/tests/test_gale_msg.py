@@ -135,9 +135,10 @@ class RealCore(unittest.TestCase):
             json.dump(REAL_SERVICE, f)
         os.chmod(table, 0o644)  # the core refuses a table that others can write, whatever the umask here
         os.chmod(services, 0o755)
-        return subprocess.Popen([os.environ["PNA_CORE_BIN"], "--loopback-pair", calls, "--db-dir", tmp,
+        # cwd: the core writes keying.json where it runs; keep it in the scratch, out of the checkout.
+        return subprocess.Popen([os.path.abspath(os.environ["PNA_CORE_BIN"]), "--loopback-pair", calls, "--db-dir", tmp,
                                  "--api-port", str(port), "--services-dir", services, "--services-unlocked",
-                                 "--rx-service", "mars"], stdout=subprocess.DEVNULL, stderr=err)
+                                 "--rx-service", "mars"], cwd=tmp, stdout=subprocess.DEVNULL, stderr=err)
 
     def ready(self, port, peer):
         """Both out of EMCON, as each start of a core is in it, and `peer` in the first one's Station book."""
