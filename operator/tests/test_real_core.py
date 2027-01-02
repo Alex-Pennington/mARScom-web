@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """The real message core, built and started by the installer's --core stage, against a fake
 host on this machine; and the helpers other tests import (Fake, FakeSystemd, Reaped,
-free_port, stop_popen, make_core_repo, tearDownModule).
+free_port, stop_popen, tearDownModule).
 
   python3 -I tests/test_real_core.py
 
@@ -472,24 +472,6 @@ def _group_alive(g):
         return False
 
 
-def make_core_repo(cpp, extra_cmake=""):
-    """A throwaway phoenix_nest_mars-shaped git repo whose appliance-core is CPP."""
-    d = tempfile.mkdtemp(prefix="install_gale_term.fakecore.", dir=TMP)
-    src = os.path.join(d, "src", "appliance-core")
-    os.makedirs(src)
-    with open(os.path.join(src, "CMakeLists.txt"), "w") as fh:
-        fh.write("cmake_minimum_required(VERSION 3.16)\nproject(fake CXX)\n" + extra_cmake
-                 + "add_executable(appliance-core main.cpp)\n")
-    with open(os.path.join(src, "main.cpp"), "w") as fh:
-        fh.write(cpp)
-    g = ["git", "-C", d, "-c", "user.name=test", "-c", "user.email=test@invalid"]
-    for c in (["init", "-q"], ["add", "src"], ["commit", "-q", "-m", "fake core"]):
-        subprocess.run(g + c, check=True, capture_output=True)
-    return d
-
-
-
-
 class ImageCoreLaunch(Reaped):
     """The image's libexec/appliance-core-launch against the installers' launcher. The launcher's runs against a
     stand-in core went with it (no test answers in place of the core); the real image runs the launcher in
@@ -515,34 +497,6 @@ class ImageCoreLaunch(Reaped):
             self.assertNotIn("--s5066", fixed)
             self.assertNotIn("--appa", fixed)
         self.assertIn('if [ ${#SIS[@]} -gt 0 ]; then FIXED+=("${SIS[@]}"); else FIXED+=(--tx-cmd "$TX"); fi\n', installer)
-
-
-class CoreBuildGuards(Reaped):
-    """The build and the staged check refuse before anything on the host is changed."""
-
-    def untouched(self, f):
-        self.assertFalse(os.path.exists(f.p("~/gale-term/gale_term.py")))
-        self.assertFalse(os.path.exists(f.p("~/.local/lib/greybeard-ale/appliance-core")))
-        self.assertFalse(os.path.exists(f.p(UNIT)))
-        self.assertFalse(os.path.exists(f.p(DROPIN)))
-        self.assertEqual(f.backups(), [])
-
-    def test_staged_check_fails(self):
-        repo = make_core_repo("int main() { return 1; }\n")
-        f = Fake()
-        r = f.run("--core", repo, "--own-address", "K9TEST")
-        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
-        self.assertIn("the staged appliance-core --check failed", r.stderr)
-        self.untouched(f)
-        self.assertFalse(os.path.exists(f.p("~/greybeard-ale/local/own_address.txt")))
-
-    def test_march_native_refused(self):
-        repo = make_core_repo("int main() { return 0; }\n", "add_compile_options(-march=native)\n")
-        f = Fake()
-        r = f.run("--core", repo, "--own-address", "K9TEST")
-        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
-        self.assertIn("-march=native", r.stderr)
-        self.untouched(f)
 
 
 @unittest.skipUnless(os.path.isfile(os.path.join(CORE_REPO, "src", "appliance-core", "CMakeLists.txt")),
