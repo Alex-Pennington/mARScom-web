@@ -410,9 +410,8 @@ test('page-only update with EMCON off, nothing typed, the page stays in front: n
   sameCore(pid, seen);
 });
 
-test('page-only update with EMCON off, then only the connection drops: no load, it says so', async ({ page }) => {
-  await releaseEmcon((f) => line(api, { cmd: 'emcon', ...f }));
-  // The page's own sockets are kept, so that the test can close them. They are real, and go to the real core.
+/** The page's own sockets are kept, so that the test can close them. They are real, and go to the real core. */
+async function keepSockets(page: Page): Promise<void> {
   await page.addInitScript(() => {
     const kept: WebSocket[] = [];
     Object.assign(window, { kept });
@@ -423,22 +422,48 @@ test('page-only update with EMCON off, then only the connection drops: no load, 
       }
     };
   });
-  const seen = await openOld(page);
-  await expect(page.getByTestId('st-emcon')).toHaveText(words('strip.emcon-off'));
-  const { pid } = core.p;
+}
 
-  await updatePageOnly();
+/** Only the connection drops, and the page connects again to the same core. Then time to look at the build. */
+async function dropConnection(page: Page, seen: Seen): Promise<void> {
   const sockets = seen.sockets;
   await page.evaluate(() => (window as unknown as { kept: WebSocket[] }).kept.forEach((ws) => ws.close()));
   await expect.poll(() => seen.sockets, { message: 'the page connects again', timeout: 20_000 }).toBeGreaterThan(sockets);
   await expect(page.getByTestId('st-core')).toHaveText(words('strip.core-up'));
   await page.waitForTimeout(8000);
+}
+
+test('page-only update with EMCON off, then only the connection drops: no load, it says so', async ({ page }) => {
+  await releaseEmcon((f) => line(api, { cmd: 'emcon', ...f }));
+  await keepSockets(page);
+  const seen = await openOld(page);
+  await expect(page.getByTestId('st-emcon')).toHaveText(words('strip.emcon-off'));
+  const { pid } = core.p;
+
+  await updatePageOnly();
+  await dropConnection(page, seen);
   expect(seen.loads, 'the first load only').toBe(1);
   await expect(page.getByTestId('help-line'), 'the old page says that it is old').toHaveText(words('note.new-build'));
 
   await page.keyboard.press(fkey('emcon'));
   await expect.poll(async () => (await coreState()).emcon, { message: 'F11 turns EMCON on' }).toBe(true);
   expect([core.p.pid, core.p.exitCode, core.p.signalCode], 'the same core process still runs').toEqual([pid, null, null]);
+});
+
+test('in training with the practice EMCON on and the real one off, the connection drops: no load, it says so', async ({ page }) => {
+  await releaseEmcon((f) => line(api, { cmd: 'emcon', ...f }));
+  expect(await line(api, { cmd: 'training', on: 'Y' })).toMatchObject({ ok: true, on: true });
+  expect(await line(api, { cmd: 'emcon', on: 'Y' })).toMatchObject({ ok: true });
+  const state = { training: true, emcon: false, practice_emcon: true };
+  expect(await line(api, { cmd: 'status' })).toMatchObject(state);
+  await keepSockets(page);
+  const seen = await openOld(page);
+
+  await updatePageOnly();
+  await dropConnection(page, seen);
+  expect(seen.loads, 'the first load only').toBe(1);
+  await expect(page.getByTestId('help-line'), 'the old page says that it is old').toHaveText(words('note.new-build'));
+  expect(await line(api, { cmd: 'status' })).toMatchObject(state);
 });
 
 test('page-only update in EMCON, typed text, the page comes to the front: no load, it says so and keeps the text', async () => {
