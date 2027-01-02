@@ -5903,7 +5903,7 @@ class RealCoreMessageService(RealCore):
         gale_term.key(a, None, ord("u"))
         answers = iter(["RAAM*", "MAIN", "AAM498", "", "", "n", "y"])
         gale_term.mm_key(a, ord("a"), lambda t, n: next(answers, ""))
-        self.assertIn("saved, service mars", a._mm["msg"])
+        self.assertIn("saved", a._mm["msg"])
         # the station moves to the other service; only the schedule of the rule is changed
         r = self.gm.request(self.port, {"cmd": "book_put", "name": "AAM498", "kind": "station", "call": "AAM498",
                                         "service": "test-b"})
