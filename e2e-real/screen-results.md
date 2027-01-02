@@ -1,6 +1,85 @@
 # Results for the [screen inventory](screen-coverage.md)
 
-## What ran
+## Element checks on the integration set
+
+This draft targets `integ/c14-0101`. Web #83 is already integrated at the pin below.
+
+The [element ledger](screen-coverage.md#element-ledger) is ordered exactly like [audit 9](https://github.com/Alex-Pennington/mARScom-audit/issues/9). Its 485 IDs, one per line including the final newline, have SHA256 `6a3e093379e83d999284b09937fcfcb41ef63c97f60b3e5f5bcebb8d1b788128`. The counts below are by ID. Multiple assertions or walks on the same element earn one entry.
+
+| Audit block | Tested | Retired | Open |
+| --- | ---: | ---: | ---: |
+| 305 literal | 122 | 0 | 183 |
+| 180 other | 84 | 3 | 93 |
+| All 485 | 206 | 3 | **276** |
+
+The 32 walks at `c791f29` accounted for 28 literal and seven other IDs. The first pass counted neither absence-only GUIDE assertion nor the failing OUTBOX walk. Later GUIDE checks positively locate the editor and a conversation turn. Help without a configured unit and help with a closed local endpoint both return real failures. Neither proves what a successful answer or choice list would look like. Both offline reference links return HTTP 404. Their tests check the frame path, title, response and return to the original page.
+
+The three retired IDs have source evidence in the ledger. Conditional elements stay open. In particular, on this pair `health-no-scanner` is hidden because no reply explicitly declares the scanner unfitted and no fitted-radio list declares that none scan. `health-radio` is the old single-row fallback, hidden whenever the core supplies a radio table, even an empty one. The actual visible rows and both absences are asserted.
+
+### Build and commands
+
+The [suite index](https://github.com/Alex-Pennington/mARScom-index/tree/98b9e4af3b9232cc4c8df9ad9d37b78d3bdec612) pins apps `7ed132f7fc7ff035d1ec9312f5bf41b8a5803a9d` and Web `f12f132ad2a5d4d25adec03132b7015c81e4465a`. The assembled P tree was `637017c07a5432c77846fdc124ae89999e46cd9a`. The appliance-core executable SHA256 was `383f45e7a00ec46f4247c7be10acb93b2428e142629974744dcc2b4e572db55b`. The client built at the Web pin with `npm run build`, including the offline check, has JS SHA256 `833efd6cc2f54b657f7f06797619a3f3beea9cf98c557836bccd8368a7a03c30`. It matches the earlier original build. All IDs are assessed against that client.
+
+Use the integration tree with the changes from this draft applied, including the integration version of `e2e-real/core.ts`. The pair, environment and shutdown commands under [Reproduce](#reproduce) below apply with this executable, its own fixture services and that client. Run each of the last three commands on a separate fresh pair. Keep Chromium pointed at the client served by that core. Nothing needs a station, controller, device or network service.
+
+```sh
+npm test -- src/testid.test.ts
+./node_modules/.bin/tsc --noEmit --target es2022 --lib es2022,dom,dom.iterable --module esnext --moduleResolution bundler --jsx react-jsx --strict --skipLibCheck --resolveJsonModule --types node,vite/client e2e-real/{detail-panels,form-fields,frame-panels,guide-panels,guide-work,list-panels,lookup-work,message-work,missing-store,operator-work,record-work,retention,selection-work,station-work}.spec.ts
+npm run test:real -- --output="$scratch/results" detail-panels form-fields frame-panels guide-panels guide-work list-panels lookup-work message-work missing-store operator-work record-work retention selection-work station-work
+# Add --store-root "$scratch/absent" when starting the second pair.
+GALE_EXPECT_MISSING_STORE=1 npm run test:real -- --output="$scratch/results" missing-store
+# Add --help-unit alpha-99 --help-runner 127.0.0.1:47799 when starting the third pair.
+# Use a closed loopback port and leave the help unit stopped.
+GALE_EXPECT_UNREACHABLE_HELP=1 npm run test:real -- --output="$scratch/results" guide-panels -g 'GUIDE Ask'
+```
+
+### Walk results
+
+The final integration test tree came from `git merge-tree --write-tree f12f132 952b7c8` and was `3b8ffa6c55f6228aa89eac582621228f6770dc4c`. All 528 tracked files matched the tree used for testing. This is a local tree calculation only. The browser checks use the existing one-worker Playwright configuration. No assertion timeout was lengthened.
+
+| Test revision | Ordinary controller-free pair | Reason for each red |
+| --- | --- | --- |
+| `9756d6f` | 39 of 41 passed | GUIDE stayed on START after Next. OUTBOX asked to discard an untouched draft. |
+| `9571aef` | 44 of 45 passed | OUTBOX only. GUIDE passed with its initial reply and Next action checked. |
+| `fb5e513` | 43 of 45 passed | OUTBOX and SETTINGS. BOOK still reported that it was reading when the add-heard key ran. |
+| `952b7c8` on `f12f132` | **46 of 47 passed** in 114.2 seconds | OUTBOX only. No skips or flaky cases. |
+
+Both variants of the final test tree passed on separate pairs. The missing-store case passed in 2.6 seconds and the unreachable-help case in 2.5 seconds. The 206 credited entries were checked against the results from these three runs.
+
+The focused rerun after the BOOK and generated ID fixes passed all eight selected cases. The eight covered GUIDE navigation, GUIDE cards, BBS, message view, compose, settings selection and the two new read-only form walks. The CHANNEL form shows both antenna values as text from `form_get`. FORM_EDIT opens its template text area. Neither test enters values or submits a form.
+
+The first GUIDE failure expected FORM-CARD_SAVE and got START. The walk now checks the reopened `guide_start` reply and waits for the Next button before pressing the same key. It checks a fresh `guide_get` for that page as well as the original final screen and page. The BOOK row first draws with a placeholder. Pressing the key then yielded no confirmation. The revised walk requires the real `settings_list` entry and its editable hint, then checks the same No path, focus, dismissal and unchanged persisted values. Neither change increases a timeout. Both quick-key observations remain visible here.
+
+The ordinary integration run keeps the OUTBOX regression red. Both the outgoing list and the queue match the core before opening the draft. The destination, subject and text are empty. Back still raises `compose-leave` for a classification change. The test expects zero dialogs and sees one. No ID is credited through this failing case.
+
+On the separate [leave-dialog correction](https://github.com/Alex-Pennington/mARScom-web/pull/87) at `8a5b70b`, the full `fb5e513` selection passed 45 of 45 in 172.5 seconds, with no skips or flaky cases. The corrected client SHA256 was `a3b09472f48903e6726ed0d936726de98e6c051011e9d7a9c3c2844ecc1eecfd`. Rebuilding with the generated references refreshed at `12047af` produced the same bytes. This result uses the 45-test selection before `form-fields` was added. It is excluded from the inventory count against the original client.
+
+Running the generated-ID tests on the old topic branch alone also flagged 16 obsolete development confirmation translations. Its generated-ID test also read six string prefixes as complete IDs. Integration already removed the obsolete translations. Six dynamically composed IDs now use the existing `tid` validator on the complete value. The targeted TypeScript check passed. All 26 `src/testid.test.ts` checks passed on the unmodified integration pin and on that tree with this draft applied.
+
+The 32 earlier cases and their first counter-proofs are documented below. The missing store and unreachable help paths require the two separate variants.
+
+### Additional counter-proofs
+
+As in the earlier controls below, copy the pinned client to scratch for each group. Change only its built JS and use the same real pair and tests. The deliberately broken copies remain outside the branch. The browser communicates directly with the real core throughout.
+
+| Files | Changes to the private JS copy | Result |
+| --- | --- | --- |
+| `frame-panels retention` | Prefix the four literal data-testid values `main-signal`, `rail-entry-key`, `station-keying-how`, `panel-purge` with `bad-` | Four failures at signal, rail key, keying explanation and purge days |
+| `guide-panels` | Change the editor page, missing screen and HELP origin to OTHER, render the stale label for English fallback and the question label for the help speaker | Five failures on editor title, missing screen, fallback, speaker and HELP origin |
+| `detail-panels list-panels operator-work -g 'DETAILS and\|MAIN guide\|SETTINGS preserves\|BBS guard\|NET opens'` | Prefix the rendered `details-health`, function row `fkey-` prefix and the `book`, `guard` and `st-net` component IDs with `bad-` | Five failures on details-health, fkey-F12, book-row-1, guard-row-1 and st-net |
+| `form-fields` | Prefix the computed form field ID `ff-` with `bad-` | Two failures at ff-ant_rx and ff-text |
+
+For the GUIDE counter-proofs, replace each left-hand fragment once in the pinned JS. The edits affect only displayed labels.
+
+| Original | Replacement |
+| --- | --- |
+| `x("guide-editor-title",{id:D.id})` | `x("guide-editor-title",{id:"OTHER"})` |
+| `x("guide-not-found.screen",{core:d,` | `x("guide-not-found.screen",{core:"OTHER",` |
+| ``x(`guide-served.${ye}`)`` | `x("guide-served.stale")` |
+| `"data-testid":"guide-ask-help",...x("guide-ask.help")` | `"data-testid":"guide-ask-help",...x("guide-ask.you")` |
+| `x("help-from",{screen:Zn(s).label})` | `x("help-from",{screen:"OTHER"})` |
+
+## Earlier action inventory runs
 
 The first inventory at `fe02d8a` preceded the test changes. The [test inventory](screen-coverage.md) covers 39 screen IDs (including first run) plus six shared rows. The 46 key tables in `sheets/new/*.json` contain 418 entries, including 30 screen shortcuts. Each name appears in its row or as an Open target. The inventory distinguishes existing walks, actions assigned elsewhere and the reason for each remaining gap.
 
