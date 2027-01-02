@@ -57,6 +57,7 @@ const additions = {
 // A form reply that leaves something open or refused no longer says done: its words are added, one old entry is gone.
 // A core that does not answer added its words, and SETTINGS e says that radio silence goes on with no question
 // (web#78); no key entry changed.
+// Our own message has its own words for its text, not "as received" (web#79).
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
     'sheets/new': '517cd2b0d341da9f58e37af4647e4aa47fdd0f593891f6af8eefde93985924d5',
