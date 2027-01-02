@@ -47,7 +47,7 @@ export const UNASKED = {
 
 /**
  * Changes made at once, with no question (coordinator ruling on W1, point 1): reversible
- * changes that send nothing. Each gets a one-line result on the help line, and an undo where
+ * changes that send nothing (help_ask is the exception: see its entry). Each gets a one-line result on the help line, and an undo where
  * the core allows one. Each names the only screen files that may make it outside ask()
  * (calls.guard.ts checks the file), and the reason. A call here that also sits in TRAFFIC_WHEN
  * is direct only without that field: qsl with send is traffic and is still asked.
@@ -97,6 +97,9 @@ export const DIRECT = {
   mark: { files: OWNER, why: `${WHY}: one message's state; undone by mark new or reviewed (u)` },
   tag: { files: OWNER, why: `${WHY}: the operator tag; undone by setting the old tag again (u)` },
   correct: { files: OWNER, why: `${WHY}: a corrected copy beside the original, which is kept; undone by the old copy (u)` },
+  // The class is change for what the AI behind the help runner can do (mARScom#108). The question
+  // is the operator's own order, so no y is added before each one.
+  help_ask: { files: ['screens/guide/Guide.tsx'], why: "GUIDE's Ask: the question typed or the choice picked is the operator's order to their own AI; the core itself changes nothing, keys nothing and sends no message, but the AI behind the runner can change the station and transmit" },
   hold: { files: OWNER, why: `${WHY}: keeps a queued message from going; undone by release (l, asked: it is traffic)` },
   // W2 check (MSG-REPORTS e): the core's export_msg (appliance-core 76390b1 src/api_inbox.cpp)
   // writes only <the store's folder>/export/<id>.txt and <id>.corrected.txt, with the id made
@@ -228,7 +231,7 @@ export const TRAFFIC_UNLESS_SAID = { form_submit: 'notTraffic', settings_set: 'n
 export const CHANGING = [
   'setup_station',
   'training', 'emcon',
-  'guide_page_put', 'guide_page_reset',
+  'guide_page_put', 'guide_page_reset', 'help_ask',
   'mark', 'mark_all', 'qsl', 'export', 'retransmit_prepare', 'retransmit', 'tag', 'correct',
   'bbs_set', 'purge', 'guard_set', 'alias_set', 'alias_del',
   'route_set', 'route_del', 'route_move', 'route_rerun',
@@ -280,7 +283,6 @@ export const W4_READS = {
   guide_list: 'the guide contents: every page, form page and message-type page, by id; read only',
   guide_start: 'the first-start walkthrough: each step ticked from what the station holds, and the next one; read only',
   guide_page_get: "a written page's source text, to edit it; nothing is written",
-  help_ask: "GUIDE's Ask (#167): the operator's question and the screen snapshot go to the station's help runner; the core itself changes nothing, keys nothing and sends no message, but the AI behind the runner can change the station and transmit",
 } as const satisfies Partial<Record<CoreCall, string>>;
 
 export const W4_CHANGES = {

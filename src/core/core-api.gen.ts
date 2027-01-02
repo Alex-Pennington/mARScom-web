@@ -269,7 +269,7 @@ export const CONTRACT: Record<ContractCommand, CommandClass> = {
   guide_start: { class: 'read' },
   handout_import: { class: 'change' },
   heard_stations: { class: 'read' },
-  help_ask: { class: 'read' },
+  help_ask: { class: 'change' },
   hold: { class: 'change' },
   identity_get: { class: 'read' },
   identity_set: { class: 'change' },

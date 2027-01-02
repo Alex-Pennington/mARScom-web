@@ -34,6 +34,7 @@ import { clearMarks, marksOf, setMarks } from '../../frame/help-marks';
 import { rememberedScreen, withLayer } from '../../frame/screen-snapshot';
 import css from '../../frame/frame.module.css';
 import { askPagePut, askPageReset, madePage } from './acts';
+import { inStore } from '../../confirm/store';
 import { keyDef } from '../bbs/keydef';
 import { guideLines } from '../../guide-page.mjs';
 import { AUDIO_STEP } from '../radio/audio';
@@ -145,7 +146,7 @@ export function choicesOf(r: 'waiting' | CoreReply | undefined): Choice[] {
 }
 
 export function Guide() {
-  const { api, ask, dispatch, state, say } = useFrame();
+  const { api, ask, dispatch, shown, state, say } = useFrame();
   const from = state.guideFor ?? 'MAIN';
   const core = coreScreenId(from, state.form);
   const type = from === 'MSG-COMPOSE' ? state.draft?.template ?? COMPOSE_TEMPLATE : '';
@@ -232,7 +233,9 @@ export function Guide() {
     const mine = convo.current;
     // A choice only goes with the thread it was picked in; with no thread it is asked as the plain question.
     const follow = thread.current ? { thread: thread.current, ...(choice ? { choice } : {}) } : undefined;
-    const r = await api.help_ask(q, JSON.stringify(withLayer(rememberedScreen(from, core), state.layer)), follow);
+    const snapshot = JSON.stringify(withLayer(rememberedScreen(from, core), state.layer));
+    // A change with no y (core/calls.ts DIRECT): it goes only to the store the frame shows.
+    const r = await inStore(api, shown.training, () => api.help_ask(q, snapshot, follow));
     if (!live.current || convo.current !== mine) return;
     setTurns((ts) => ts.map((x, i) => (i === ts.length - 1 ? { ...x, r } : x)));
     if (r.ok && r.status === 'answered') {

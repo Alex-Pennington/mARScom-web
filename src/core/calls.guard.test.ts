@@ -107,7 +107,7 @@ describe('the call lists (src/core/calls.ts)', () => {
     expect(READ_ONLY as readonly string[]).toContain('tuner_status');
   });
   it('W4: the guide reads anywhere; a page edit, a put-back and training are asked changes, never direct or traffic', () => {
-    expect(Object.keys(W4_READS).sort()).toEqual(['guide_get', 'guide_help', 'guide_list', 'guide_page_get', 'guide_start', 'help_ask']);
+    expect(Object.keys(W4_READS).sort()).toEqual(['guide_get', 'guide_help', 'guide_list', 'guide_page_get', 'guide_start']);
     for (const c of Object.keys(W4_READS)) expect(READ_ONLY as readonly string[], c).toContain(c);
     expect(Object.keys(W4_CHANGES).sort()).toEqual(['guide_page_put', 'guide_page_reset', 'training']);
     for (const c of Object.keys(W4_CHANGES)) {
@@ -267,6 +267,15 @@ describe('the checker catches what it should (planted sources)', () => {
       expect(checkSource(f, 'api.parts_queue_send({ request: r, when: "NOW" });').map((v) => v.what), f).toHaveLength(1);
       expect(checkSource(f, 'api.parts_queue_drop(r);').map((v) => v.what), f).toHaveLength(1);
     }
+  });
+  it('help_ask (mARScom#108): a change, made with no question, and only by the GUIDE screen that asks', () => {
+    expect(CHANGING as readonly string[]).toContain('help_ask');
+    expect(READ_ONLY as readonly string[]).not.toContain('help_ask');
+    const at = (file: string, src: string) => checkSource(file, src).map((v) => v.what);
+    const src = viaStore('api.help_ask(q, s)');
+    expect(at('screens/guide/Guide.tsx', src)).toEqual([]);
+    for (const f of ['screens/guide/acts.ts', 'screens/Main.tsx', 'frame/Frame.tsx']) expect(at(f, src), f).toHaveLength(1);
+    expect(at('screens/guide/Guide.tsx', 'api.help_ask(q, s);')).toHaveLength(1);
   });
   it('a change-making call outside ask()', () => {
     expect(bad('api.mark_all({ list: "pending", state: "processed" });')).toHaveLength(1);

@@ -103,6 +103,16 @@ describe('the Ask topic', () => {
     expect(snap.lines[0]).toBe(`Top of the screen: ${t(word)}`);
     expect(screen.getByTestId('layer').textContent).toBe(t(word));
   });
+  it.each([['training', true, 'training'], ['EMCON on', false, 'real']] as const)('%s: the question goes at once, with no y, to the store the frame shows (mARScom#108)', async (_name, training, store) => {
+    const core = new StubCore();
+    core.training = training;
+    core.emcon = !training;
+    setup({}, core);
+    await ask('Still there?');
+    await screen.findByTestId('guide-ask-answer');
+    expect(core.calls.filter((c) => c.cmd === 'help_ask')).toHaveLength(1);
+    expect(core.expected.filter((e) => e.cmd === 'help_ask').map((e) => e.expect_store)).toEqual([store]);
+  });
   it('an empty question sends nothing', async () => {
     const { core } = setup();
     await ask('   ');
