@@ -248,17 +248,17 @@
         "label": "Record"
       },
       "release": {
-        "help": "Scan again (at once; h holds again).",
+        "help": "Scan again (at once; {key:radio-RADIO.hold} holds again).",
         "key": "r",
         "label": "Release"
       },
       "submit-hold": {
-        "help": "Give the order typed. Enter in the box does the same.",
+        "help": "Give the order typed. {key:box.enter} in the box does the same.",
         "key": "Ctrl+Enter",
         "label": "Hold it"
       },
       "submit-record": {
-        "help": "Give the order typed. Enter in the box does the same.",
+        "help": "Give the order typed. {key:box.enter} in the box does the same.",
         "key": "Ctrl+Enter",
         "label": "Record, after a question"
       },
@@ -334,7 +334,7 @@
         "label": "ALE answers OFF"
       },
       "ale-on": {
-        "help": "Answer ALE calls to this station by itself: a standing grant, with its own y.",
+        "help": "Answer ALE calls to this station by itself: a standing grant, with its own {key:confirm.yes}.",
         "key": "a",
         "label": "ALE answers ON"
       },
@@ -376,7 +376,7 @@
         "label": "Radio silence ON"
       },
       "find": {
-        "help": "Show only the settings whose label holds what you type. Enter or Esc leaves the box.",
+        "help": "Show only the settings whose label holds what you type. {key:box.enter} or {key:box.leave} leaves the box.",
         "key": "/",
         "label": "Find"
       },
@@ -396,7 +396,7 @@
         "label": "Reset"
       },
       "save": {
-        "help": "Asks first, by the setting's gate. Enter in the box does the same.",
+        "help": "Asks first, by the setting's gate. {key:box.enter} in the box does the same.",
         "key": "Ctrl+Enter",
         "label": "Set"
       },
@@ -406,7 +406,7 @@
         "label": "Schedule"
       },
       "services": {
-        "help": "Turn a service off or on: the pick, then one y.",
+        "help": "Turn a service off or on: the pick, then one {key:confirm.yes}.",
         "key": "s",
         "label": "Services"
       },
@@ -416,7 +416,7 @@
         "label": "Steps"
       },
       "svc-set": {
-        "help": "Set the services worked as picked: one y, then in force at once. Nothing keys.",
+        "help": "Set the services worked as picked: one {key:confirm.yes}, then in force at once. Nothing keys.",
         "key": "Ctrl+Enter",
         "label": "Set"
       },
@@ -466,12 +466,12 @@
         "show": "Esc"
       },
       "full": {
-        "help": "A full tune (up to about 20 s): a transmit, one question, keyboard y only.",
+        "help": "A full tune (up to about 20 s): a transmit, one question, keyboard {key:confirm.yes} only.",
         "key": "f",
         "label": "Full tune"
       },
       "memory": {
-        "help": "A memory tune (up to about 6 s): a transmit, one question, keyboard y only.",
+        "help": "A memory tune (up to about 6 s): a transmit, one question, keyboard {key:confirm.yes} only.",
         "key": "m",
         "label": "Memory tune"
       },
@@ -486,7 +486,7 @@
         "label": "Store"
       },
       "tune": {
-        "help": "A tune puts RF on the antenna: pick memory or full, then one question, keyboard y only. Refused while TX is locked and in Practice traffic.",
+        "help": "A tune puts RF on the antenna: pick memory or full, then one question, keyboard {key:confirm.yes} only. Refused while TX is locked and in Practice traffic.",
         "key": "t",
         "label": "Tune (a transmit)"
       }

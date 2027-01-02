@@ -17,9 +17,8 @@ WHAT IT READS
   the sheet is attributed exactly as the literal it replaced (tools/ui_audit/sheet.py). Code not yet
   converted is read as written. The screen table's labels, help, keys and rail come from the sheet
   where screens.ts does not write them. Then
-  apps/gale-web/src/**/*.ts(x), minus tests (*.test.*), the stub core (core/stub*.ts, which is
-  fixture data behind ?stub=1 in dev builds), generated files (*.gen.ts), test-id tables,
-  DevConfirm.tsx (dev build only) and src/sheet.ts (the sheet's loader: its strings are its errors on a
+  apps/gale-web/src/**/*.ts(x), minus tests (*.test.*), generated files (*.gen.ts), test-id tables
+  and src/sheet.ts (the sheet's loader: its strings are its errors on a
   broken sheet, which T0 refuses before a station sees one). Plus apps/gale-web/guide/*.page, the guide pages gale-web ships
   (TITLE, HELP, KEY and BEGIN_TEXT lines).
 
@@ -141,7 +140,7 @@ REGEX_PREV_OK = {"(", ",", "=", ":", ":key", "[", "!", "&", "&&", "|", "||", "?"
                  "===", "!==", "==", "!=", "+", "-", "*", "%", "<", ">", "<=", ">=", "~", "^"}
 
 EXCLUDED_FILE_RE = re.compile(
-    r"(\.test\.tsx?$|(^|/)core/calls(\.guard)?\.ts$|\.gen\.ts$|(^|/)stub[^/]*\.ts$|(^|/)testid(\.gen)?\.ts$|(^|/)test-setup\.ts$|(^|/)DevConfirm\.tsx$|\.d\.ts$|^sheet\.ts$)"
+    r"(\.test\.tsx?$|(^|/)core/calls(\.guard)?\.ts$|\.gen\.ts$|(^|/)testid(\.gen)?\.ts$|(^|/)test-setup\.ts$|\.d\.ts$|^sheet\.ts$)"
 )
 
 TOKEN_RE = re.compile(r"=>|===|!==|==|!=|<=|>=|&&|\|\||\?\?|\.\.\.|\?\.|[-+*%&|^~!=<>.,;\[\]@#]")

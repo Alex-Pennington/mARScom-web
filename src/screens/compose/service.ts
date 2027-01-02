@@ -18,7 +18,7 @@ const rows = (v: unknown): O[] => (Array.isArray(v) ? (v as unknown[]).filter((x
 
 // The one service model (core/services.ts): the list, a service's row, and what may be sent in.
 export { sendable, servicesOf, type ServiceRow } from '../../core/services';
-import { sendable, serviceKey, type ServiceRow } from '../../core/services';
+import { sendable, serviceKey, serviceName, type ServiceRow } from '../../core/services';
 
 /** A book entry as an address: every name it answers to, and its service. */
 export interface BookAddr {
@@ -97,17 +97,17 @@ export type ServiceChoice =
   /** Nothing says. `canPick`: the core lists a service the operator could pick. */
   | { kind: 'none'; canPick: boolean };
 
-export function serviceChoice(addresses: string, picked: string, book: readonly BookAddr[] | null, services: readonly ServiceRow[]): ServiceChoice {
+export function serviceChoice(addresses: string, picked: string, book: readonly BookAddr[] | null, services: readonly ServiceRow[], usable: (list: readonly ServiceRow[]) => readonly ServiceRow[] = sendable): ServiceChoice {
   const addr = addressService(addresses, book ?? []);
   if (addr.kind === 'mixed') return { kind: 'mixed', services: addr.services };
   if (addr.kind === 'book') return { kind: 'book', service: addr.service };
   if (picked) return { kind: 'pick', service: picked };
-  const can = sendable(services);
+  const can = usable(services);
   return can.length === 1 ? { kind: 'only', service: can[0].service } : { kind: 'none', canPick: can.length > 0 };
 }
 
 /** A settled choice as the screens and their questions show it. `notHeld`: why the book did not say. */
 export function choiceText(c: { kind: 'book' | 'pick' | 'only'; service: string }, services: readonly ServiceRow[], notHeld: string): string {
-  const name = services.find((x) => x.service === c.service)?.name ?? c.service;
+  const name = serviceName(services, c.service);
   return c.kind === 'book' ? t('compose-service-book', { name }) : c.kind === 'pick' ? t('compose-service-picked', { name, why: notHeld }) : t('compose-service-only', { name, why: notHeld });
 }

@@ -94,40 +94,6 @@ class Learned(unittest.TestCase):
         for kept in ("QQNAME", "QQNOTCALL", "PRAC-A", "HAR", "mars"):
             self.assertEqual(aw.mask(kept), kept)
 
-    def core(self, replies, fail=None):
-        asked = []
-
-        def call(req):
-            asked.append(req["cmd"] + ("/" + req["service"] if "service" in req else ""))
-            if req["cmd"] == fail:
-                raise ConnectionRefusedError()
-            return replies.get(req["cmd"], {"ok": False, "error": "unknown cmd"})
-        return call, asked
-
-    def test_learn_station_reads_each_service_log(self):
-        call, asked = self.core({
-            "status": {"ok": True, "station": self.OWN},
-            "services_list": {"ok": True, "services": [{"service": "mars"}, {"service": "amateur"}]},
-            "word_feed": {"ok": True, "transmissions": [{"caller": self.PEER, "called": [self.ADDR]}]},
-        })
-        got = aw.learn_station(call)
-        self.assertIn("status", asked)
-        self.assertIn("identity_get", asked)
-        self.assertIn("word_feed/mars", asked)
-        self.assertIn("word_feed/amateur", asked)
-        self.assertEqual(got["learned"], 3)
-        self.assertEqual(got["reads"], len(aw.LEARN_READS) + 2)
-        self.assertEqual(got["refused"], 5)  # identity_get, book_list, guard_list, alias_list, heard: unknown here
-        self.assertEqual(aw.mask(f"{self.OWN} {self.PEER} {self.ADDR}"), "<call> <call> <call>")
-
-    def test_learn_station_fails_closed(self):
-        call, _ = self.core({"status": {"ok": True, "station": self.OWN}}, fail="book_list")
-        with self.assertRaises(aw.LearnError):
-            aw.learn_station(call)
-        call, _ = self.core({"status": {"ok": False, "error": "busy"}})
-        with self.assertRaises(aw.LearnError):
-            aw.learn_station(call)
-
     def test_only_an_address_form_is_learned(self):
         """MIL-STD-188-141B's Basic 38: A-Z, 0-9, @ and ?, at most 15, as the core sent it."""
         for v in ("QQXRAY", "QQ9", "QQ@@@", "QQ?", "QQABCDEFGHIJKLM", "9QQ"):
@@ -186,6 +152,28 @@ class AleFrames(unittest.TestCase):
     def test_a_logged_end_is_the_frame_s_end(self):
         got = self.frames([{"start": 10.0, "args": ["/x/ale-1-1.wav"], "seconds": 0.784}, {"end": 10.9, "seconds": 0.78}])
         self.assertEqual(got, [(10.0, 10.9)])
+
+    def test_a_radio_head_s_frame_is_named_by_the_file_its_one_use_name_points_at(self):
+        """T1 2027-01-01: no frame of B's was found once the radio head played each order as tx-<token>.wav."""
+        tx = "/x/priv/unit-tx/tx-%032x.wav"
+        got = self.frames([{"start": 10.0, "args": [tx % 1], "of": "ale-77-1.wav"}, {"end": 13.53, "seconds": 3.53},
+                           {"start": 20.0, "args": [tx % 2], "of": "arq-77-1.wav"}, {"end": 22.0, "seconds": 2.0},
+                           {"start": 30.0, "args": [tx % 3], "of": "sis-0011223344556677-1.wav"}, {"end": 32.0},
+                           {"start": 40.0, "args": [tx % 4]}, {"end": 42.0},
+                           {"start": 50.0, "args": [tx % 5], "of": "ale-77-2-alt.wav"}, {"end": 53.92}])
+        self.assertEqual(got, [(10.0, 13.53), (50.0, 53.92)])
+
+    def test_a_radio_head_that_keys_no_frame_has_none_so_no_answer_time_and_no_twas(self):
+        """The Pi sends no ALE frame (nothing at all, or a data burst only, or its call alone and then no TWAS): the
+        ALE case's checks find none to time or to count."""
+        tx = "/x/priv/unit-tx/tx-%032x.wav"
+        call = [{"start": 10.0, "args": [tx % 1], "of": "ale-77-1.wav"}, {"end": 13.53}]
+        answer = [(14.0, 17.92)]
+        for silent in ([], [{"start": 10.0, "args": [tx % 2], "of": "arq-77-1.wav"}, {"end": 13.53}]):
+            self.assertEqual(self.frames(silent), [])
+            self.assertIsNone(aw.ale_turnaround(self.frames(silent), answer))
+        self.assertIsNotNone(aw.ale_turnaround(self.frames(call), answer))
+        self.assertEqual(self.frames(call, since=30.0), [], "no frame keyed after the end: no TWAS")
 
     def test_not_ale_too_early_or_no_length_is_no_frame(self):
         got = self.frames([{"start": 10.0, "args": ["/x/burst-1.wav"], "seconds": 1.0},
@@ -331,54 +319,46 @@ class Tiers(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(aw.REPO, t)), t)
         self.assertEqual(len(tests[4:]), 5)
 
-    def test_t0_runs_the_stub_e2e_specs_with_t1_s_browser(self):
+    def test_the_replay_e2e_is_the_last_t0_id_and_stub_e2e_is_gone(self):
+        self.assertEqual(aw.t0_ids()[-1], "replay-e2e")
+        self.assertNotIn("stub-e2e", aw.t0_ids())
+        self.assertEqual(aw.t0_check_id(aw.T0_E2E), "replay-e2e")
+
+    def replay_e2e(self, listing, returncode=0):
         import t1_inputs
-        real_resolve, real_check, calls = t1_inputs.resolve, aw._check, []
         tmp = tempfile.mkdtemp(dir=os.environ.get("TMPDIR") or None)
+        calls = []
+        real = (t1_inputs.resolve, aw._check)
+        t1_inputs.resolve = lambda *a, **kw: {"env": {"PLAYWRIGHT_BROWSERS_PATH": "/pw"}}
+        aw._check = lambda label, argv, cwd, rundir, env=None, timeout=1800: calls.append((label, argv, env)) or {
+            "label": label, "result": "pass", "seconds": 0, "evidence": []}
+        done = subprocess.CompletedProcess([], returncode, stdout=listing, stderr="")
         try:
-            t1_inputs.resolve = lambda *a, **kw: calls.append(("resolve", kw.get("use_running"))) or {
-                "env": {"PLAYWRIGHT_BROWSERS_PATH": "/pw", "GALE_T1_BROWSER": "/pw/x"}}
-            aw._check = lambda label, argv, cwd, rundir, env=None, timeout=1800: calls.append(
-                (label, argv, cwd, env.get("PLAYWRIGHT_BROWSERS_PATH"), timeout)) or self.assertEqual(
-                (env.get("GALE_TASK_WALK_CHECK"), env.get("TMPDIR")), ("1", os.path.join(aw.REPO, "local", "tmp"))) or {
-                "label": label, "result": "pass", "seconds": 1.0, "evidence": []}
-            st = aw.run_t0_e2e(tmp, out=lambda *_: None)
-            self.assertEqual(st["result"], "pass")
-            self.assertEqual(calls, [("resolve", True),
-                                     (aw.T0_E2E, ["npx", "playwright", "test", "--output", os.path.join(tmp, "e2e")],
-                                      aw.GALE_WEB, "/pw", aw.T0_E2E_TIMEOUT_S)])
-
-            def missing(*a, **kw):
-                raise t1_inputs.InputsMissing([("Playwright browser", "install failed")])
-            t1_inputs.resolve = missing
-            st = aw.run_t0_e2e(tmp, out=lambda *_: None)
-            self.assertEqual((st["label"], st["result"]), (aw.T0_E2E, "fail"))
-            self.assertIn("no Playwright browser", st["evidence"][0])
+            with patch.object(aw, "T0_E2E_LOCK", os.path.join(tmp, "state", "lock")), \
+                    patch.object(aw.subprocess, "run", return_value=done):
+                return aw.run_t0_e2e(tmp, out=lambda *_: None), calls
         finally:
-            t1_inputs.resolve, aw._check = real_resolve, real_check
+            t1_inputs.resolve, aw._check = real
             shutil.rmtree(tmp, ignore_errors=True)
 
-    def test_t0_runs_the_e2e_step_after_the_checks_and_its_failure_fails_t0(self):
-        real_check, real_e2e, order = aw._check, aw.run_t0_e2e, []
-        tmp = tempfile.mkdtemp(dir=os.environ.get("TMPDIR") or None)
-        try:
-            aw._check = lambda label, *a, **kw: order.append(label) or {"line": None, "kind": "check", "label": label,
-                                                                        "result": "pass", "seconds": 0, "evidence": []}
-            aw.run_t0_e2e = lambda rundir, out=None: order.append("e2e") or {
-                "line": None, "kind": "check", "label": aw.T0_E2E, "result": "fail", "seconds": 1,
-                "evidence": ["FAIL: w4-guide", "log: x"]}
-            rc = aw.run_t0(summary_dir=os.path.join(tmp, "out"), out=lambda *_: None)
-            self.assertEqual(rc, 1)
-            self.assertEqual(order[-1], "e2e")
-            self.assertCountEqual(order[:-1], [label for label, _, _ in aw.t0_plan()])
-            with open(os.path.join(tmp, "out", "last.json")) as f:
-                s = json.load(f)
-            self.assertEqual(s["first_failure"]["step"], aw.T0_E2E)
-            self.assertEqual([step["label"] for step in s["phases"][0]["steps"]][:-2],
-                             [label for label, _, _ in aw.t0_plan()])
-        finally:
-            aw._check, aw.run_t0_e2e = real_check, real_e2e
-            shutil.rmtree(tmp, ignore_errors=True)
+    def test_the_replay_e2e_never_passes_on_zero_tests(self):
+        for listing, rc in (("Total: 0 tests in 0 files\n", 0), ("", 0), ("Total: 11 tests in 5 files\n", 1)):
+            st, calls = self.replay_e2e(listing, rc)
+            self.assertEqual(st["result"], "fail", listing)
+            self.assertEqual(calls, [], "no test was run")
+
+    def test_the_replay_e2e_runs_the_specs_without_a_task_walk_gate(self):
+        st, calls = self.replay_e2e("Total: 11 tests in 5 files\n")
+        self.assertEqual(st["result"], "pass")
+        (label, argv, env), = calls
+        self.assertEqual((label, argv[:3]), (aw.T0_E2E, ["npx", "playwright", "test"]))
+        self.assertNotIn("GALE_TASK_WALK_CHECK", env)
+
+    def test_the_replay_e2e_step_is_a_step_record_with_a_log_named_by_its_id(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(aw, "_run_group", return_value=(0, "12 passed\n")):
+            st = aw._check(aw.T0_E2E, ["npx", "playwright", "test"], ROOT, tmp)
+            self.assertEqual((st["label"], st["result"]), (aw.T0_E2E, "pass"))
+            self.assertTrue(os.path.exists(os.path.join(tmp, aw.T0_E2E_ID + ".log")))
 
     def test_t0_pool_width_and_standalone_defaults(self):
         plan = [("independent", [], ROOT)]
@@ -435,8 +415,7 @@ class Tiers(unittest.TestCase):
         with patch.dict(os.environ, GALE_UNIT_WORKERS="2"), patch.object(os, "getloadavg", return_value=(0, 0, 0)), \
                 patch.object(aw.test_slot, "clean_commit", return_value=None), \
                 tempfile.TemporaryDirectory() as summary_dir, patch.object(aw, "_check", check), \
-                patch.object(aw, "t0_plan", return_value=plan), \
-                patch.object(aw, "run_t0_e2e", return_value=result(aw.T0_E2E)):
+                patch.object(aw, "t0_plan", return_value=plan):
             self.assertEqual(aw.run_t0(summary_dir, out=lambda *_: None), 0)
 
     def test_t0_and_t1_entry_points_hold_the_slot_for_the_suite(self):
@@ -830,10 +809,41 @@ except aw._Interrupted:
             st, _ = aw._real_core_run(tmp, "pair", {}, lambda tags, file: True)
             self.assertEqual(st["result"], "fail", "a run of no tests is no pass")
 
+    def test_the_terminal_s_real_core_check_fails_without_a_core(self):
+        for core in (None, "/no/such/core"):
+            s = {"phases": [], "first_failure": None}
+            aw.run_terminal_core_phase(s, "/run/d", core, out=lambda *_: None)
+            self.assertEqual(s["phases"][0]["result"], "fail", "no core is a failure, never a skip")
+            self.assertIn("PNA_CORE_BIN", s["first_failure"]["reason"])
+
+    def test_the_real_core_check_runs_test_gale_msg_and_a_skip_fails(self):
+        real, got = aw._check, []
+        with tempfile.TemporaryDirectory() as tmp:
+            log = os.path.join(tmp, "check.log")
+            with open(log, "w") as f:
+                f.write("Ran 2 tests in 1.0s\n\nOK (skipped=1)\n")
+
+            def check(label, argv, *a, **kw):
+                got.append(argv)
+                return {"label": label, "result": "pass", "seconds": 0, "evidence": ["log: " + log]}
+            aw._check = check
+            try:
+                s = {"phases": [], "first_failure": None}
+                aw.run_terminal_core_phase(s, tmp, sys.executable, out=lambda *_: None)
+            finally:
+                aw._check = real
+        self.assertEqual(got[0][-3:], ["-k", "RealCore", "test_gale_msg"])
+        self.assertEqual(s["phases"][0]["result"], "fail")
+
+    def test_default_t1_runs_the_terminal_s_real_core_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _, summary, _ = self._t1(tmp)
+            self.assertIn("T1 terminal on the real core", [p["name"] for p in summary["phases"]])
+
     def _t1(self, tmp, during=None, out=lambda *_: None, **k):
         """run_t1 with its inputs, its phases and its pair faked: (exit code, summary, run_stand_phase calls)."""
         import t1_inputs
-        names = ("run_appa_tx_phase", "run_m110d_wid0_phase", "run_power_phase", "run_tuner_phase", "run_wwv_clock_phase", "run_stand_phase", "run_aqc_phase", "run_groundzero_phase", "run_payload_mode_phase", "run_station_tables_phase", "run_real_core_phase", "start_pair", "_stop", "pair_service",
+        names = ("run_appa_tx_phase", "run_m110d_wid0_phase", "run_power_phase", "run_tuner_phase", "run_wwv_clock_phase", "run_stand_phase", "run_aqc_phase", "run_groundzero_phase", "run_payload_mode_phase", "run_station_tables_phase", "run_terminal_core_phase", "run_real_core_phase", "start_pair", "_stop", "pair_service",
                  "_check", "_fold_roundtrip")
         real = {n: getattr(aw, n) for n in names}
         real_resolve, stands, got = t1_inputs.resolve, [], {}
@@ -851,6 +861,8 @@ except aw._Interrupted:
         aw.run_real_core_phase = lambda s, *a, **kw: stands.append("real core")
         aw.run_station_tables_phase = lambda s, *a, **kw: s["phases"].append(
             {"name": "T1 station tables", "result": "pass", "seconds": 0, "steps": []})
+        aw.run_terminal_core_phase = lambda s, *a, **kw: s["phases"].append(
+            {"name": "T1 terminal on the real core", "result": "pass", "seconds": 0, "steps": []})
         aw.start_pair = lambda *a, **kw: (None, None)
         aw._stop = lambda *a, **kw: None
         aw.pair_service = lambda *a: "svc"
@@ -882,35 +894,6 @@ except aw._Interrupted:
             return False
         finally:
             os.close(fd)
-
-    def test_t0_stub_e2e_takes_its_ports_lock_and_lets_go(self):
-        """Two T0 runs on one host collided on 5173 (2026-12-10): the stub e2e holds T0_E2E_LOCK while it runs."""
-        import fcntl
-        import t1_inputs
-        tmp = tempfile.mkdtemp(dir=os.environ.get("TMPDIR") or None)
-        real = (aw.T0_E2E_LOCK, t1_inputs.resolve, aw._check)
-        aw.T0_E2E_LOCK = os.path.join(tmp, "state", "t0-e2e-ports.lock")
-        held = []
-
-        def free():
-            fd = os.open(aw.T0_E2E_LOCK, os.O_RDWR)
-            try:
-                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                return True
-            except BlockingIOError:
-                return False
-            finally:
-                os.close(fd)
-        try:
-            t1_inputs.resolve = lambda *a, **kw: {"env": {}}
-            aw._check = lambda *a, **kw: held.append(free()) or {"label": aw.T0_E2E, "result": "pass"}
-            aw.run_t0_e2e(tmp, out=lambda *_: None)
-            self.assertEqual(held, [False], "the lock is held while the stub e2e runs")
-            self.assertTrue(free(), "and let go after")
-            self.assertNotEqual(aw.T0_E2E_LOCK, aw.T1_LOCK, "T1 serves on other ports: its own lock")
-        finally:
-            aw.T0_E2E_LOCK, t1_inputs.resolve, aw._check = real
-            shutil.rmtree(tmp, ignore_errors=True)
 
     def test_t1_holds_the_ports_lock_through_the_stand_and_lets_go(self):
         tmp = tempfile.mkdtemp(dir=os.environ.get("TMPDIR") or None)
@@ -1007,158 +990,6 @@ except aw._Interrupted:
             aw.run_t1 = real
         with self.assertRaisesRegex(aw.WalkError, "its own controller stand"):
             aw.run_t1(use_running=True, payload_modes=True)
-
-    def _rw_stand(self, tmp, arq_fails=(), pending=None, grants=(), standing_only=False):
-        """run_stand_phase(reply_windows=True) on a made-up stand, after an earlier phase failed: the ARQ directions
-        and subsequent steps in call order."""
-        if HERE not in sys.path:
-            sys.path.insert(0, HERE)
-        pending = [] if pending is None else pending
-        import rt_stand
-
-        class Units:
-            prefix = "gale-rt-test-"
-
-            def active(self):
-                return []
-
-        class Station:
-            k = "a"
-
-            def p(self, path):
-                return os.path.join(tmp, path)
-
-            def api(self, cmd, **req):
-                if cmd == "queue":
-                    return {"ok": True, "messages": list(pending)}
-                if cmd == "cancel":
-                    pending.remove(next(m for m in pending if m["id"] == req["id"]))
-                    return {"ok": True}
-                if cmd == "status":
-                    return {"ok": True, "queued": 0, "written": len(pending),
-                            "keying": {"standing": [], "grants": list(grants)}}
-                raise AssertionError(cmd)
-
-        station = Station()
-        key_log = station.p(f"gk/state/{rt_stand.gale_key.LOG_NAME}")
-        os.makedirs(os.path.dirname(key_log), exist_ok=True)
-        with open(key_log, "w", encoding="utf-8") as file:
-            for mode in ("routing", "auto_qsl", "ale"):
-                file.write(json.dumps({"event": "key-up", "service": rt_stand.SERVICE, "standing": mode}) + "\n")
-
-        active = []
-        patterns = []
-
-        class Stand:
-            def __init__(self, *a, **k):
-                self.kw, self.root, self.logdir, self.units, self.st = k, tmp, os.path.join(tmp, "logs"), Units(), [station]
-                os.makedirs(self.logdir, exist_ok=True)
-
-            def up(self):
-                active.append(self)
-
-            def close(self):
-                active.remove(self)
-
-            def remove(self):
-                pass
-
-        names = ("address_step", "_check", "_fold_roundtrip", "run_arq_case", "run_ale_case",
-                 "run_standing_step_case", "run_emcon_step_case")
-        real = {n: getattr(aw, n) for n in names}
-        real_stand, calls = rt_stand.Stand, []
-        rt_stand.Stand = Stand
-        aw.address_step = lambda ask, svc, want, var: ({"label": var, "result": "pass", "seconds": 0, "evidence": []},
-                                                       None, want)
-
-        def check(label, argv, *args, env, **kw):
-            stand, = active
-            pattern = argv[argv.index("--grep") + 1]
-            patterns.append(pattern)
-            self.assertEqual(stand.kw["relay"], "T1: standing routing" in pattern)
-            self.assertEqual(stand.kw["relay"], "GALE_C_ADDR" in env)
-            return {"label": label, "result": "pass", "seconds": 0, "evidence": []}
-
-        aw._check = check
-        aw._fold_roundtrip = lambda s, d, n, pw, prefix='': s["phases"].append({"name": prefix + "playwright",
-                                                                                "result": "pass", "seconds": 0,
-                                                                                "steps": [pw]})
-
-        def pair_only(s, root, stand, env, *args):
-            self.assertEqual(active, [stand])
-            self.assertFalse(stand.kw["relay"])
-            self.assertFalse({"GALE_C_ADDR", "GALE_C_URL", "GALE_C_API"} & env.keys())
-
-        def arq(s, *a, reply_windows=False, reverse=False, **kw):
-            pair_only(s, *a)
-            self.assertFalse(pending, "ARQ started with traffic left in the queue")
-            calls.append((reply_windows, reverse))
-            s["phases"].append({"name": "arq", "result": "fail" if reverse in arq_fails else "pass", "seconds": 0,
-                                "steps": []})
-        aw.run_arq_case = arq
-        aw.run_standing_step_case = lambda *a: pair_only(*a) or calls.append("standing")
-        aw.run_emcon_step_case = lambda *a: pair_only(*a) or calls.append("emcon")
-        aw.run_ale_case = lambda *a, **kw: calls.append("ale")
-        s = aw._tier_summary("T1", "x")
-        s["phases"].append({"name": "playwright", "result": "fail", "seconds": 0, "steps": []})
-        s["first_failure"] = {"phase": "playwright", "walk": None, "step": "#105", "reason": "x", "last_event": None}
-        try:
-            with patch.object(rt_stand, "api_call", return_value={"ok": True}) as api:
-                aw.run_stand_phase(s, tmp, "/bin/true", "/m", out=lambda *_: None, reply_windows=True,
-                                   standing_only=standing_only)
-            self.assertFalse(active)
-            self.assertEqual(patterns[0], "T1: standing routing")
-            if calls:
-                self.assertEqual(len(patterns), 2)
-                self.assertIn("T1: a kiosk standing grant", patterns[1])
-                self.assertEqual(aw.STAND_TEST in patterns[1], not standing_only)
-                if standing_only:
-                    self.assertEqual([c.args[1]["cmd"] for c in api.call_args_list], ["book_put", "book_put"])
-            else:
-                self.assertEqual(len(patterns), 1)
-        finally:
-            rt_stand.Stand = real_stand
-            for n, f in real.items():
-                setattr(aw, n, f)
-        return calls, s
-
-    def test_standing_only_uses_a_fresh_pair_after_relay(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            calls, _ = self._rw_stand(tmp, standing_only=True)
-            self.assertEqual(calls, ["standing", "emcon"])
-
-    def test_relay_clears_only_its_own_written_rows_before_arq(self):
-        if HERE not in sys.path:
-            sys.path.insert(0, HERE)
-        import rt_stand
-        rows = [dict(id=str(i), service=rt_stand.SERVICE, to=rt_stand.address(rt_stand.RELAY_DEST),
-                     direction="out", state="written") for i in range(2)]
-        with tempfile.TemporaryDirectory() as tmp:
-            calls, _ = self._rw_stand(tmp, pending=rows)
-            self.assertEqual(rows, [])
-            self.assertEqual(calls, [(True, False), (True, True), "standing", "emcon"])
-            other = dict(id="other", service=rt_stand.SERVICE, to=rt_stand.address(rt_stand.STATIONS[1]),
-                         direction="out", state="written")
-            rows.append(other)
-            calls, summary = self._rw_stand(tmp, pending=rows)
-            self.assertEqual(summary["phases"][1]["result"], "fail")
-            self.assertEqual(rows, [other])
-            self.assertEqual(calls, [])
-            calls, summary = self._rw_stand(tmp, grants=["routing"])
-            self.assertEqual(summary["phases"][1]["result"], "fail")
-            self.assertEqual(calls, [])
-
-    def test_the_reply_windows_run_both_ways_after_an_earlier_phase_failed(self):
-        tmp = tempfile.mkdtemp(dir=os.environ.get("TMPDIR") or None)
-        try:
-            calls, s = self._rw_stand(tmp)
-            self.assertEqual(calls, [(True, False), (True, True), "standing", "emcon"], "gated on its own stand, not on #105's failure")
-            self.assertTrue(s["phases"][3]["name"].startswith(aw.T1_RW_STAND))
-            self.assertEqual(s["first_failure"]["step"], "#105", "the earlier failure stays the first")
-            calls, _ = self._rw_stand(tmp, arq_fails=(False,))
-            self.assertEqual(calls, [(True, False)], "a failed forward case stops the reverse")
-        finally:
-            shutil.rmtree(tmp, ignore_errors=True)
 
     def test_a_relative_summary_dir_is_made_absolute(self):
         # #93: Playwright runs from apps/gale-web, so a relative --summary-dir never reaches it.

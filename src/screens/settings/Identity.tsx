@@ -7,6 +7,7 @@
 // services list (services_list `identity`, `addresses`, `listen_only`, `own_error`), never a name
 // here. The call is saved through identity_set {service}, behind a typed confirm.
 
+import { BOX_KEYS } from '../../keys';
 import { useEffect, useRef, useState } from 'react';
 import { useFrame } from '../../state/context';
 import css from '../../frame/frame.module.css';
@@ -118,7 +119,7 @@ export function CallPrompt({ focusFirst, open = true, onDone }: { focusFirst: bo
                 setPick(svc.service);
                 setDraft({ service: svc.service, text: e.target.value.toUpperCase() });
               }}
-              onKeyDown={(e) => { if (e.key === 'Enter' && !e.ctrlKey) { e.preventDefault(); go(); } }} />
+              onKeyDown={(e) => { if (e.key === BOX_KEYS.enter.key && !e.ctrlKey) { e.preventDefault(); go(); } }} />
           </label>
         </>
       )}

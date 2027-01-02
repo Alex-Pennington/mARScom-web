@@ -6,6 +6,10 @@ replaces gale-term on tty1. gale-term stays as the fallback on tty2, SSH and ser
 > **Correction, 2026-11-25 (Alex):** gale-web is the one operator interface. On Gangleri the
 > kiosk takes tty1, and gale-term is frozen and has no place in the field build; the fallback
 > line above is kept as it was written. The kiosk is W5: docs/gale-kiosk.md.
+>
+> **2 January 2027:** gale-term (`tools/gale_term.py`) is removed (Alex, 2 January 2027). There is no
+> fallback: a station with no browser has no operator screen. The gale-term mentions below
+> are history: where a page behaviour came from.
 
 The build spec is phoenix_nest_mars `src/appliance-core/docs/gale-web-screens.md` (v1.1). W1 adds the
 Message Machine screens: MSG-INBOX, MSG-VIEW, MSG-PENDING, MSG-OUTBOX and the full MSG-COMPOSE. W2
@@ -83,6 +87,8 @@ The build also does two more things:
 
 ## Dev and the stub core
 
+> The stub core, ?stub=1, the dev confirm screen and every test on them were deleted on 2027-01-02 (Alex: "no 'test' can depend on a fake core"). This section is history, kept as the record of the calls and shapes the stub followed.
+
 ```
 npm run dev            # http://127.0.0.1:5173/?stub=1
 ```
@@ -99,7 +105,7 @@ else.
 
 `?stub=1&resends=1` fills the stub's resend queue with practice requests (`core.practiceResends()`):
 - AAM492 and AAM493 asked for the same part 2 of tape PRAC1, one pooled send to ALL;
-- AAM494 asked for part 4 again after two resends (FLAGGED);
+- AAM494 asked for part 4;
 - AAM495's request was answered already (SENT).
 
 `?stub=1&decodes=1` puts a practice modem decode in the in box (`core.practiceDecodes()`), as
@@ -325,12 +331,10 @@ The four W2 screens require F8 first (spec section 8). F11 works in both layers.
     one, so a request an earlier pooled send already answered is not sent twice.
   - A request that arrives after the question is not sent. A pooled send still answers every
     station asking for that same part, because it is one transmission.
-  - FLAGGED requests are the operator's call. `A` leaves them out, along with a waiting request that
-    also carries a flagged part, because sending it by id would send that part too. It names them,
-    and `s` sends each.
+  - A request that comes again waits like any other.
   - A lost reply stops `A` with "unknown: check Waiting to send (OUTBOX) and RESENDS". Nothing more
     is sent blind.
-- **RESENDS: `d`** drops a request's waiting or flagged parts after one question. It sends nothing,
+- **RESENDS: `d`** drops a request's waiting parts after one question. It sends nothing,
   so it carries no traffic gate.
 
 ## The W3 screens
@@ -439,7 +443,7 @@ All four are Station screens (spec section 8): F8 first, then the letter or the 
 - **The stub tuner** (`src/core/stub-tuner.ts`) answers the seven calls in section 5's shapes.
   - `?stub=1&tuner=0` is a core without them.
   - `?stub=1&tuner=sim` forwards each call, as it came, to `window.__tunerForward`. The Playwright
-    walk exposes that function over the real simulator (`e2e/tuner-sim.ts`:
+    walk exposed that function over the real simulator (`e2e/tuner-sim.ts`, deleted 2027-01-02; mARScom-station#58:
     `python3 -I tools/ldg_tuner.py --conf <conf> serve --simulate --socket <short path>` under
     `.tmp/`), and so do the Vitest tuner tests.
   - It serves contract_rev 3: the channel block, `relays.port_by`, `post_tx_pending` and its
@@ -741,7 +745,7 @@ question. Traffic acts carry the gate.
 RESENDS after the W2 review:
 - `s` and `d` read the queue in their own check, so the question shows the row as it is now (N3).
 - `d` reads `parts_list` (a read: every request a station sent, each part's own state) in its
-  check and names exactly the parts the core drops (waiting, flagged, unchecked, not ours), and the
+  check and names exactly the parts the core drops (waiting, unchecked, not ours), and the
   rest as not touched. It is right even when one station asked twice for the same part.
   `parts_list` on 76390b1: `{ok, hold_s, sets, requests: [{id, from, kind, tag, missing: [n],
   states: [s]}]}`, open requests only unless `all`.

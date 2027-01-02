@@ -32,7 +32,7 @@ import {
   shortTime, shownStream, streamChoices, emptyWhy, toneOf, type Availability, type BurstCapture, type RxRow, type Tone,
 } from './rx';
 import { nextWait } from './poll';
-import { checkLegendShort, checkDetail, RESULT_FILTER_WORDS, RESULT_UNCHECKED, resultMark, resultWord } from '../check';
+import { checkLegendShort, checkDetail, RESULT_FILTER_WORDS, RESULT_UNCHECKED, resultMark, resultWord, WHY_WHOLE } from '../check';
 import { fmt, t, tt } from '../../sheet';
 import { keyed } from '../radio/words';
 import { notServedAudio } from '../radio/player';
@@ -267,7 +267,9 @@ export function RxLog() {
 export function burstWhy(l: Pick<RxRow, 'result' | 'why'> & Partial<Pick<RxRow, 'src' | 'event'>>): string {
   const why = l.why ? safeText(l.why) : '';
   if (l.result === RESULT_UNCHECKED) return checkDetail(l.result, why);
-  if (l.result === 'real' || l.result === 'content wrong') return [checkDetail(l.result, ''), why].filter(Boolean).join('; ');
+  // The detail already says the words and the limit of the phrase of a whole check: only what follows it is added.
+  const rest = why.startsWith(WHY_WHOLE) ? why.slice(WHY_WHOLE.length).replace(/^; /, '') : why;
+  if (l.result === 'real' || l.result === 'content wrong') return [checkDetail(l.result, ''), rest].filter(Boolean).join('; ');
   return why;
 }
 

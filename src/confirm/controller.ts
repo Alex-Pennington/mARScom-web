@@ -63,8 +63,8 @@
 
 import type { AleCallPrepare, Api, RetransmitFields } from '../core/api';
 import type { CoreReply, LinkState } from '../core/types';
-import { burstRoute, isControllerRoute, sendRoute } from './gate';
-import { sentFor, storeMoved, storeWords } from './store';
+import { burstRoute, isControllerRoute, noRadioLines, noRadioOf, notKeyedText, sendRoute } from './gate';
+import { sentFor, storeWords } from './store';
 import { autoServices, isAuto, modeOfWords, sendService, serviceName, serviceRefusal, shownService, standingLine, stationServices, type ServiceSpec } from '../core/services';
 import { namesIn, otherLines, otherNames, privateOthers } from './other-names';
 import { withWrite, withYes } from '../core/yes';
@@ -81,7 +81,7 @@ export interface ConfirmSpec {
   /** One line naming the act, e.g. "Send to AAM492". */
   title: string;
   /** The act in words: what happens on this route (gate.ts keyingLine), recipient, key name. */
-  lines: string[] | ((modem: string | null) => string[]);
+  lines: string[] | ((modem: string | null, noRadio?: boolean) => string[]);
   /** The one question. */
   question: string;
   /** 'traffic': queues traffic for the air or turns an automatic sender on. */
@@ -164,6 +164,11 @@ export interface ConfirmSpec {
    */
   emcon?: { result: (r: CoreReply) => Promise<{ text: string; error?: boolean }> };
   /**
+   * EMCON on (F11 and SETTINGS e), with the store it was asked in. While anything else is asked, open or in work it
+   * passes at once, with no question and beside it: radio silence is never kept waiting.
+   */
+  silence?: { training: boolean };
+  /**
    * Run first, inside the question's own flight: e.g. compose_check. ok false stops here and
    * shows `text`; nothing opens.
    */
@@ -173,6 +178,21 @@ export interface ConfirmSpec {
    * carries no item (a tune, a setting); only LISTEN ONLY refuses it then.
    */
   service?: ServiceSpec | 'none';
+}
+
+/** The reply to EMCON on in words; `on`: which station the reply says is now in EMCON. */
+export interface SilenceDone {
+  text: string;
+  error?: boolean;
+  on?: 'real' | 'practice';
+  /** No reply came: the text says that the core may have done it, which a later status can disprove. */
+  unanswered?: boolean;
+}
+
+/** A help line that says EMCON on did not work, for station `of`; `rest` stays when the status later says it is on. */
+export interface EmconRefusal {
+  of: 'real' | 'practice';
+  rest: string;
 }
 
 /** What a burst send wrote: the note, and the messages now `written` for gale-key. */
@@ -204,6 +224,8 @@ export interface OpenConfirm {
   emconId?: string;
   /** New for every question shown: the panel re-arms on it. */
   seq: number;
+  /** The core said that this station has no transmitter, when the question was asked. */
+  noRadio?: boolean;
 }
 
 export interface ConfirmDeps {
@@ -211,11 +233,21 @@ export interface ConfirmDeps {
   link: () => LinkState;
   show: (c: OpenConfirm | null) => void;
   /** A result on the help line; `detail` is core text for its hover (the core's note after a send). */
-  say: (text: string, error?: boolean, detail?: string) => void;
+  say: (text: string, error?: boolean, detail?: string, refusal?: EmconRefusal) => void;
   /** Where the operator is now (screen, layer and the screen's showing): an ask is dropped when it changes. */
   where: () => string;
   /** An ask or an act began or ended, so `busy` may have changed with no question shown or closed. */
   changed?: () => void;
+  /** A y has been in work for WORKING_SAY_MS (true), or it is done (false): the screen says so meanwhile. */
+  working?: (on: boolean) => void;
+  /** EMCON on is asked and the core has not told the state since (the strip's sign); null takes the sign down. */
+  sign?: (of: 'real' | 'practice' | null) => void;
+  /** The y of a release of EMCON is in work: F11 and SETTINGS e then turn it on. */
+  releasing?: (on: boolean) => void;
+  /** The core has not answered a release of EMCON (Transport.releaseUnanswered). */
+  releaseHeld?: () => boolean;
+  /** A status read that took the sign down, so that the strip shows what it said. */
+  read?: (status: CoreReply) => void;
   /** Tests: how long to wait without a recognized write state (default WRITTEN_WAIT_MS). */
   writtenWaitMs?: number;
   /** The most a write may stay queued in the core with no turnaround gap reported (QUEUED_WAIT_MS). */
@@ -284,7 +316,15 @@ export class Confirmer {
   /** The flight that waits for the core to write, or 0. */
   private writeFlight = 0;
 
-  /** A send waits for the core to write its message: F11 can still turn EMCON on meanwhile. */
+  /** The latest request of this screen to turn EMCON on, and the latest y. */
+  private silence: Silence | null = null;
+  private run: YRun | null = null;
+  /** The request whose sign is still up (deps.sign): the core has not told the state since. */
+  private signed: Silence | null = null;
+  /** A request that failed while a question was open: the line of its y says it (the panel hides the help line). */
+  private failedUnder: { seq: number; silence: Silence } | null = null;
+
+  /** A send waits for the core to write its message. */
   get waitingWrite(): boolean {
     return this.inflight && this.writeFlight === this.flight;
   }
@@ -323,11 +363,20 @@ export class Confirmer {
     return this.actRunning;
   }
 
+  /**
+   * An EMCON on sent behind a held release is unanswered. The core may have answered the release already, and the
+   * page may still show EMCON on: F11 and SETTINGS e turn it on until this answer is here.
+   */
+  get onBehindRelease(): boolean {
+    return !!this.silence?.pending && !!this.silence.behind;
+  }
+
   async ask(spec: ConfirmSpec, emconKey?: { training: boolean }): Promise<void> {
     const refused = spec.refused ?? t('confirm.not-done');
-    // Radio silence is never kept waiting: it goes on while a write is waited for, beside that
-    // wait, which then sees EMCON and ends with its own words.
-    if (emconKey && spec.act && this.waitingWrite && !this.down) return this.enterEmcon(spec.act, emconKey);
+    // Radio silence is never kept waiting: it goes on beside a question that is asked, open or in work.
+    const silence = emconKey ?? (this.busy ? spec.silence : undefined);
+    // F11 goes with the link down too: EMCON on has a socket of its own (core/client.ts).
+    if (silence && spec.act && (!this.down || emconKey)) return this.enterEmcon(spec.act, silence);
     const blocked = this.blocked;
     if (blocked === 'busy') {
       this.d.say(t('confirm.refused', { refused, why: oneAtATime() }), true);
@@ -375,12 +424,6 @@ export class Confirmer {
         return;
       }
       const training = st.training === true;
-      // The frame bypasses confirmation only to enter EMCON. Keep the store check and
-      // stamp the change, without opening a yes window for any send.
-      if (emconKey && spec.act) {
-        await this.emconOn(st, spec.act, emconKey);
-        return;
-      }
       if (spec.gate === 'traffic') {
         const g = trafficRoute(spec, st);
         if (!g.ok) {
@@ -516,7 +559,11 @@ export class Confirmer {
           const p = await this.d.api.key_prepare({ msg_id: id });
           if (!p.ok || p.prepare_id === undefined) {
             for (const x of prepareIds) this.keyCancel(x);
-            this.d.say(`${refusedPrepare(refused, id, p.error)}; ${idsWaiting(written)}`, true);
+            // Claimed by an earlier y whose answer never came: it does not wait for a y.
+            const claimed = String(p.error ?? '').startsWith(CLAIMED);
+            const others = claimed ? written.filter((x) => x !== id) : written;
+            const why = claimed ? t('confirm.result-claimed', { id }) : refusedPrepare(refused, id, p.error);
+            this.d.say(others.length ? `${why}; ${idsWaiting(others)}` : why, true);
             return;
           }
           prepareIds.push(String(p.prepare_id));
@@ -630,10 +677,11 @@ export class Confirmer {
       if (spec.standingMayKey && grants.length) {
         keyLines.unshift(t(grants.length === 1 ? 'confirm.standing-may-key-is' : 'confirm.standing-may-key-are', { grants: standingText(keyingOf(st)) }));
       }
-      const lines = [...first, ...(typeof spec.lines === 'function' ? spec.lines(modem) : spec.lines), ...keyLines];
+      const noRadio = noRadioOf(st);
+      const lines = noRadioLines([...first, ...(typeof spec.lines === 'function' ? spec.lines(modem, noRadio) : spec.lines), ...keyLines], noRadio);
       // A step's question is its prepare's, and its typed check is the step's answer (bench's is the y itself).
       const shown: ConfirmSpec = stepAsk ? { ...spec, question: stepAsk.question, ...(stepAsk.answer !== 'y' ? { typed: stepAsk.answer } : {}) } : spec;
-      this.current = { spec: shown, lines, modem, training, prepareIds, written, writeText, preparedAt, conn: this.conn, seq: ++seq,
+      this.current = { spec: shown, lines, modem, training, prepareIds, written, writeText, preparedAt, conn: this.conn, seq: ++seq, noRadio,
         ...(stepAsk ? { answer: stepAsk.answer } : {}), ...(emconId ? { emconId } : {}) };
       this.d.show(this.current);
     } finally {
@@ -641,19 +689,106 @@ export class Confirmer {
     }
   }
 
-  /** F11 with EMCON off: the store is checked, then `act` turns EMCON on. */
-  private async emconOn(st: Awaited<ReturnType<Api['status']>>, act: NonNullable<ConfirmSpec['act']>, emconKey: { training: boolean }): Promise<void> {
-    const training = st.training === true;
-    if (training !== emconKey.training) return this.d.say(storeMoved(emconKey.training), true);
-    if (emconOf(st) === true) return;
-    const done = await sentFor(training, act);
-    this.d.say(done.text, done.error);
+
+  /**
+   * EMCON on, at once. A press while the request is unanswered goes out again and is the same request; `afresh`
+   * forgets the earlier ones (the one sent again after a release). The request leaves at once: a status read first
+   * can wait in the core behind a call that waits on the controller. It carries the store it was pressed in
+   * (sentFor), and the core refuses it for the other one.
+   */
+  private async enterEmcon(act: () => Promise<SilenceDone>, key: { training: boolean }, afresh = false): Promise<void> {
+    let s = this.silence;
+    const first = afresh || !s?.pending || s.practice !== key.training;
+    if (first) s = this.silence = { practice: key.training, act, pending: 0, off: false };
+    const silence = s!;
+    silence.pending++;
+    // Sent again behind a release's answer (afresh), it is behind that release too, though none is held now.
+    if (afresh || this.d.releaseHeld?.()) silence.behind = true;
+    const run = this.actRunning ? this.run : null;
+    if (run) {
+      run.silence = silence;
+      run.asked = true;
+    }
+    // The watcher of an earlier request stops once the core has told the state: this one then needs its own.
+    const watch = this.signed !== silence;
+    this.signed = silence;
+    this.d.sign?.(silence.practice ? 'practice' : 'real');
+    if (run) this.d.say(askedText(silence), true);
+    const sent = sentFor(key.training, act);
+    if (watch) void this.watchSilence(silence);
+    this.silenceAnswered(silence, await sent);
   }
 
-  private async enterEmcon(act: NonNullable<ConfirmSpec['act']>, emconKey: { training: boolean }): Promise<void> {
-    const st = await this.d.api.status();
-    if (!st.ok) return this.d.say(t('confirm.refused-status-unread', { refused: t('act.emcon.on.refused'), error: coreText(st.error ?? noReply()) }), true);
-    return this.emconOn(st, act, emconKey);
+  private silenceAnswered(s: Silence, done: SilenceDone): void {
+    s.pending--;
+    // One that turned it on counts; else the last answer.
+    if (!done.on && (s.done?.on || s.pending)) return;
+    s.done = done;
+    if (s !== this.silence) return;
+    const run = this.run?.silence === s ? this.run : null;
+    const inWork = run !== null && this.actRunning;
+    const open = this.current;
+    if (!done.on) {
+      if (open) this.failedUnder = { seq: open.seq, silence: s };
+      const of = s.practice ? 'practice' as const : 'real' as const;
+      if (run && !inWork) return this.d.say(joined(done.text, run.result), true, undefined, { of, rest: run.result });
+      return this.d.say(done.text, done.error, undefined, { of, rest: '' });
+    }
+    // Only the real station's EMCON, turned on, changes what can go on the air here.
+    // An open question that sends is closed: the core has dropped its y.
+    if (done.on === 'real' && open && (open.prepareIds.length || open.spec.gate === 'traffic')) return this.cancel(t('confirm.closed-emcon'));
+    if (!run) return this.d.say(done.text, done.error);
+    // With a release still in work nothing is proven: it is said, and EMCON sent again, when its answer is here.
+    if (run.release) {
+      if (!inWork) this.d.say(done.text, done.error);
+      return;
+    }
+    if (done.on === 'practice') return this.d.say(inWork ? done.text : joined(done.text, run.result), true);
+    this.d.say(inWork ? t('confirm.emcon-during') : joined(t('confirm.emcon-after'), run.result), true);
+  }
+
+  /**
+   * The sign of a request (deps.sign) stays until a status the core gives after it tells the state: EMCON on, or,
+   * with the request answered, EMCON off, and then the line says that the request did not work.
+   */
+  private async watchSilence(s: Silence): Promise<void> {
+    while (this.signed === s) {
+      const answered = !s.pending && s.done;
+      const st = await this.d.api.status();
+      if (this.signed !== s) return;
+      // The practice station's state is told only while Practice traffic is on.
+      const gone = s.practice && st.ok && st.training !== true;
+      const on = !st.ok || gone ? undefined : s.practice ? st.practice_emcon : st.emcon;
+      // A release in work can still take it off again.
+      const releasing = this.actRunning && this.run?.release;
+      if (gone || (on === true && !releasing) || (on === false && answered && !releasing)) {
+        this.signed = null;
+        this.d.sign?.(null);
+        if (!gone) this.d.read?.(st);
+        if (on === false && answered && !answered.on) {
+          s.off = true;
+          const run = this.run?.silence === s ? this.run : null;
+          if (this.current) this.failedUnder = { seq: this.current.seq, silence: s };
+          const rest = run && !this.actRunning ? run.result : '';
+          this.d.say(joined(failedText(s), rest), true, undefined, { of: s.practice ? 'practice' : 'real', rest });
+        }
+        return;
+      }
+      await new Promise((r) => setTimeout(r, SIGN_POLL_MS));
+    }
+  }
+
+  /** The line of a y: EMCON first when it was asked and is not plainly on. */
+  private sayRun(run: YRun, error?: boolean, detail?: string): void {
+    const s = run.silence;
+    const text = run.result;
+    if (!s) return this.d.say(text, error, detail);
+    // A release with EMCON asked again says nothing of itself unless that request failed.
+    if (!s.done || s.pending) return this.d.say(joined(askedText(s), run.release ? '' : text), true, detail);
+    if (!s.done.on) return this.d.say(joined(failedText(s), text), true, detail, { of: s.practice ? 'practice' : 'real', rest: text });
+    if (run.release) return this.d.say(s.done.text, s.done.error, detail);
+    if (s.done.on === 'practice') return this.d.say(joined(s.done.text, text), true, detail);
+    this.d.say(joined(t('confirm.silenced'), text), error, detail);
   }
 
   /**
@@ -758,6 +893,12 @@ export class Confirmer {
     if (this.current !== c) return; // not the question on screen: nothing
     this.current = null;
     this.d.show(null);
+    if (c.spec.silence && c.spec.act && !this.down) return this.enterEmcon(c.spec.act, c.spec.silence);
+    // An EMCON request not answered yet, not told by the core yet, or failed under this question, is this y's too.
+    const pending = this.silence?.pending ? this.silence : null;
+    const failed = this.failedUnder?.seq === c.seq ? this.failedUnder.silence : this.signed;
+    const run: YRun = { release: !!c.spec.emcon, result: '', silence: pending ?? failed, asked: pending !== null };
+    this.run = run;
     // Where the y was given: a question asked again (the radio moved) opens only there.
     const where = this.d.where();
     /** The question to ask again, when the radio moved since this one (askAgain). */
@@ -765,39 +906,46 @@ export class Confirmer {
     const flight = this.flight;
     const refused = c.spec.refused ?? t('confirm.not-done');
     const waiting = c.written.length ? `; ${idsWaiting(c.written)}` : '';
+    const say = (text: string, error?: boolean, detail?: string) => {
+      run.result = text;
+      this.sayRun(run, error, detail);
+    };
+    const slow = setTimeout(() => this.d.working?.(true), WORKING_SAY_MS);
     this.inflight = true;
     this.actRunning = true;
+    // The press of F11 or SETTINGS e means EMCON on from here, whatever status still says.
+    if (c.spec.emcon) this.d.releasing?.(true);
     let confirmed = false;
     try {
       // Review blocker 1: a link down at the y is inside the try, so the finally cancels the prepare.
       if (this.down) {
-        this.d.say(`${t('confirm.refused-core-down', { refused })}${waiting}`, true);
+        say(`${t('confirm.refused-core-down', { refused })}${waiting}`, true);
         return;
       }
       // B1: the store is read again after the y, for every act.
       const st = await this.d.api.status();
       if (!st.ok) {
-        this.d.say(`${t('confirm.refused-status-unread-now', { refused, error: coreText(st.error ?? noReply()) })}${waiting}`, true);
+        say(`${t('confirm.refused-status-unread-now', { refused, error: coreText(st.error ?? noReply()) })}${waiting}`, true);
         return;
       }
       if ((st.training === true) !== c.training) {
-        this.d.say(`${storeChanged(refused, c.training)}${waiting}`, true);
+        say(`${storeChanged(refused, c.training)}${waiting}`, true);
         return;
       }
       if (c.spec.gate === 'traffic') {
         const g = trafficRoute(c.spec, st);
         if (!g.ok) {
-          this.d.say(`${t('confirm.refused', { refused, why: g.why })}${waiting}`, true);
+          say(`${t('confirm.refused', { refused, why: g.why })}${waiting}`, true);
           return;
         }
         if (g.modem !== c.modem) {
-          this.d.say(`${t('confirm.route-changed', { refused })}${waiting}`, true);
+          say(`${t('confirm.route-changed', { refused })}${waiting}`, true);
           return;
         }
         // The service again, after the y (HARD RULE): the send's items against what the station works now.
         const why = serviceRefusal(stationServices(await this.d.api.services_list()), c.spec.service);
         if (why) {
-          this.d.say(`${t('confirm.refused', { refused, why })}${waiting}`, true);
+          say(`${t('confirm.refused', { refused, why })}${waiting}`, true);
           return;
         }
       }
@@ -819,15 +967,23 @@ export class Confirmer {
           return { text: k.text, error: !k.ok };
         }
         if (c.spec.emcon) {
+          const kept = () => ({ text: t('confirm.refused', { refused, why: t('confirm.why-emcon-asked') }), error: true });
+          // EMCON was asked after the y: the release is not sent.
+          if (run.asked) return kept();
           const r = await this.d.api.emcon(false, { prepare_id: c.emconId ?? '', confirm: 'Y' });
+          // EMCON asked while the release was with the core: sent again behind its answer, so the station ends in it.
+          // The release itself is never sent again.
+          const asked = (run as YRun).asked;
+          if (asked && run.silence) void this.enterEmcon((run.silence as Silence).act, { training: (run.silence as Silence).practice }, true);
           const q = emconQuestion(r);
           if (!q) return c.spec.emcon.result(r);
+          if (asked) return kept();
           // Not released: the facts moved since the question. Asked again here, with the new facts.
           const why = this.conn !== c.conn || this.d.link() !== 'up' ? connLost() : this.d.where() !== where ? t('confirm.why-screen-changed') : '';
           if (why) return { text: t('confirm.refused', { refused, why }), error: true };
           const { lines } = c.spec;
           next.again = { ...c, emconId: q.prepareId, seq: ++seq,
-            lines: [t('act.emcon.off.changed'), ...(typeof lines === 'function' ? lines(c.modem) : lines), ...q.lines] };
+            lines: [t('act.emcon.off.changed'), ...(typeof lines === 'function' ? lines(c.modem, c.noRadio) : lines), ...q.lines] };
           return null;
         }
         if (c.spec.roundtrip) {
@@ -845,11 +1001,14 @@ export class Confirmer {
           /** The core's notes for the hover. */
           const details: string[] = [];
           let bad = false;
+          /** The messages the core refused: these alone are said to wait for the y still. */
+          const kept: string[] = [];
           /** The messages the core did not send because the radio moved, each with its new dialog. */
           const moved: Moved[] = [];
           for (const [i, id] of c.prepareIds.entries()) {
             const k = await this.keyConfirm(c, id);
-            if (k.lost) {
+            // A y refused for the EMCON that the operator has just asked for is not a lost connection.
+            if (k.lost && !run.silence) {
               confirmed = true; // the core dropped them: nothing to cancel
               for (const m of moved) this.keyCancel(m.prepareId);
               // Second review nit: say which were asked before the connection went, and which stay.
@@ -860,7 +1019,10 @@ export class Confirmer {
               moved.push({ ...k.moved, msg: c.written[i] ?? k.moved.msg });
               continue;
             }
-            if (!k.ok) bad = true;
+            if (!k.ok) {
+              bad = true;
+              if (!k.unsure) kept.push(c.written[i]!);
+            }
             // One sentence that says the same of several messages is said once.
             if (!out.includes(k.text)) out.push(k.text);
             if (k.detail) details.push(k.detail);
@@ -871,16 +1033,16 @@ export class Confirmer {
             const ids = moved.map((m) => m.msg);
             const notSent = moved.map((m) => t('confirm.not-keyed-moved', { what: m.msg, ...fromTo(m) })).join('; ');
             // The core's dialogs for the new channel are held on this connection, to be asked here.
-            const why = this.conn !== c.conn ? t('confirm.conn-lost-long') : this.d.link() !== 'up' ? t('confirm.why-core-down') : this.d.where() !== where ? t('confirm.why-screen-changed') : '';
+            const why = run.silence ? t(run.silence.done?.on === 'real' ? 'confirm.why-emcon' : 'confirm.why-emcon-asked') : this.conn !== c.conn ? t('confirm.conn-lost-long') : this.d.link() !== 'up' ? t('confirm.why-core-down') : this.d.where() !== where ? t('confirm.why-screen-changed') : '';
             if (why) {
               for (const m of moved) this.keyCancel(m.prepareId);
               return { text: `${head}${out.length ? '; ' : ''}${notSent}${t('confirm.not-asked-again', { why })}; ${idsWaiting(ids)}`, error: true };
             }
-            next.again = this.askAgain(c, moved, out, head, bad);
+            next.again = this.askAgain(c, moved, out, head, kept);
             return null;
           }
           // What was queued first (the write's own words), then what gale-key was asked.
-          return { text: `${head}${bad ? `; ${idsWaiting(c.written)}` : ''}`, error: bad, ...(details.length ? { detail: details.join('; ') } : {}) };
+          return { text: `${head}${kept.length ? `; ${idsWaiting(kept)}` : ''}`, error: bad, ...(details.length ? { detail: details.join('; ') } : {}) };
         }
         // A held write (spec.holds) runs here, after the y, and keys nothing now.
         const done = c.spec.holds && c.spec.write ? await c.spec.write() : c.spec.act ? await c.spec.act() : { text: t('confirm.nothing-to-do', { refused }), error: true };
@@ -890,14 +1052,19 @@ export class Confirmer {
         const k = await this.keyConfirm(c, c.prepareIds[0]);
         // A standing grant names no channel: an answer that says the radio moved grants nothing.
         if (k.moved) this.keyCancel(k.moved.prepareId);
+        // Refused for EMCON: the mode's own done line would say that it is on.
+        if (k.emcon) return { text: t('confirm.refused', { refused, why: k.emcon }), error: true };
         if (k.lost) return { text: t('confirm.mode-lost', { done: done.text, lost: connLost(), why: k.text }), error: true };
         return k.ok ? { text: `${done.text}; ${k.text}` } : { text: `${done.text}; ${k.text}`, error: true };
       }));
-      if (r) this.d.say(r.text, r.error, 'detail' in r && typeof r.detail === 'string' ? r.detail : undefined);
+      if (r) say(r.text, r.error, 'detail' in r && typeof r.detail === 'string' ? r.detail : undefined);
     } finally {
+      clearTimeout(slow);
+      this.d.working?.(false);
       if (!confirmed) for (const x of c.prepareIds) this.keyCancel(x);
       this.inflight = false;
       this.actRunning = false;
+      if (c.spec.emcon) this.d.releasing?.(false);
       // The radio moved: the y is asked again, in place of the question it answered. Not when
       // every question was closed meanwhile (cancel: first start): the new dialogs are dropped.
       if (next.again) {
@@ -916,7 +1083,7 @@ export class Confirmer {
    * y keys; No, Esc or a drop cancels the new dialogs and the messages stay written. `said` is
    * what the first y did for the other messages, kept for the last line.
    */
-  private askAgain(c: OpenConfirm, moved: readonly Moved[], said: readonly string[], head: string, bad: boolean): OpenConfirm {
+  private askAgain(c: OpenConfirm, moved: readonly Moved[], said: readonly string[], head: string, kept: readonly string[]): OpenConfirm {
     const ids = moved.map((m) => m.msg);
     const lines = [
       ...moved.map((m) => t('confirm.moved-line', { ...fromTo(m), msg: m.msg })),
@@ -924,9 +1091,9 @@ export class Confirmer {
       ...moved.flatMap((m) => summaryLines(m.reply, c.modem)),
     ];
     // The messages the first y left unkeyed for another reason stay named in the last line.
-    const others = bad ? c.written.filter((x) => !ids.includes(x)) : [];
+    const others = kept.filter((x) => !ids.includes(x));
     return {
-      spec: c.spec, lines, modem: c.modem, training: c.training, prepareIds: moved.map((m) => m.prepareId), written: ids,
+      spec: c.spec, lines, modem: c.modem, training: c.training, noRadio: c.noRadio, prepareIds: moved.map((m) => m.prepareId), written: ids,
       writeText: `${head}${others.length ? `; ${idsWaiting(others)}` : ''}`.replace(/\. $/, ''), preparedAt: Date.now(), conn: this.conn, seq: ++seq,
     };
   }
@@ -937,14 +1104,22 @@ export class Confirmer {
    * result in words: gale-key's reason when it refused; `lost` when the core no longer holds the
    * dialog on this connection (its exact words, api.md 270063f / gale_key.cpp take()).
    */
-  private async keyConfirm(c: OpenConfirm, id: string): Promise<{ ok: boolean; lost: boolean; text: string; moved?: Moved; detail?: string }> {
+  private async keyConfirm(c: OpenConfirm, id: string): Promise<KeyAnswer> {
     const wait = KEY_MIN_MS - (Date.now() - c.preparedAt);
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
     if (c.conn !== this.conn) return { ok: false, lost: true, text: t('confirm.conn-lost-long') };
     const k = await this.d.api.key_confirm({ prepare_id: id, confirm: 'Y' });
+    if (!k.ok && k.delivery === 'unknown') return this.noAnswer(c, id, coreText(k.error ?? noReply()));
     if (!k.ok) {
       const e = coreText(k.error ?? noReply());
-      return { ok: false, lost: CORE_DIALOG_GONE_ERRORS.some((g) => String(k.error ?? '').startsWith(g)), text: t('confirm.not-keyed', { error: e }) };
+      const raw = String(k.error ?? '');
+      const msg = c.written[c.prepareIds.indexOf(id)];
+      // Claimed by an earlier y whose answer never came: it does not wait for a y.
+      if (msg && raw.startsWith(CLAIMED)) return { ok: false, lost: false, unsure: true, text: t('confirm.result-claimed', { id: msg }) };
+      // The line says `not keyed` once, also when the core's words begin with it.
+      const why = raw.startsWith(NOT_KEYED) ? coreText(raw.slice(NOT_KEYED.length)) : e;
+      return { ok: false, lost: CORE_DIALOG_GONE_ERRORS.some((g) => raw.startsWith(g)), text: notKeyedText(why, !!c.noRadio),
+        ...(raw === EMCON_SINCE || raw.startsWith('EMCON is on') ? { emcon: e } : {}) };
     }
     // `controller` is the station controller's reply; for one release the core gives the same object as `gale_key`.
     const reply = k.controller && typeof k.controller === 'object' ? k.controller : k.gale_key;
@@ -973,6 +1148,38 @@ export class Confirmer {
   }
 
   /**
+   * No answer came to key_confirm: the core may have keyed, so the line never says that it did not, and never that
+   * the message waits for a y, unless that is proven. key_cancel proves it: `dropped` true says that the core still
+   * held the y, which it now drops, so this prepare keys nothing (the core takes a held y or drops it, never both:
+   * gale_key.cpp take, cancel). It is not asked where an n undoes something (spec.undoes: a receipt or a release),
+   * because the cancel would undo it after a y. Then the core is asked what the message is.
+   */
+  private async noAnswer(c: OpenConfirm, id: string, why: string): Promise<KeyAnswer> {
+    const msg = c.written[c.prepareIds.indexOf(id)];
+    if (!c.spec.undoes) {
+      const x = await this.d.api.key_cancel(id);
+      if (x.ok && x.dropped === true) {
+        return { ok: false, lost: false, text: msg ? t('confirm.not-keyed-dropped', { id: msg, why }) : t('confirm.grant-not-given', { why }) };
+      }
+    }
+    if (!msg) return { ok: false, lost: false, unsure: true, text: t('confirm.grant-not-known', { why }) };
+    if (await this.shownSent(msg)) return { ok: true, lost: false, unsure: true, text: t('confirm.result-sent', { id: msg }) };
+    return { ok: false, lost: false, unsure: true, text: t('confirm.result-not-known', { id: msg, why }) };
+  }
+
+  /** Whether the core shows message `id` as sent, asked for at most UNDO_WAIT_MS (a lost link comes back in that time or not). */
+  private async shownSent(id: string): Promise<boolean> {
+    const end = Date.now() + UNDO_WAIT_MS;
+    for (;;) {
+      const g = await this.d.api.get({ id });
+      const m = g.ok && Array.isArray(g.messages) ? (g.messages[0] as Record<string, unknown> | undefined) : undefined;
+      if (['sent', 'acked', 'unacked'].includes(String(m?.state ?? '').toLowerCase())) return true;
+      if (Date.now() >= end) return false;
+      await new Promise((r) => setTimeout(r, WRITTEN_POLL_MS));
+    }
+  }
+
+  /**
    * step_confirm for a station step, after the y, never sooner than KEY_MIN_MS after its prepare
    * (the core refuses one under 0.5 s), with the answer the prepare asked for. A step that keys is
    * answered when its key ends.
@@ -995,7 +1202,12 @@ export class Confirmer {
     const wait = KEY_MIN_MS - (Date.now() - c.preparedAt);
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
     if (c.conn !== this.conn) return { ok: false, text: t('confirm.ale-not-placed-lost', { to, lost: connLost() }) };
-    return aleResult(to, await this.d.api.ale_call_confirm({ prepare_id: c.prepareIds[0], confirm: 'Y' }));
+    const r = await this.d.api.ale_call_confirm({ prepare_id: c.prepareIds[0], confirm: 'Y' });
+    if (r.ok || r.delivery !== 'unknown') return aleResult(to, r);
+    // As noAnswer: only a dialog the core still held proves that no call was placed.
+    const x = await this.d.api.ale_call_cancel(c.prepareIds[0]!);
+    if (x.ok && x.dropped === true) return aleResult(to, r);
+    return { ok: false, text: t('ale.not-known', { to, why: coreText(r.error ?? noReply()) }) };
   }
 
   /** Bumped when the connection to the core is lost: a dialog held on it is gone. */
@@ -1078,6 +1290,25 @@ export class Confirmer {
   }
 }
 
+/** What one key_confirm came to; `unsure`: it is not proven that nothing was keyed; `emcon`: refused for EMCON. */
+interface KeyAnswer { ok: boolean; lost: boolean; text: string; unsure?: boolean; moved?: Moved; detail?: string; emcon?: string }
+
+/** A request to turn EMCON on: how many of its sends are unanswered, and what the answer was. */
+interface Silence { practice: boolean; act: () => Promise<SilenceDone>; pending: number; done?: SilenceDone; /** The core told EMCON off after it failed. */ off: boolean; /** Sent while the core held a release. */ behind?: boolean }
+
+/** The y in work, or the last one: what it came to, and the EMCON request that goes before its line. */
+interface YRun { release: boolean; result: string; silence: Silence | null; /** EMCON was asked after this y. */ asked: boolean }
+
+const joined = (...parts: string[]): string => parts.filter(Boolean).join(' ');
+const askedText = (s: Silence): string => t(s.practice ? 'practice-emcon.asked' : 'confirm.emcon-asked');
+/** Once the core has told EMCON off, "no reply, it may be on" is no longer true and is left out. */
+const failedText = (s: Silence): string => (s.off
+  ? joined(t(s.practice ? 'practice-emcon.not-on' : 'confirm.emcon-not-on'), s.done!.unanswered ? '' : s.done!.text)
+  : s.done!.text);
+
+/** How often the state is read while the sign of an EMCON request is up. */
+export const SIGN_POLL_MS = 500;
+
 /** A message the core did not send because the radio moved since the question, with the core's new dialog. */
 interface Moved {
   /** The message. */
@@ -1106,6 +1337,9 @@ export function writePending(ids: readonly string[], gap = false): string {
   return t(gap ? 'confirm.write-held-gap' : 'confirm.write-pending', { ids: ids.join(', ') });
 }
 
+/** A y answered at once says nothing more: after this long, the screen says that the y is in work. */
+export const WORKING_SAY_MS = 1000;
+
 /** The least time from a prepare to its key_confirm (the core refuses under 0.5 s). */
 export const KEY_MIN_MS = 600;
 
@@ -1114,12 +1348,15 @@ export const KEY_MIN_MS = 600;
  * src/gale_key.cpp GaleKey::take): the question is lost, as on a reconnect.
  */
 // The key_confirm API returns these errors from gale_key.cpp. They are wire values.
+const EMCON_SINCE = 'EMCON was switched on after this question; ask again';
 const CORE_DIALOG_GONE_ERRORS = [
   'no such y dialog held (cancelled, used or expired): open it again',
   "that y dialog has expired (gale-key's token lasts 120 s): open it again",
   'that y dialog was opened on another connection: confirm it there, or open it again here',
-  'EMCON was switched on after this question; ask again',
 ];
+
+/** The core's words for a burst already handed to the controller (core.cpp key_checks, claim_key). */
+const CLAIMED = 'the controller already has ';
 
 /** The modes gale-web turns on, by the words its questions use, as the core names them. */
 

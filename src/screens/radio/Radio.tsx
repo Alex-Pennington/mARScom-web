@@ -21,6 +21,7 @@
 // typed, with seconds. c records a channel typed by name,
 // after one question (acts.ts). None of them transmits.
 
+import { BOX_KEYS } from '../../keys';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useActions, useFrame, type Action } from '../../state/context';
 import { readAgain } from '../../frame/read-again';
@@ -173,7 +174,7 @@ export function Radio() {
   useActions(actions);
 
   const enterRuns = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.ctrlKey) {
+    if (e.key === BOX_KEYS.enter.key && !e.ctrlKey) {
       e.preventDefault();
       runKey('Ctrl+Enter');
     }

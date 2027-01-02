@@ -1,0 +1,17 @@
+{"cmd":"status"}
+{"cmd":"setup_status"}
+{"cmd":"services_list"}
+{"cmd":"scanner_status"}
+{"cmd":"station_health"}
+{"cmd":"receivers_status"}
+{"cmd":"tuner_status"}
+{"cmd":"settings_list"}
+{"cmd":"tx_state"}
+{"cmd":"channel_put","name":"CH01","service":"amateur"}
+{"cmd":"net_open","name":"PRACTICE NET","channel":"CH01","roster":"STA-B,STA-C,STA-D","ncs":"NCS-A","note":"PRACTICE"}
+{"cmd":"net_checkin","net":"NET-1","station":"STA-C","traffic":1,"remark":"READY"}
+{"cmd":"net_status","net":"NET-1"}
+{"cmd":"net_list","limit":20}
+{"cmd":"key_cancel","prepare_id":"gale-web-probe"}
+{"cmd":"net_callup","net":"NET-1","who":"missing","service":"amateur"}
+{"cmd":"get","id":"NCS-A-1"}

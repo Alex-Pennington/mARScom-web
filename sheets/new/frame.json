@@ -7,6 +7,30 @@
         "label": "Start"
       }
     },
+    "box": {
+      "down": {
+        "key": "ArrowDown",
+        "show": "Down"
+      },
+      "enter": {
+        "key": "Enter"
+      },
+      "keys": {
+        "key": "F1",
+        "show": "Shift+F1"
+      },
+      "leave": {
+        "key": "Escape",
+        "show": "Esc"
+      },
+      "next": {
+        "key": "Tab"
+      },
+      "up": {
+        "key": "ArrowUp",
+        "show": "Up"
+      }
+    },
     "confirm": {
       "no": {
         "key": "N",
@@ -15,23 +39,6 @@
       "yes": {
         "key": "y",
         "label": "Yes: keyboard only"
-      }
-    },
-    "dev-confirm": {
-      "back": {
-        "help": "Back one screen.",
-        "key": "Escape",
-        "label": "Back"
-      },
-      "mark": {
-        "help": "Mark every pending message processed (protected).",
-        "key": "X",
-        "label": "Mark all done"
-      },
-      "transmit": {
-        "help": "Send a received message on again (protected, pinned route only).",
-        "key": "T",
-        "label": "Transmit"
       }
     },
     "fkeys": {
@@ -46,7 +53,7 @@
         "label": "New message"
       },
       "emcon": {
-        "help": "Turn on radio silence (EMCON) now. Press again and confirm with y to turn it off.",
+        "help": "Turn on radio silence (EMCON) now. Press again and confirm with {key:confirm.yes} to turn it off.",
         "key": "F11",
         "label": "EMCON"
       },

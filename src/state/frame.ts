@@ -2,6 +2,7 @@
 // later screen reads the same one (spec section 8).
 
 import { inLayer, screenDef, type Layer } from '../screens';
+import type { EmconRefusal } from '../confirm/controller';
 import type { CoreReply, LinkState, Status } from '../core/types';
 
 /**
@@ -66,9 +67,18 @@ export interface FrameState {
   scale: number;
   link: LinkState;
   status: Status | null;
+  /** The last status read on an open link got no reply from the core (App.tsx). */
+  noAnswer: boolean;
   /** One line under the action bar: a result or a refusal. */
   /** A result on the help line; `detail` is core text shown as its hover. */
-  note: { text: string; error: boolean; detail?: string } | null;
+  /** `emcon`: the line says that EMCON on did not work; a status that says on takes that part away. */
+  note: { text: string; error: boolean; detail?: string; emcon?: EmconRefusal } | null;
+  /** A y is in work for more than a moment (confirm/controller.ts): the help line says so. */
+  working: boolean;
+  /** EMCON on was asked of this station and the core has not told the state since (confirm/controller.ts). */
+  emconSign: 'real' | 'practice' | null;
+  /** The y of a release of EMCON is in work. */
+  releasing: boolean;
   /** Help for the item under the mouse or the focused field. */
   hover: string | null;
   /** The screen the guide was opened from. */
@@ -80,6 +90,8 @@ export interface FrameState {
    * showing of a screen is never answered on another (confirm/controller.ts).
    */
   inst: number;
+  /** Bumped when New message is asked for while it shows: the screen stays, and puts the cursor back (Compose.tsx). */
+  again: number;
   /** The message MSG-VIEW shows (its id), set when a list opens it. */
   msg: string | null;
   /** What MSG-COMPOSE starts from; every open of Compose sets it, so an old one never returns. */
@@ -116,11 +128,16 @@ export const initialFrame: FrameState = {
   scale: 100,
   link: 'connecting',
   status: null,
+  noAnswer: false,
   note: null,
+  working: false,
+  emconSign: null,
+  releasing: false,
   hover: null,
   guideFor: null,
   setup: false,
   inst: 0,
+  again: 0,
   msg: null,
   draft: null,
   firstStart: null,
@@ -144,8 +161,12 @@ export type FrameAction =
   | { type: 'scale'; by: 1 | -1 | 0 }
   | { type: 'link'; link: LinkState }
   | { type: 'status'; status: Status | null }
-  | { type: 'note'; text: string; error?: boolean; detail?: string }
+  | { type: 'note'; text: string; error?: boolean; detail?: string; emcon?: EmconRefusal }
+  | { type: 'noAnswer'; on: boolean }
   | { type: 'clearNote' }
+  | { type: 'working'; on: boolean }
+  | { type: 'emconSign'; of: FrameState['emconSign'] }
+  | { type: 'releasing'; on: boolean }
   | { type: 'hover'; help: string | null }
   | { type: 'setup'; on: boolean }
   | { type: 'firstStart'; done: FrameState['firstStart'] }
@@ -153,6 +174,8 @@ export type FrameAction =
   | { type: 'realEmcon'; on: boolean | null }
   | { type: 'radio'; scanner?: CoreReply | null; health?: CoreReply | null; services?: CoreReply | null; receivers?: CoreReply | null; tuner?: CoreReply | null }
   | { type: 'keys'; keysFor: KeysFor }
+  /** A reply was written: Compose holds no draft, as a plain new message. The screen stays as it is. */
+  | { type: 'draftClear' }
   /** `procedure` '': the template's usual one. */
   | { type: 'draftSet'; template?: string; prec?: string; procedure?: string };
 
@@ -230,7 +253,7 @@ function step(s: FrameState, a: FrameAction): FrameState {
       const form = a.form ?? s.form;
       if (a.screen === s.screen) {
         // The same screen again: only a different message or form, or a new draft, opens it afresh.
-        if (msg === s.msg && form === s.form && a.draft === undefined) return s;
+        if (msg === s.msg && form === s.form && a.draft === undefined) return a.screen === 'MSG-COMPOSE' ? { ...s, again: s.again + 1 } : s;
         return { ...s, msg, draft, form, hover: null, note: null, inst: s.inst + 1 };
       }
       return { ...s, screen: a.screen, msg, draft, form, stack: [...s.stack, s.screen].slice(-32), hover: null, note: null };
@@ -269,18 +292,32 @@ function step(s: FrameState, a: FrameAction): FrameState {
       return { ...s, scale };
     }
     case 'link':
-      return { ...s, link: a.link };
-    case 'status':
+      return { ...s, link: a.link, noAnswer: false };
+    case 'status': {
+      // A status the core gave now takes away an old "EMCON on did not work" when it says EMCON is on.
+      const r = s.note?.emcon;
+      const on = !!r && a.status?.ok === true && (r.of === 'practice' ? a.status.practice_emcon : a.status.emcon) === true;
+      const next = on ? { ...s, note: r.rest ? { text: r.rest, error: true } : null } : s;
       // A status the practice station answered says training on every reply (W4).
-      return a.status?.ok && a.status.setup_needed !== true ? flipTraining({ ...s, status: a.status }, a.status.training === true) : { ...s, status: a.status };
+      return a.status?.ok && a.status.setup_needed !== true ? flipTraining({ ...next, status: a.status }, a.status.training === true) : { ...next, status: a.status };
+    }
+    case 'noAnswer':
+      return a.on === s.noAnswer ? s : { ...s, noAnswer: a.on };
     case 'training':
       return flipTraining(s, a.on);
     case 'realEmcon':
       return a.on === s.realEmcon ? s : { ...s, realEmcon: a.on };
     case 'note':
-      return { ...s, note: { text: a.text, error: a.error ?? false, ...(a.detail ? { detail: a.detail } : {}) } };
+      return { ...s, note: { text: a.text, error: a.error ?? false, ...(a.detail ? { detail: a.detail } : {}), ...(a.emcon ? { emcon: a.emcon } : {}) } };
     case 'clearNote':
       return { ...s, note: null };
+    case 'emconSign':
+      return { ...s, emconSign: a.of };
+    case 'releasing':
+      return { ...s, releasing: a.on };
+    case 'working':
+      // The line of the y in work takes the place of an older note; a later note shows over it.
+      return a.on ? { ...s, working: true, note: null } : { ...s, working: false };
     case 'hover':
       return { ...s, hover: a.help };
     case 'firstStart':
@@ -296,6 +333,8 @@ function step(s: FrameState, a: FrameAction): FrameState {
           tuner: a.tuner === undefined ? s.radio.tuner : a.tuner,
         },
       };
+    case 'draftClear':
+      return { ...s, draft: null };
     case 'draftSet':
       // Compose's template, procedure and precedence pick (B): kept with the draft, so the guide's type page
       // and a return to Compose name the one picked. Not a navigation: the screen stays as it is.

@@ -32,6 +32,7 @@ function asked(): { id: string; at: string }[] {
     ...files(join(ROOT, 'src'), /\.test\.tsx?$/),
     ...files(join(ROOT, 'e2e'), /\.ts$/),
     ...files(join(ROOT, 'e2e-real'), /\.ts$/),
+    ...files(join(ROOT, 'e2e-noradio'), /\.ts$/),
   ];
   const res = [
     /\b(?:get|query|find)(?:All)?ByTestId\(\s*'([^'$`]+)'/g,
@@ -55,7 +56,7 @@ describe('testids', () => {
   }, 60_000); // a TypeScript-program check: more than 5 s while other runs load the host
   it('every testid a test asks for is one the app draws', () => {
     const all = asked();
-    expect(all.length).toBeGreaterThan(500);
+    expect(all.length).toBeGreaterThanOrEqual(399); // was 500: counted after the tests on the hand-written core were deleted (2027-01-02)
     const unknown = all.filter((a) => !isTestId(a.id) && !GONE_ON_PURPOSE.has(a.id)).map((a) => `${a.at}: ${a.id}`);
     expect(unknown).toEqual([]);
   });

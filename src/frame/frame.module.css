@@ -290,6 +290,13 @@ button.counter:hover {
   font-weight: 700;
 }
 
+/* A state asked of the core and not confirmed: a warning, apart from the red of a confirmed state. */
+.unconfirmed {
+  color: var(--amber);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
 .onAir::before {
   content: '';
   display: inline-block;
@@ -500,6 +507,11 @@ select.input option {
 
 .right {
   text-align: right !important;
+}
+
+/* Stronger than `.list td`, which wraps. */
+.list td.nowrap {
+  white-space: nowrap;
 }
 
 .tNew {

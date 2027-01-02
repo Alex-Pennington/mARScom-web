@@ -39,6 +39,10 @@ export interface Transport {
   request(req: CoreRequest, timeoutMs?: number): Promise<CoreReply>;
   /** The core's read-only UPS endpoint, absent on transports without station hardware. */
   powerStatus?(): Promise<Power | undefined>;
+  /** A release of EMCON was sent and the core has not answered it, late or not. */
+  releaseUnanswered?(): boolean;
+  /** The build of the screen the station serves now (core/build.ts). The real core only. */
+  servedBuild?(): Promise<string>;
   readonly state: LinkState;
   onState(listener: (s: LinkState) => void): () => void;
   close(): void;

@@ -8,7 +8,7 @@
 
 import { frameKey, keyName, pressOf, type KeyCtx, type KeyIn } from '../keys';
 import { fkeyNames, SCREENS } from '../screens';
-import { sheet, type KeyId } from '../sheet';
+import { keysOf, sheet, type KeyId } from '../sheet';
 import type { Action } from '../state/context';
 import { moves, type FrameState } from '../state/frame';
 import type { Answers } from '../confirm/answers';
@@ -74,6 +74,8 @@ export interface KeyListCtx {
   guard: GuardCtx;
   /** No question can be asked now: one is asked or open, or the link is down (Confirmer.blocked). */
   askBlocked: boolean;
+  /** F11 asks for a release now; else it turns EMCON on, with the link up or down (App.tsx). */
+  releases: boolean;
   /** GUIDE's outlines are on the screen: Esc clears them first. */
   marks: boolean;
   /** The open question's answers; undefined when none is open. */
@@ -108,7 +110,8 @@ function press(id: KeyId, key: string, c: KeyListCtx): KeyEntry {
   const e = pressOf(key);
   const s = c.state;
   const is = (ready: boolean, as: KeyId = id): KeyEntry => ({ id: as, key, ready });
-  if (c.answers) return is(c.answers.passes(e) && scaled(e, c));
+  // Radio silence goes on at every moment, with the link down too; only turning it off waits for the one question.
+  if (c.answers) return is(c.answers.passes(e) && (key === keysOf('fkeys').emcon.key ? !c.releases : scaled(e, c)));
   const cmd = frameKey(e, c.key);
   switch (cmd.kind) {
     case 'action':
@@ -121,7 +124,7 @@ function press(id: KeyId, key: string, c: KeyListCtx): KeyEntry {
       switch (f.kind) {
         case 'none':
         case 'station-only': return is(false);
-        case 'emcon': return is(!c.askBlocked);
+        case 'emcon': return is(!c.releases || !c.askBlocked);
         case 'open': return is(moves(s, { type: 'open', screen: f.screen }));
         default: return is(moves(s, { type: f.kind }));
       }

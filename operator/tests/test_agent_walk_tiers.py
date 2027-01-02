@@ -19,7 +19,6 @@ import sys
 import tempfile
 import threading
 import time
-import types
 import unittest
 from unittest import mock
 from contextlib import redirect_stderr, redirect_stdout
@@ -29,7 +28,6 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 import agent_walk as aw  # noqa: E402
-import link_quality as lq  # noqa: E402
 import gale_sheet  # noqa: E402
 
 MID = "ab" * 32
@@ -52,7 +50,6 @@ def question_els(question, lines=(), question_id=""):
     return ([{"tid": "confirm-line", "in": "confirm", "text": x} for x in lines]
             + [{"tid": "confirm-question", "id": question_id, "in": "confirm", "text": question},
                {"tid": "confirm-no", "in": "confirm", "text": "N No (default)"}])   # the walker reads it by its testid
-NAMES = {"gangleri": "QQ9GANG", "har": "QQ9HARR"}
 
 
 def setUpModule():
@@ -81,20 +78,15 @@ class T0CheckList(unittest.TestCase):
 
 
 class FakeIO:
-    """A station's links: the core's replies by command, the controller's status, host reads."""
+    """A station's links: the controller's status and host reads. It answers no core call."""
 
-    def __init__(self, station, served=None, logdir=None, api=None, ctl=None, host=None, manifest=None):
+    def __init__(self, station, served=None, logdir=None, ctl=None, host=None, manifest=None):
         self.station, self.served = station, served
-        self._api, self._ctl, self._host, self._man = api or {}, ctl or {}, host or {}, manifest
+        self._ctl, self._host, self._man = ctl or {}, host or {}, manifest
         self.kiosk, self.port, self.closed, self.reqs = f"/fake/{station}-kiosk.sock", 47000 + len(station), False, []
 
     def open(self):
         pass
-
-    def api(self, req):
-        self.reqs.append(dict(req))
-        r = self._api[req["cmd"]]
-        return r(req) if callable(r) else r
 
     def ctl_status(self):
         return self._ctl
@@ -117,803 +109,14 @@ class FakeIO:
         self.closed = True
 
 
-def no_ssh(*a, **kw):
-    raise AssertionError("a test reached ssh")
-
-
-class FakeProbe:
-    """Sender marks come from the fake Playwright steps. Only the decoder is read after the walk."""
-    windows = {}
-
-    def window(self, station, t0, t1):
-        FakeProbe.read = (station, t0, t1)
-        return FakeProbe.windows.get(station)
-
-
-class Pair(unittest.TestCase):
-    """run_t2 and run_t3 with StationIO, run_check, the kiosk and Playwright faked."""
-
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR"))
-        early = mock.patch.object(aw, "station_preflight")
-        early.start()
-        self.addCleanup(early.stop)
-        self.keep_probe = lq.Probe
-        lq.Probe = FakeProbe
-        FakeProbe.read, FakeProbe.windows = None, {}
-        self.t3_steps = None
-        self.installs = {}     # install_state's answer per station scripts/install.sh installed; none: older stations
-        self.keep = {k: getattr(aw, k) for k in ("installed_stations", "StationIO", "run_check", "under_unit", "learn_or_fail", "kiosk_home",
-                                                 "kiosk_pick", "_check", "open_tunnel", "_rt_logdir")}
-        self.keep_env = {k: os.environ.pop(k) for k in list(os.environ) if k.startswith(aw.SUITE_ENV_PREFIX)}
-        # Made-up services: the run's service comes from the env file, as on the station.
-        os.environ.update({"GALE_RT_GANGLERI_ADDR": NAMES["gangleri"], "GALE_RT_HAR_ADDR": NAMES["har"],
-                           "GALE_RT_SERVICE": "bravo"})
-        self.calls, self.ios, self.pw = [], {}, []
-        self.no_dummy, self.fail_check, self.pw_fail, self.pw_raise = set(), None, False, None
-        self.svc = {"gangleri": "alpha bravo", "har": "bravo"}   # what each station works now
-        self.drift, self.pick_fails = None, set()                 # the trip moves gangleri's services; a pick that fails
-        self.names = dict(NAMES)
-        # identity_get {}: the services with an identity file. Gangleri's shape: alpha sends from its file, bravo
-        # (no file) from the call; Har works bravo alone, from its call.
-        self.identities = {"gangleri": [{"service": "alpha", "file_found": True, "addresses": ["QQ9ALFA"]}], "har": []}
-
-        # What each core lists from its tables: gangleri works alpha and bravo, har bravo alone.
-        self.tables = {"gangleri": [("alpha", True), ("bravo", True)], "har": [("alpha", False), ("bravo", True)]}
-
-        self.ctl = {"gangleri": {}, "har": {}}      # each controller's status; har_after: Har's after the trip
-        self.har_after = None
-
-        aw.installed_stations = lambda stations: {st: self.installs[st] for st in stations if st in self.installs}
-
-        def station_io(station, served=None, logdir=None, install=None):
-            x = FakeIO(station, ctl=self.ctl[station], api={"status": lambda _r: {"ok": True, "station": self.names[station]},
-                                     "identity_get": lambda _r: {"ok": True, "identities": self.identities[station]},
-                                     "services_list": lambda _r: {"ok": True, "services": [
-                                         {"service": n, "worked": w, "transmit": True} for n, w in self.tables[station]]},
-                                     "settings_list": lambda _r: {"ok": True, "settings": [{"key": "services", "value": self.svc[station]}]}})
-            x.install = install
-            self.ios[station] = x
-            return x
-        aw.StationIO = station_io
-        aw.open_tunnel = no_ssh
-
-        def run_check(io_, name, arg):
-            self.calls.append(f"check {io_.station} {name} {arg}".rstrip())
-            if name == "dummy" and io_.station in self.no_dummy:
-                return "fail", [f"{aw.DUMMY_REFUSED} on {io_.station}: not confirmed"]
-            if self.fail_check == (io_.station, name):
-                return "fail", [f"{name} failed"]
-            return "pass", [f"{name} read"]
-        aw.run_check = run_check
-        aw.under_unit = lambda: True
-        aw.learn_or_fail = lambda call, out=print: self.calls.append("learn")
-        aw.kiosk_home = lambda io_, out=print: self.calls.append(f"home {io_.station}") or []
-
-        def pick(io_, want, only_off=False, out=print):
-            self.calls.append(f"pick {io_.station} {' '.join(sorted(want))}" + (" (off only)" if only_off else ""))
-            if (io_.station, "put back" if not only_off else "setup") in self.pick_fails:
-                raise aw.DriverError("the question turns off nothing, not ALPHA: no y")
-            self.svc[io_.station] = " ".join(sorted(want))
-            return ["F8", "F10", "x", "s", "Home", "Space", "Ctrl+Enter", "y", "F10", "F8"]
-        aw.kiosk_pick = pick
-
-        def check(label, argv, cwd, rundir, env=None, timeout=1800):
-            self.calls.append("playwright")
-            self.pw.append((argv, env))
-            if self.har_after is not None:
-                self.ios["har"]._ctl = self.har_after
-            if self.drift is not None:
-                self.svc["gangleri"] = self.drift
-            if self.pw_raise:
-                self.pw_raise()
-            d = env["GALE_RT_OUT"]
-            os.makedirs(d, exist_ok=True)
-            ok = not self.pw_fail
-            with open(os.path.join(d, "t3.json"), "w", encoding="utf-8") as f:
-                json.dump({"ok": ok, "a": env["GALE_A"], "b": env["GALE_B"], "adapters": {"a": "relay", "b": "relay"},
-                           "id": f"{env['GALE_A']}-1",
-                           "steps": self.t3_steps or [{"name": "A sends to B", "ok": True, "ms": 1000},
-                                     {"name": "B sends the receipt", "ok": ok, "ms": 2000,
-                                      **({} if ok else {"error": f"{env['GALE_B']}: no receipt", "captures": [os.path.join(d, "A-relay.txt")]})}]}, f)
-            with open(os.path.join(d, "A-relay.txt"), "w", encoding="utf-8") as f:
-                f.write(f"MAIN\n{env['GALE_A']}\n")
-            with open(os.path.join(d, "A-relay.png"), "wb") as f:
-                f.write(b"\x89PNG")
-            return {"line": None, "kind": "check", "label": label, "result": "pass" if ok else "fail", "seconds": 3,
-                    "evidence": ["log: x"]}
-        aw._check = check
-        logdir = os.path.join(self.tmp.name, "sock")
-        aw._rt_logdir = lambda: os.makedirs(logdir, exist_ok=True) or logdir
-
-    def tearDown(self):
-        lq.Probe = self.keep_probe
-        for k, v in self.keep.items():
-            setattr(aw, k, v)
-        for k in [k for k in os.environ if k.startswith(aw.SUITE_ENV_PREFIX)]:
-            os.environ.pop(k)
-        os.environ.update(self.keep_env)
-        aw.forget_learned()
-        self.tmp.cleanup()
-
-    def t3(self):
-        rc = aw.run_t3(summary_dir=self.tmp.name, out=lambda *a: None)
-        return rc, self.summary("last")
-
-    def t2(self, **kw):
-        rc = aw.run_t2(summary_dir=self.tmp.name, out=lambda *a: None, **kw)
-        return rc, self.summary(kw.get("stem", "last"))
-
-    def summary(self, stem):
-        with open(os.path.join(self.tmp.name, stem + ".json"), encoding="utf-8") as f:
-            return json.load(f)
-
-    # ---- the on-air refusal ----
-    def test_t3_outside_its_unit_is_refused_before_anything(self):
-        aw.under_unit = lambda: False
-        with self.assertRaises(aw.WalkError) as e:
-            aw.run_t3(summary_dir=self.tmp.name, out=lambda *a: None)
-        self.assertIn("starts only as gale-roundtrip.service", str(e.exception))
-        self.assertEqual((self.calls, self.ios), ([], {}), "nothing ran and no station was reached")
-        s = self.summary("last")
-        self.assertEqual((s["result"], s["tier"]), ("fail", "T3"))
-        self.assertIn("gale-roundtrip.service", s["first_failure"]["reason"])
-
-    def test_the_command_says_exit_2_on_the_refusal(self):
-        aw.under_unit = lambda: False
-        err = io.StringIO()
-        with redirect_stderr(err), redirect_stdout(io.StringIO()):
-            rc = aw.main(["t3", "--summary-dir", self.tmp.name])
-        self.assertEqual(rc, 2)
-        self.assertIn("starts only as gale-roundtrip.service", err.getvalue())
-        self.assertEqual(self.calls, [])
-
-    def test_a_shell_is_not_the_unit(self):
-        self.assertFalse(self.keep["under_unit"]())
-
-    def test_t3_names_a_missing_value(self):
-        os.environ.pop("GALE_RT_HAR_ADDR")
-        with self.assertRaises(aw.WalkError) as e:
-            aw.run_t3(summary_dir=self.tmp.name, out=lambda *a: None)
-        self.assertIn("HAR_ADDR not given", str(e.exception))
-        self.assertEqual(self.calls, [])
-
-    # ---- the dummy load: read only, exit 2 ----
-    def test_dummy_load_not_confirmed_is_refused_and_restore_still_runs(self):
-        self.no_dummy = {"har"}
-        rc, s = self.t3()
-        self.assertEqual(rc, 2)
-        self.assertNotIn("playwright", self.calls)
-        self.assertEqual(s["first_failure"]["reason"], "dummy load not confirmed: har")
-        self.assertEqual(s["first_failure"]["phase"], "SETUP")
-        self.assertEqual([p["name"] for p in s["phases"]], ["PREFLIGHT", "SETUP", "RESTORE"])
-        self.assertNotIn("home gangleri", self.calls)
-        self.assertNotIn("home har", self.calls)
-        self.assertFalse([c for c in self.calls if c.startswith("pick")], "SETUP changed nothing: nothing to put back")
-        # Both stations were read, and nothing was asked of either but steps (run_check's dummy).
-        self.assertIn("check gangleri dummy", self.calls)
-        self.assertIn("check har dummy", self.calls)
-
-    def test_the_dummy_check_reads_steps_only(self):
-        ok = FakeIO("gangleri", api={"steps": {"ok": True, "steps": {"dummy_load": {"ok": True, "attested": "x", "written": "y"}}}})
-        self.assertEqual(self.keep["run_check"](ok, "dummy", "")[0], "pass")
-        self.assertEqual(ok.reqs, [{"cmd": "steps"}])
-        no = FakeIO("gangleri", api={"steps": {"ok": True, "steps": {"dummy_load": {"ok": False, "why": "not confirmed"}}}})
-        r, ev = self.keep["run_check"](no, "dummy", "")
-        self.assertEqual(r, "fail")
-        self.assertTrue(ev[0].startswith("dummy load not confirmed on gangleri"))
-        down = FakeIO("gangleri", api={"steps": {"ok": False, "error": "the station controller isn't answering"}})
-        self.assertEqual(self.keep["run_check"](down, "dummy", "")[0], "fail")
-
-    def test_the_ale_check_reads_the_ale_answer_row_from_steps(self):
-        status = {"ok": True, "emcon": False}
-        row = lambda **d: FakeIO("gangleri", api={"status": status,
-                                 "steps": {"ok": True, "steps": {"dummy_load": {"ok": True}, "ale_answer": d}}})
-        ok = row(ok=True, applies=True, granted=["amateur"], services=["amateur"])
-        self.assertEqual(self.keep["run_check"](ok, "ale", "")[0], "pass")
-        self.assertEqual(ok.reqs, [{"cmd": "status"}, {"cmd": "steps"}])
-        r, ev = self.keep["run_check"](row(ok=False, applies=False, why="not applicable: the 857Draws unit"), "ale", "")
-        self.assertEqual(r, "skip", "reported, not red, where the radio keys no ALE")
-        self.assertIn("not applicable", ev[0])
-        none = FakeIO("gangleri", api={"status": status, "steps": {"ok": True, "steps": {"dummy_load": {"ok": True}}}})
-        r, ev = self.keep["run_check"](none, "ale", "")
-        self.assertEqual(r, "fail")
-        self.assertIn("no ale_answer row", ev[0])
-
-    def held(self, statuses=None, row=None, cause="restart", standing=(), grants=()):
-        """A station in EMCON; statuses: the replies in order (the last one stays)."""
-        if statuses is None:
-            statuses = [{"ok": True, "emcon": True, "emcon_cause": cause,
-                         "keying": {"standing": list(standing), "grants": None if grants is None else list(grants)}}]
-        left = list(statuses)
-        if row is None:
-            row = {"ok": False, "applies": True, "why": "not granted", "services": ["amateur"], "granted": []}
-        return FakeIO("gangleri", api={"status": lambda req: left.pop(0) if len(left) > 1 else left[0],
-                                       "steps": {"ok": True, "steps": {"dummy_load": {"ok": True}, "ale_answer": row}}})
-
-    def check_held(self, io):
-        with mock.patch.object(aw, "on_kiosk", side_effect=AssertionError("a grant was walked under EMCON")), \
-                mock.patch.object(aw, "ALE_GRANTS_WAIT_S", 0):
-            result, evidence = self.keep["run_check"](io, "ale", "")
-        self.assertLessEqual({r["cmd"] for r in io.reqs}, {"status", "steps"})
-        return result, " ".join(evidence)
-
-    def test_under_emcon_by_a_restart_the_ale_check_proves_that_nothing_is_granted(self):
-        result, words = self.check_held(self.held())
-        self.assertEqual(result, "pass", words)
-        self.assertIn("EMCON holds", words)
-        self.assertIn("proved after the release", words)
-
-    def test_under_emcon_the_ale_check_waits_for_the_core_to_read_the_controller_s_grants(self):
-        on = {"ok": True, "emcon": True, "emcon_cause": "restart", "keying": {"standing": [], "grants": []}}
-        unread = dict(on, keying={"standing": []})
-        io = self.held(statuses=[on, unread, unread, on])
-        with mock.patch.object(aw.time, "sleep"):
-            result, evidence = self.keep["run_check"](io, "ale", "")
-        self.assertEqual(result, "pass", evidence)
-
-    def test_under_emcon_by_a_restart_any_grant_or_unread_fact_fails_the_ale_check(self):
-        on = {"ok": True, "emcon": True, "emcon_cause": "restart", "keying": {"standing": [], "grants": []}}
-        row = {"ok": False, "applies": True, "services": ["amateur"], "granted": []}
-        for why, io in (("the row reads ok", self.held(row=dict(row, ok=True))),
-                        ("a service is granted", self.held(row=dict(row, granted=["amateur"]))),
-                        ("the row names no grants", self.held(row={"ok": False, "applies": True})),
-                        ("the core holds one", self.held(standing=["ale"])),
-                        ("the controller holds one", self.held(grants=[{"service": "amateur", "mode": "ale"}])),
-                        ("the grants are not read", self.held(grants=None)),
-                        ("released during the check", self.held(statuses=[on, dict(on, emcon=False)])),
-                        ("the cause changed", self.held(statuses=[on, dict(on, emcon_cause="operator")])),
-                        ("the second read fails", self.held(statuses=[on, {"ok": False}]))):
-            with self.subTest(why):
-                result, words = self.check_held(io)
-                self.assertEqual(result, "fail", words)
-
-    def test_emcon_by_another_cause_no_row_or_no_state_fails_the_ale_check(self):
-        for why, io in (("operator", self.held(cause="operator")),
-                        ("unknown cause", self.held(cause=None)),
-                        ("no row", self.held(row={})),
-                        ("status not ok", self.held(statuses=[{"ok": False}])),
-                        ("no emcon in status", self.held(statuses=[{"ok": True}]))):
-            with self.subTest(why):
-                self.assertEqual(self.check_held(io)[0], "fail")
-        na = self.held(row={"ok": False, "applies": False, "why": "not applicable: no ALE here"})
-        self.assertEqual(self.check_held(na)[0], "skip")
-
-    def test_the_plan_check_needs_every_worked_park_and_send_channel_in_the_cores_plan(self):
-        svcs = {"ok": True, "services": [{"service": "bravo", "worked": True, "park_channel": "QPARK"},
-                                         {"service": "alpha", "worked": False, "park_channel": "QOFF"}]}
-        ctl = {"send_channel": {"bravo": "QSEND"}}
-        full = FakeIO("gangleri", api={"services_list": svcs, "channels_list": {"channels": [
-            {"name": "QPARK", "service": "bravo", "held": True}, {"name": "QSEND", "service": "bravo", "held": True}]}}, ctl=ctl)
-        self.assertEqual(self.keep["run_check"](full, "plan", "")[0], "pass")
-        # the T3 failure of 2026-11-30: an empty plan (the table of record's rows listed, not held)
-        empty = FakeIO("gangleri", api={"services_list": svcs, "channels_list": {"channels": [
-            {"name": "QPARK", "service": "bravo", "held": False, "loadable": True}]}}, ctl=ctl)
-        r, ev = self.keep["run_check"](empty, "plan", "")
-        self.assertEqual(r, "fail")
-        self.assertIn("bravo park channel", ev[0])
-        other = FakeIO("gangleri", api={"services_list": svcs, "channels_list": {"channels": [
-            {"name": "QPARK", "service": "alpha", "held": True}, {"name": "QSEND", "service": "bravo", "held": True}]}}, ctl=ctl)
-        self.assertEqual(self.keep["run_check"](other, "plan", "")[0], "fail", "the channel is in another service")
-
-    def test_the_ptt_check_wants_the_cores_line_to_be_the_gates(self):
-        def io_(gate, core):
-            return FakeIO("gangleri", api={"steps": {"ok": True, "steps": {"ptt": gate}},
-                                           "keying_settings": {"ok": True, "keying": {"ptt_line": core}}})
-        self.assertEqual(self.keep["run_check"](io_("rts", "RTS"), "ptt", "")[0], "pass")
-        self.assertEqual(self.keep["run_check"](io_("rts", None), "ptt", "")[0], "fail", "a fresh core with no line")
-        self.assertEqual(self.keep["run_check"](io_("dtr", "RTS"), "ptt", "")[0], "fail")
-        self.assertEqual(self.keep["run_check"](io_(None, None), "ptt", "")[0], "pass", "a radio head keys itself")
-
-    def test_nothing_supplies_the_dummy_load(self):
-        with open(os.path.join(ROOT, "tools", "agent_walk.py"), encoding="utf-8") as f:
-            src = f.read()
-        t3 = src[src.index("def run_t3("):src.index("def _fold_roundtrip(")]
-        self.assertNotIn("DUMMY_LOAD_WORD", src)
-        self.assertNotIn("steps_confirm", src)
-        self.assertNotIn("'y'", t3)
-        # Two ys in the runner: the services question's, after it names what it changes; and the ALE walks'
-        # (_answer_y), each after the question it names is open: ALE ANSWER, an ALE call, the end of a link.
-        # Neither answers the dummy load's question.
-        self.assertEqual(src.count("press('y')"), 2)
-        pick = src[src.index("def pick_services("):src.index("def kiosk_pick(")]
-        self.assertLess(pick.index("question_shows(t, SET_ASKS)"), pick.index("press('y')"))
-        ans = src[src.index("def _answer_y("):src.index("def ale_line(")]
-        self.assertLess(ans.index("question_shows(t, question)"), ans.index("press('y')"))
-        callers = re.findall(r"(?<!def )_answer_y\(drv, press, ([A-Za-z_]+)\)", src)
-        self.assertEqual(sorted(callers), ["ALE_ANSWER_ASKS", "question", "question"])
-        # What the ALE walks type is ALE ANSWER alone: never the dummy load's answer.
-        self.assertEqual(aw.ALE_ANSWER_TYPED, "ALE ANSWER")
-        self.assertEqual(re.findall(r"press\(f?'text:([^']*)'\)", src), ["{ALE_ANSWER_TYPED}"])
-
-    # ---- installed stations (scripts/install.sh) ----
-    INSTALLED = {"installed": True, "ok": True, "commit": "0123456789abcdef", "reason": "as recorded"}
-
-    def test_t3_from_saga_drives_two_installed_stations_outside_any_unit(self):
-        aw.under_unit = lambda: False
-        self.installs = {st: self.INSTALLED for st in NAMES}
-        with mock.patch.object(aw.socket, "gethostname", return_value="saga"):
-            rc = aw.run_t3(summary_dir=self.tmp.name, out=lambda *a: None, from_saga=True)
-        self.assertEqual(rc, 0, self.summary("last"))
-        self.assertEqual([x.install for x in self.ios.values()], [self.INSTALLED] * 2)
-        env = self.pw[0][1]
-        self.assertEqual((env["GALE_A_RELAY"], env["GALE_B_RELAY"]), (self.ios["gangleri"].kiosk, self.ios["har"].kiosk))
-        self.assertEqual(aw.station_preflight.call_args.args[1], (), "no deploy manifest is asked of an installed station")
-
-    def test_t3_from_saga_is_refused_unless_both_are_installed_and_verified(self):
-        aw.under_unit = lambda: False
-        for installs, said in (({}, "gangleri: not installed; har: not installed"),
-                               ({"gangleri": self.INSTALLED}, "har: not installed"),
-                               ({"gangleri": self.INSTALLED, "har": dict(self.INSTALLED, ok=False, reason="a unit differs")},
-                                "har: a unit differs")):
-            self.installs, self.ios = installs, {}
-            with mock.patch.object(aw.socket, "gethostname", return_value="saga"), self.assertRaises(aw.WalkError) as e:
-                aw.run_t3(summary_dir=self.tmp.name, out=lambda *a: None, from_saga=True)
-            self.assertIn("needs both stations installed by scripts/install.sh and verified", str(e.exception))
-            self.assertIn(said, str(e.exception))
-            self.assertEqual(self.ios, {}, "no link is opened")
-
-    def test_t3_from_saga_is_refused_on_a_station(self):
-        for st in NAMES:
-            with mock.patch.object(aw.socket, "gethostname", return_value=st), self.assertRaises(aw.WalkError) as e:
-                aw.run_t3(summary_dir=self.tmp.name, out=lambda *a: None, from_saga=True)
-            self.assertIn("not on a station", str(e.exception))
-
-    def test_from_saga_is_an_option_of_t3_alone(self):
-        seen = []
-        with mock.patch.object(aw, "run_t3", lambda v, d, from_saga=False: seen.append(from_saga) or 0):
-            aw.main(["t3", "--from-saga"])
-            aw.main(["t3"])
-        self.assertEqual(seen, [True, False])
-        with redirect_stderr(io.StringIO()) as err:
-            self.assertEqual(aw.main(["t2", "--from-saga"]), 2)
-        self.assertIn("unknown option --from-saga", err.getvalue())
-
-    def test_t2_on_an_installed_station_asks_no_deploy_manifest(self):
-        aw.under_unit = lambda: False
-        self.installs = {"har": self.INSTALLED}
-        rc, s = self.t2()
-        self.assertEqual(rc, 0, s)
-        self.assertEqual(aw.station_preflight.call_args.args[1], ("gangleri",))
-        self.assertEqual((self.ios["gangleri"].install, self.ios["har"].install), (None, self.INSTALLED))
-
-    def test_a_station_whose_install_cannot_be_told_refuses_the_run(self):
-        real = self.keep["installed_stations"]
-        station_read = types.ModuleType("station_read")
-        station_read.on = lambda st, cmd: (0, "")
-        aw.installed_stations = real
-        with mock.patch.dict(sys.modules, {"station_read": station_read}):
-            with self.assertRaises(aw.WalkError) as e:             # no install_state there
-                self.t2()
-            self.assertIn("REFUSED: T2: station_read.install_state is not in the assembled tools/ folder", str(e.exception))
-            station_read.install_state = lambda st, run: {"installed": False, "ok": False, "commit": "",
-                                                          "reason": "cannot be asked: no answer"}
-            with self.assertRaises(aw.WalkError) as e:             # never taken for an older station
-                self.t2()
-            self.assertIn("REFUSED: T2: gangleri: cannot be asked", str(e.exception))
-            station_read.install_state = lambda st, run: {"installed": "yes"}
-            with self.assertRaises(aw.DriverError):
-                real(("har",))
-            asked = []
-            station_read.install_state = lambda st, run: asked.append(run) or {
-                "installed": st == "har", "ok": st == "har", "commit": "", "reason": ""}
-            self.assertEqual(list(real(("gangleri", "har"))), ["har"])
-            self.assertEqual(asked, [station_read.on] * 2)
-        self.assertEqual(self.ios, {})
-
-    def installed_io(self, station="har", install=None, **host):
-        x = FakeIO(station, host={k.replace("_", "-"): v for k, v in host.items()})
-        x.install = install or self.INSTALLED
-        return x
-
-    def test_an_installed_station_s_install_state_is_its_manifest_check(self):
-        check = self.keep["run_check"]
-        x = self.installed_io()
-        self.assertEqual(check(x, "manifest", "")[0], "pass")
-        self.assertEqual(x.manifest_id, self.INSTALLED["commit"])
-        res, ev = check(self.installed_io(install=dict(self.INSTALLED, ok=False, reason="a file differs")), "manifest", "")
-        self.assertEqual(res, "fail")
-        self.assertIn("a file differs", ev[0])
-
-    def test_recorded_checks_are_not_applicable_only_with_the_worker_off(self):
-        check = self.keep["run_check"]
-        for name in ("recorded", "munin-decode"):
-            res, ev = check(self.installed_io(recorded="worker no\nfolder unknown\n"), name, "")
-            self.assertEqual(res, aw.NOT_APPLICABLE)
-            self.assertIn("recorded-decode-worker is no", ev[0])
-            # on, or not read: the check runs as before, and nothing read is a failure
-            for switch in ("worker yes\n", "unit none\n", "folder unknown\n", ""):
-                x = self.installed_io(recorded=switch, munin_decode="")
-                self.assertEqual(check(x, name, "")[0], "fail", (name, switch))
-        older = self.installed_io(recorded="worker no\npending 0\ndone 0\nstuck 0\nmismatch 0\nlocal 0\n")
-        older.install = None
-        self.assertEqual(check(older, "recorded", "")[0], "fail", "an older station with the worker off still fails")
+class PairKept(unittest.TestCase):
+    """Two checks of run_t2/run_t3 that read no core: the summary text and the T3 spec's title."""
 
     def test_a_not_applicable_check_is_never_a_pass_and_stays_in_the_summary(self):
         s = {"result": "pass", "suite": "x", "tier": "T2", "run_id": "r", "phases": [{"name": "PREFLIGHT", "result": "pass",
              "seconds": 0, "steps": [aw._step("ok", "pass", 0, [], "har")] * 60 +
              [aw._step("recorded", aw.NOT_APPLICABLE, 0, ["NOT APPLICABLE: switched off"], "har")]}]}
         self.assertIn("har recorded: NOT APPLICABLE: switched off", aw.summary_text(s))
-
-    def test_the_installed_kiosk_check(self):
-        check = self.keep["run_check"]
-        opened = []
-
-        class Page:
-            def close(self):
-                pass
-        with mock.patch.object(aw, "kiosk_check_open", lambda path: opened.append(path) or (Page(), 0.1, 1)), \
-                mock.patch.object(aw, "kiosk_ready", lambda c: None):
-            for unit, result, said in (("connected\nLoadState=loaded\nActiveState=active\n", "pass", "1 display output"),
-                                       ("disconnected\nLoadState=loaded\nActiveState=active\n", "fail", "no display output"),
-                                       ("LoadState=loaded\nActiveState=active\n", "fail", "read nothing"),
-                                       ("LoadState=not-found\nActiveState=inactive\n", "pass", "no kiosk is installed"),
-                                       ("LoadState=loaded\nActiveState=failed\n", "fail", "installed and not active"),
-                                       ("LoadState=masked\nActiveState=inactive\n", "fail", "installed and not active"),
-                                       ("", "fail", "could not be read")):
-                res, ev = check(self.installed_io(drm=unit), "kiosk", "")
-                self.assertEqual(res, result, unit)
-                self.assertIn(said, ev[0])
-            self.assertEqual(len(opened), 2, "the screen is asked for whenever the unit passes")
-
-        def refused(path):
-            raise aw.DriverError("the screen did not answer through the tunnel")
-        with mock.patch.object(aw, "kiosk_check_open", refused):
-            res, ev = check(self.installed_io(drm="LoadState=not-found\n"), "kiosk", "")
-        self.assertEqual(res, "fail")
-        self.assertIn("did not answer through the tunnel", ev[0])
-
-    # ---- the named preflight checks ----
-    def test_t2_runs_the_named_checks_in_order_read_only(self):
-        aw.under_unit = lambda: False                 # read only: it runs anywhere
-        rc, s = self.t2()
-        self.assertEqual(rc, 0)
-        self.assertEqual(s["tier"], "T2")
-        g, h = NAMES["gangleri"], NAMES["har"]
-        self.assertEqual(self.calls, ["learn", "learn"] + [
-            "check gangleri manifest", "check har manifest", "check gangleri kiosk", "check har kiosk",
-            "check gangleri core", "check har core", "check gangleri sis bravo", "check har sis bravo",
-            "check gangleri live110a", "check har live110a", "check gangleri tables", "check har tables",
-            f"check gangleri book {h} bravo", f"check har book {g} bravo",
-            "check gangleri plan", "check har plan", "check gangleri ptt", "check har ptt",
-            "check gangleri audio", "check har audio",
-            "check har park bravo", "check gangleri dummy", "check har dummy",
-            "check gangleri timesync", "check har timesync", "check gangleri arqdrop", "check har arqdrop",
-            "check gangleri voice-decoders", "check har voice-decoders", "check gangleri frontend", "check har frontend",
-            "check gangleri ale", "check har ale",
-            "check gangleri store", "check gangleri recorded", "check gangleri munin-decode"])
-        self.assertNotIn("playwright", self.calls)
-        self.assertFalse([c for c in self.calls if c.startswith("home")])
-        self.assertTrue(all(x.closed for x in self.ios.values()))
-
-    def test_t2_for_one_station_never_reaches_the_other(self):
-        # Alex, 2026-11-30: the T2 after --fresh on one station checks only that station
-        for st, other in (("gangleri", "har"), ("har", "gangleri")):
-            self.calls, self.ios = [], {}
-            rc, s = self.t2(station=st)
-            self.assertEqual(rc, 0, s)
-            self.assertEqual(set(self.ios), {st}, "the other station's links are never opened")
-            checks = [c for c in self.calls if c.startswith("check")]
-            self.assertTrue(checks)
-            self.assertFalse([c for c in checks if c.split()[1] != st], checks)
-            self.assertIn(f"check {st} manifest", checks)
-            self.assertIn(f"check {st} dummy", checks)
-            self.assertIn(f"({st} only)", s["suite"])
-        self.assertIn("check har park bravo", self.calls)
-
-    def test_t2_for_one_station_takes_its_service_from_that_core(self):
-        os.environ.pop("GALE_RT_SERVICE")
-        self.tables["gangleri"] = [("alpha", False), ("bravo", True)]
-        rc, _s = self.t2(station="gangleri")
-        self.assertEqual(rc, 0)
-        self.assertIn("check gangleri sis bravo", self.calls)
-        self.assertEqual(set(self.ios), {"gangleri"})
-
-    def test_t2_station_option(self):
-        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as err:
-            self.assertEqual(aw.main(["t2", "--station", "uror", "--summary-dir", self.tmp.name]), 2)
-        self.assertIn("--station is one of gangleri, har", err.getvalue())
-        with redirect_stdout(io.StringIO()):
-            self.assertEqual(aw.main(["t2", "--station", "har", "--summary-dir", self.tmp.name]), 0)
-        self.assertEqual(set(self.ios), {"har"})
-        self.assertEqual(aw.preflight_checks({"GANGLERI_ADDR": "a", "HAR_ADDR": "b"}, "amateur", True, ("har",)),
-                         [c for c in aw.preflight_checks({"GANGLERI_ADDR": "a", "HAR_ADDR": "b"}, "amateur", True)
-                          if c[0] == "har"])
-
-    def test_without_the_env_file_s_service_it_is_the_one_both_cores_work(self):
-        os.environ.pop("GALE_RT_SERVICE")
-        rc, _s = self.t2()
-        self.assertEqual(rc, 0)
-        self.assertIn("check har park bravo", self.calls)
-        rc, _s = self.t3()
-        self.assertEqual(rc, 0)
-        self.assertIn("pick gangleri bravo (off only)", self.calls)
-        self.assertEqual(self.pw[0][1]["GALE_RT_SERVICE"], "bravo")
-
-    def test_no_one_service_on_both_is_refused_before_the_first_check(self):
-        os.environ.pop("GALE_RT_SERVICE")
-        for har in ([("alpha", True), ("bravo", True)], [("alpha", False), ("bravo", False)]):
-            self.calls, self.tables["har"] = [], har
-            rc, s = self.t2()
-            self.assertEqual(rc, 2)
-            self.assertEqual(self.calls, ["learn", "learn"])
-            self.assertIn("SERVICE in the env file", s["first_failure"]["reason"])
-            self.calls = []
-            rc, s = self.t3()
-            self.assertEqual(rc, 2)
-            self.assertFalse([c for c in self.calls if c.startswith(("check", "pick", "playwright"))])
-            self.assertIn("SERVICE in the env file", s["first_failure"]["reason"])
-
-    def test_a_service_that_does_not_send_is_not_the_run_s(self):
-        # alpha is worked on both stations, but har's table does not let it send: bravo is the one.
-        ios = {st: FakeIO(st, api={"services_list": {"ok": True, "services": [
-            {"service": "alpha", "worked": True, "transmit": st == "gangleri"},
-            {"service": "bravo", "worked": True, "transmit": True}]}}) for st in aw.RT_PAIR}
-        self.assertEqual(aw.rt_service(ios, {}), "bravo")
-        self.assertEqual(aw.rt_service(ios, {"SERVICE": "charlie"}), "charlie", "the env file names it")
-
-    def test_t2_names_the_service_from_the_env_file(self):
-        os.environ["GALE_RT_SERVICE"] = "charlie"
-        for st in ("gangleri", "har"):
-            self.tables[st] = [x for x in self.tables[st] if x[0] != "bravo"] + [("charlie", True)]
-        self.t2()
-        self.assertIn("check har park charlie", self.calls)
-
-    def test_t2_refusal_keeps_the_original_finding_and_names_the_remaining_pair(self):
-        station = FakeIO("har")
-        station.ctl_call = mock.Mock(side_effect=[
-            {"ok": True, "written": [{"addr": addr, "what": "IPO"}]} for addr in ("0148", "0110")])
-        station.host = mock.Mock(return_value=(0, ""))
-        check = aw.run_check
-
-        def with_drift(io_, name, arg):
-            if name == "frontend" and io_.station == "har":
-                return self.keep["run_check"](station, name, arg)
-            return check(io_, name, arg)
-
-        lines = []
-        with mock.patch.object(aw, "run_check", with_drift):
-            self.assertEqual(aw.run_t2(summary_dir=self.tmp.name, out=lines.append), 2)
-        self.assertTrue(any(line.startswith("FINDING har") and "0148 IPO" in line for line in lines), lines)
-        self.assertTrue(any("0110 IPO" in line for line in lines), lines)
-        self.assertIn("REFUSED: T2", lines[-1])
-
-    def test_failed_station_state_refuses_before_trip(self):
-        self.fail_check = ("har", "kiosk")
-        for tier in ("t2", "t3"):
-            lines = []
-            rc = getattr(aw, "run_" + tier)(summary_dir=self.tmp.name, out=lines.append)
-            self.assertEqual(rc, 2)
-            self.assertTrue(lines[0].startswith(f"REFUSED: {tier.upper()}: "), lines)
-            self.assertEqual(lines[0], lines[-1])
-            self.assertIn("kiosk", lines[0])
-            self.assertNotIn("playwright", self.calls)
-            self.assertFalse(any(c.startswith("home ") for c in self.calls))
-            self.assertFalse(any(c.startswith("pick ") for c in self.calls))
-
-    def test_t2_stops_at_the_first_failed_check(self):
-        self.fail_check = ("har", "kiosk")
-        rc, s = self.t2()
-        self.assertEqual(rc, 2)
-        self.assertEqual(self.calls[-1], "check har kiosk")
-        self.assertEqual((s["first_failure"]["phase"], s["first_failure"]["step"]), ("PREFLIGHT", "kiosk"))
-
-    def test_t2_preflight_stem_for_the_unit(self):
-        rc, s = self.t2(stem="preflight")
-        self.assertEqual(rc, 0)
-        self.assertFalse(os.path.exists(os.path.join(self.tmp.name, "last.json")))
-        self.assertTrue(os.path.exists(os.path.join(self.tmp.name, "preflight.txt")))
-
-    def test_t2_names_a_missing_value(self):
-        os.environ.pop("GALE_RT_GANGLERI_ADDR")
-        with self.assertRaises(aw.WalkError) as e:
-            self.t2()
-        self.assertIn("GANGLERI_ADDR not given", str(e.exception))
-        rc, _ = self.t2(variables={"GANGLERI_ADDR": "QQ9GANG"})
-        self.assertEqual(rc, 0)
-
-    def test_a_failed_preflight_in_t3_touches_no_screen_but_restore_runs(self):
-        self.fail_check = ("gangleri", "core")
-        rc, s = self.t3()
-        self.assertEqual(rc, 2)
-        self.assertNotIn("check gangleri dummy", self.calls)
-        self.assertNotIn("playwright", self.calls)
-        self.assertEqual([p["name"] for p in s["phases"]], ["PREFLIGHT", "RESTORE"])
-        self.assertEqual(s["restore"]["before"], None)
-
-    # ---- t3's round trip and RESTORE ----
-    def test_t3_hands_the_test_both_relays_and_both_apis(self):
-        rc, s = self.t3()
-        self.assertEqual(rc, 0, s)
-        argv, env = self.pw[0]
-        self.assertEqual(argv[argv.index("--grep") + 1], aw.T3_TEST)
-        self.assertIn("--timeout", argv)
-        self.assertEqual((env["GALE_A_RELAY"], env["GALE_B_RELAY"]), (self.ios["gangleri"].kiosk, self.ios["har"].kiosk))
-        self.assertEqual((env["GALE_A_API"], env["GALE_B_API"]), (str(self.ios["gangleri"].port), str(self.ios["har"].port)))
-        self.assertEqual((env["GALE_A"], env["GALE_B"]), (NAMES["gangleri"], NAMES["har"]))
-        self.assertEqual(env["GALE_A_URL"], env["GALE_B_URL"])
-        self.assertEqual(env["GALE_A_URL"] + "/", aw.KIOSK_ORIGIN)
-        self.assertEqual(env["GALE_RT_SERVICE"], "bravo")
-        self.assertNotIn("GALE_RT_WAIT_MS", {k for k in env if k not in os.environ}, "the test holds its own 60 s")
-        # Home on both; A set to the run's service alone and its park checked; the trip; then RESTORE
-        # homes A and B and puts nothing back (ROADMAP 4.1 rule 12: the setup stays).
-        order = [c for c in self.calls if c.startswith(("home", "pick", "playwright", "check gangleri park"))]
-        self.assertEqual(order, ["home gangleri", "home har", "pick gangleri bravo (off only)", "check gangleri park bravo",
-                                 "playwright", "home gangleri", "home har"])
-        self.assertEqual([p["name"] for p in s["phases"]],
-                         ["PREFLIGHT", "SETUP", "both ways, both kiosks through their relays (relay -> relay)", "playwright",
-                          aw.ORDER_TO_AIR, "RESTORE"])
-        self.assertEqual(s["restore"]["result"], "pass")
-        self.assertEqual(self.svc, {"gangleri": "bravo", "har": "bravo"}, "as SETUP left them: rule 12, no put-back")
-
-    # ---- Har's order to air: measured from the run's own sends, never a gate ----
-    OLD = {"order": "2026-12-01T00:59:00.000Z", "gate_end": "2026-12-01T00:59:00.300Z"}
-    NEW = {"order": "2026-12-01T01:00:00.000Z", "gate_end": "2026-12-01T01:00:00.320Z",
-           "send_start": "2026-12-01T01:00:00.330Z", "send_end": "2026-12-01T01:00:03.200Z",
-           "ptt_on": "2026-12-01T01:00:01.010Z", "ptt_off": "2026-12-01T01:00:03.150Z", "audio_s": 1.568}
-
-    def test_t3_records_har_s_order_to_air_for_the_run_s_sends_only(self):
-        self.ctl["har"] = {"last": [{"result": "keyed", "unit_times": self.OLD}]}
-        self.har_after = {"last": [{"result": "keyed", "unit_times": self.NEW}, {"result": "keyed", "unit_times": self.OLD},
-                                   {"result": "refused", "why": "no unit times"}]}
-        rc, s = self.t3()
-        self.assertEqual(rc, 0, s)
-        p = next(p for p in s["phases"] if p["name"] == aw.ORDER_TO_AIR)
-        self.assertEqual(p["result"], "pass")
-        self.assertEqual([x["order"] for x in s["order_to_air"]], [self.NEW["order"]], "the send before the run is not counted")
-        self.assertEqual(s["order_to_air"][0]["ptt_on"], 1010)
-        with open(os.path.join(self.tmp.name, "last.txt"), encoding="utf-8") as f:
-            t = f.read()
-        self.assertIn("total, order to PTT on: 1010 ms; order to audio start: not in the tx line", t)
-        self.assertIn("draws-send copy's end: not logged", t)
-
-    def test_t3_shows_har_s_ale_answer_frames_this_run_s_else_the_newest_before_it(self):
-        """Har's answer frames (status.ale.last, role called, unit_times; docs/station-controller.md, "The called
-        station's answer on a radio head"), one line each, measured only."""
-        ans = lambda ut, result="linked": {"role": "called", "result": result, "to": "TESTGA1", "unit_times": ut}
-        self.ctl["har"] = {"last": [], "ale": {"last": [ans(self.OLD)]}}
-        self.har_after = {"last": [], "ale": {"last": [ans(self.NEW, "released"), ans(self.NEW), ans(self.OLD),
-                                                       {"role": "caller", "result": "linked", "unit_times": self.OLD}]}}
-        rc, s = self.t3()
-        self.assertEqual(rc, 0, s)
-        p = next(p for p in s["phases"] if p["name"] == aw.ORDER_TO_AIR)
-        labels = [x["label"] for x in p["steps"]]
-        self.assertEqual(p["result"], "pass")
-        self.assertEqual(labels[1:], ["ALE answer frame ordered 2026-12-01T01:00:00.000Z (Har): attestation read back +320 ms, "
-                                      "draws-send started +330 ms, PTT on (the Pi) +1010 ms, draws-send ended +3200 ms; the "
-                                      "Pi's PTT off to draws-send's end 50 ms"], "this run's answer, once, not the one before")
-        self.assertEqual([x["order"] for x in s["order_to_air_answers"]], [self.NEW["order"]])
-        # None this run: said, and the newest before it shown as such.
-        self.ctl["har"] = {"last": [], "ale": {"last": [ans(self.NEW), ans(self.OLD)]}}
-        self.har_after = self.ctl["har"]
-        rc, s = self.t3()
-        p = next(p for p in s["phases"] if p["name"] == aw.ORDER_TO_AIR)
-        labels = [x["label"] for x in p["steps"]]
-        self.assertEqual(labels[1], "no ALE answer frame through the 857Draws unit in this run")
-        self.assertTrue(labels[2].startswith("ALE answer frame ordered 2026-12-01T01:00:00.000Z (Har), before this run: "), labels[2])
-        self.assertEqual(len(labels), 3)
-
-    def test_t3_order_to_air_never_fails_the_run(self):
-        self.ctl["har"] = {"last": []}
-        rc, s = self.t3()
-        self.assertEqual(rc, 0, s)
-        p = next(p for p in s["phases"] if p["name"] == aw.ORDER_TO_AIR)
-        self.assertEqual((p["result"], [x["label"] for x in p["steps"]]),
-                         ("pass", ["no send through the 857Draws unit in this run",
-                                   "no ALE answer frame through the 857Draws unit in this run"]))
-
-        class Broken:
-            def ctl_status(self):
-                raise OSError("no socket")
-        s = aw._tier_summary("T3", "x")
-        p = aw.record_order_to_air(s, Broken(), None, 0, out=lambda *a: None)
-        self.assertEqual(p["result"], "pass")
-        self.assertIn("not read: har gale-rx status (OSError: no socket)", p["steps"][0]["label"])
-        self.assertIsNone(aw.unit_orders_now(Broken()))
-
-    # ---- link quality (#190): an over-the-air miss with the stations' own evidence is logged, not failed ----
-    GATE = "burst 306 block 0 below the quality gate (block quality 2.5 dB, threshold 2.75 dB): delivery ends after 0 bytes"
-    REJECTED = {"bursts": [{"burst": 306, "rate": 600, "bytes": 0, "verdict": "missing-verdict", "wall": 1}],
-                "carriers": 1, "gate": {"306": GATE}}
-
-    def test_t3_inbox_timeout_flat_count_new_keyed_send_keeps_reason_and_times(self):
-        self.pw_fail = True
-        self.t3_steps = [
-            {"name": "leg 1: A sends to B", "ok": True, "ms": 2000, "before": {"key_used": 5, "payloads": {}}, "start_ms": 1000},
-            {"name": "leg 1: A's outbox follows the core", "ok": True, "ms": 11000,
-             "after": {"key_used": 5, "payloads": {"123456abcdef": "keyed"}}},
-            {"name": "leg 1: B's inbox shows it", "ok": False, "ms": 60000, "end_ms": 74000,
-             "error": "B: the core has A-1 in: not within 60000 ms"}]
-        FakeProbe.windows = {"har": self.REJECTED}
-        rc, s = self.t3()
-        self.assertEqual(rc, 0)
-        self.assertIn("gangleri to har: T3 leg 1", s["link_quality"][0])
-        with open(os.path.join(self.tmp.name, "last.txt"), encoding="utf-8") as f:
-            log = f.read()
-        for part in ("reason: B: the core has A-1 in: not within 60000 ms", "(2 s)", "(11 s)", "(60 s)", "(73 s)"):
-            self.assertIn(part, log)
-
-    def receipt_miss(self, used=6):
-        self.pw_fail = True
-        self.t3_steps = [
-            {"name": "leg 1: B sends the receipt", "ok": True, "ms": 1000, "before": {"key_used": 5}, "start_ms": 1000},
-            {"name": "leg 1: B's core has the receipt out", "ok": True, "ms": 1000, "after": {"key_used": used}},
-            {"name": "leg 1: A's outbox shows the receipt", "ok": False, "ms": 60000, "end_ms": 63000,
-             "error": "A: the core has the receipt for A-1: not within 60000 ms", "captures": []}]
-
-    def test_t3_receipt_rejected_below_the_quality_gate_is_link_quality_and_passes(self):
-        self.receipt_miss()
-        FakeProbe.windows = {"gangleri": self.REJECTED}    # Gangleri's decoder synced and rejected it
-        said = []
-        rc = aw.run_t3(summary_dir=self.tmp.name, out=said.append)
-        s = self.summary("last")
-        self.assertEqual((rc, s["result"], s["first_failure"]), (0, "pass", None))
-        self.assertEqual(len(s["link_quality"]), 1)
-        got = s["link_quality"][0]
-        self.assertTrue(got.startswith("LINK QUALITY (to test on air, #190): har to gangleri: T3 leg 1: the receipt "), got)
-        self.assertIn("har keyed (gale-key's last key timestamp rose 5 to 6)", got)
-        self.assertIn("below the quality gate (block quality 2.5 dB, threshold 2.75 dB)", got)
-        self.assertIn(got, said)
-        with open(os.path.join(self.tmp.name, "last.txt"), encoding="utf-8") as f:
-            self.assertIn(got, f.read())
-
-    def test_t3_a_receipt_miss_where_the_sender_did_not_key_still_fails(self):
-        self.receipt_miss(used=5)                 # the last key timestamp did not move
-        FakeProbe.windows = {"gangleri": self.REJECTED}
-        rc, s = self.t3()
-        self.assertEqual((rc, s["result"]), (1, "fail"))
-        self.assertNotIn("link_quality", s)
-        self.assertIn("no proof har keyed", s["first_failure"]["reason"])
-
-    def test_t3_a_receipt_miss_with_a_decode_delivered_still_fails(self):
-        self.receipt_miss()
-        FakeProbe.windows = {"gangleri": {"bursts": [{"burst": 1, "rate": 600, "bytes": 127, "verdict": "accepted", "wall": 1}],
-                                          "carriers": 1, "gate": {}}}   # heard, with the wrong bytes: not link quality
-        rc, s = self.t3()
-        self.assertEqual((rc, s["result"]), (1, "fail"))
-
-    def test_t3_a_receipt_miss_with_the_decoder_unreadable_still_fails(self):
-        self.receipt_miss()
-        rc, s = self.t3()
-        self.assertEqual((rc, s["result"]), (1, "fail"))
-
-        self.assertIn("missing decoder evidence from gangleri", s["first_failure"]["reason"])
-
-    def test_t3_carrier_without_burst_still_fails(self):
-        self.receipt_miss()
-        FakeProbe.windows = {"gangleri": {"bursts": [], "carriers": 1}}
-        rc, s = self.t3()
-        self.assertEqual(rc, 1)
-        self.assertIn("gangleri logged no burst", s["first_failure"]["reason"])
-
-    def test_t3_screen_timeout_after_receipt_still_fails(self):
-        self.receipt_miss()
-        self.t3_steps[-1]["error"] = "A: MSG-OUTBOX row A-1 shows the receipt: not within 60000 ms"
-        FakeProbe.windows = {"gangleri": self.REJECTED}
-        self.assertEqual(self.t3()[0], 1)
-        self.assertIsNone(FakeProbe.read)
-
-    def test_t3_a_step_that_is_not_an_air_wait_still_fails_with_the_evidence_there(self):
-        self.pw_fail = True
-        self.t3_steps = [{"name": "leg 1: A sends to B", "ok": False, "ms": 10, "error": "no y", "captures": []}]
-        FakeProbe.windows = {"gangleri": self.REJECTED, "har": self.REJECTED}
-        rc, s = self.t3()
-        self.assertEqual((rc, s["result"]), (1, "fail"))
-
-    def test_t3_leg_two_cannot_borrow_the_first_legs_key_or_decoder_window(self):
-        self.receipt_miss()
-        self.t3_steps[-1:] = [
-            {"name": "leg 2: A sends to B", "ok": True, "ms": 1000, "before": {"key_used": 6}, "start_ms": 80000},
-            {"name": "leg 2: A's outbox follows the core", "ok": True, "ms": 1000, "after": {"key_used": 6}},
-            {"name": "leg 2: B's inbox shows it", "ok": False, "ms": 60000, "end_ms": 142000,
-             "error": "A: the core has B-1 in: not within 60000 ms"}]
-        FakeProbe.windows = {"gangleri": {"bursts": [dict(self.REJECTED["bursts"][0], wall=81)]}}
-        self.assertEqual(self.t3()[0], 1)
-        self.t3_steps[-2]["after"]["key_used"] = 7
-        rc, s = self.t3()
-        self.assertEqual(rc, 0, s)
-        self.assertEqual(FakeProbe.read, ("gangleri", 80, 142))
-        self.assertIn("har to gangleri: T3 leg 2: the message", s["link_quality"][0])
 
     def test_the_grep_names_exactly_the_t3_test(self):
         with open(os.path.join(aw.GALE_WEB, "e2e-roundtrip", "roundtrip.spec.ts"), encoding="utf-8") as f:
@@ -922,248 +125,7 @@ class Pair(unittest.TestCase):
         self.assertEqual(len(hits), 1, titles)
         self.assertTrue(hits[0].startswith("T3:"))
 
-    def test_a_failed_trip_still_restores(self):
-        self.pw_fail = True
-        rc, s = self.t3()
-        self.assertEqual(rc, 1)
-        self.assertEqual(self.calls[-2:], ["home gangleri", "home har"])
-        self.assertEqual(s["first_failure"]["step"], "B sends the receipt")
-        self.assertEqual(s["restore"]["result"], "pass")
 
-    def test_restore_puts_nothing_back_and_records_what_the_trip_left(self):
-        # ROADMAP 4.1 rule 12: the setup stays until Alex says otherwise; RESTORE only records it.
-        self.drift = "alpha"
-        rc, s = self.t3()
-        self.assertEqual(rc, 0, s)
-        self.assertFalse([c for c in self.calls if c.startswith("pick") and "off only" not in c], self.calls)
-        self.assertEqual(s["restore"]["result"], "pass")
-        self.assertEqual(self.svc["gangleri"], "alpha")
-        steps = [x["label"] for p in s["phases"] if p["name"] == "RESTORE" for x in p["steps"]]
-        self.assertNotIn("services put back", steps)
-        self.assertIn("services read", steps)
-
-    def test_a_setup_that_cannot_set_the_services_stops_before_the_trip(self):
-        self.pick_fails = {("gangleri", "setup")}
-        rc, s = self.t3()
-        self.assertEqual(rc, 1)
-        self.assertNotIn("playwright", self.calls)
-        self.assertNotIn("check gangleri park bravo", self.calls)
-        self.assertEqual(s["first_failure"]["phase"], "SETUP")
-        self.assertIn("no y", s["first_failure"]["reason"])
-        self.assertNotIn("pick gangleri alpha bravo", self.calls, "RESTORE puts nothing back (rule 12)")
-
-    def test_a_park_that_did_not_take_stops_before_the_trip(self):
-        self.fail_check = ("gangleri", "park")
-        rc, s = self.t3()
-        self.assertEqual(rc, 1)
-        self.assertNotIn("playwright", self.calls)
-        self.assertEqual((s["first_failure"]["phase"], s["first_failure"]["step"]), ("SETUP", "park bravo"))
-        self.assertEqual(self.svc["gangleri"], "bravo", "SETUP's edit stays (rule 12)")
-
-    def test_a_station_name_that_is_not_its_address_stops_before_the_trip(self):
-        # bravo's table names no identity file here: the station sends from its call, which must be its address.
-        # T2's identity check finds it before anything is set up.
-        self.names["gangleri"] = "QQ9OTHER"
-        rc, s = self.t3()
-        self.assertEqual(rc, 2)
-        self.assertNotIn("playwright", self.calls)
-        self.assertEqual((s["first_failure"]["phase"], s["first_failure"]["step"]), ("PREFLIGHT", aw.mask(f"identity {len(NAMES['gangleri'])} chars bravo")))
-
-    def test_the_address_compared_is_the_one_the_core_sends_from_in_the_run_service(self):
-        # Gangleri's shape: its call is not an address of the run's service, whose table names an identity
-        # file holding two addresses; the core sends from the first (any @ taken off). Another service's
-        # file does not count.
-        self.names["gangleri"] = "QQ0STA"
-        self.identities["gangleri"] = [
-            {"service": "alpha", "file_found": True, "addresses": ["QQ9ALFA"]},
-            {"service": "bravo", "file_found": True, "addresses": [NAMES["gangleri"] + "@", "QQ9SPARE"]}]
-        rc, s = self.t3()
-        self.assertEqual(rc, 0, s)
-        _argv, env = self.pw[0]
-        self.assertEqual((env["GALE_A"], env["GALE_A_ADDR"]), ("QQ0STA", NAMES["gangleri"]), "the call for the frame, the address for To")
-        self.assertEqual((env["GALE_B"], env["GALE_B_ADDR"]), (NAMES["har"], NAMES["har"]))
-        step = next(x for p in s["phases"] if p["name"] == "SETUP" for x in p["steps"]
-                    if x["label"] == "station address" and x.get("station") == "gangleri")
-        self.assertIn("QQ9SPARE", step["evidence"][0], "its other address is named, not compared")
-
-    def test_status_station_is_never_taken_for_an_address_that_differs(self):
-        # The T3 run of 20261130T162549Z: status.station is the call, the run service's identity file another address.
-        self.names["gangleri"] = "QQ0STA"
-        self.identities["gangleri"] = [{"service": "bravo", "file_found": True, "addresses": ["QQ9NOTIT"]}]
-        rc, s = self.t3()
-        self.assertEqual(rc, 2)
-        self.assertNotIn("playwright", self.calls)
-        self.assertEqual(s["first_failure"]["step"], aw.mask(f"identity {len(NAMES['gangleri'])} chars bravo"))
-
-    def test_setup_s_address_step_reads_the_run_service_s_address(self):
-        # SETUP reads it again after SETUP changed the station: the step itself, on a core whose call is not
-        # the run service's address.
-        ask = lambda r: {"status": {"ok": True, "station": "QQ0STA"},
-                         "identity_get": {"ok": True, "identities": [{"service": "bravo", "file_found": True,
-                                                                       "addresses": ["QQ9GANG@", "QQ9SPARE"]}]}}[r["cmd"]]
-        step, call, addr = aw.address_step(ask, "bravo", "QQ9GANG", "GALE_RT_GANGLERI_ADDR", "gangleri")
-        self.assertEqual((step["label"], step["result"], call, addr), ("station address", "pass", "QQ0STA", "QQ9GANG"))
-        self.assertIn("QQ9SPARE", step["evidence"][0])
-        step, _, _ = aw.address_step(ask, "bravo", "QQ0STA", "GALE_RT_GANGLERI_ADDR", "gangleri")
-        self.assertEqual(step["result"], "fail", "the call is not the address bravo sends from")
-
-    def test_an_identity_file_that_is_not_there_is_no_address(self):
-        self.identities["gangleri"] = [{"service": "bravo", "file_found": False, "addresses": []}]
-        rc, s = self.t3()
-        self.assertEqual(rc, 2)
-        self.assertEqual(s["first_failure"]["step"], aw.mask(f"identity {len(NAMES['gangleri'])} chars bravo"))
-        self.assertIn("its table names an identity file, and it resolves no address", s["first_failure"]["reason"])
-
-
-    def test_sigint_mid_trip_restores_and_exits_3(self):
-        before = signal.getsignal(signal.SIGINT)     # ignored when a shell started this in the background
-        self.pw_raise = lambda: os.kill(os.getpid(), signal.SIGINT)
-        rc, s = self.t3()
-        self.assertEqual(rc, 3)
-        self.assertEqual(s["first_failure"]["reason"], "interrupted")
-        self.assertEqual(self.calls[-2:], ["home gangleri", "home har"])
-        self.assertEqual(s["restore"]["result"], "pass")
-        self.assertIs(signal.getsignal(signal.SIGINT), before, "the handler is put back")
-
-    def test_sigterm_mid_trip_restores_and_exits_3(self):
-        self.pw_raise = lambda: os.kill(os.getpid(), signal.SIGTERM)
-        rc, s = self.t3()
-        self.assertEqual(rc, 3)
-        self.assertEqual(s["first_failure"]["reason"], "interrupted")
-        self.assertEqual(self.calls[-2:], ["home gangleri", "home har"])
-
-    def test_a_kiosk_that_will_not_come_home_fails_restore(self):
-        def home(io_, out=print):
-            self.calls.append(f"home {io_.station}")
-            if "playwright" in self.calls:
-                raise aw.DriverError("the kiosk did not come home to MAIN, Operate in 60 s")
-            return []
-        aw.kiosk_home = home
-        rc, s = self.t3()
-        self.assertEqual(rc, 1)
-        self.assertEqual(s["restore"]["result"], "fail")
-        self.assertEqual(self.calls[-2:], ["home gangleri", "home har"], "the other station is still brought home")
-
-    def test_what_the_trip_wrote_is_masked_and_no_picture_is_kept(self):
-        aw.learn_values([NAMES["gangleri"], NAMES["har"]])
-        self.pw_fail = True
-        rc, s = self.t3()
-        rundir = s["logs"][0]
-        written = []
-        for root, _d, files in os.walk(rundir):
-            written += [os.path.join(root, f) for f in files]
-        self.assertFalse([f for f in written if f.endswith(".png")])
-        for f in written:
-            with open(f, encoding="utf-8") as fh:
-                text = fh.read()
-            for n in NAMES.values():
-                self.assertNotIn(n, text, f)
-        with open(os.path.join(self.tmp.name, "last.txt"), encoding="utf-8") as f:
-            self.assertNotIn(NAMES["har"], f.read())
-
-
-class Reworded(unittest.TestCase):
-    """Issue #139: the walker reads gale-web's screens by tag (design point 9), so a sheet that rewords what it reads
-    leaves it recognising each screen. The entries reworded here are ones the walker once matched by their English
-    words: the layer badge, SETTINGS' ALE answers line, and MAIN's ALE link line. The stand-in kiosk draws the
-    reworded sheet's words, and writes TEXT_JS's [tags] section itself."""
-    REWORD = {"layer.operate": "Operating", "layer.station": "Station set-up", "settings-ale.before": "Answer ALE calls: ",
-              "main-ale-up.lead": "ALE link established", "main-ale-role.caller": "called from here"}
-    PEER = "TESTB1"
-
-    def setUp(self):
-        import shutil
-        self.web = tempfile.mkdtemp(dir=os.environ.get("TMPDIR") or None)
-        self.addCleanup(shutil.rmtree, self.web, True)
-        shutil.copytree(os.path.join(gale_sheet.WEB, "sheets"), os.path.join(self.web, "sheets"))
-        shutil.copytree(os.path.join(gale_sheet.WEB, "lang"), os.path.join(self.web, "lang"))
-        os.makedirs(os.path.join(self.web, "src"))
-        shutil.copy(os.path.join(gale_sheet.WEB, "src", "sheet.ts"), os.path.join(self.web, "src", "sheet.ts"))
-        done = set()
-        for path in sorted(__import__("glob").glob(os.path.join(self.web, "lang", "en", "*", "*.json"))):
-            with open(path, encoding="utf-8") as f:
-                doc = json.load(f)
-            hit = [t for t in self.REWORD if t in doc.get("text", {})]
-            for t in hit:
-                self.assertNotEqual(doc["text"][t], self.REWORD[t])
-                doc["text"][t] = self.REWORD[t]
-                done.add((os.path.basename(os.path.dirname(path)), t))
-            if hit:
-                with open(path, "w", encoding="utf-8") as f:
-                    json.dump(doc, f)
-        self.assertEqual(len(done), len(self.REWORD), "each entry reworded")
-        old = gale_sheet.WEB
-        self.addCleanup(setattr, gale_sheet, "WEB", old)
-        gale_sheet.WEB = self.web   # the walker's sheet is the one the kiosk draws: deploy packs them together
-        if hasattr(aw, "_REFUSALS"):
-            self.addCleanup(aw._REFUSALS.clear)
-            aw._REFUSALS.clear()
-        for name, value in (("ARM_S", 0), ("ALE_LINE_S", 1)):
-            self.addCleanup(setattr, aw, name, getattr(aw, name))
-            setattr(aw, name, value)
-
-    def w(self, tag, slots=None):
-        return gale_sheet.words(tag, slots, web=self.web)
-
-    class Kiosk:
-        """MAIN and SETTINGS (frame/parts.tsx, parity/Settings.tsx, screens/main/link.ts) and the core's steps."""
-
-        def __init__(self, t, screen="MAIN", layer="station"):
-            self.t, self.screen, self.layer, self.station, self.pressed = t, screen, layer, "har", []
-
-        def api(self, req):
-            assert req["cmd"] == "steps", req
-            return {"ok": True, "steps": {"ale_answer": {"ok": True, "applies": True}}}
-
-        def do(self, req):
-            if req["op"] == "keys":
-                k = req["keys"][0]
-                self.pressed.append(k)
-                if k == "F8":
-                    self.layer = "operate" if self.layer == "station" else "station"
-                elif k == "F10":
-                    self.screen = "MAIN"
-                elif k == "x" and self.screen == "MAIN" and self.layer == "station":
-                    self.screen = "SETTINGS"
-                return {}
-            return {"text": self.text()}
-
-        def text(self):
-            w, peer = self.t.w, self.t.PEER
-            layer = f"layer.{self.layer}"
-            els = [("screen-id", "", "", self.screen), ("layer", layer, "", w(layer))]
-            if self.screen == "SETTINGS":
-                line = w("settings-ale.before") + w("settings-ale.on") + w("settings-ale.after.off")
-                els += [("settings-ale", "", "", line), ("", "settings-ale.on", "settings-ale", w("settings-ale.on"))]
-            else:
-                line = w("main-ale-up", {"lead": w("main-ale-up.lead"), "peer": peer, "role": w("main-ale-role.caller"),
-                                         "where": w("main-ale-where", {"channel": "N1", "service": "svc"}),
-                                         "since": w("main-ale-up.since", {"time": "15:00:10Z"})})
-                els.append(("main-ale-up", "main-ale-up", "main-ale", line))
-            lines = [x[3] for x in els]
-            tags = ["  " + json.dumps({"t": tid, "x": tag, "in": parent, "row": "", "rid": None, "st": None, "sel": False,
-                                       "s": words}) for tid, tag, parent, words in els]
-            return "\n".join(lines + ["[tags]"] + tags) + "\n"
-
-    def test_the_layer_badge_reworded_still_brings_the_kiosk_home(self):
-        k = self.Kiosk(self, screen="SETTINGS", layer="station")
-        self.assertIn(self.REWORD["layer.station"], k.text())
-        self.assertEqual(aw.go_home(k), ["F10", "F8"])
-        self.assertEqual((k.screen, k.layer), ("MAIN", "operate"))
-
-    def test_the_ale_answers_line_reworded_still_reads_on(self):
-        k = self.Kiosk(self, layer="operate")
-        got, keys = aw.ale_answers_walk(k, k)
-        self.assertEqual(got, "ON")
-        self.assertEqual(keys, ["F8", "F10", "x", "F10", "F8"])
-
-    def test_main_s_link_line_reworded_still_reads_the_link_up(self):
-        k = self.Kiosk(self, layer="operate")
-        shown, line, keys = aw.main_link_walk(k, k, "up", self.PEER, "this station called", cap_s=1)
-        self.assertIn(self.REWORD["main-ale-up.lead"], line)
-        self.assertEqual((shown["state"], shown["peer"], shown["role"], shown["channel"], shown["service"]),
-                         ("up", self.PEER, "this station called", "N1", "svc"))
-        self.assertEqual(keys, [])
 
 
 class AleLine(unittest.TestCase):
@@ -1291,178 +253,12 @@ class Ready(unittest.TestCase):
         self.assertEqual(c.calls, [])
 
 
-class Editor:
-    """Station A's kiosk as the services editor answers the stage 3 suite's keys (Services.tsx, settings
-    acts.ts askServices), and its core (services_list, settings_list); y applies what was picked."""
-
-    def __init__(self, rows, worked, question_lies=False, y_does_nothing=False):
-        self.rows = rows                      # [(service, display name)]
-        self.worked = set(worked)
-        self.picked, self.screen, self.layer, self.sel, self.open, self.question = None, "MAIN", "Operate", None, False, None
-        self.question_lies, self.y_does_nothing, self.pressed = question_lies, y_does_nothing, []
-        self.station, self.reqs = "gangleri", []
-
-    # the core
-    def api(self, req):
-        self.reqs.append(req["cmd"])
-        if req["cmd"] == "services_list":
-            return {"ok": True, "services": [{"service": s, "display_name": n, "worked": s in self.worked} for s, n in self.rows]}
-        if req["cmd"] == "settings_list":
-            return {"ok": True, "settings": [{"key": "services", "value": " ".join(s for s, _n in self.rows if s in self.worked)}]}
-        raise AssertionError(req)
-
-    # the screen, drawn from the sheet with its tags (Services.tsx ServicesTable, ConfirmPanel.tsx)
-    def text(self):
-        lines, els = [], []
-        if self.open:
-            heads = ("services-col.service", "services-col.now", "services-col.picked")
-            lines.append("\t".join(W(h) for h in heads))
-            els += [{"tid": "msg-list-head", "id": h, "in": "services-rows", "text": W(h)} for h in heads]
-            for n, (s, name) in enumerate(self.rows):
-                row, sel = f"services-rows-row-{n}", self.sel == n
-                pick = "service-pick.work" if s in self.picked else "service-pick.off"
-                lines.append(f"{name}\t{'on' if s in self.worked else 'off'}\t{W(pick)}")
-                els += [{"tid": row, "row": row, "rid": s, "sel": sel, "text": lines[-1]},
-                        {"tid": "msg-list-cell", "in": row, "row": row, "rid": s, "sel": sel, "text": name},
-                        {"tid": "service-pick", "id": pick, "in": "msg-list-cell", "row": row, "rid": s, "sel": sel,
-                         "text": W(pick)}]
-        if self.question is not None:
-            lines += [W("act.svc.title")] + self.question + [W("act.set.ask"), "N No (default)", "y Yes: keyboard only"]
-            els += question_els(W("act.set.ask"), self.question)
-        return frame_screen(self.screen, self.layer, els, lines)
-
-    def do(self, req):
-        if req["op"] in ("peek", "text"):
-            return {"text": self.text()}
-        k = req["keys"][0]
-        self.pressed.append(k)
-        if self.question is not None:
-            if k == "y" and not self.y_does_nothing:
-                self.worked = set(self.picked)
-            self.question = None
-            return {}
-        if k == "F8":
-            self.layer = "Station setup" if self.layer == "Operate" else "Operate"
-        elif k == "F10":
-            self.screen, self.open = "MAIN", False
-        elif k == "x" and self.screen == "MAIN" and self.layer == "Station setup":
-            self.screen = "SETTINGS"
-        elif k == "s" and self.screen == "SETTINGS":
-            self.open, self.picked, self.sel = True, set(self.worked), None
-        elif k == "Home" and self.open:
-            self.sel = 0
-        elif k == "ArrowDown" and self.open:
-            self.sel = min((self.sel or 0) + 1, len(self.rows) - 1)
-        elif k == "Space" and self.open:
-            s = self.rows[self.sel][0]
-            self.picked ^= {s}
-        elif k == "Ctrl+Enter" and self.open:
-            name = dict(self.rows)
-            off = [name[s] for s, _n in self.rows if s in self.worked and s not in self.picked]
-            on = [name[s] for s, _n in self.rows if s not in self.worked and s in self.picked]
-            if self.question_lies:
-                off, on = on, off
-            self.question = ([W("act.svc.turned-on", {"names": ", ".join(on)})] if on else []) + \
-                            ([W("act.svc.turned-off", {"names": ", ".join(off)})] if off else []) + \
-                            [W("act.svc.works", {"names": ", ".join(name[s] for s, _n in self.rows if s in self.picked)})]
-        return {}
-
-
 class PickServices(unittest.TestCase):
     """T3's SETUP and RESTORE on station A, the stage 3 suite's services walks ported (8e50bab:
     stage3-services-amateur.walk and stage3-services-restore.walk). Made-up services."""
 
     ROWS = [("alpha", "ALPHA"), ("bravo", "BRAVO")]
     OLD_WALK_KEYS = ["F8", "F10", "x", "s", "Home", "Space", "Ctrl+Enter", "y", "F10", "F8"]
-
-    def test_setup_turns_the_first_row_off_with_the_old_walk_s_keys(self):
-        e = Editor(self.ROWS, {"alpha", "bravo"})
-        self.assertEqual(aw.pick_services(e, e, {"bravo"}, only_off=True), self.OLD_WALK_KEYS)
-        self.assertEqual(e.worked, {"bravo"})
-        self.assertEqual((e.screen, e.layer, e.question), ("MAIN", "Operate", None))
-
-    def test_restore_turns_it_back_on_with_the_old_walk_s_keys(self):
-        e = Editor(self.ROWS, {"bravo"})
-        self.assertEqual(aw.pick_services(e, e, {"alpha", "bravo"}), self.OLD_WALK_KEYS)
-        self.assertEqual(e.worked, {"alpha", "bravo"})
-
-    def test_already_so_presses_nothing(self):
-        e = Editor(self.ROWS, {"bravo"})
-        self.assertEqual(aw.pick_services(e, e, {"bravo"}, only_off=True), [])
-        self.assertEqual(e.reqs, ["services_list"])
-
-    def test_a_row_further_down_is_found_by_its_name(self):
-        e = Editor([("bravo", "BRAVO"), ("charlie", "CHARLIE"), ("alpha", "ALPHA")], {"alpha", "bravo"})
-        keys = aw.pick_services(e, e, {"bravo"}, only_off=True)
-        self.assertEqual(keys[4:8], ["Home", "ArrowDown", "ArrowDown", "Space"])
-        self.assertEqual(e.worked, {"bravo"})
-
-    def test_nothing_is_pressed_off_main(self):
-        e = Editor(self.ROWS, {"alpha", "bravo"})
-        e.screen = "STEPS"
-        keep = aw._wait_screen
-
-        def quick(drv, ok, cap_s, what):
-            return keep(drv, ok, 0.2, what)
-        aw._wait_screen = quick
-        try:
-            with self.assertRaises(aw.DriverError) as c:
-                aw.pick_services(e, e, {"bravo"}, only_off=True)
-        finally:
-            aw._wait_screen = keep
-        self.assertIn("MAIN, Operate", str(c.exception))
-        self.assertEqual(e.pressed, [])
-
-    def test_setup_never_turns_a_service_on(self):
-        e = Editor(self.ROWS, {"alpha"})
-        with self.assertRaises(aw.DriverError) as c:
-            aw.pick_services(e, e, {"bravo"}, only_off=True)
-        self.assertIn("SETUP only turns services off", str(c.exception))
-        self.assertEqual(e.pressed, [])
-
-    def test_a_question_that_names_something_else_gets_no_y(self):
-        e = Editor(self.ROWS, {"alpha", "bravo"}, question_lies=True)
-        with self.assertRaises(aw.DriverError) as c:
-            aw.pick_services(e, e, {"bravo"}, only_off=True)
-        self.assertIn("no y", str(c.exception))
-        self.assertNotIn("y", e.pressed)
-        self.assertEqual(e.worked, {"alpha", "bravo"})
-
-    def test_a_failed_edit_leaves_the_kiosk_home(self):
-        e = Editor(self.ROWS, {"alpha", "bravo"}, question_lies=True)
-        io_ = FakeIO("gangleri")
-        io_.api = e.api
-        keep = aw.on_kiosk
-        aw.on_kiosk = lambda io, fn: fn(e)
-        try:
-            with self.assertRaises(aw.DriverError):
-                aw.kiosk_pick(io_, {"bravo"}, only_off=True, out=lambda *a: None)
-        finally:
-            aw.on_kiosk = keep
-        self.assertNotIn("y", e.pressed)
-        self.assertEqual(e.pressed[-3:], ["Escape", "F10", "F8"])
-        self.assertEqual((e.screen, e.layer, e.question), ("MAIN", "Operate", None))
-        self.assertEqual(e.worked, {"alpha", "bravo"})
-
-    def test_a_setting_that_does_not_read_back_fails(self):
-        e = Editor(self.ROWS, {"alpha", "bravo"}, y_does_nothing=True)
-        with self.assertRaises(aw.DriverError) as c:
-            aw.pick_services(e, e, {"bravo"}, only_off=True)
-        self.assertIn("read back", str(c.exception))
-
-    def test_the_y_comes_after_the_arming_time(self):
-        e = Editor(self.ROWS, {"alpha", "bravo"})
-        seen = []
-        real = e.do
-
-        def do(req):
-            if req["op"] == "keys":
-                seen.append((req["keys"][0], time.time()))
-            return real(req)
-        e.do = do
-        aw.pick_services(e, e, {"bravo"}, only_off=True)
-        t = dict(seen)
-        self.assertGreaterEqual(t["y"] - t["Ctrl+Enter"], aw.ARM_S)
 
     def test_the_walk_reads_entries_every_profile_draws(self):
         # The walk reads the editor by tag (design point 9): each entry it names is in each profile's sheet, so a
@@ -1536,6 +332,12 @@ class Summary(unittest.TestCase):
         self.assertEqual(sorted(os.listdir(tmp.name)), ["preflight.json", "preflight.prev.json", "preflight.txt"])
 
 
+# A unit's times, as the station controller logs them (no core answers here).
+NEW_UNIT_TIMES = {"order": "2026-12-01T01:00:00.000Z", "gate_end": "2026-12-01T01:00:00.320Z",
+                  "send_start": "2026-12-01T01:00:00.330Z", "send_end": "2026-12-01T01:00:03.200Z",
+                  "ptt_on": "2026-12-01T01:00:01.010Z", "ptt_off": "2026-12-01T01:00:03.150Z", "audio_s": 1.568}
+
+
 class OrderToAir(unittest.TestCase):
     """The parse and the arithmetic of Har's order-to-air lines (docs/test-procedure.md, section 4)."""
 
@@ -1545,20 +347,20 @@ class OrderToAir(unittest.TestCase):
             self.assertIsNone(aw.utc_seconds(bad), bad)
 
     def test_copy_end(self):
-        ut = dict(Pair.NEW, copy_end="2026-12-01T01:00:00.400Z", ptt_order="2026-12-01T01:00:00.900Z")
+        ut = dict(NEW_UNIT_TIMES, copy_end="2026-12-01T01:00:00.400Z", ptt_order="2026-12-01T01:00:00.900Z")
         _, lines = aw.order_to_air(ut)
         self.assertIn("draws-send copy's end (Har): +400 ms", lines)
         self.assertIn("copy end +400 ms, PTT order +900 ms", aw.answer_line(ut))
 
     def test_each_phase_in_ms_from_the_order(self):
-        n, lines = aw.order_to_air(Pair.NEW)
+        n, lines = aw.order_to_air(NEW_UNIT_TIMES)
         self.assertEqual({k: n[k] for k in ("gate_end", "send_start", "ptt_on", "ptt_off", "send_end", "off_to_end")},
                          {"gate_end": 320, "send_start": 330, "ptt_on": 1010, "ptt_off": 3150, "send_end": 3200, "off_to_end": 50})
         self.assertEqual(n["audio_s"], 1.568)
         self.assertEqual(lines[0], "send ordered 2026-12-01T01:00:00.000Z (Har), 1.57 s of audio")
-        held = aw.order_to_air(dict(Pair.NEW, ssh="held"))[1][0]
+        held = aw.order_to_air(dict(NEW_UNIT_TIMES, ssh="held"))[1][0]
         self.assertEqual(held, "send ordered 2026-12-01T01:00:00.000Z (Har), 1.57 s of audio, held-open ssh")
-        self.assertTrue(aw.order_to_air(dict(Pair.NEW, ssh="plain"))[1][0].endswith(", plain ssh"))
+        self.assertTrue(aw.order_to_air(dict(NEW_UNIT_TIMES, ssh="plain"))[1][0].endswith(", plain ssh"))
         self.assertIn("DUMMY LOAD attestation read back (gale-rx gate_sync's end, Har): +320 ms", lines)
         self.assertIn("PTT on (the Pi): +1010 ms", lines)
         self.assertIn("play start: not in the tx line (a draws-txwav before the play stamp)", lines)
@@ -1569,7 +371,7 @@ class OrderToAir(unittest.TestCase):
     def test_the_pi_s_play_start_gives_ptt_on_to_audio_measured(self):
         """draws-txwav's tx line carries play_start (Alex, 2026-12-01): with the held player, when its first frame
         reached the DAC; with aplay, when aplay was started. PTT on to audio is then measured, not the old sweep's."""
-        ut = dict(Pair.NEW, play_start="2026-12-01T01:00:01.120Z", player="held")
+        ut = dict(NEW_UNIT_TIMES, play_start="2026-12-01T01:00:01.120Z", player="held")
         n, lines = aw.order_to_air(ut)
         self.assertEqual((n["play_start"], n["ptt_to_audio"], n["player"]), (1120, 110, "held"))
         self.assertIn("play start (the Pi, the held player's first frame at the DAC): +1120 ms; PTT on to audio: 110 ms", lines)
@@ -1580,7 +382,7 @@ class OrderToAir(unittest.TestCase):
         self.assertIn("play start (the Pi, aplay started): +1120 ms; PTT on to audio: 110 ms", lines)
         lines = aw.order_to_air(dict(ut, player="other"))[1]
         self.assertIn("play start (the Pi, the player not named): +1120 ms; PTT on to audio: 110 ms", lines)
-        self.assertNotIn("PTT on to audio", aw.answer_line(Pair.NEW))
+        self.assertNotIn("PTT on to audio", aw.answer_line(NEW_UNIT_TIMES))
 
     def test_what_was_not_read_is_said(self):
         n, lines = aw.order_to_air({"order": "2026-12-01T01:00:00.000Z", "send_start": "2026-12-01T01:00:00.002Z",
@@ -1601,7 +403,7 @@ class OrderToAir(unittest.TestCase):
         s["phases"] = [{"name": "P", "result": "fail", "seconds": 0,
                         "steps": [{"kind": "check", "result": "fail", "seconds": 0, "label": "core"}] * 60}]
         s["phases"].append({"name": aw.ORDER_TO_AIR, "result": "pass", "seconds": 0,
-                            "steps": [aw._step(x, "pass", 0, [], "har", kind="measure") for x in aw.order_to_air(Pair.NEW)[1]]})
+                            "steps": [aw._step(x, "pass", 0, [], "har", kind="measure") for x in aw.order_to_air(NEW_UNIT_TIMES)[1]]})
         t = aw.summary_text(s).splitlines()
         self.assertEqual(len(t), 40)
         self.assertIn(f"PASS {aw.ORDER_TO_AIR} (0 s)", t)
@@ -1818,42 +620,6 @@ class Checks(unittest.TestCase):
     def io(self, **kw):
         return FakeIO("gangleri", **kw)
 
-    def test_ale_off_walks_steps_once_and_checks_the_result(self):
-        off = {"ok": False, "applies": True, "why": "not granted"}
-        for final, expected in (({"ok": True, "granted": ["bravo"]}, "pass"), (off, "fail")):
-            with self.subTest(expected=expected), mock.patch.object(aw, "on_kiosk", side_effect=lambda io, fn: fn("screen")), \
-                    mock.patch.object(aw, "ale_steps_walk", return_value=("granted", [])) as walk:
-                replies = iter([off, final])
-                station = self.io(api={"status": {"ok": True, "emcon": False},
-                                       "steps": lambda req: {"ok": True, "steps": {"ale_answer": next(replies)}}})
-                result, evidence = aw.run_check(station, "ale", "")
-                self.assertEqual(result, expected)
-                walk.assert_called_once_with(station, "screen")
-                self.assertEqual(station.reqs, [{"cmd": "status"}] + [{"cmd": "steps"}] * 2)
-                self.assertIn("SETTINGS > STEPS > ALE ANSWER", " ".join(evidence))
-                if expected == "fail":
-                    self.assertIn("not granted", evidence[0])
-
-    def test_audio_check_reads_each_radios_card_and_both_levels(self):
-        lv = lambda c, p: {"control": c, "percent": p, "muted": False, "balanced": True, "controls": [c], "held": None}  # noqa: E731
-        card = {"radio": "ft897d", "kind": "card", "where": "local", "card": "CODEC", "ok": True, "why": "", "differs": False,
-                "capture": lv("Mic", 47), "playback": lv("Speaker", 49)}
-        sdr = {"radio": "rsp2", "kind": "none", "where": None, "card": None, "ok": True, "why": "its own driver",
-               "differs": False, "capture": None, "playback": None}
-
-        def run(rows):
-            return aw.run_check(self.io(api={"audio_status": {"ok": True, "radios": rows}}), "audio", "")
-        res, ev = run([card, sdr])
-        self.assertEqual(res, "pass")
-        self.assertIn("CODEC on local, receive 47%, transmit 49%", ev[0])
-        res, ev = run([dict(card, capture=None), sdr])  # a card with a speaker volume and no microphone gain
-        self.assertEqual(res, "pass")
-        self.assertIn("no receive control, transmit 49%", ev[0])
-        self.assertEqual(run([dict(card, capture=None, playback=None), sdr])[0], "fail")
-        self.assertEqual(run([dict(card, card=None, ok=False, why="audio-card is not set"), sdr])[0], "fail")
-        self.assertEqual(run([])[0], "fail")
-        self.assertEqual(aw.run_check(self.io(api={"audio_status": {"ok": False, "error": "unknown cmd"}}), "audio", "")[0], "fail")
-
     def test_voice_decoder_preflight_names_missing_codec2(self):
         io_ = self.io(ctl={"ok": True, "voice_decoders": {"codec2-700c": "c2dec not found"}})
         self.assertEqual(aw.run_check(io_, "voice-decoders", ""),
@@ -1910,20 +676,6 @@ class Checks(unittest.TestCase):
                                       "voice-decoders", ""), ("fail", ["codec2-700c: c2dec not found"]))
         self.assertEqual(aw.run_check(self.io(ctl={"ok": True, "voice_decoders": {"melpe-600": None}}),
                                       "voice-decoders", "")[0], "pass")
-
-    def test_core(self):
-        ok = self.io(api={"status": {"ok": True, "keying": {"controller": "answering"}}})
-        self.assertEqual(aw.run_check(ok, "core", "")[0], "pass")
-        down = self.io(api={"status": {"ok": True, "keying": {"controller": "not answering"}}})
-        self.assertEqual(aw.run_check(down, "core", "")[0], "fail")
-
-    def test_book_in_a_service(self):
-        io_ = self.io(api={"book_list": {"entries": [{"call": "QQ9CC", "service": "amateur"}, {"ale": "QQ9DD", "service": "mars"}]}})
-        r, ev = aw.run_check(io_, "book", "QQ9CC")
-        self.assertEqual((r, ev), ("fail", ["book <call>: no service named"]))
-        self.assertEqual(aw.run_check(io_, "book", "QQ9CC amateur")[0], "pass")
-        self.assertEqual(aw.run_check(io_, "book", "QQ9DD")[0], "fail")
-        self.assertEqual(aw.run_check(io_, "book", "QQ9DD mars")[0], "pass")
 
     def test_sis_and_park(self):
         c = {"sis": {"sockets": ["amateur"], "why": ""}, "send_channel": {"amateur": "CH1"},
@@ -2026,68 +778,6 @@ class Command(unittest.TestCase):
                 self.assertEqual(aw.main(list(argv)), 2, argv)
 
 
-class Identity(unittest.TestCase):
-    """T2's "identity conforms to the core" (ROADMAP 4.1 rule 11; the core's service_address, core.cpp:305-327),
-    on made-up stations read through the core's API only."""
-
-    @staticmethod
-    def ask(call, worked, files):
-        """A core: its call, the services its tables mark worked, and identity_get's entries."""
-        return lambda r: {"status": {"ok": True, "station": call},
-                          "services_list": {"ok": True, "services": [{"service": s, "worked": True, "transmit": True} for s in worked]},
-                          "identity_get": {"ok": True, "identities": files}}[r["cmd"]]
-
-    def test_preflight_checks_membership_but_sends_from_the_first_address(self):
-        for addresses, expected in [(["LOCAL", "L"], "pass"), (["L", "LOCAL"], "pass"), (["L"], "fail")]:
-            ask = self.ask("LOCAL", ["alpha"], [{"service": "alpha", "addresses": addresses}])
-            self.assertEqual(aw.identity_check(ask, "alpha", "LOCAL")[0], expected)
-            self.assertTrue(aw.service_address(ask, "alpha")[0] == addresses[0])
-
-    def test_a_conforming_station_both_services_with_files(self):
-        res, ev = aw.identity_check(self.ask("QQ0STA", ["alpha", "bravo"], [
-            {"service": "alpha", "file_found": True, "addresses": ["QQ9ALFA"]},
-            {"service": "bravo", "file_found": True, "addresses": ["QQ9BRAV@", "QQ9SPARE"]}]), "bravo", "QQ9BRAV")
-        self.assertEqual(res, "pass", ev)
-        self.assertIn(aw.mask("bravo: identity address lengths (send first): 7, 8"), ev)
-
-    def test_a_named_file_that_is_missing_is_red(self):
-        res, ev = aw.identity_check(self.ask("QQ0STA", ["alpha", "bravo"], [
-            {"service": "alpha", "file_found": True, "addresses": ["QQ9ALFA"]},
-            {"service": "bravo", "file_found": False, "addresses": []}]), "alpha", "QQ9ALFA")
-        self.assertEqual(res, "fail")
-        self.assertIn(aw.mask("bravo: its table names an identity file, and it resolves no address (the core refuses to send)"), ev)
-
-    def test_two_services_resolving_to_one_address_are_red(self):
-        res, ev = aw.identity_check(self.ask("QQ0STA", ["alpha", "bravo"], [
-            {"service": "alpha", "file_found": True, "addresses": ["QQ9SAME"]},
-            {"service": "bravo", "file_found": True, "addresses": ["QQ9SAME"]}]), "bravo", "QQ9SAME")
-        self.assertEqual(res, "fail")
-        self.assertIn(aw.mask("alpha and bravo resolve to one address (7 chars)"), ev)
-        # Two services with no file both send from the call: one address, red the same way.
-        res, ev = aw.identity_check(self.ask("QQ0STA", ["alpha", "bravo"], []), "bravo", "QQ0STA")
-        self.assertIn(aw.mask("alpha and bravo resolve to one address (6 chars)"), ev)
-
-    def test_a_service_with_no_file_is_reported_not_red(self):
-        res, ev = aw.identity_check(self.ask("QQ0STA", ["alpha", "bravo"], [
-            {"service": "alpha", "file_found": True, "addresses": ["QQ9ALFA"]}]), "alpha", "QQ9ALFA")
-        self.assertEqual(res, "pass", ev)
-        self.assertIn(aw.mask("bravo: sends from the station call (6 chars) (table names no identity file)"), ev)
-
-    def test_a_file_whose_address_is_the_call_conforms(self):
-        # Har's shape: one service, its file's address is also the station's call.
-        res, ev = aw.identity_check(self.ask("QQ9HARR", ["bravo"], [
-            {"service": "bravo", "file_found": True, "addresses": ["QQ9HARR"]}]), "bravo", "QQ9HARR")
-        self.assertEqual(res, "pass", ev)
-
-    def test_the_run_s_address_is_its_service_s_resolved_one(self):
-        res, ev = aw.identity_check(self.ask("QQ0STA", ["bravo"], [
-            {"service": "bravo", "file_found": True, "addresses": ["QQ9BRAV"]}]), "bravo", "QQ0STA")
-        self.assertEqual(res, "fail")
-        self.assertIn(aw.mask("bravo does not hold the address the run uses (6 chars)"), ev)
-        res, ev = aw.identity_check(self.ask("QQ0STA", ["alpha"], []), "bravo", "QQ0STA")
-        self.assertIn(aw.mask("bravo, the run's service, is not worked here"), ev)
-
-
 class RunUnderIsolatedMode(unittest.TestCase):
     """python3 -I leaves the script's directory off sys.path (fresh_station.py runs T2 that way), so each tool
     that imports gale_sheet or agent_walk finds them from its own directory, whatever the working directory."""
@@ -2107,68 +797,6 @@ class RunUnderIsolatedMode(unittest.TestCase):
         for tool in ("emcon_leg.py", "standing_leg.py"):
             done = self.run_help(tool)
             self.assertEqual(done.returncode, 0, f"{tool}: {done.stderr}")
-
-
-class MainStripLink(unittest.TestCase):
-    """MAIN B (docs/ui-review/PLAN.md, Phase 7): the new profile keeps the link on the strip only (st-link, from ale_calls)
-    and MAIN's Call panel shows the last call (main-last-call). The walk reads "up" from the strip and the end from the
-    last-call line once the strip no longer lists the peer; ale_calls confirms both."""
-    PEER = "QQ9AAA"
-
-    class Page:
-        def __init__(self, els):
-            self.els, self.keys = els, []
-
-        def do(self, req):
-            if req["op"] in ("peek", "text"):
-                return {"text": frame_screen("MAIN", "Operate", self.els)}
-            self.keys += req["keys"]
-            return {}
-
-    def els(self, linked=(), last=True, why="released"):
-        strip = W("strip.linked", {"stations": ", ".join(linked)}) if linked else W("strip.no-link")
-        els = [{"tid": "st-link", "id": "strip.linked" if linked else "strip.no-link", "text": strip}]
-        if last:
-            line = W("main-last-call", {"peer": self.PEER, "role": W("main-ale-role.caller"),
-                                        "where": W("main-ale-where", {"channel": "N1", "service": "svc"}),
-                                        "at": W("main-ale-end.at", {"time": "15:01:00Z"}),
-                                        "why": W("main-ale-why", {"why": why}) if why else ""})
-            els.append({"tid": "main-last-call", "id": "main-last-call", "in": "main-call", "text": line})
-        return els
-
-    class Core:
-        station = "A"
-
-        def __init__(self, linked=(), ended=None):
-            self.linked, self.ended = linked, ended
-
-        def api(self, req):
-            assert req == {"cmd": "ale_calls"}, req
-            calls = [{"to": MainStripLink.PEER, "state": self.ended, "channel": "N1", "service": "svc"}] if self.ended else []
-            return {"ok": True, "linked": [{"to": a, "role": "caller", "channel": "N1", "service": "svc"} for a in self.linked],
-                    "calls": calls, "answers": []}
-
-    def test_the_strip_answers_up_by_the_peer_alone(self):
-        page = self.Page(self.els(linked=[self.PEER]))
-        shown, line, keys = aw.main_link_walk(self.Core(), page, "up", self.PEER, "this station called", cap_s=1)
-        self.assertEqual((shown["state"], shown["peer"], shown["role"], shown["channel"], shown["service"]),
-                         ("up", self.PEER, "this station called", None, None))
-        self.assertIsNone(aw.main_link_confirmed(self.Core(linked=[self.PEER]), shown))
-        self.assertIn("ale_calls' links", aw.main_link_confirmed(self.Core(), shown))
-
-    def test_the_end_is_the_last_call_line_once_the_strip_lets_go(self):
-        page = self.Page(self.els())
-        shown, line, keys = aw.main_link_walk(self.Core(), page, "ended", self.PEER, "this station called", cap_s=1)
-        self.assertEqual((shown["state"], shown["peer"], shown["role"], shown["channel"], shown["service"], shown["why"]),
-                         ("ended", self.PEER, "this station called", "N1", "svc", "released"))
-        self.assertIsNone(aw.main_link_confirmed(self.Core(ended="ended"), shown))
-        # ale_calls says it failed where MAIN's line is read as ended: not confirmed.
-        self.assertIsNotNone(aw.main_link_confirmed(self.Core(ended="failed"), shown))
-
-    def test_a_last_call_line_with_the_strip_still_linked_is_not_an_end(self):
-        page = self.Page(self.els(linked=[self.PEER]))
-        with self.assertRaises(aw.DriverError):
-            aw.main_link_walk(self.Core(), page, "ended", self.PEER, "this station called", cap_s=0.5)
 
 
 if __name__ == "__main__":

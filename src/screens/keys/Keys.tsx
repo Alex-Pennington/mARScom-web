@@ -23,6 +23,7 @@
 // Each key held (keys_list) and each key now (rally_status keys_now) shows the core's CNSA 2.0
 // label beside it, `compliance` as the core words it (docs/api.md "Net keys"). It blocks nothing.
 
+import { BOX_KEYS } from '../../keys';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useActions, useFrame, type Action } from '../../state/context';
 import css from '../../frame/frame.module.css';
@@ -198,7 +199,7 @@ export function Keys() {
           ) : (
             <input ref={tapeBox} data-testid="f-tape" className={css.input} style={{ width: '40ch' }} value={tape.text} spellCheck={false} autoComplete="off"
               onChange={(e) => setTape({ ...tape, text: e.target.value })}
-              onKeyDown={(e) => { if (e.key === 'Enter' && !e.ctrlKey) { e.preventDefault(); tapeGo(); } }} />
+              onKeyDown={(e) => { if (e.key === BOX_KEYS.enter.key && !e.ctrlKey) { e.preventDefault(); tapeGo(); } }} />
           )}
         </div>
       )}

@@ -1,5 +1,6 @@
 // Helpers for the real-core walks: one request to a core's line API, the screen opened from the
 // core's own web port, and a trusted keyboard y on the open question.
+import { randomInt } from 'node:crypto';
 import net from 'node:net';
 import { expect, test, type Page } from '@playwright/test';
 import { guideLines } from '../src/guide-page.mjs';
@@ -113,11 +114,43 @@ async function held<T>(port: number, use: (ask: (req: Record<string, string>) =>
   }
 }
 
+/** What this station has on the air, or will key without a further act of the operator. */
+async function ourTraffic(): Promise<string[]> {
+  const waiting: string[] = [];
+  const tx = await line(API, { cmd: 'tx_state' });
+  if (tx.state !== 'off') waiting.push(`transmitter ${String(tx.state)} ${String(tx.why ?? '')}`.trim());
+  const st = await line(API, { cmd: 'status' });
+  // In EMCON nothing that is queued goes.
+  if (st.emcon) return waiting;
+  if (Number(st.acks_waiting) > 0) waiting.push(`${String(st.acks_waiting)} ACK(s) waiting`);
+  const keying = (st.keying ?? {}) as { standing?: string[]; answers_written?: number };
+  if (keying.standing?.includes('machine') && keying.answers_written) waiting.push(`${keying.answers_written} answer(s) written`);
+  // A written message waits for a y, except one that a standing routing grant keys. A held one is not in the queue.
+  // Not counted while written: a BBS answer under the machine grant and a QSL receipt under auto_qsl. They also key
+  // by themselves, but no reply of the core says which written message is one. The transmitter state shows them on air.
+  const routed = keying.standing?.includes('routing') ? ((await line(API, { cmd: 'route_list' })).routed as { out_id: string }[]) : [];
+  for (const m of (await line(API, { cmd: 'queue', limit: '1000' })).messages as { id: string; state: string; waiting_for_link?: boolean }[]) {
+    const goes = m.state === 'sending' || (m.state === 'queued' && !m.waiting_for_link) || (m.state === 'written' && routed.some((r) => r.out_id === m.id));
+    if (goes) waiting.push(`${m.id} ${m.state}`);
+  }
+  return waiting;
+}
+
+/**
+ * Waits until this station has nothing on the air and nothing that waits for its turn, before the other station sends.
+ * Two stations transmitted at once: the other one sent while this one still keyed a message, so this one could not
+ * hear it. Known limit 1: a steady signal can read as free after about 6 s, so the sender's own wait is not enough.
+ */
+async function ourAirClear(): Promise<void> {
+  await expect.poll(async () => (await ourTraffic()).join(', '), { timeout: AIR_MS, message: `${ME} still has traffic on the air or going by itself` }).toBe('');
+}
+
 /**
  * compose_send by the line API of the station on `port`, and on the stand that station's operator's y for it, as
  * its own screen asks it (core docs/api.md, key_prepare). The id of the message.
  */
 export async function send(port: number, fields: Record<string, string>): Promise<string> {
+  if (STAND && port === PEER_API) await ourAirClear();
   const r = await line(port, { cmd: 'compose_send', ...fields });
   expect(r.ok, String(r.error)).toBe(true);
   const id = String(r.id);
@@ -126,7 +159,7 @@ export async function send(port: number, fields: Record<string, string>): Promis
 }
 
 /** The operator's y for message `id` at the station on `port`, until its controller has keyed it. */
-async function operatorY(port: number, id: string): Promise<void> {
+export async function operatorY(port: number, id: string): Promise<void> {
   const state = async () => String(((await line(port, { cmd: 'get', id })).messages as { state?: string }[] | undefined)?.[0]?.state);
   await expect.poll(state, { timeout: AIR_MS }).toBe('written');
   await held(port, async (ask) => {
@@ -143,6 +176,25 @@ async function operatorY(port: number, id: string): Promise<void> {
   });
   await expect.poll(state, { timeout: AIR_MS }).toBe('sent');
 }
+
+export const stateOf = async (port: number, id: string): Promise<string> =>
+  String(((await line(port, { cmd: 'get', id })).messages as { state?: string }[] | undefined)?.[0]?.state);
+
+/** The ids of a station's messages, sent (`out`) or received (`in`). */
+export async function ids(port: number, dir: 'in' | 'out'): Promise<string[]> {
+  const r = await line(port, { cmd: 'list', dir, include_processed: 'Y', limit: '500' });
+  expect(r.ok, String(r.error)).toBe(true);
+  return (r.messages as { id: string }[]).map((m) => m.id);
+}
+
+/** A message from the station on `port` that the station on `to` holds: its id. */
+export async function delivered(port: number, to: number, fields: Record<string, string>): Promise<string> {
+  const id = await send(port, { service: SERVICE, template: 'GENADMIN_SIMPLE', ...fields });
+  await expect.poll(async () => (await ids(to, 'in')).includes(id), { timeout: AIR_MS }).toBe(true);
+  return id;
+}
+
+export const letters = (): string => Array.from({ length: 3 }, () => String.fromCharCode(65 + randomInt(26))).join('');
 
 export async function yes(page: Page, text?: string | RegExp): Promise<void> {
   const q = page.getByTestId('confirm');

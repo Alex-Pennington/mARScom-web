@@ -20,6 +20,7 @@ import { askBbsSave, askPurge, bbsChanges } from './acts';
 import { doMachineOff } from './direct';
 import { keyDef } from './keydef';
 import { t, textIdOf, tt } from '../../sheet';
+import { BOX_KEYS } from '../../keys';
 
 type Panel = { kind: 'edit'; key: string; text: string } | { kind: 'purge'; text: string } | null;
 
@@ -132,7 +133,7 @@ export function BbsSetup() {
 
   const editField = panel?.kind === 'edit' ? BBS_FIELDS.find((x) => x.key === panel.key) : undefined;
   const enterRuns = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.ctrlKey) {
+    if (e.key === BOX_KEYS.enter.key && !e.ctrlKey) {
       e.preventDefault();
       runKey('Ctrl+Enter');
     }

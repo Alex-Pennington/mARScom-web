@@ -19,6 +19,7 @@ import { moveActions, selectionGone } from './common';
 import { INBOX_COLUMNS } from './Inbox';
 import { MsgList, useRemembered } from './MsgList';
 import { rowsOf, type MsgRow } from './rows';
+import { BOX_KEYS } from '../../keys';
 
 /** Rows one search asks for (gale-term MSG_LIST_N; the core allows 1 to 5000). */
 export const SEARCH_LIMIT = 200;
@@ -131,7 +132,7 @@ export function Search() {
 
   const hover = (help: string | null) => dispatch({ type: 'hover', help });
   const enterSearches = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.ctrlKey && !e.altKey && !e.metaKey) {
+    if (e.key === BOX_KEYS.enter.key && !e.ctrlKey && !e.altKey && !e.metaKey) {
       e.preventDefault();
       runKey(SEARCH_KEYS.search.key);
     }

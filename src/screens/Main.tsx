@@ -283,7 +283,7 @@ export function Main() {
           const old = Number.isFinite(age) && age > MAIN_RX_OLD_S;
           const text = !rxAvail.ok ? t('main-rx-none.unavailable', { why: rxAvail.why })
             // A receiver whose rx_log has no stream has no decoder writing for it: said so, never by name.
-            : l ? `${old ? t('main-rx-old', { ago: agoText(age).replace(/ ago$/, '') }) : ''}${lineText(l)}${listWhy(l) ? t('main-rx-why', { why: listWhy(l) }) : ''}`
+            : l ? `${old ? t('main-rx-old', { ago: agoText(age).replace(/ ago$/, '') }) : ''}${lineText(l)}${listWhy(l) ? t('main-rx-why', { why: listWhy(l, true) }) : ''}`
               : emptyWhy(rx.log) || noDecoder();
           return (
             <div key={sl.key} data-testid={`main-rx-${sl.key}`} className={rxAvail.ok && l && !old ? toneClass(l) : css.dim}>

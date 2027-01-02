@@ -38,11 +38,40 @@ const additions = {
 // The first start's call help says the rule of a new call (mARScom-apps#57); no other entry changed.
 // The GUIDE topic keys show as Left and Right, the names on the keyboard; no words changed.
 // A book entry whose call messages do not take says why (`book-not-messages`, `act.book.service-no-messages`).
+// A y in work, a y with no answer, EMCON during a y and an EMCON ON not confirmed added their words (mARScom-web#70);
+// no other entry changed.
+// The help of a failed message no longer says that it did not go; no other entry changed.
+// The practice count, own addresses with no file, the send title with no subject, a log line's whole check and the
+// count of a part check changed their words; no key entry changed.
+// Key helps and screen helps name keys by their {key:table.action} token (web#36); the shown words did not change.
+// The help of an unacked message names the real key of "Send again", and why a setting is locked says "this
+// screen", not "the kiosk". The controller's keying line and a y that keyed nothing say that a station has no
+// transmitter (web#67). The `box` key table holds the keys that a box, a field or the frame takes (web#36).
+// RESENDS names where a resend goes and why it refuses: five added entries; no key entry changed.
+// A request message that cannot be read has its own refusal: one added entry; no key entry changed.
+// RESENDS lists the requests whose signature can't be checked: added entries only; no key entry changed.
+// A request asked for again is a plain WAIT row: the entries for a flagged request left the language sheets.
+// Unchecked requests: the drop and the refusal say that the name is not proven, a count of the ones not
+// shown, and a bad signature no longer advises a new card; no key entry changed.
+// The bundle forms name and choose the service of the bundle: seven added entries; one RESENDS entry moved into order.
+// A form reply that leaves something open or refused no longer says done: its words are added, one old entry is gone.
+// A core that does not answer added its words
+// (web#78); no key entry changed.
+// Our own message has its own words for its text, not "as received" (web#79).
+// A form result names the OUTBOX and claims no y and no time. Twelve STE entries say what the English says;
+// no key label changed.
+// Help texts outside key and screen helps name their keys by token too (web#36). MSG-VIEW's tab keys show as
+// Left and Right, as MSG-ACTIVITY's do.
+// The help and hint texts name their keys by token too (web#36); the shown words did not change.
+// The day box help names its month keys, and the tick box help names no key (web#36).
+// The day box help says Up and Down again; a request that differs from the Station book and a bundle form with
+// no service have their own words.
+// The box table holds Up and Down for the day box, and its help names them by token (web#36).
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
-    'sheets/new': 'fb62630cc131da35421bf0b60402985da7ef4d62145695aa30debd093feac853',
-    'lang/en/new': '47f3120979df4900e0f205881422686b99ea6bc39012cf3924a468b84a7f5d80',
-    'lang/ste/new': '3e8a209e8beabee1dc5c7f318cf65b6f1c12c1cf0c4203c7d10795c8f194281c',
+    'sheets/new': '9a313bdd104238658b2959735d7238d7f31566462b1fedbdc81ce594af064f0c',
+    'lang/en/new': '75d2c144e7a8050a837bc9bffd5c48acb5dd1ea05c59cab59ea3eff88e4226d5',
+    'lang/ste/new': '4f80c0ad6355b779536607f1378780ef50054e4e49aa688380689d315dc938e5',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {

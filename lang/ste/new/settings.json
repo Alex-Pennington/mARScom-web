@@ -13,7 +13,7 @@
         "label": "Add heard"
       },
       "ale-call": {
-        "help": "Place a 2G ALE call to the picked station. Pick the channel (Enter on the first row: the channel of the radio now). The core then asks one question that names its address, the service and the channel. Press y. This keys the radio.",
+        "help": "Place a 2G ALE call to the picked station. Pick the channel ({key:book.pick-ask} on the first row: the channel of the radio now). The core then asks one question that names its address, the service and the channel. Press {key:confirm.yes}. This keys the radio.",
         "label": "ALE call"
       },
       "back": {
@@ -29,7 +29,7 @@
         "label": "Edit"
       },
       "end-link": {
-        "help": "End the ALE call that you placed here and that is up. The core asks one question. Press y. The station keys its TWAS.",
+        "help": "End the ALE call that you placed here and that is up. The core asks one question. Press {key:confirm.yes}. The station keys its TWAS.",
         "label": "End link"
       },
       "export": {
@@ -41,11 +41,11 @@
         "label": "Import"
       },
       "import-save": {
-        "help": "Asks one question first (keyboard y), then the core adds or replaces the rows.",
+        "help": "Asks one question first (keyboard {key:confirm.yes}), then the core adds or replaces the rows.",
         "label": "Import"
       },
       "pick-ask": {
-        "help": "Asks one question for a call on the picked channel, then y.",
+        "help": "Asks one question for a call on the picked channel, then {key:confirm.yes}.",
         "label": "Call on it"
       },
       "pick-close": {
@@ -53,7 +53,7 @@
         "label": "Close"
       },
       "pick-to": {
-        "help": "Type an ALE address, a group, AllCall or AnyCall. Use commas between group addresses. Press Enter to go back to the channel list.",
+        "help": "Type an ALE address, a group, AllCall or AnyCall. Use commas between group addresses. Press {key:box.enter} to go back to the channel list.",
         "label": "Address"
       },
       "remove": {
@@ -65,7 +65,7 @@
         "label": "Read again"
       },
       "save": {
-        "help": "Asks one question first (keyboard y). Enter in a box does the same.",
+        "help": "Asks one question first (keyboard {key:confirm.yes}). {key:box.enter} in a box does the same.",
         "label": "Save"
       }
     },
@@ -99,7 +99,7 @@
         "label": "Read again"
       },
       "save": {
-        "help": "The core asks first. For a new channel, type its designator, then press y. For all others, press y once. Enter in a box does the same.",
+        "help": "The core asks first. For a new channel, type its designator, then press {key:confirm.yes}. For all others, press {key:confirm.yes} once. {key:box.enter} in a box does the same.",
         "label": "Save"
       }
     },
@@ -129,13 +129,13 @@
         "label": "Read again"
       },
       "save": {
-        "help": "Asks one question first (keyboard y). Enter in a box does the same.",
+        "help": "Asks one question first (keyboard {key:confirm.yes}). {key:box.enter} in a box does the same.",
         "label": "Save"
       }
     },
     "setup": {
       "set": {
-        "help": "Set the call of this station. The core asks first. Press y on the keyboard. Enter in the field does the same.",
+        "help": "Set the call of this station. The core asks first. Press {key:confirm.yes} on the keyboard. {key:box.enter} in the field does the same.",
         "label": "Set the call sign"
       }
     },
@@ -165,7 +165,7 @@
         "label": "Service call"
       },
       "set": {
-        "help": "Asks first, by the setting's gate. Enter in the box does the same.",
+        "help": "Asks first, by the setting's gate. {key:box.enter} in the box does the same.",
         "label": "Set"
       }
     },
@@ -175,11 +175,11 @@
         "label": "Back"
       },
       "clear": {
-        "help": "Clear the dummy-load confirmation. Type CLEAR, then press y. On the 857Draws unit, this closes its transmit gate. On other stations, it stops the bench key. It does not stop on-air keying there.",
+        "help": "Clear the dummy-load confirmation. Type CLEAR, then press {key:confirm.yes}. On the 857Draws unit, this closes its transmit gate. On other stations, it stops the bench key. It does not stop on-air keying there.",
         "label": "Clear dummy load"
       },
       "make": {
-        "help": "Ask the picked step: its question, its typed answer, then y. A step that keys keys the radio.",
+        "help": "Ask the picked step: its question, its typed answer, then {key:confirm.yes}. A step that keys keys the radio.",
         "label": "Make the step"
       },
       "reread": {
@@ -187,7 +187,7 @@
         "label": "Read again"
       },
       "run-test": {
-        "help": "Start the round-trip test. The core asks one question. Press y. It keys both radios into their dummy loads. You must confirm the dummy load here first.",
+        "help": "Start the round-trip test. The core asks one question. Press {key:confirm.yes}. It keys both radios into their dummy loads. You must confirm the dummy load here first.",
         "label": "Run test"
       },
       "service": {
@@ -205,11 +205,11 @@
         "label": "Back"
       },
       "enter": {
-        "help": "Start a practice store of made-up traffic. What you do in practice does not go on the air. If the real station is not in radio silence (EMCON), it can still transmit by itself. The core asks one question. Press y on the keyboard.",
+        "help": "Start a practice store of made-up traffic. What you do in practice does not go on the air. If the real station is not in radio silence (EMCON), it can still transmit by itself. The core asks one question. Press {key:confirm.yes} on the keyboard.",
         "label": "Enter Practice traffic"
       },
       "leave": {
-        "help": "Back to the station's own store: one question, keyboard y.",
+        "help": "Back to the station's own store: one question, keyboard {key:confirm.yes}.",
         "label": "Leave Practice traffic"
       },
       "reread": {
@@ -232,7 +232,7 @@
     "act.ale.off.not-off": "not turned off",
     "act.ale.off.refused": "ALE answers not turned off",
     "act.ale.off.title": "ALE answers OFF (SETTINGS)",
-    "act.ale.off.what": "turn ALE answers off",
+    "act.ale.off.what": "turned ALE answers off",
     "act.ale.on.ask": "Turn ALE answers ON?",
     "act.ale.on.done": "ALE answers ON: the station answers a call to this station",
     "act.ale.on.l1": "The station answers individual calls to its own address. It answers group calls in its assigned slot and eligible AnyCalls in a randomly chosen response slot.",
@@ -306,7 +306,7 @@
     "act.emcon.off.timed": "Held messages that go by themselves at their net time: {n}.",
     "act.emcon.off.title": "Radio silence OFF (EMCON) (SETTINGS)",
     "act.emcon.off.waiting": "Messages that wait: {n} ({queued} in the queue, {written} written and not sent yet).",
-    "act.emcon.off.what": "turn it off",
+    "act.emcon.off.what": "turned it off",
     "act.emcon.on.ask": "Turn radio silence (EMCON) ON?",
     "act.emcon.on.done": "radio silence ON (EMCON): the core sends nothing and revokes every standing grant",
     "act.emcon.on.l1": "Radio silence: the core sends nothing, ACKs included, until you turn it off. It stays across a restart.",
@@ -314,7 +314,7 @@
     "act.emcon.on.l3": "After radio silence is OFF, turn each one on again: each asks for its own y.",
     "act.emcon.on.refused": "radio silence not turned on",
     "act.emcon.on.title": "Radio silence ON (EMCON) (SETTINGS)",
-    "act.emcon.on.what": "turn it on",
+    "act.emcon.on.what": "turned it on",
     "act.ident.becomes": "This station's {name} call becomes {calls}.",
     "act.ident.listen-only": "Until you set a call, {name} is LISTEN ONLY. It does not key in it and sends no ID.",
     "act.ident.scanner-has": ". The scanner has it",
@@ -461,6 +461,7 @@
     "ale.follow-on.voice": "Voice follow-on",
     "book-ale-call.ask": "Place an ALE call to {to}?",
     "book-ale-call.line": "A 2G ALE call (MIL-STD-188-141B) to {name} at {to}, in the {service} service{channel}. It keys the radio: the call, then the acknowledgment when it answers.",
+    "book-ale-call.line-no-radio": "A 2G ALE call (MIL-STD-188-141B) to {name} at {to}, in the {service} service{channel}. This station has no transmitter. The station keys nothing.",
     "book-ale-call.no-service": "ALE call to {to}: not placed. {name} has no service. Pick one (Enter)",
     "book-ale-call.not-placed": "ALE call to {to}: not placed",
     "book-ale-call.on-channel": ", on {channel}, the channel you picked",
@@ -475,6 +476,7 @@
     "book-ale-end.failed": "ALE link to {to}: not ended: {err}",
     "book-ale-end.line": "The station keys its TWAS under the call you placed, and the link ends.",
     "book-ale-end.not-ended": "ALE link to {to}: not ended",
+    "book-ale-end.not-known": "{to}: the result is not known ({err}). The end signal can be on the air. BOOK shows the call",
     "book-ale-end.title": "End the ALE link to {to} (TWAS)",
     "book-ale-end.under-way": "the TWAS is under way",
     "book-ale-link": "Linked to {to} ({role}) on {channel} ({service}){since}",
@@ -495,7 +497,7 @@
     "book-ale-title": "ALE calls (l calls the picked station, r ends the link)",
     "book-ale-why": "ALE calls: {why}",
     "book-auto": "Add calls heard to the book:",
-    "book-auto-hint": "(t changes it)",
+    "book-auto-hint": "({key:book.add-heard} changes it)",
     "book-auto-locked": "(locked{why})",
     "book-auto-locked.why": ": {why}",
     "book-auto-unavailable": "({why})",
@@ -577,7 +579,7 @@
     "channels-edit-title.new": "A new channel: Enter asks.",
     "channels-edit-title.of": "The channel {name}: Enter asks.",
     "channels-edit-use-label": "Use",
-    "channels-hint": "Channels go by designator and label. The station channel table sets the frequency, mode and antenna ports. The table is shipped and locked. No screen asks for, shows or sends a frequency. To reload the table, press r.",
+    "channels-hint": "Channels go by designator and label. The station channel table sets the frequency, mode and antenna ports. The table is shipped and locked. No screen asks for, shows or sends a frequency. To reload the table, press {key:channels.reload}.",
     "channels-problem.exists": "{name} is in the plan. Press Enter on it to change it",
     "channels-problem.service": "service: pick the service this channel belongs to",
     "channels-problem.service-record": "service: {name} is a channel of the table of record, which gives its service",
@@ -622,16 +624,18 @@
     "own-error": "{name} identity file: {error}",
     "practice-emcon.ask-off": "This is practice only. The real station does not change.",
     "practice-emcon.ask-on": "This is practice only. It does not silence the real station.",
+    "practice-emcon.asked": "the screen told the core to set radio silence (EMCON) of the practice station to ON. Wait for the answer",
     "practice-emcon.done-off": "Practice only. The real station is NOT silent. Its radio silence is OFF. To silence it, turn Practice traffic off. Then press {key:fkeys.emcon}.",
     "practice-emcon.done-silent": "Practice only. This does not change the real station. The real station is already in radio silence (EMCON).",
     "practice-emcon.done-unknown": "Practice only. This does not silence the real station. To silence it, turn Practice traffic off. Then press {key:fkeys.emcon}.",
+    "practice-emcon.not-on": "radio silence of the practice station is OFF (EMCON). The command to set it to ON did not work.",
     "practice-emcon.off-done": "Practice only. Radio silence is OFF in the practice copy. The real station does not change.",
     "practice-emcon.off-done-silent": "Practice only. Radio silence is OFF in the practice copy. The real station stays in radio silence (EMCON).",
     "practice-emcon.question-off": "Continue, and turn radio silence (EMCON) OFF in the practice copy only?",
     "practice-emcon.question-on": "Turn radio silence (EMCON) ON in the practice copy only?",
     "practice-help.emcon-off": "Turn radio silence (EMCON) off in the practice copy only. The real station does not change. The core asks first.",
     "practice-help.emcon-on": "Turn radio silence (EMCON) on in the practice copy only. The real station does not change. The core asks first.",
-    "practice-help.f11": "Turn on radio silence (EMCON) in the practice copy only. Press {key:fkeys.emcon} again to turn it off. Confirm with y. The real station does not change.",
+    "practice-help.f11": "Turn on radio silence (EMCON) in the practice copy only. Press {key:fkeys.emcon} again to turn it off. Confirm with {key:confirm.yes}. The real station does not change.",
     "rt-say.no-dummy": "Round-trip test: not started. The dummy load is not confirmed on this station. Use the row Dummy load confirmed to confirm it. Press Enter",
     "rt-say.running": "Round-trip test: one runs now. Its summary shows below when it ends",
     "rt-say.training": "Round-trip test: not started. Practice traffic is on. The test keys the real radios. It does not run in practice",
@@ -643,6 +647,7 @@
     "rt-unit.running": "In progress now.",
     "rt.l1": "This station sends to the far station. The far station sends back. Each side answers with a receipt. After the test, the core puts the services back.",
     "rt.l2": "Its summary shows on this screen when it ends.",
+    "rt.not-known": "the result of Run test is not known ({why}). The test can be on the air. STEPS shows its state",
     "rt.not-started": "Round-trip test: not started",
     "rt.not-started-why": "Round-trip test: not started: {why}",
     "rt.question": "Start the round-trip test? It keys both radios into their dummy loads.",
@@ -746,9 +751,9 @@
     "settings.gate.none": "one question",
     "settings.gate.traffic": "the traffic gate: typed, then one question, on the pinned route and never in Practice traffic",
     "settings.group-other": "other",
-    "settings.host-why": "host file: you never set it from the kiosk",
+    "settings.host-why": "host file: you never set it from this screen",
     "settings.its-own-call": "its own call sign",
-    "settings.locked-why-default": "the kiosk shows it and cannot change it",
+    "settings.locked-why-default": "this screen shows it and cannot change it",
     "settings.no-data": "no data",
     "settings.no-reply": "no reply",
     "settings.none": "-",
@@ -782,7 +787,7 @@
     "setup-ask.title": "Set this station's call: {call}",
     "setup-call-only.help": "Your call sign, as the net knows you. Use 3 to 12 letters, digits and -. Use one letter or more. Do not put - first or last. After you set it, you cannot change it here.",
     "setup-call-only.label": "Station call",
-    "setup-enter-hint": "Press Enter to set the call sign. The core asks one question first (press y). Nothing else works until you set the call sign.",
+    "setup-enter-hint": "Press {key:box.enter} to set the call sign. The core asks one question first (press {key:confirm.yes}). Nothing else works until you set the call sign.",
     "setup-field.help": "{label}: {help}",
     "setup-fixed-caption": "Set by the form (shown, not asked)",
     "setup-note.done": "This station is {call}.{fingerprint}",
@@ -799,7 +804,7 @@
     "station-call-locked": "locked{why}",
     "station-call-locked.why": ": {why}",
     "station-enter-hint.post": " there brings this screen back.",
-    "station-enter-hint.pre": "Enter goes to the start screen. ",
+    "station-enter-hint.pre": "{key:station.done} goes to the start screen. ",
     "station-error": "can't read this station's card: {err}",
     "station-fingerprint-hint": "Read the fingerprint to your keymaster by voice, so other stations can trust your card.",
     "station-fingerprint-label": "Fingerprint",
@@ -838,7 +843,7 @@
     "steps-head.holds": " The dummy-load interlock {holds}.",
     "steps-head.next": " Next: {step}.",
     "steps-held": "Held: the {step} step has the radio on {channel} ({service}), {state}, {left} left.",
-    "steps-hint": "Each step is one question with its own typed answer, then y. Type DUMMY LOAD only when the radio feeds the dummy load. Type ON AIR only when the radio is on a dummy load or on its antenna. On an antenna, you are responsible for a free channel that you are permitted to use. ALE ANSWER grants ALE answers in one service until the run ends or you turn it off. EMCON still applies. PTT is the hardware line.",
+    "steps-hint": "Each step is one question with its own typed answer, then {key:confirm.yes}. Type DUMMY LOAD only when the radio feeds the dummy load. Type ON AIR only when the radio is on a dummy load or on its antenna. On an antenna, you are responsible for a free channel that you are permitted to use. ALE ANSWER grants ALE answers in one service until the run ends or you turn it off. EMCON still applies. PTT is the hardware line.",
     "steps-next.air": "On air: the core records the first on-air key. ",
     "steps-next.all-done": "All steps are complete.",
     "steps-next.bench": " For bench work only: {steps}.",
@@ -875,7 +880,7 @@
     "training-ask.already-off": "Practice traffic is already off",
     "training-ask.already-on": "Practice traffic is already on",
     "training-ask.done-off": "Practice traffic off: the station's own store",
-    "training-ask.done-on": "Practice traffic on: {n} sample messages are in the practice store. What you do in practice does not go on the air. If the real station is not in radio silence (EMCON), it can still transmit by itself.",
+    "training-ask.done-on": "Practice traffic on. Messages from the sample traffic: {n}. The practice store can also hold other messages. What you do in practice does not go on the air. If the real station is not in radio silence (EMCON), it can still transmit by itself.",
     "training-ask.failed": "{refused}: {why}",
     "training-ask.off.ask": "Leave Practice traffic?",
     "training-ask.off.l1": "Leave Practice traffic: back to the station's own store and its own traffic.",
@@ -893,7 +898,7 @@
     "training-ask.title-on": "Enter Practice traffic (TRAINING)",
     "training-ask.unknown-off": "unknown: the core may have turned Practice traffic off ({err}). The title bar shows TRAINING while it is on",
     "training-ask.unknown-on": "unknown: the core may have turned Practice traffic on ({err}). The title bar shows TRAINING while it is on",
-    "training-hint": "Press t to turn Practice traffic on or off. Press R to start the practice again. Each asks first. Press y on the keyboard.",
+    "training-hint": "Press {key:training.enter} to turn Practice traffic on or off. Press {key:training.again} to start the practice again. Each asks first. Press {key:confirm.yes} on the keyboard.",
     "training-not-served": "Practice traffic is not available from this core",
     "training-old": "These practice messages are from an earlier version of the program. {key:training.again} starts the practice over and makes them new.",
     "training-on.off": "OFF: the station's own store",
@@ -907,7 +912,7 @@
     "training-refusal.not-served": "{refused}: {why}",
     "training-refusal.unread": "{refused}: the core cannot read Practice traffic ({err})",
     "training-reload.ask": "Start the practice over?",
-    "training-reload.done": "practice started again: {n} sample messages are in the practice store{on}. What you do in practice does not go on the air. If the real station is not in radio silence (EMCON), it can still transmit by itself.",
+    "training-reload.done": "practice started again{on}. Messages from the sample traffic: {n}. The practice store can also hold other messages. What you do in practice does not go on the air. If the real station is not in radio silence (EMCON), it can still transmit by itself.",
     "training-reload.done-on": ". Practice traffic is on",
     "training-reload.failed": "{refused}: {why}{where}",
     "training-reload.l1": "The core empties the practice store and fills it again with the sample traffic, as new.",

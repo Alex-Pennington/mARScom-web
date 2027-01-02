@@ -1,0 +1,25 @@
+{"cmd":"status"}
+{"cmd":"setup_status"}
+{"cmd":"services_list"}
+{"cmd":"scanner_status"}
+{"cmd":"station_health"}
+{"cmd":"receivers_status"}
+{"cmd":"tuner_status"}
+{"cmd":"settings_list"}
+{"cmd":"tx_state"}
+{"cmd":"word_feed","limit":50}
+{"cmd":"heard_stations","limit":200}
+{"cmd":"list","dir":"in","limit":8}
+{"cmd":"log","after":0,"limit":500}
+{"cmd":"rx_log","limit":100}
+{"cmd":"ale_calls"}
+{"cmd":"link_format"}
+{"cmd":"link_format","station":"STA-B"}
+{"cmd":"list","limit":100}
+#setup {"cmd":"link_format","station":"STA-B","format":"plain"}
+{"cmd":"link_format"}
+{"cmd":"link_format","station":"STA-B"}
+{"cmd":"key_cancel","prepare_id":"gale-web-probe"}
+{"cmd":"send_chat","service":"amateur","call":"STA-B","station":"NCS-A","text":"PRACTICE HELLO","to_station":"STA-B"}
+{"cmd":"get","id":"NCS-A-1"}
+{"cmd":"list","limit":100}

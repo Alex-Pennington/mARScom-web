@@ -61,7 +61,7 @@
         "label": "Alias map"
       },
       "save": {
-        "help": "Asks one question first (keyboard y). Enter in a box does the same.",
+        "help": "Asks one question first (keyboard {key:confirm.yes}). {key:box.enter} in a box does the same.",
         "key": "Ctrl+Enter",
         "label": "Save"
       }
@@ -95,7 +95,7 @@
         "show": "Esc"
       },
       "down": {
-        "help": "Move the selected rule down one place, at once: tried later. u moves it back. Nothing is sent.",
+        "help": "Move the selected rule down one place, at once: tried later. {key:msg-list.undo} moves it back. Nothing is sent.",
         "key": "+",
         "label": "Down"
       },
@@ -121,22 +121,22 @@
         "label": "Routing OFF"
       },
       "routing-on": {
-        "help": "Turn routing ON: traffic that matches is sent on by itself. Keyboard y only, on the pinned route, never in Practice traffic.",
+        "help": "Turn routing ON: traffic that matches is sent on by itself. Keyboard {key:confirm.yes} only, on the pinned route, never in Practice traffic.",
         "key": "o",
         "label": "Routing ON"
       },
       "save-rule": {
-        "help": "Asks one question first (keyboard y). Enter in a box does the same.",
+        "help": "Asks one question first (keyboard {key:confirm.yes}). {key:box.enter} in a box does the same.",
         "key": "Ctrl+Enter",
         "label": "Save the rule"
       },
       "set-it": {
-        "help": "Asks one question first (keyboard y). Enter in a box does the same.",
+        "help": "Asks one question first (keyboard {key:confirm.yes}). {key:box.enter} in a box does the same.",
         "key": "Ctrl+Enter",
         "label": "Set it"
       },
       "up": {
-        "help": "Move the selected rule up one place, at once: tried earlier. u moves it back. Nothing is sent.",
+        "help": "Move the selected rule up one place, at once: tried earlier. {key:msg-list.undo} moves it back. Nothing is sent.",
         "key": "-",
         "label": "Up"
       }
@@ -154,7 +154,7 @@
         "show": "Esc"
       },
       "change": {
-        "help": "Change the field you are on (on the screen only; s saves). Space flips a yes/no or moves a choice on.",
+        "help": "Change the field you are on (on the screen only; {key:bbs-setup.save} saves). {key:bbs-setup.flip} flips a yes/no or moves a choice on.",
         "key": "Enter",
         "label": "Change"
       },
@@ -165,7 +165,7 @@
         "show": "Esc"
       },
       "count-ask": {
-        "help": "The dry run counts what would go; then one question, keyboard y only. Enter in the box does the same.",
+        "help": "The dry run counts what would go; then one question, keyboard {key:confirm.yes} only. {key:box.enter} in the box does the same.",
         "key": "Ctrl+Enter",
         "label": "Count, then ask"
       },
@@ -181,30 +181,30 @@
         "label": "Purge"
       },
       "save": {
-        "help": "Save the fields changed here, and only those: one question, keyboard y only. Answer by itself (MACHINE MODE) ON is asked on its own terms.",
+        "help": "Save the fields changed here, and only those: one question, keyboard {key:confirm.yes} only. Answer by itself (MACHINE MODE) ON is asked on its own terms.",
         "key": "s",
         "label": "Save"
       },
       "set-it": {
-        "help": "Set the field on the screen (s saves it). Enter in the box does the same.",
+        "help": "Set the field on the screen ({key:bbs-setup.save} saves it). {key:box.enter} in the box does the same.",
         "key": "Ctrl+Enter",
         "label": "Set it"
       }
     },
     "form-edit": {
       "back": {
-        "help": "The first Esc checks the form (form_check) and leaves the field; the second goes back to the forms.",
+        "help": "The first {key:box.leave} checks the form (form_check) and leaves the field; the second goes back to the forms.",
         "key": "Escape",
         "label": "Back",
         "show": "Esc"
       },
       "queue": {
-        "help": "Run the form (asks first; press y on the keyboard). The core checks it again first.",
+        "help": "Run the form (asks first; press {key:confirm.yes} on the keyboard). The core checks it again first.",
         "key": "Ctrl+Enter",
         "label": "Queue it"
       },
       "run": {
-        "help": "Run the form (asks first; press y on the keyboard). The core checks it again first.",
+        "help": "Run the form (asks first; press {key:confirm.yes} on the keyboard). The core checks it again first.",
         "key": "Ctrl+Enter",
         "label": "Run it"
       }
@@ -238,7 +238,7 @@
         "label": "Fill in"
       },
       "keep": {
-        "help": "Keep this template on this box (asks first; press y on the keyboard).",
+        "help": "Keep this template on this box (asks first; press {key:confirm.yes} on the keyboard).",
         "key": "Ctrl+Enter",
         "label": "Keep the template"
       },
@@ -307,7 +307,7 @@
         "label": "Down"
       },
       "edit": {
-        "help": "Edit this page on the box (Station setup). Ctrl+Enter saves, after one question.",
+        "help": "Edit this page on the box (Station setup). {key:guide.save-page} saves, after one question.",
         "key": "E",
         "label": "Edit page"
       },
@@ -358,7 +358,7 @@
         "label": "Related page"
       },
       "save-page": {
-        "help": "Write this page on the box (asks first; press y on the keyboard).",
+        "help": "Write this page on the box (asks first; press {key:confirm.yes} on the keyboard).",
         "key": "Ctrl+Enter",
         "label": "Save the page"
       },
@@ -392,7 +392,7 @@
       },
       "training": {
         "bar": false,
-        "help": "Unavailable here. In Station setup, press t on MAIN to open Practice traffic.",
+        "help": "Unavailable here. In Station setup, press {key:screens.TRAINING} on MAIN to open Practice traffic.",
         "key": "t",
         "label": "Practice traffic"
       },
@@ -409,7 +409,7 @@
         "label": "Accept"
       },
       "accept-go": {
-        "help": "Asks first; press y on the keyboard.",
+        "help": "Asks first; press {key:confirm.yes} on the keyboard.",
         "key": "Ctrl+Enter",
         "label": "Accept"
       },
@@ -430,7 +430,7 @@
         "label": "Check a card"
       },
       "check-go": {
-        "help": "Asks first; press y on the keyboard.",
+        "help": "Asks first; press {key:confirm.yes} on the keyboard.",
         "key": "Ctrl+Enter",
         "label": "Check"
       },
@@ -466,22 +466,22 @@
         "show": "Esc"
       },
       "tape-install": {
-        "help": "Asks first: a word typed, then y on the keyboard.",
+        "help": "Asks first: a word typed, then {key:confirm.yes} on the keyboard.",
         "key": "Ctrl+Enter",
         "label": "Install"
       },
       "tape-load": {
-        "help": "Asks first: a word typed, then y on the keyboard.",
+        "help": "Asks first: a word typed, then {key:confirm.yes} on the keyboard.",
         "key": "Ctrl+Enter",
         "label": "Load"
       },
       "tape-open": {
-        "help": "Asks first: a word typed, then y on the keyboard.",
+        "help": "Asks first: a word typed, then {key:confirm.yes} on the keyboard.",
         "key": "Ctrl+Enter",
         "label": "Open"
       },
       "tape-zeroize": {
-        "help": "Asks first: a word typed, then y on the keyboard.",
+        "help": "Asks first: a word typed, then {key:confirm.yes} on the keyboard.",
         "key": "Ctrl+Enter",
         "label": "Zeroize"
       },
@@ -520,22 +520,22 @@
         "label": "Read"
       },
       "send": {
-        "help": "Send the selected request's parts again: traffic, one question, keyboard y only.",
+        "help": "Send the selected request's parts again: traffic, one question, keyboard {key:confirm.yes} only.",
         "key": "s",
         "label": "Send"
       },
       "send-all": {
-        "help": "Send every waiting request: one question naming exactly which, the sends and this hour's room; keyboard y only.",
+        "help": "Send every waiting request: one question naming exactly which, the sends and this hour's room; keyboard {key:confirm.yes} only.",
         "key": "A",
         "label": "Send all"
       },
       "when-net": {
-        "help": "Send now, or hold the sends for the next net slot (Tab to the net box names one).",
+        "help": "Send now, or hold the sends for the next net slot ({key:box.next} to the net box names one).",
         "key": "w",
         "label": "When: net slot"
       },
       "when-now": {
-        "help": "Send now, or hold the sends for the next net slot (Tab to the net box names one).",
+        "help": "Send now, or hold the sends for the next net slot ({key:box.next} to the net box names one).",
         "key": "w",
         "label": "When: now"
       }

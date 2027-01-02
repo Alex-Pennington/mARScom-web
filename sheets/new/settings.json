@@ -12,7 +12,7 @@
         "label": "Add heard"
       },
       "ale-call": {
-        "help": "Place a 2G ALE call to the picked station: pick the channel (Enter on the first row: the radio's channel, as now), then one question naming its address, the service and the channel, then y. It keys the radio.",
+        "help": "Place a 2G ALE call to the picked station: pick the channel ({key:book.pick-ask} on the first row: the radio's channel, as now), then one question naming its address, the service and the channel, then {key:confirm.yes}. It keys the radio.",
         "key": "l",
         "label": "ALE call"
       },
@@ -34,7 +34,7 @@
         "label": "Edit"
       },
       "end-link": {
-        "help": "End the ALE call placed here that is up: one question, then y; the station keys its TWAS.",
+        "help": "End the ALE call placed here that is up: one question, then {key:confirm.yes}; the station keys its TWAS.",
         "key": "r",
         "label": "End link"
       },
@@ -49,12 +49,12 @@
         "label": "Import"
       },
       "import-save": {
-        "help": "Asks one question first (keyboard y), then the core adds or replaces the rows.",
+        "help": "Asks one question first (keyboard {key:confirm.yes}), then the core adds or replaces the rows.",
         "key": "Ctrl+Enter",
         "label": "Import"
       },
       "pick-ask": {
-        "help": "Asks one question for a call on the picked channel, then y.",
+        "help": "Asks one question for a call on the picked channel, then {key:confirm.yes}.",
         "key": "Enter",
         "label": "Call on it"
       },
@@ -65,7 +65,7 @@
         "show": "Esc"
       },
       "pick-to": {
-        "help": "Type an ALE address, a comma-separated group, AllCall or AnyCall. Enter returns to channel selection.",
+        "help": "Type an ALE address, a comma-separated group, AllCall or AnyCall. {key:box.enter} returns to channel selection.",
         "key": "t",
         "label": "Address"
       },
@@ -81,7 +81,7 @@
         "label": "Read again"
       },
       "save": {
-        "help": "Asks one question first (keyboard y). Enter in a box does the same.",
+        "help": "Asks one question first (keyboard {key:confirm.yes}). {key:box.enter} in a box does the same.",
         "key": "Ctrl+Enter",
         "label": "Save"
       }
@@ -126,7 +126,7 @@
         "label": "Read again"
       },
       "save": {
-        "help": "Asks first: a new channel has its designator typed, then y; anything else one y. Enter in a box does the same.",
+        "help": "Asks first: a new channel has its designator typed, then {key:confirm.yes}; anything else one {key:confirm.yes}. {key:box.enter} in a box does the same.",
         "key": "Ctrl+Enter",
         "label": "Save"
       }
@@ -166,14 +166,14 @@
         "label": "Read again"
       },
       "save": {
-        "help": "Asks one question first (keyboard y). Enter in a box does the same.",
+        "help": "Asks one question first (keyboard {key:confirm.yes}). {key:box.enter} in a box does the same.",
         "key": "Ctrl+Enter",
         "label": "Save"
       }
     },
     "setup": {
       "set": {
-        "help": "Set this station's call (asks first; press y on the keyboard). Enter in the field does the same.",
+        "help": "Set this station's call (asks first; press {key:confirm.yes} on the keyboard). {key:box.enter} in the field does the same.",
         "key": "Ctrl+Enter",
         "label": "Set the call sign"
       }
@@ -212,7 +212,7 @@
         "label": "Service call"
       },
       "set": {
-        "help": "Asks first, by the setting's gate. Enter in the box does the same.",
+        "help": "Asks first, by the setting's gate. {key:box.enter} in the box does the same.",
         "key": "Ctrl+Enter",
         "label": "Set"
       }
@@ -225,12 +225,12 @@
         "show": "Esc"
       },
       "clear": {
-        "help": "Clear the dummy-load confirmation: its question, CLEAR typed, then y. On the 857Draws unit this closes its transmit gate; on other stations it stops the bench key, not on-air keying.",
+        "help": "Clear the dummy-load confirmation: its question, CLEAR typed, then {key:confirm.yes}. On the 857Draws unit this closes its transmit gate; on other stations it stops the bench key, not on-air keying.",
         "key": "c",
         "label": "Clear dummy load"
       },
       "make": {
-        "help": "Ask the picked step: its question, its typed answer, then y. A step that keys keys the radio.",
+        "help": "Ask the picked step: its question, its typed answer, then {key:confirm.yes}. A step that keys keys the radio.",
         "key": "Enter",
         "label": "Make the step"
       },
@@ -240,7 +240,7 @@
         "label": "Read again"
       },
       "run-test": {
-        "help": "Start the round-trip test: one question, then y. It keys both radios into their dummy loads; the dummy load must be confirmed here first.",
+        "help": "Start the round-trip test: one question, then {key:confirm.yes}. It keys both radios into their dummy loads; the dummy load must be confirmed here first.",
         "key": "r",
         "label": "Run test"
       },
@@ -263,12 +263,12 @@
         "show": "Esc"
       },
       "enter": {
-        "help": "A practice store of made-up traffic: one question, keyboard y. Nothing that you do in practice goes on the air. If the real station is not in radio silence (EMCON), it can still transmit by itself.",
+        "help": "A practice store of made-up traffic: one question, keyboard {key:confirm.yes}. Nothing that you do in practice goes on the air. If the real station is not in radio silence (EMCON), it can still transmit by itself.",
         "key": "t",
         "label": "Enter Practice traffic"
       },
       "leave": {
-        "help": "Back to the station's own store: one question, keyboard y.",
+        "help": "Back to the station's own store: one question, keyboard {key:confirm.yes}.",
         "key": "t",
         "label": "Leave Practice traffic"
       },

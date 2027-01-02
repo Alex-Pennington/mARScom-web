@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { applyScreenRow, clearFallback, coreText, DEFAULT_LANG, DEFAULT_PROFILE, fallbackDrawn, fill, fmt, joinSheet, keysOf, keyWords, lang, languages, layoutOf, look, PROFILES, profile, screenRow, setLang, setProfile, SHEETS, stubScreenRow, t, textIdOf, tt } from './sheet';
+import { applyScreenRow, clearFallback, coreText, DEFAULT_LANG, DEFAULT_PROFILE, fallbackDrawn, fill, fmt, joinSheet, keysOf, keyWords, lang, languages, layoutOf, look, PROFILES, profile, screenRow, setLang, setProfile, SHEETS, t, textIdOf, tt } from './sheet';
 import { fkeyBar, screenDef, SCREENS } from './screens';
 
 const DIR = join(__dirname, '..', 'sheets');
@@ -52,12 +52,6 @@ describe('the sheets', () => {
     expect(SCREENS.filter((s) => s.rail).map((s) => s.id)).toEqual(layoutOf('rail'));
     expect(fkeyBar('operate').map((f) => f.fkey)).toEqual(['F1', 'F2', 'F3', 'F5', 'F8', 'F10', 'F11', 'F12']);
     expect(fkeyBar('station').find((f) => f.fkey === 'F8')?.label).toBe('Back to operate');
-  });
-  it("the stub's ?profile= and ?lang= name the stub core's screen-profile row, beside the stub's own head", () => {
-    expect(stubScreenRow('?stub=1&profile=head,new')).toBe('new:en');
-    expect(stubScreenRow('?stub=1&profile=head')).toBeNull();
-    expect(stubScreenRow('?stub=1&lang=zz')).toBe('new:zz');
-    expect(stubScreenRow('?profile=new')).toBeNull(); // outside the stub it does nothing
   });
 });
 
@@ -116,10 +110,6 @@ describe('the screen-profile row selects the profile and the language (#166)', (
     expect(applyScreenRow('new:zz')).toBe(false);
     expect(applyScreenRow(undefined)).toBe(true);
     expect([profile(), lang()]).toEqual(['new', 'en']);
-  });
-  it('the test language is not an operator choice: the stub row offers new:en and new:ste only', async () => {
-    const { opTable } = await import('./core/stub-optable');
-    expect(opTable().find((r) => r.key === 'screen-profile')).toMatchObject({ group: 'Display', class: 'operator', type: 'choice', choices: ['new:en', 'new:ste'], def: 'new:en' });
   });
 });
 
@@ -262,6 +252,68 @@ describe('no key is typed by hand next to what it does', () => {
     };
     for (const dir of ['sheets/new', 'lang/en/new', 'lang/ste/new']) {
       for (const f of readdirSync(dir).filter((n) => n.endsWith('.json'))) walk(JSON.parse(readFileSync(`${dir}/${f}`, 'utf8')), `${dir}/${f}`);
+    }
+    expect(bad).toEqual([]);
+  });
+});
+
+/** web#36: the shapes of a key typed by hand (as in screens/guide/pages.test.ts). a and i are also words:
+ * they are seen only in "press a to", "press a.", "(a)" and "a = ". Not seen: a or i in other forms, Delete,
+ * Insert, [ and ], and texts other than a key help and a help or hint text (a tag with help or
+ * hint as one of its parts, parts being set off by . or -). */
+const TYPED = [
+  /\b(?:Ctrl|Control|Alt|Shift)(?:\+[A-Za-z0-9=-]+)+/g,
+  /\bF(?:1[0-2]|[1-9])\b/g,
+  /\b(?:Esc|Escape|Tab|Backspace|Del|Page Up|Page Down|PageUp|PageDown|PgUp|PgDn|Up|Down|Left|Right|Home|End|Space)\b(?!\+)/g,
+  /\bEnter\b(?!\s+(?:the|your|a|an|each|its|only)\b)/g,
+  /(?:(?<=[Pp]ress )|(?<=[Pp]ush ))(?!a\b)\S(?![\w'])/g,
+  /(?<=[Tt]he )\S(?= key\b)/g,
+  /(?<![\w'\-.=+{:])(?<!\d )(?<!Annex )(?<!= )[b-hj-zB-HJ-Z](?![\w'\-=+}):])(?!\.\w)/g,
+  /(?<![\w'\-.=+{:}])(?<!\{s\} )[b-hj-zB-HJ-Z](?=\))/g,
+  /(?<!\S)[?\/](?=[\s,.;:]|$)/g,
+  /(?:(?<=[Pp]ress )|(?<=[Pp]ush ))[ai](?=\)|[.,;:]| to\b| and\b|$)/g,
+  /(?<=\()[ai](?=\))/g,
+  /(?<![\w'.])[ai](?= = )/g,
+];
+const HELP_TAG = /(?:^|[.-])(?:help|hint)(?:[.-]|$)/;
+/** What the check lets stand, per file and text. A count never goes up.
+ * These words name no key: "Up" and "Down" are the direction of a move, "End" is the verb, "s" is the unit of
+ * seconds, and B and C in members-hint are example calls. */
+const TYPED_LEFT: Record<string, Record<string, number>> = {
+  'sheets/new/bbs.json': { 'guide.down': 1, 'guide.page-down': 1, 'guide.page-up': 1, 'guide.up': 1 },
+  'sheets/new/compose.json': { 'duty.off': 1 },
+  'sheets/new/msg.json': { 'msg-activity.down': 1, 'msg-activity.up': 1, 'msg-list.down': 1, 'msg-list.up': 1 },
+  'sheets/new/radio.json': { 'radio-RADIO.hold': 1, 'radio-TUNER.full': 1, 'radio-TUNER.memory': 1 },
+  'sheets/new/settings.json': { 'book.end-link': 1 },
+  'lang/en/new/bbs.json': { 'bbs-field.duty_s.help': 1, 'bbs-guard.members-hint': 2 },
+  'lang/en/new/radio.json': { 'radio.trim.help.on': 1 },
+  'lang/ste/new/bbs.json': { 'bbs-field.duty_s.help': 1, 'bbs-guard.members-hint': 2, 'guide.down': 1, 'guide.page-down': 1, 'guide.page-up': 1, 'guide.up': 1 },
+  'lang/ste/new/compose.json': { 'duty.off': 1 },
+  'lang/ste/new/msg.json': { 'msg-activity.down': 1, 'msg-activity.up': 1, 'msg-list.down': 1, 'msg-list.up': 1 },
+  'lang/ste/new/radio.json': { 'radio.trim.help.on': 1, 'radio-RADIO.hold': 1, 'radio-TUNER.full': 1, 'radio-TUNER.memory': 1 },
+  'lang/ste/new/settings.json': { 'book.end-link': 1 },
+};
+
+/** How many keys `s` names by hand; a {…} token is not one. */
+function typedKeys(s: string): number {
+  const spans: [number, number][] = [];
+  for (const re of TYPED) for (const m of s.matchAll(re)) {
+    const [a, b] = [m.index, m.index + m[0].length];
+    if (!/\{[^}]*$/.test(s.slice(0, a)) && !spans.some(([x, y]) => (x <= a && a < y) || (a <= x && x < b))) spans.push([a, b]);
+  }
+  return spans.length;
+}
+
+describe('a key help, help text or hint names a key by its {key:table.action} token', () => {
+  it('no text names more keys by hand than web#36 left', () => {
+    const bad: string[] = [];
+    const see = (at: string, id: string, s: string) => { if (typedKeys(s) > (TYPED_LEFT[at]?.[id] ?? 0)) bad.push(`${at} ${id}: ${s}`); };
+    for (const dir of ['sheets/new', 'lang/en/new', 'lang/ste/new']) {
+      for (const f of readdirSync(dir).filter((n) => n.endsWith('.json'))) {
+        const j = JSON.parse(readFileSync(`${dir}/${f}`, 'utf8')) as { keys?: Record<string, Record<string, { help?: string }>>; text?: Record<string, string> };
+        for (const [table, acts] of Object.entries(j.keys ?? {})) for (const [name, e] of Object.entries(acts)) if (e.help) see(`${dir}/${f}`, `${table}.${name}`, e.help);
+        for (const [tag, s] of Object.entries(j.text ?? {})) if (HELP_TAG.test(tag)) see(`${dir}/${f}`, tag, s);
+      }
     }
     expect(bad).toEqual([]);
   });

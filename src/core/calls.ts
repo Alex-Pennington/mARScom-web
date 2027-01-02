@@ -280,7 +280,7 @@ export const W4_READS = {
   guide_list: 'the guide contents: every page, form page and message-type page, by id; read only',
   guide_start: 'the first-start walkthrough: each step ticked from what the station holds, and the next one; read only',
   guide_page_get: "a written page's source text, to edit it; nothing is written",
-  help_ask: "GUIDE's Ask (#167): the operator's question and the screen snapshot go to the station's help runner; the core says it changes nothing, keys nothing and sends no message",
+  help_ask: "GUIDE's Ask (#167): the operator's question and the screen snapshot go to the station's help runner; the core itself changes nothing, keys nothing and sends no message, but the AI behind the runner can change the station and transmit",
 } as const satisfies Partial<Record<CoreCall, string>>;
 
 export const W4_CHANGES = {

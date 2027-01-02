@@ -15,15 +15,18 @@ class FakeSocket implements SocketLike {
   reply(obj: unknown) { this.onmessage?.({ data: JSON.stringify(obj) }); }
 }
 
+/** `sockets` are the normal ones; `urgent` the ones for EMCON ON alone (their address ends in ?emcon). */
 let sockets: FakeSocket[] = [];
+let urgent: FakeSocket[] = [];
 const factory = (u: string) => {
   const s = new FakeSocket(u);
-  sockets.push(s);
+  (u.endsWith('?emcon') ? urgent : sockets).push(s);
   return s;
 };
 
 beforeEach(() => {
   sockets = [];
+  urgent = [];
   vi.useFakeTimers();
 });
 afterEach(() => vi.useRealTimers());
@@ -186,5 +189,167 @@ describe('a call that waits on the station controller (core dbbece9, docs/api.md
       void t.request({ cmd }, 45_000);
       expect(JSON.parse(sockets[0].sent.at(-1)!)).toMatchObject({ cmd, rid: expect.any(Number) });
     }
+  });
+});
+
+describe('EMCON ON has a socket of its own (#70)', () => {
+  const on = { cmd: 'emcon', on: 'Y' };
+  const sent = (s: FakeSocket) => s.sent.map((x) => JSON.parse(x));
+  const station = () => {
+    const t = new WsTransport('ws://x/ws', factory, 2000);
+    sockets[0].open();
+    return t;
+  };
+
+  it('is opened at the start and carries EMCON ON alone, at once; the normal one has it too', async () => {
+    const t = station();
+    expect(urgent.map((s) => s.url)).toEqual(['ws://x/ws?emcon']);
+    urgent[0].open();
+    void t.request({ cmd: 'status' });
+    void t.request({ cmd: 'emcon', on: 'N' });
+    const p = t.request(on);
+    expect(sent(urgent[0])).toMatchObject([on]);
+    expect(sent(sockets[0]).map((x) => [x.cmd, x.on])).toEqual([['status', undefined], ['emcon', 'N'], ['emcon', 'Y']]);
+    urgent[0].reply({ ok: true, emcon: true, rid: sent(urgent[0])[0].rid });
+    expect(await p).toEqual({ ok: true, emcon: true });
+  });
+
+  it('is opened again when it ends', () => {
+    station();
+    urgent[0].open();
+    urgent[0].close();
+    vi.advanceTimersByTime(2000);
+    expect(urgent).toHaveLength(2);
+  });
+
+  it.each([['is not open yet', false], ['was refused by the core', true]])('when it %s, EMCON ON goes at once on the normal one, and the second is tried again', async (_, refused) => {
+    const t = station();
+    if (refused) urgent[0].close();
+    const p = t.request(on);
+    expect(sent(sockets[0])).toMatchObject([on]);
+    if (refused) {
+      expect(urgent).toHaveLength(2);
+      urgent[1].close();
+      vi.advanceTimersByTime(2000);
+      expect(urgent).toHaveLength(3);
+    }
+    sockets[0].reply({ ok: true, emcon: true, rid: sent(sockets[0])[0].rid });
+    expect(await p).toEqual({ ok: true, emcon: true });
+  });
+
+  it('an open second socket that is dead never carries EMCON ON alone: the answer on the normal one counts', async () => {
+    const t = station();
+    urgent[0].open();
+    const p = t.request(on);
+    expect(sent(sockets[0])).toMatchObject([on]);
+    sockets[0].reply({ ok: true, emcon: true, rid: sent(sockets[0])[0].rid });
+    expect(await p).toEqual({ ok: true, emcon: true });
+  });
+
+  it('a second socket that opens late gets no EMCON ON from before', async () => {
+    const t = station();
+    const p = t.request(on, 20_000);
+    sockets[0].reply({ ok: true, emcon: true, rid: sent(sockets[0])[0].rid });
+    await p;
+    vi.advanceTimersByTime(60_000);
+    urgent.at(-1)!.open();
+    expect(urgent.at(-1)!.sent).toEqual([]);
+  });
+
+  it('with neither answering, the reply says that nothing is known', async () => {
+    const t = station();
+    urgent[0].close();
+    const p = t.request(on, 1000);
+    vi.advanceTimersByTime(1000);
+    expect((await p).delivery).toBe('unknown');
+  });
+
+  it('a second socket that ends with EMCON ON on it: the normal one takes it', async () => {
+    const t = station();
+    urgent[0].open();
+    const p = t.request(on);
+    urgent[0].close();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(sent(sockets[0])).toMatchObject([on]);
+    sockets[0].reply({ ok: true, rid: sent(sockets[0])[0].rid });
+    expect(await p).toEqual({ ok: true });
+  });
+
+  it('goes behind an unanswered release on the normal socket too, and that answer counts', async () => {
+    const t = station();
+    urgent[0].open();
+    void t.request({ cmd: 'emcon', on: 'N', prepare_id: 'a', confirm: 'Y' }, 100);
+    vi.advanceTimersByTime(100);
+    const p = t.request(on);
+    expect(sent(urgent[0])).toMatchObject([on]);
+    expect(sent(sockets[0]).at(-1)).toMatchObject(on);
+    urgent[0].reply({ ok: true, emcon: true, n: 1, rid: sent(urgent[0])[0].rid });
+    sockets[0].reply({ ok: true, emcon: true, n: 2, rid: sent(sockets[0]).at(-1).rid });
+    expect(await p).toMatchObject({ n: 2 });
+    // Once the core has answered the release, late or not, the first answer counts again.
+    sockets[0].reply({ ok: true, emcon: false, rid: sent(sockets[0])[0].rid });
+    const next = t.request(on);
+    urgent[0].reply({ ok: true, emcon: true, n: 3, rid: sent(urgent[0]).at(-1).rid });
+    expect(await next).toMatchObject({ n: 3 });
+  });
+
+  it('close() ends both', () => {
+    const t = station();
+    urgent[0].open();
+    t.close();
+    expect(urgent[0].readyState).toBe(3);
+    vi.advanceTimersByTime(10_000);
+    expect(urgent).toHaveLength(1);
+    expect(sockets).toHaveLength(1);
+  });
+
+  it('a second socket that gives no reply is replaced, and the EMCON ON given is not sent again', async () => {
+    const t = station();
+    urgent[0].open();
+    sockets[0].close();
+    const p = t.request(on, 1000);
+    vi.advanceTimersByTime(1000);
+    await p;
+    expect(urgent).toHaveLength(2);
+    expect(urgent[0].readyState).toBe(3);
+    urgent[1].open();
+    vi.advanceTimersByTime(60_000);
+    expect(urgent[1].sent).toEqual([]);
+    const next = t.request(on);
+    expect(sent(urgent[1])).toMatchObject([on]);
+    urgent[1].reply({ ok: true, emcon: true, rid: sent(urgent[1])[0].rid });
+    expect(await next).toEqual({ ok: true, emcon: true });
+  });
+
+  it('with the link down and no reply on the second socket, it does not say "not sent"', async () => {
+    const t = station();
+    urgent[0].open();
+    sockets[0].close();
+    const p = t.request(on, 1000);
+    expect(sent(urgent[0])).toMatchObject([on]);
+    vi.advanceTimersByTime(1000);
+    expect((await p).delivery).toBe('unknown');
+  });
+
+  const release = { cmd: 'emcon', on: 'N', prepare_id: 'a', confirm: 'Y' };
+
+  it('a release counts as unanswered until the core answers it, late or not', async () => {
+    const t = station();
+    expect(t.releaseUnanswered()).toBe(false);
+    const p = t.request(release, 100);
+    vi.advanceTimersByTime(100);
+    await p;
+    expect(t.releaseUnanswered()).toBe(true);
+    sockets[0].reply({ ok: true, emcon: false, rid: sent(sockets[0])[0].rid });
+    expect(t.releaseUnanswered()).toBe(false);
+  });
+
+  it('a lost link ends the record of an unanswered release', () => {
+    const t = station();
+    void t.request(release);
+    expect(t.releaseUnanswered()).toBe(true);
+    sockets[0].close();
+    expect(t.releaseUnanswered()).toBe(false);
   });
 });

@@ -21,8 +21,7 @@ the code reads it: each t(), fmt() and keysOf() call is read as the words it dra
 (tools/ui_audit/sheet.py), and the screen table's labels, help and F-keys come from the sheet where
 screens.ts does not write them. Code not yet converted is read as written. So: operator-visible text
 in apps/gale-web/src, outside tests, generated files, the sheet's loader (src/sheet.ts) and
-the stub core's data (stub-*.ts are scanned separately and labelled "stub core": they stand in for
-the real core's replies, so a spelling there is the core's, not the UI's, until checked against the core).
+the core's replies (not in this source).
 Strings come from a small lexer (comments dropped; quoted, template and JSX text kept). It is a
 heuristic: it does not run the UI. Text the core sends at run time (guide pages, message bodies, error
 text) is not in this source and is not seen.
@@ -72,7 +71,7 @@ FILE_SCREENS = {
     "screens/forms/Forms.tsx": "FORMS", "screens/forms/FormEdit.tsx": "FORM-EDIT",
     "screens/forms/gates.ts": "FORMS/FORM-EDIT", "screens/keys/": "KEYS", "screens/net/": "NET",
     "screens/duty/": "DUTY", "screens/chat/": "CHAT", "screens/channels/": "CHANNELS",
-    "screens/steps/": "STEPS", "screens/guide/": "guide", "screens/DevConfirm.tsx": "DEV-CONFIRM",
+    "screens/steps/": "STEPS", "screens/guide/": "guide",
     "screens.ts": "(menu)",
 }
 
@@ -93,10 +92,6 @@ def screen_of(rel):
     if rel.startswith("screens/msg/"):
         return "(msg shared)"
     return "(shared)"
-
-
-def is_stub(rel):
-    return os.path.basename(rel).startswith("stub")
 
 
 def skip_file(rel):
@@ -293,7 +288,7 @@ def collect(src_dir, S):
                 files.append((rel, full))
     items = []
     for rel, full in files:
-        origin = "stub core" if is_stub(rel) else "ui"
+        origin = "ui"
         marks = frame_sheet_lines(src_dir, S) if rel == "screens.ts" else set()
         seen = set()
         for n, src in enumerate(S.variants(rel)):
@@ -683,7 +678,7 @@ def ui_files(src_dir):
             rel = os.path.relpath(os.path.join(root, f), src_dir).replace(os.sep, "/")
             if skip_file(rel):
                 continue
-            core_ok = (not rel.startswith("core/")) or rel in UI_CORE or is_stub(rel)
+            core_ok = (not rel.startswith("core/")) or rel in UI_CORE
             if core_ok:
                 yield rel, os.path.join(root, f)
 
@@ -693,7 +688,7 @@ def value_sites(src_dir, S):
     for rel, full in ui_files(src_dir):
         src = untag(S.text(rel))
         lines = nocomment_lines(src, rel)
-        origin = "stub core" if is_stub(rel) else "ui"
+        origin = "ui"
         for ln, line in enumerate(lines, 1):
             for m in TERN.finditer(line):
                 a, b = m.group(2), m.group(4)
@@ -701,19 +696,11 @@ def value_sites(src_dir, S):
                     sites.append({"family": family_of(a, b), "spelling": "%s / %s" % (a, b), "file": "apps/gale-web/src/" + rel,
                                   "line": ln, "screen": screen_of(rel), "origin": origin, "how": "ternary",
                                   "snippet": line.strip()[:160]})
-            if not is_stub(rel):
-                for fam, sp, frx, lrx, what in VALUE_RULES:
-                    if re.search(frx, rel) and re.search(lrx, line):
-                        sites.append({"family": fam, "spelling": sp, "file": "apps/gale-web/src/" + rel, "line": ln,
-                                      "screen": screen_of(rel), "origin": "ui", "how": "rule: " + what,
-                                      "snippet": line.strip()[:160]})
-            if is_stub(rel):
-                # stub core's own value spellings: bool settings 'yes'/'no', pick on/off (mirrors the core)
-                if re.search(r"'bool', 'no'|'bool', 'yes'|\['on', 'off'\]|'bool'", line) and "op(" in line:
-                    sites.append({"family": "yesno" if "'bool'" in line else "onoff",
-                                  "spelling": "yes / no (core bool setting, stub)" if "'bool'" in line else "on / off (core pick setting, stub)",
-                                  "file": "apps/gale-web/src/" + rel, "line": ln, "screen": "SETTINGS", "origin": "stub core",
-                                  "how": "stub core row", "snippet": line.strip()[:160]})
+            for fam, sp, frx, lrx, what in VALUE_RULES:
+                if re.search(frx, rel) and re.search(lrx, line):
+                    sites.append({"family": fam, "spelling": sp, "file": "apps/gale-web/src/" + rel, "line": ln,
+                                  "screen": screen_of(rel), "origin": "ui", "how": "rule: " + what,
+                                  "snippet": line.strip()[:160]})
     # prose spellings in operator text
     return sites
 
@@ -978,7 +965,7 @@ RECS = {
 }
 
 NOT_DETERMINABLE = [
-    "Text the core sends at run time (guide pages, error replies, message bodies, state words the core supplies) is not in the UI source; the audit cannot see it. The stub core (core/stub-*.ts, core/stub.ts) stands in for the core; its spellings are listed as \"stub core\" and are the real core's only to the extent the stub mirrors docs/api.md. api.md:1132 (read-only, phoenix_nest_mars) says a bool setting's type is yes/no.",
+    "Text the core sends at run time (guide pages, error replies, message bodies, state words the core supplies) is not in the UI source; the audit cannot see it. api.md:1132 (read-only, phoenix_nest_mars) says a bool setting's type is yes/no.",
     "Which spelling an operator actually sees on a setting row depends on the core's `choices` for that row; the UI draws the core's value (screens/settings/rows.ts:138 falls back to yes/no for a bool).",
     "Whether a standard binds the on/off or yes/no spelling of a field in a terminal appliance: none found in ACP 121, 125, 127, 131, 167, MIL-STD-188-141B, STANAG 5066 Main or MIL-STD-187-721D text. ACP 131(F) pdf p175-176 fixes AFFIRMATIVE (Yes) and NEGATIVE (No) as operating signals for procedure, which is not a field format. The NISP baseline catalogue (352 pp) was searched only for which standards govern the HF link (STANAG 5066, ACP 127, MIL-STD-188-141); it does not specify UI wording.",
     "AM 6 documents: several are FOUO. Where a public source supports a point it is cited first (ACP 121, 126, 127, 131, AM 6 Net Plan of 4 Jan 2021); the FOUO annexes are cited by locator only (title, annex and PDF page); no text, frequency or call sign from them is copied into this file. EMCON, radio silence, QSL, inbox/outbox, machine mode and on/off rest on the ACP/MIL-STD basis above.",

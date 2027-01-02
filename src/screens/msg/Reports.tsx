@@ -20,6 +20,7 @@ import { REPORTS_KEYS } from './keys';
 import { keysOf, t, tt } from '../../sheet';
 import { errText } from './text';
 import { useRemembered } from './MsgList';
+import { BOX_KEYS } from '../../keys';
 
 /** The three reports; each key is the key table's (msg-reports) and each label the sheet's (report-<kind>). */
 export const REPORT_KINDS = [
@@ -64,6 +65,11 @@ export function shiftDay(v: string, days: number, months = 0): string {
     return ymd(new Date(Date.UTC(y, m, Math.min(d.getUTCDate(), last))));
   }
   return ymd(new Date(d.getTime() + days * 86_400_000));
+}
+
+/** How a key in a day box moves the day, as [days, months]; undefined for a key that does not. */
+export function dayStep(key: string): number[] | undefined {
+  return { [BOX_KEYS.up.key]: [-1, 0], [BOX_KEYS.down.key]: [1, 0], [REPORTS_KEYS.pageUp.key]: [0, -1], [REPORTS_KEYS.pageDown.key]: [0, 1] }[key];
 }
 
 /** The month of a day as weeks of day numbers, Monday first; 0 is outside the month. */
@@ -181,11 +187,11 @@ export function Reports() {
           onFocus={() => { setFocus(which); hover(t('reports-day-help', { label })); }}
           onBlur={() => hover(null)}
           onKeyDown={(e) => {
-            const step = { ArrowUp: [-1, 0], ArrowDown: [1, 0], PageUp: [0, -1], PageDown: [0, 1] }[e.key];
+            const step = dayStep(e.key);
             if (step && !e.ctrlKey && !e.altKey && !e.metaKey) {
               e.preventDefault();
               move(step[0], step[1]);
-            } else if (e.key === 'Enter') {
+            } else if (e.key === BOX_KEYS.enter.key) {
               e.preventDefault();
               e.currentTarget.blur();
             }
@@ -211,7 +217,7 @@ export function Reports() {
           <label style={{ display: 'contents' }}>
             <span data-testid="reports-lines-label" className={css.fieldLabel} {...tt('r-per')} />
             <input className={css.input} style={{ width: '6ch' }} data-testid="r-per" aria-label={t('r-per')} name="lines_per_page" value={per} inputMode="numeric" maxLength={3}
-              onChange={(e) => setPer(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), e.currentTarget.blur())}
+              onChange={(e) => setPer(e.target.value)} onKeyDown={(e) => e.key === BOX_KEYS.enter.key && (e.preventDefault(), e.currentTarget.blur())}
               onFocus={() => { setFocus(null); hover(t('r-per.help', { min: LINES_MIN, max: LINES_MAX })); }} onBlur={() => hover(null)} />
           </label>
         </div>

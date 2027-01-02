@@ -1,9 +1,7 @@
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { scan, STUB_MARKERS } from './check-offline.mjs';
-import { STUB_STATION } from '../src/core/stub';
-import { STUB_AUDIO_MARK } from '../src/core/stub-radio';
+import { scan } from './check-offline.mjs';
 
 // Scratch under the worktree's .tmp/, never /tmp.
 const SCRATCH = join(import.meta.dirname, '..', '.tmp');
@@ -14,17 +12,6 @@ function dist(files) {
   for (const [name, body] of Object.entries(files)) writeFileSync(join(d, name), body);
   return d;
 }
-
-describe('check-offline: the stub never ships (review N11)', () => {
-  it('a dist/ holding the stub station, the practice tone or the capture_audio marker fails', () => {
-    expect(STUB_MARKERS).toContain(STUB_STATION);
-    expect(STUB_MARKERS.some((m) => STUB_AUDIO_MARK.includes(m))).toBe(true);
-    for (const body of [`x="${STUB_STATION}"`, 'y="a practice tone"', `z=${JSON.stringify(STUB_AUDIO_MARK)}`, '"\\u0041AM491"']) {
-      expect(scan(dist({ 'a.js': body })).hits.map((h) => h.why), body).toContain('the stub core is in the build');
-    }
-    expect(scan(dist({ 'a.js': 'ok="AAM492"' })).hits).toEqual([]);
-  });
-});
 
 describe('check-offline', () => {
   it("passes the core's WebSocket and the W3C namespace names", () => {

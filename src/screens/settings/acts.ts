@@ -11,9 +11,9 @@
 // No question, note or error here names a frequency: CHANNELS' typed frequency stays in its own
 // box on that screen, never in the question or the line after it, and no reply carries one.
 
-import type { Api } from '../../core/api';
+import { nextSilenceStore, type Api } from '../../core/api';
 import type { CoreReply } from '../../core/types';
-import type { ConfirmSpec } from '../../confirm/controller';
+import type { ConfirmSpec, SilenceDone } from '../../confirm/controller';
 import { safeText } from '../rxlog/rx';
 import { callList } from '../../core/addresses';
 import { messageCallOk } from '../../core/records';
@@ -43,7 +43,7 @@ function rowCheck(api: Api, s: Setting, value: string) {
 const appliesLine = (s: Setting) => t(s.applies === 'now' ? 'act.applies.now' : 'act.applies.restart');
 
 const setLines = (s: Setting, value: string) => [
-  t('act.set.becomes', { label: s.label, now: valueText(s), next: valueText({ value, unit: s.unit }) }),
+  t('act.set.becomes', { label: s.label, now: valueText(s), next: valueText({ key: s.key, value, unit: s.unit }) }),
   appliesLine(s),
   // A gated row's warning, in the core's own words (settings_list's `warning`).
   ...(s.warning && s.gate !== 'none' ? [t('act.core-says', { warning: s.warning })] : []),
@@ -61,7 +61,7 @@ function setDone(r: Awaited<ReturnType<Api['settings_set']>>, s: Setting, value:
     return { text: t('act.set.yes-first', { warning: safeText(r.warning ?? t('act.set.needs-yes')) }), error: true };
   }
   if (!r.ok) return { text: failText(r, reset ? t('act.refused.reset') : t('act.refused.set'), reset ? t('act.what.reset') : t('act.what.set')), error: true };
-  const parts = [t(reset ? 'act.set.is-reset' : 'act.set.is', { label: s.label, value: valueText({ value: safeText(r.value ?? value), unit: s.unit }) })];
+  const parts = [t(reset ? 'act.set.is-reset' : 'act.set.is', { label: s.label, value: valueText({ key: s.key, value: safeText(r.value ?? value), unit: s.unit }) })];
   if (r.changed === false) parts[0] += t('act.set.already');
   parts.push(r.restart_needed === true ? t('act.set.restart') : r.applies === 'now' ? t('act.set.now') : t('act.set.kept'));
   if (Array.isArray(r.also_set) && r.also_set.length) {
@@ -112,7 +112,7 @@ export function askReset(ask: Ask, api: Api, s: Setting, after: () => void, say:
     title: t('act.reset.title', { label: s.label }),
     typed: gated ? 'RESET' : undefined,
     lines: () => [
-      t('act.reset.drops', { label: s.label, now: valueText(s), stands: s.def ? t('act.reset.stands-def', { def: valueText({ value: s.def, unit: s.unit }) }) : t('act.reset.stands-config') }),
+      t('act.reset.drops', { label: s.label, now: valueText(s), stands: s.def ? t('act.reset.stands-def', { def: valueText({ key: s.key, value: s.def, unit: s.unit }) }) : t('act.reset.stands-config') }),
       appliesLine(s),
       ...(s.warning && gated ? [t('act.core-says', { warning: s.warning })] : []),
     ],
@@ -547,14 +547,17 @@ async function practiceEmconDone(api: Api, on: boolean): Promise<Done> {
 
 export function askEmcon(ask: Ask, api: Api, on: boolean, after: () => void, practice = false): void {
   // Only `emcon` in the reply says whether it is on: `ok` is true for a question too.
-  const done = async (r: CoreReply): Promise<Done> => {
+  const answered = (off: boolean) => async (r: CoreReply): Promise<SilenceDone> => {
     after();
     const now = r.ok ? emconOf(r) : null;
-    if (r.ok && now !== !on) return { text: t('confirm.refused', { refused: on ? t('act.emcon.off.refused') : t('act.emcon.on.refused'), why: t('act.emcon.off.no-facts') }), error: true };
-    if (!r.ok) return { text: failText(r, on ? t('act.emcon.off.refused') : t('act.emcon.on.refused'), on ? t('act.emcon.off.what') : t('act.emcon.on.what')), error: true };
-    if (r.training === true) return practiceEmconDone(api, now === true);
-    return { text: t(now ? 'act.emcon.on.done' : 'act.emcon.off.done') };
+    const refused = off ? t('act.emcon.off.refused') : t('act.emcon.on.refused');
+    if (r.ok && now !== !off) return { text: t('confirm.refused', { refused, why: t('act.emcon.off.no-facts') }), error: true };
+    if (!r.ok) return { text: failText(r, refused, off ? t('act.emcon.off.what') : t('act.emcon.on.what')), error: true, ...(r.delivery === 'unknown' ? { unanswered: true } : {}) };
+    const station = now ? { on: r.training === true ? 'practice' as const : 'real' as const } : {};
+    if (r.training === true) return { ...await practiceEmconDone(api, now === true), ...station };
+    return { text: t(now ? 'act.emcon.on.done' : 'act.emcon.off.done'), ...station };
   };
+  const done = answered(on);
   const spec = {
     title: on ? t('act.emcon.off.title') : t('act.emcon.on.title'),
     notTraffic: on
@@ -568,7 +571,10 @@ export function askEmcon(ask: Ask, api: Api, on: boolean, after: () => void, pra
     refused: on ? t('act.emcon.off.refused') : t('act.emcon.on.refused'),
   };
   if (on) return ask({ ...spec, emcon: { result: done } });
-  ask({ ...spec, act: async () => done(await api.emcon(true)) });
+  ask({ ...spec, silence: { training: practice }, act: async () => {
+    nextSilenceStore(practice);
+    return answered(false)(await api.emcon(true));
+  } });
 }
 
 /**

@@ -20,13 +20,13 @@ import { hasPath } from '../../frame/radio-state';
 import type { CoreReply } from '../../core/types';
 import css from '../../frame/frame.module.css';
 import { typedOnly } from '../keys/fingerprint';
-import { askSubmit, formDestinations, formGate, formRequest, problemsText, type FormAction, type FormField } from './gates';
-import { choiceText, sendable, serviceChoice } from '../compose/service';
+import { askSubmit, boxService, formDestinations, formGate, formRequest, needsService, openItems, outboxIds, problemsText, type FormAction, type FormField } from './gates';
+import { choiceText, sendable, serviceChoice, type ServiceRow } from '../compose/service';
 import { listsRead, useServiceLists } from '../compose/lists';
 import { hidePaths } from '../../core/paths';
 import { keyDef } from '../bbs/keydef';
 import { t, tt } from '../../sheet';
-import { shownService } from '../../core/services';
+import { serviceKey, shownService } from '../../core/services';
 
 /** form_submit's result, scalars only: a block of text (bundle, backup, card) by its size. */
 export const BLOB_KEYS = ['text', 'backup', 'card', 'message', 'sealed', 'handouts'];
@@ -92,19 +92,44 @@ export function FormEdit() {
   const formActions: FormAction[] | null = reply?.ok && Array.isArray(reply.actions) ? (reply.actions as FormAction[]).filter((a) => a && typeof a.cmd === 'string') : null;
   const gate = formGate(form, origin, values, fixed, formActions);
   // A form asked with the traffic gate goes in one service: the address book's for the stations it
-  // names, else the pick, else the one service this station sends in.
+  // names, else the pick, else the one service this station sends in. A bundle to make or load transmits
+  // nothing and is of one service too: the pick, else the one service that is on.
   const traffic = gate.kind === 'traffic' || gate.kind === 'unknown';
+  const serviced = needsService(gate);
+  const bundle = serviced && !traffic;
   const dest = formDestinations(fields, values, fixed);
+  // The part a parts_request asks about: its service is read from the message.
+  const partField = gate.action === 'parts_request' ? fields.find((f) => f.source === '@parts_waiting') : undefined;
+  const partId = partField ? (values[partField.key] ?? '').trim() : '';
+  const [part, setPart] = useState({ id: '', service: '' });
+  useEffect(() => {
+    if (!partId) return;
+    let on = true;
+    void api.get({ id: partId }).then((r) => {
+      const got = r.ok && Array.isArray(r.messages) ? (r.messages[0] as Record<string, unknown> | undefined) : undefined;
+      if (on) setPart({ id: partId, service: serviceKey(got?.service) || serviceKey(got?.world) });
+    });
+    return () => { on = false; };
+  }, [api, partId]);
+  const partService = partId && part.id === partId ? part.service : '';
   const read = listsRead(lists);
-  const choice = traffic && read ? serviceChoice(dest, picked, lists.book, lists.services) : null;
+  // A Service box the form has, once filled, is the one value shown and sent: no second pick.
+  const box = serviced ? boxService(values, fixed) : '';
+  // A bundle is no send: every service that is on may have one, a service that only receives too.
+  const usable = bundle ? (list: readonly ServiceRow[]) => list.filter((x) => x.worked) : sendable;
+  const listed = serviced && read && !box ? serviceChoice(dest, picked, lists.book, lists.services, usable) : null;
+  // A parts_request goes in the service of the part, so that is the one shown, asked and sent.
+  const choice = listed && partService ? { kind: 'part' as const, service: partService } : listed;
   const notHeld = lists.book === null ? t('form-edit.book-unread') : dest ? t(dest.includes(' ') ? 'form-edit.not-held-pl' : 'form-edit.not-held', { dest }) : t('form-edit.names-none');
-  const serviceText = !read ? t('form-edit.service-reading')
+  const serviceText = box ? shownService(box)
+    : !read ? t('form-edit.service-reading')
     : !choice ? ''
     : choice.kind === 'mixed' ? t('form-edit.service-mixed', { services: choice.services.map(shownService).join(', ') })
-    : choice.kind === 'none' ? t('form-edit.service-none', { notHeld, rest: t(choice.canPick ? 'form-edit.service-pick' : 'form-edit.service-no-list') })
+    : choice.kind === 'none' ? t('form-edit.service-none', { notHeld, rest: t(!choice.canPick ? (bundle ? 'form-edit.bundle-no-list' : 'form-edit.service-no-list') : bundle ? 'form-edit.bundle-pick' : 'form-edit.service-pick') })
+    : choice.kind === 'part' ? t('form-edit.service-part', { name: shownService(choice.service) })
     : choiceText(choice, lists.services ?? [], notHeld);
-  const canSend = sendable(lists.services ?? []);
-  const pickShown = traffic && read && canSend.length > 1 && !!choice && choice.kind !== 'book' && choice.kind !== 'mixed';
+  const canSend = usable(lists.services ?? []);
+  const pickShown = serviced && read && canSend.length > 1 && !!choice && choice.kind !== 'book' && choice.kind !== 'mixed' && choice.kind !== 'part';
 
   const check = async () => {
     if (!reply?.ok) return;
@@ -116,15 +141,17 @@ export function FormEdit() {
   const submit = () => {
     if (!reply?.ok) return say(t('form-edit.unread', { rest: reply ? t('form-edit.unread-why', { why: hidePaths(reply.error ?? t('bbs.no-reply')) }) : t('form-edit.unread-yet') }), true);
     // The service, before any question: one send is one service, and none is ever assumed.
-    if (traffic) {
+    if (serviced && !box) {
       if (!read) return say(t('form-edit.loading'), true);
       if (choice?.kind === 'mixed') return say(t('form-edit.mixed', { services: choice.services.map(shownService).join(', ') }), true);
-      if (!choice || choice.kind === 'none') return say(t('form-edit.none', { notHeld, rest: t(choice?.canPick ? 'form-edit.none-pick' : 'form-edit.service-no-list') }), true);
+      if (!choice || choice.kind === 'none') return say(t('form-edit.none', { notHeld, rest: t(!choice?.canPick ? (bundle ? 'form-edit.bundle-no-list' : 'form-edit.service-no-list') : bundle ? 'form-edit.bundle-none-pick' : 'form-edit.none-pick') }), true);
     }
     const settled = choice && choice.kind !== 'mixed' && choice.kind !== 'none' ? choice.service : undefined;
     askSubmit(ask, api, {
       form, title, origin, fields, values, fixed, actions: formActions,
-      service: settled, serviceText: settled ? serviceText : undefined,
+      service: box || settled, serviceText: settled ? serviceText : undefined,
+      messageKey: fields.find((f) => f.source === '@msg_bundles')?.key,
+      partKey: fields.find((f) => f.source === '@parts_waiting')?.key,
       refuse: (t) => say(t, true),
       after: (r) => {
         if (!live.current) return;
@@ -197,6 +224,10 @@ export function FormEdit() {
   };
 
   const res = resultLines(result);
+  // What the reply leaves open or refused stands first, and the title does not say done.
+  const open = result ? openItems(result, fields) : [];
+  // Written and not keyed: never "done", nothing is on the air.
+  const left = result ? outboxIds(result) : { ids: [], held: false };
   return (
     <section className={state.link === 'up' ? css.screen : `${css.screen} ${css.stale}`} data-testid="screen-FORM-EDIT" data-form={form}>
       <h1 data-testid="form-title" className={css.h1} {...tt('form-title', { title, form })} />
@@ -218,13 +249,13 @@ export function FormEdit() {
           </div>
         ))}
       </div>
-      {reply?.ok && traffic && (
+      {reply?.ok && serviced && (
         <div className={css.bar}>
           <span data-testid="form-service" {...tt('form-service', { text: serviceText })} />
           {pickShown && (
-            <label data-text-id="form-service-label" data-testid="form-service-label" className={css.fieldLabel}>{t('form-service-label')}{' '}
+            <label data-text-id={bundle ? 'form-service-label.bundle' : 'form-service-label'} data-testid="form-service-label" className={css.fieldLabel}>{t(bundle ? 'form-service-label.bundle' : 'form-service-label')}{' '}
               <select className={css.input} data-testid="ff-service" value={picked} onChange={(e) => setPicked(e.target.value)}
-                onFocus={() => dispatch({ type: 'hover', help: t('ff-service.help') })}>
+                onFocus={() => dispatch({ type: 'hover', help: t(bundle ? 'ff-service.bundle-help' : 'ff-service.help') })}>
                 <option value="" {...tt('ff-service.pick')} />
                 {canSend.map((x) => <option key={x.service} value={x.service}>{x.name}</option>)}
               </select>
@@ -241,7 +272,9 @@ export function FormEdit() {
       {ready !== null && <p className={ready ? css.dim : css.errorText} data-testid="form-ready" {...(ready ? tt('form-ready.ready') : tt('form-ready.not-ready', { problems: problems.length ? t('form-ready.problems', { list: problemsText({ ok: true, problems }) }) : '' }))} />}
       {result && (
         <div className={css.panel} data-testid="form-result">
-          <div data-testid="form-result-title" className={css.panelTitle} {...(result.ok ? tt('form-result-title.done', { action: String(result.action ?? '') }) : tt('form-result-title.not-run'))} />
+          <div data-testid="form-result-title" className={css.panelTitle} {...(!result.ok ? tt('form-result-title.not-run') : open.length ? tt('form-result-title.open', { action: String(result.action ?? '') }) : left.ids.length ? tt('form-result-title.written', { action: String(result.action ?? '') }) : tt('form-result-title.done', { action: String(result.action ?? '') }))} />
+          {open.map((l, i) => <div data-testid="form-result-line" key={`open-${i}`} className={css.errorText}>{l}</div>)}
+          {left.ids.length > 0 && <div data-testid="form-result-line" key="outbox" {...tt(left.held ? 'forms-open.held' : 'forms-open.written', { ids: left.ids.join(', ') })} />}
           {res.map((l, i) => <div data-testid="form-result-line" key={i}>{l}</div>)}
           {nextForms.length > 0 && <div data-testid="form-result-next" className={css.dim} {...tt('form-result-next', { list: nextForms.map((id, i) => `${i + 1} ${id}`).join('  ') })} />}
         </div>

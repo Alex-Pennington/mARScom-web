@@ -3,10 +3,12 @@ import { expect, test } from '@playwright/test';
 import type { CoreReply, CoreRequest } from '../src/core/types';
 import { builtWords } from './sheet';
 
-const fixture = new URL('../tests/fixtures/core-fdf8b9b4db77/report-monthly.jsonl', import.meta.url);
+const fixture = new URL('../tests/fixtures/core-637017c07a54/report-monthly.jsonl', import.meta.url);
 const lines = readFileSync(fixture, 'utf8').trimEnd().split('\n').map((line) => JSON.parse(line));
 const pairs = lines.flatMap((request, i) => i % 2 === 0
   ? [{ request: request as CoreRequest, reply: lines[i + 1] as CoreReply }] : []);
+// The month a core reports when none is asked for is the month it was recorded in.
+const recordedMonth = String(pairs.find(({ request }) => request.cmd === 'report_monthly' && request.month === undefined)!.reply.month);
 
 test('read the current month, request another month, and show a core refusal', async ({ page }) => {
   const calls: CoreRequest[] = [];
@@ -14,10 +16,6 @@ test('read the current month, request another month, and show a core refusal', a
   await page.routeWebSocket('ws://127.0.0.1:4101/ws', (socket) => {
     socket.onMessage((message) => {
       const { rid, ...request } = JSON.parse(String(message)) as CoreRequest;
-      // The screen-profile row is read by the app, not by this recording: the core has none to give (#166).
-      if (request.cmd === 'settings_list') return void socket.send(JSON.stringify({ ok: false, error: 'not in this recording', rid }));
-      // The TX indicator's read (tx_state) is the app's too, on every screen: not in this recording.
-      if (request.cmd === 'tx_state') return void socket.send(JSON.stringify({ ok: true, state: 'off', rid }));
       calls.push(request);
       const fields = Object.keys(request);
       const match = pairs.find(({ request: sample }) => Object.keys(sample).length === fields.length
@@ -33,7 +31,7 @@ test('read the current month, request another month, and show a core refusal', a
   await expect(report).toBeVisible({ timeout: 1500 });
 
   const output = report.getByTestId('monthly-report-text');
-  await expect(output).toContainText('MONTHLY STATION REPORT 2026-12');
+  await expect(output).toContainText(`MONTHLY STATION REPORT ${recordedMonth}`);
   await expect(output).toContainText('COMSPOT 1, BEADWINDOW 0, LOG NOTES 0');
 
   // The built app (:4173) draws the default profile.

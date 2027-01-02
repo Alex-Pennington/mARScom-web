@@ -17,6 +17,7 @@ import { hideFreqs } from '../../core/paths';
 import { fmt, t, textIdOf, tt } from '../../sheet';
 import { ACTIVITY_KEYS } from './keys';
 import { dash, errText, unknown } from './text';
+import { BOX_KEYS } from '../../keys';
 
 export const ACTIVITY_POLL_MS = 2000;
 /** Lines kept per tab (gale-term ACT_KEEP). */
@@ -207,7 +208,7 @@ export function Activity() {
         <label data-text-id="activity-events-label" data-testid="activity-events-label">
           <b>{ACTIVITY_KEYS.eventsOf.key}</b> {t('activity-events-label')}{' '}
           <input ref={box} className={css.filter} data-testid="activity-q" value={typed} spellCheck={false} autoComplete="off"
-            onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), search())} />
+            onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => e.key === BOX_KEYS.enter.key && (e.preventDefault(), search())} />
         </label>
         {q && <span data-testid="activity-showing-q" {...tt('activity-showing-q', { q })} />}
       </div>

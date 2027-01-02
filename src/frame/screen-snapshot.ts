@@ -9,6 +9,8 @@
 // (App.tsx dispatch) and kept here until Ask sends it.
 
 import { scrub } from '../core/secrets';
+import { t } from '../sheet';
+import type { Layer } from '../screens';
 
 export interface SnapshotElement {
   testid: string;
@@ -150,6 +152,16 @@ export function snapshotOf(root: Element | null, id: string): ScreenSnapshot {
   if (root) walk(root, w, 'off');
   flush(w);
   return scrub({ id, lines: w.lines, elements: w.elements ?? [] });
+}
+
+/**
+ * The snapshot with the top bar's layer as its first line, in the screen's own word: the bar is
+ * outside what the snapshot walks, and which keys work depends on the layer (mARScom#108). It is the
+ * layer at the time of asking. The core takes 200 lines at most.
+ */
+export function withLayer(s: ScreenSnapshot, layer: Layer): ScreenSnapshot {
+  const word = t(layer === 'operate' ? 'layer.operate' : 'layer.station');
+  return { ...s, lines: [`Top of the screen: ${word}`, ...s.lines].slice(0, 200) };
 }
 
 let remembered: { from: string; snapshot: ScreenSnapshot } | null = null;

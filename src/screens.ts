@@ -101,14 +101,6 @@ export const SCREENS: ScreenDef[] = ([
   { id: 'guide', layer: 'both', step: 'W4' },
 ] as ScreenBase[]).map(fromSheet);
 
-/**
- * Dev build only; `vite build` replaces import.meta.env.DEV with false and drops it. The ?. lets
- * Node (the round-trip harness imports this file, where import.meta.env is undefined) read it too.
- */
-const DEV_CONFIRM: ScreenDef | null = import.meta.env?.DEV
-  ? fromSheet({ id: 'DEV-CONFIRM', layer: 'both', step: 'W0' })
-  : null;
-
 /** First start (gale-term's first-run): shown only while the core has no call. */
 export const FIRST_RUN_DEF: ScreenDef = fromSheet({ id: 'first-run', layer: 'both', step: 'W1' });
 
@@ -131,7 +123,7 @@ export function screenForCore(core: string): string | null {
 
 export function screenDef(id: string): ScreenDef {
   if (id === FIRST_RUN_DEF.id) return FIRST_RUN_DEF;
-  return SCREENS.find((s) => s.id === id) ?? (DEV_CONFIRM && id === DEV_CONFIRM.id ? DEV_CONFIRM : SCREENS[0]);
+  return SCREENS.find((s) => s.id === id) ?? SCREENS[0];
 }
 
 export function inLayer(s: ScreenDef, layer: Layer): boolean {

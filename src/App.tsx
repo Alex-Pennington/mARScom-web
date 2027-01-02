@@ -1,12 +1,13 @@
 import { PowerLine } from './frame/PowerLine';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { makeApi } from './core/api';
+import { loadedFor, loadOnce, MINE, newBuild } from './core/build';
 import { emconOf } from './core/emcon';
 import { TrainingWatch } from './core/training';
 import type { Power, Transport } from './core/types';
 import { FrameContext, type Action, type FrameCtx, type Keypress } from './state/context';
 import { frameReducer, initialFrame, type FrameAction, type FrameState } from './state/frame';
-import { Confirmer, type ConfirmSpec, type OpenConfirm } from './confirm/controller';
+import { Confirmer, type ConfirmSpec, type EmconRefusal, type OpenConfirm } from './confirm/controller';
 import { Question } from './confirm/ConfirmPanel';
 import { withBarEnd } from './frame/bar-end';
 import { ActionBar, FKeyBar, HelpLine, KeyRail, StatusStrip, TitleBar } from './frame/parts';
@@ -16,9 +17,9 @@ import { Screen } from './screens/index';
 import { HelpMarks, clearMarks, marksWaiting, subscribeMarks } from './frame/help-marks';
 import { checkNames, keyList } from './frame/key-list';
 import { KeyList, KeyListStore } from './frame/KeyList';
-import { NO_ANSWERS, type Answers } from './confirm/answers';
+import { NO_ANSWERS, passesPanel, type Answers } from './confirm/answers';
 import { rememberScreen } from './frame/screen-snapshot';
-import { frameKey, installDevtoolsGuard, QUESTION_SETTLE_MS, textSizeKey, type KeyCtx } from './keys';
+import { BOX_KEYS, frameKey, installDevtoolsGuard, QUESTION_SETTLE_MS, textSizeKey, type KeyCtx } from './keys';
 import { coreScreenId, screenDef } from './screens';
 import { actionBlock, fkeyCommand, type GuardCtx } from './frame/guards';
 import css from './frame/frame.module.css';
@@ -63,7 +64,8 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
   // Works out the page's key list again (frame/KeyList.tsx), at each change that decides a key; set below.
   const refreshKeys = useRef<() => void>(() => undefined);
 
-  const say = useCallback((text: string, error?: boolean, detail?: string) => rawDispatch({ type: 'note', text, error, ...(detail ? { detail } : {}) }), []);
+  const say = useCallback((text: string, error?: boolean, detail?: string, emcon?: EmconRefusal) =>
+    rawDispatch({ type: 'note', text, error, ...(detail ? { detail } : {}), ...(emcon ? { emcon } : {}) }), []);
 
   const confirmer = useMemo(
     () => new Confirmer({
@@ -72,6 +74,11 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
       show: setConfirm,
       say,
       changed: () => refreshKeys.current(),
+      working: (on) => rawDispatch({ type: 'working', on }),
+      sign: (of) => rawDispatch({ type: 'emconSign', of }),
+      releasing: (on) => rawDispatch({ type: 'releasing', on }),
+      releaseHeld: () => !!transport.releaseUnanswered?.(),
+      read: (status) => rawDispatch({ type: 'status', status }),
       where: () => `${stateRef.current.screen}|${stateRef.current.layer}|${stateRef.current.inst}|${stateRef.current.setup}`,
     }),
     [api, transport, say],
@@ -105,7 +112,12 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
     setActionsState(a);
   }, []);
 
-  const ask = useCallback((spec: ConfirmSpec) => void confirmer.ask(spec), [confirmer]);
+  // EMCON on (spec.silence) where its question cannot work (the link down, a release the core still holds, which the
+  // question's reads wait behind) goes as F11 sends it: at once, on the second socket too.
+  const ask = useCallback((spec: ConfirmSpec) => {
+    const atOnce = !!spec.silence && (transport.state !== 'up' || !!transport.releaseUnanswered?.());
+    void confirmer.ask(spec, atOnce ? spec.silence : undefined);
+  }, [confirmer, transport]);
 
   // When the last question closed (keys.ts QUESTION_SETTLE_MS): a screen letter on MAIN as the first
   // key after it, such as a double-tapped y, is swallowed rather than opening a screen.
@@ -124,12 +136,37 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
     rawDispatch({ type: 'link', link: transport.state });
     return off;
   }, [transport]);
+  // After an update the browser can still run the old page (web#69): looked at each time the connection comes up,
+  // the first time too. It loads itself only where nothing can be lost; nothing is keyed or sent by a load.
+  const typed = useRef(false);
+  useEffect(() => {
+    const on = () => { typed.current = true; };
+    window.addEventListener('input', on, true);
+    return () => window.removeEventListener('input', on, true);
+  }, []);
+  useEffect(() => {
+    if (state.link !== 'up' || !MINE || !transport.servedBuild) return;
+    let live = true;
+    void transport.servedBuild().then((served) => {
+      if (!live) return;
+      const s = stateRef.current;
+      const busy = typed.current || confirmer.busy || confirmer.acting || s.working || s.releasing || s.emconSign !== null
+        || confirmer.onBehindRelease || !!transport.releaseUnanswered?.();
+      const what = newBuild({ mine: MINE, served, busy, loadedFor: loadedFor() });
+      if (what === 'none' || (what === 'load' && loadOnce(served))) return;
+      say(t('note.new-build'), true);
+    });
+    return () => { live = false; };
+  }, [transport, confirmer, say, state.link]);
   useEffect(() => {
     let live = true;
     const poll = async () => {
       if (transport.state !== 'up') return;
       const st = await api.status();
       if (!live) return;
+      // No reply within the request's time limit (core/client.ts REQUEST_TIMEOUT_MS) on a link that still looks
+      // open: the core does not answer. Any reply takes it back; a request not sent says nothing.
+      if (st.delivery !== 'not-sent') rawDispatch({ type: 'noAnswer', on: st.delivery === 'unknown' });
       if (st.setup_needed === true) rawDispatch({ type: 'setup', on: true });
       else if (st.ok) {
         rawDispatch({ type: 'setup', on: false });
@@ -313,7 +350,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
     const s = stateRef.current;
     return {
       screen: s.screen, layer: s.layer, inField: isField(target), actionKeys: actionsRef.current.map((a) => a.key),
-      escClosesBox: actionsRef.current.some((a) => a.key === 'Escape' && a.closesBox),
+      escClosesBox: actionsRef.current.some((a) => a.key === BOX_KEYS.leave.key && a.closesBox),
       sinceQuestionMs: questionClosedAt.current === null ? undefined : performance.now() - questionClosedAt.current,
     };
   }, []);
@@ -335,7 +372,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
       sawField.current = key.inField;
       const a = answersRef.current.of === confirmer.open ? answersRef.current.ask() : NO_ANSWERS;
       keyStore.put(screen, keyList({
-        state: stateRef.current, actions: actionsRef.current, key, guard: guardCtx(), askBlocked: confirmer.blocked !== null, marks: marksWaiting(screen),
+        state: stateRef.current, actions: actionsRef.current, key, guard: guardCtx(), askBlocked: confirmer.blocked !== null, releases: f11Releases(), marks: marksWaiting(screen),
         ...(confirmer.open ? { answers: { ...a, yes: a.yes && !confirmer.down } } : {}),
       }));
       // A letter on MAIN is swallowed for a moment after a question: the list is worked out again when that ends.
@@ -387,16 +424,23 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
     a.run(k);
   }, [guardCtx, confirmer]);
 
+  // F11 (and SETTINGS e) asks for a release only where EMCON is told on and nothing can still change that. Else it turns EMCON on:
+  // also with the link down, and while a release is in work or the core has not answered it.
+  const f11Releases = useCallback(() => {
+    const s = stateRef.current;
+    return emconOf(s.status) === true && !s.releasing && !transport.releaseUnanswered?.() && !confirmer.onBehindRelease && transport.state === 'up';
+  }, [transport, confirmer]);
+
   const onFKey = useCallback((fkey: string, fromKeyboard = false) => {
     const cmd = fkeyCommand(fkey, guardCtx());
-    // While a send waits for the core, F11 still turns EMCON on (confirm/controller.ts ask).
-    if (cmd.kind === 'emcon' && confirmer.busy && !(confirmer.waitingWrite && emconOf(stateRef.current.status) !== true)) return;
+    // Radio silence goes on at every moment (confirm/controller.ts ask). Under an open question F11 only turns it on.
+    if (cmd.kind === 'emcon' && confirmer.open && f11Releases()) return;
     if (fromKeyboard && stateRef.current.note) rawDispatch({ type: 'clearNote' });
     switch (cmd.kind) {
       case 'none': return;
       case 'emcon': {
-        const { training, status } = stateRef.current;
-        const on = emconOf(status) === true;
+        const { training } = stateRef.current;
+        const on = f11Releases();
         const ask = (spec: ConfirmSpec) => void confirmer.ask(spec, on ? undefined : { training });
         return askEmcon(ask, api, on, () => {
           void api.status().then((st) => { if (st.ok) rawDispatch({ type: 'status', status: st }); });
@@ -410,7 +454,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
       case 'station-only':
         return dispatch({ type: 'note', text: t('note.station-only', { what: cmd.fkey }), error: false });
     }
-  }, [guardCtx, dispatch, api, confirmer]);
+  }, [guardCtx, dispatch, api, confirmer, f11Releases]);
 
   // gale-key (api.md 270063f): a y dialog belongs to the WebSocket that opened it, and the core
   // drops it when that connection closes. The link leaving 'up' (down, or reconnecting) closes an
@@ -449,6 +493,12 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
           rawDispatch({ type: 'scale', by });
           return;
         }
+        // Radio silence goes on at every moment (the panel lets that key through).
+        if (passesPanel(e)) {
+          e.preventDefault();
+          onFKey(e.key, true);
+          return;
+        }
         // Focus has left the panel (it refocuses itself): nothing but Esc counts here.
         e.preventDefault();
         if (e.key === 'Escape') confirmer.no();
@@ -474,7 +524,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
         case 'blur': return (e.target as HTMLElement).blur();
         case 'close': {
           (e.target as HTMLElement).blur();
-          const a = actionsRef.current.find((x) => x.key === 'Escape');
+          const a = actionsRef.current.find((x) => x.key === BOX_KEYS.leave.key);
           if (a) runAction(a);
           return;
         }
@@ -529,7 +579,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
   }, [runAction]);
   // This showing's keypress: made when the screen is shown (state.inst), not on every render.
   const shown = useMemo<Keypress>(() => Object.freeze({ training: stateRef.current.training }), [state.inst]);
-  const ctx: FrameCtx = { state, dispatch, api, ask, setActions, say, runKey, questionOpen: confirm !== null, shown };
+  const ctx: FrameCtx = { state, dispatch, api, ask, emconReleases: f11Releases, setActions, say, runKey, questionOpen: confirm !== null, shown };
 
   return (
     <FrameContext.Provider value={ctx}>

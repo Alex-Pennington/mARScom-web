@@ -2,6 +2,13 @@
 // The confirm panel never reaches here: it takes its own keys (confirm/ConfirmPanel.tsx).
 
 import { screenForLetter, SCREENS, type Layer } from './screens';
+import { keyTable } from './screens/msg/keys';
+
+/**
+ * The keys that a box, a field or the frame takes, which no screen's action owns: the sheet's `box` table.
+ * The handlers read them here, and help texts name them by {key:box.<name>}. `keys` is pressed with Shift.
+ */
+export const BOX_KEYS = keyTable('box', { down: {}, enter: {}, keys: {}, leave: {}, next: {}, up: {} });
 
 export interface KeyIn {
   key: string;
@@ -99,7 +106,7 @@ export function frameKey(e: KeyIn, c: KeyCtx): KeyCmd {
   const by = textSizeKey(e);
   if (by !== null) return { kind: 'scale', by };
   // Shift+F1: the key reference and the state legend (HELP), from every screen (gale-term's F1 Help).
-  if (e.key === 'F1' && e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) return { kind: 'keys' };
+  if (e.key === BOX_KEYS.keys.key && e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) return { kind: 'keys' };
   if (/^F([1-9]|1[0-2])$/.test(e.key)) return { kind: 'fkey', fkey: e.key };
   if (e.key === 'BrowserBack' || e.key === 'BrowserForward') return { kind: 'block' };
   if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home')) return { kind: 'block' };
@@ -108,7 +115,7 @@ export function frameKey(e: KeyIn, c: KeyCtx): KeyCmd {
   }
   const name = keyName(e);
   if (c.inField) {
-    if (e.key === 'Escape') return c.escClosesBox && !e.ctrlKey && !e.altKey && !e.metaKey ? { kind: 'close' } : { kind: 'blur' };
+    if (e.key === BOX_KEYS.leave.key) return c.escClosesBox && !e.ctrlKey && !e.altKey && !e.metaKey ? { kind: 'close' } : { kind: 'blur' };
     if ((e.ctrlKey || e.altKey) && c.actionKeys.includes(name)) return { kind: 'action', key: name };
     return { kind: 'none' };
   }
@@ -117,7 +124,7 @@ export function frameKey(e: KeyIn, c: KeyCtx): KeyCmd {
     && SCREENS.some((x) => x.key === e.key)) return { kind: 'block' };
   if (c.actionKeys.includes(name)) return { kind: 'action', key: name };
   if (e.ctrlKey || e.altKey || e.metaKey) return { kind: 'none' };
-  if (e.key === 'Escape') return { kind: 'back' };
+  if (e.key === BOX_KEYS.leave.key) return { kind: 'back' };
   if (e.key === '?') return { kind: 'guide' };
   if (e.key === 'q') return { kind: 'main' };
   // An open box on MAIN (the decode's details) takes the letters: no screen opens under it.

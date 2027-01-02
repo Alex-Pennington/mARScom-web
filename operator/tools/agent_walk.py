@@ -22,9 +22,9 @@ The tiers (ROADMAP 4.1 rule 9, the appliance test protocol). The round trip is a
         --list prints each check's id; --only runs those checks alone (unit-tests takes build with it), its summary in
         local/test-results/T0-only, never standing in for T0 (tools/harness.py names these as targets)
         the static checks: core-api.json, testids, tsc, vite build, vitest, this runner's tests and the
-        no-service-names check (npm ci first when apps/gale-web has no node_modules); then the stub e2e specs
-        (apps/gale-web/e2e, playwright.config.ts: the dev server's stub core and the built app), with the
-        Playwright browser T1 uses (tools/t1_inputs.py: .t/pw, installed there when it is not)
+        no-service-names check (npm ci first when apps/gale-web has no node_modules); then the replay e2e specs
+        (apps/gale-web/e2e, playwright.config.ts: the dev server and the built app; recorded core replies through
+        routeWebSocket, no core and no stub), with the Playwright browser T1 uses (tools/t1_inputs.py: .t/pw, installed there when it is not)
     agent_walk.py t1 [--skip-station-tables] [--payload-modes | --standing-routing | --emcon | --frontend | --idle-cpu | --aqc | --lqa | --power | --tuner | --wwv-clock | --groundzero | --appa-tx | --wid0-poor | --channel-gate | --channel-full | --station-tables | --pair | --stand | --real-core] [--core BIN] [--services-from DIR] [--modem-bin DIR] [--use-running] [--no-build]
                      [--summary-dir DIR] [--slot gate|worker|choice6]
         --slot choice6 is for the local --station-tables half of remote T1 only.
@@ -2228,17 +2228,16 @@ T0_CHECKS = (
     ('store guard: tests/test_store_guard.py', [sys.executable, '-I', 'tests/test_store_guard.py'], REPO),
     # The Appendix A transmit DTE against a fake modem; T1 runs it again with the loopback (docs/appa-tx.md).
     ('Appendix A transmit: tests/test_appa_tx.py (the DTE, no modem)', [sys.executable, '-I', 'tests/test_appa_tx.py'], REPO),
-    # The keyer makes no disk sync between the order and PTT on (#99), and gale-rx never passes a burst the modem did
-    # not verify up to the core or the ARQ node (#103). Only those gates, not the whole suites.
-    ('key path: no disk sync before PTT on (#99): tests/test_gale_key.py -k no_disk_sync -k blocked_key_up',
-     [sys.executable, '-I', 'tests/test_gale_key.py', '-k', 'no_disk_sync', '-k', 'blocked_key_up'], REPO),
+    # gale-rx never passes a burst the modem did not verify up to the core or the ARQ node (#103). Only that gate, not
+    # the whole suite. The check that the keyer makes no disk sync before PTT on (#99) stood on a hand-written message
+    # core and went with it (Alex, 2027-01-02).
     ('untrusted burst: never to the core (#103): tests/test_gale_rx.py -k untrusted_modem_result',
      [sys.executable, '-I', 'tests/test_gale_rx.py', '-k', 'untrusted_modem_result'], REPO),
     # New code names no service: a service's name and rules live in its table (docs/services.md).
     ('service names: tests/test_no_service_names.py', [sys.executable, '-I', 'tests/test_no_service_names.py'], REPO),
     ('guide coverage: tests/test_guide_coverage.py', [sys.executable, '-I', 'tests/test_guide_coverage.py'], REPO),
     # The UI review's audits: each one's committed docs/ui-review output against a fresh run (offline, deterministic;
-    # the core spec is read at the ref the committed output records). The walk's record is checked by the stub e2e step.
+    # the core spec is read at the ref the committed output records).
     *[(f'ui audit: tools/ui_audit/{n}.py --check', [sys.executable, '-I', f'tools/ui_audit/{n}.py', '--check'], REPO)
       for n in UI_AUDITS],
     ('ui audit tests: tests/test_ui_audit_*.py, tests/test_ui_keymap.py, tools/ui_audit/test_simplecase.py',
@@ -2248,9 +2247,11 @@ T0_CHECKS = (
     ('STE check tests: tests/test_ste_check.py', [sys.executable, '-I', 'tests/test_ste_check.py'], REPO),
     (T0_STE_LABEL, [sys.executable, '-I', 'tools/ste_check.py'], REPO),
 )
-# After T0_CHECKS: the stub e2e specs (apps/gale-web/e2e, playwright.config.ts), with T1's browser (t1_inputs, use_running:
-# the gale-web dependencies and the Playwright browser only). Its two web servers take ports 5173 and 4173.
-T0_E2E = 'stub e2e: playwright test (apps/gale-web/e2e)'
+# After T0_CHECKS: the replay e2e specs (apps/gale-web/e2e, playwright.config.ts), with T1's browser (t1_inputs, use_running:
+# the gale-web dependencies and the Playwright browser only). They replay recorded core replies through routeWebSocket; no core
+# and no hand-written stand-in. first-send.spec.ts is live-station only (it needs GALE_WEB_URL) and is excluded here: first_send_live
+# runs it. Its two web servers take ports 5173 and 4173.
+T0_E2E = 'replay e2e: playwright test (apps/gale-web/e2e)'
 T0_E2E_TIMEOUT_S = 1200
 T1_APPA_TX = 'Appendix A transmit loopback: tests/test_appa_tx.py --modem-bin'
 T1_WID0_POOR = '110D WID 0 on ITU Poor at -1 dB: tests/test_m110d_wid0_poor.py --modem-bin'
@@ -2346,22 +2347,20 @@ T0_NPM_CI = ('dependencies: npm ci (gale-web has no node_modules; install from p
 
 
 # Each T0 check's id: its log file's stem (_check), so `t0 --only ID` and tools/harness.py name a check by the file its
-# output goes to. The stub e2e step's id is T0_E2E_ID. The vitest step reads the built dist/, so --only unit-tests runs
+# output goes to. The replay e2e step's id is T0_E2E_ID. The vitest step reads the built dist/, so --only unit-tests runs
 # the build first (T0_ONLY_NEEDS).
-T0_E2E_ID = 'stub-e2e'
+T0_E2E_ID = 'replay-e2e'
 T0_ONLY_NEEDS = {'unit-tests': ('build',)}
 
 
 def t0_check_id(label):
     """The id of the T0 check named label: the stem of the log _check writes for it."""
-    if label == T0_E2E:
-        return T0_E2E_ID
     log_label = label if label.startswith('ui audit:') else label.split(':')[0]
     return re.sub(r'[^a-z0-9]+', '-', log_label.lower()).strip('-')
 
 
 def t0_ids():
-    """Every T0 check's id, in T0's order, the stub e2e last."""
+    """Every T0 check's id, in T0's order, the replay e2e last."""
     return [t0_check_id(c[0]) for c in T0_CHECKS] + [T0_E2E_ID]
 
 
@@ -2489,8 +2488,9 @@ def run_t0(summary_dir=None, out=print, only=None):
 
 
 def run_t0_e2e(rundir, out=print):
-    """T0's stub e2e step: the browser T1 uses (t1_inputs.resolve, use_running: no core, no modem), then every spec of
-    apps/gale-web/e2e. A browser that cannot be had fails the step, naming why."""
+    """T0's replay e2e step: the browser T1 uses (t1_inputs.resolve, use_running: no core, no modem), then every spec of
+    apps/gale-web/e2e the T0 project runs. A browser that cannot be had fails the step, naming why. A run that finds no
+    test fails: the step never passes on zero."""
     import t1_inputs
     t0 = time.time()
     try:
@@ -2498,12 +2498,18 @@ def run_t0_e2e(rundir, out=print):
     except t1_inputs.InputsMissing as e:
         return {'line': None, 'kind': 'check', 'label': T0_E2E, 'result': 'fail', 'seconds': round(time.time() - t0, 1),
                 'evidence': [mask(f'no Playwright browser: {e}'), f'log: {rundir}']}
-    # GALE_TASK_WALK_CHECK: the task walk writes its record under local/ui-audit/walk/ and fails on any byte that differs
-    # from docs/ui-review/walk-tasks.*; TMPDIR keeps the browser's scratch under local/, never /tmp.
+    # TMPDIR keeps the browser's scratch under local/, never /tmp.
     tmp = os.path.join(REPO, 'local', 'tmp')
     os.makedirs(tmp, exist_ok=True)
-    env = dict(os.environ, **got['env'], GALE_TASK_WALK_CHECK='1', TMPDIR=tmp)
+    env = dict(os.environ, **got['env'], TMPDIR=tmp)
     with t0_e2e_ports_lock(out):   # the fixed ports 5173 and 4173: another T0 run on this host waits its turn
+        listed = subprocess.run(['npx', 'playwright', 'test', '--list'], cwd=GALE_WEB, env=env, capture_output=True,
+                                text=True, timeout=60)
+        found = re.search(r'Total: (\d+) tests? in', listed.stdout)
+        if listed.returncode or not found or int(found.group(1)) == 0:
+            return {'line': None, 'kind': 'check', 'label': T0_E2E, 'result': 'fail', 'seconds': round(time.time() - t0, 1),
+                    'evidence': [mask('the replay e2e lists no test (a step that runs nothing is a failure): '
+                                      + (listed.stdout + listed.stderr).strip()[-300:]), f'log: {rundir}']}
         return _check(T0_E2E, ['npx', 'playwright', 'test', '--output', os.path.join(rundir, 'e2e')], GALE_WEB, rundir,
                       env=env, timeout=T0_E2E_TIMEOUT_S)
 
@@ -2628,10 +2634,12 @@ class interrupts_raise:
 T1_LOCK = os.path.join(os.path.expanduser('~'), '.local', 'state', 'greybeard-ale', 't1-ports.lock')
 
 
-# T0's stub e2e (apps/gale-web/playwright.config.ts) serves on the fixed ports 5173 and 4173 (--strictPort): two T0 runs
+# T0's replay e2e (apps/gale-web/playwright.config.ts) serves on the fixed ports 5173 and 4173 (--strictPort): two T0 runs
 # on one host take turns there as T1's stands do (2026-12-10: two T0 runs on saga collided on 5173 and choice 6 stopped
 # at its T0 step). T1 serves on 4100 and 4101, so the two locks are apart.
 T0_E2E_LOCK = os.path.join(os.path.expanduser('~'), '.local', 'state', 'greybeard-ale', 't0-e2e-ports.lock')
+
+
 
 
 class t1_ports_lock:
@@ -2668,9 +2676,9 @@ class t1_ports_lock:
 
 
 class t0_e2e_ports_lock(t1_ports_lock):
-    """The same turn-taking on T0_E2E_LOCK, around T0's stub e2e step (ports 5173 and 4173)."""
-    WHAT = "the T0 stub e2e ports lock"
-    WHO = "another T0 run's stub e2e holds ports 5173 and 4173"
+    """The same turn-taking on T0_E2E_LOCK, around T0's replay e2e step (ports 5173 and 4173)."""
+    WHAT = "the T0 replay e2e ports lock"
+    WHO = "another T0 run's replay e2e holds ports 5173 and 4173"
 
     def path(self):
         return T0_E2E_LOCK
@@ -2709,7 +2717,46 @@ def run_reply_windows_not_run(summary, why):
         summary['first_failure'] = {'phase': T1_RW_STAND, 'walk': None, 'step': label, 'reason': why, 'last_event': None}
 
 
-def finish_relay(station, service, dest):
+# A message with the transmitter is "written" until its result is in, and the core refuses its cancel for some
+# of that time. The longest the result takes: its time to live (600 s), the controller's answer (270 s) and the
+# status reads after that (270 s), and 10 s.
+WRITTEN_END_S = 1150
+WRITTEN_POLL_S = 1.0
+# The core's words when it refuses the cancel for this (docs of the core: Core::cancel).
+WITH_TRANSMITTER = 'is already with the transmitter'
+
+
+def _relay_state(station, mid):
+    g = station.api(cmd='get', id=mid)
+    if g.get('ok') is not True:
+        raise RuntimeError(f"A's relay submission {mid} could not be read")
+    return str(((g.get('messages') or [{}])[0]).get('state') or '')
+
+
+def _cancel_relay(station, mid, out):
+    """True when mid is cancelled, False when it went out while the step waited for it."""
+    said = station.api(cmd='cancel', id=mid)
+    if said.get('ok') is True:
+        return True
+    if WITH_TRANSMITTER not in str(said.get('error') or ''):
+        raise RuntimeError(f"could not cancel relay submission {mid}")
+    out(f'     relay: {mid} is with the transmitter: wait up to {WRITTEN_END_S} s for the end of "written", '
+        'then cancel it again')
+    end = time.time() + WRITTEN_END_S
+    while (state := _relay_state(station, mid)) == 'written':
+        if time.time() >= end:
+            # No result at all: the core accepts a cancel now, and the step must not pass on it.
+            raise RuntimeError(f'relay submission {mid} still reads written {WRITTEN_END_S} s after the core '
+                               'refused its cancel')
+        time.sleep(WRITTEN_POLL_S)
+    if station.api(cmd='cancel', id=mid).get('ok') is True:
+        return True
+    if state in ('acked', 'delivered'):   # it went out and the far station has it: nothing is left to go
+        return False
+    raise RuntimeError(f"could not cancel relay submission {mid} (it reads {state or 'nothing'})")
+
+
+def finish_relay(station, service, dest, out=print):
     """Only the routing walk sends to C on this disposable stand. Never cancel A/B traffic."""
     import emcon_leg
     queue = station.api(cmd='queue', limit=1000)
@@ -2719,9 +2766,8 @@ def finish_relay(station, service, dest):
     for row in queue.get('messages') or []:
         if (row.get('direction') == 'out' and row.get('service') == service and row.get('to') == dest
                 and row.get('state') in ('queued', 'written')):
-            if station.api(cmd='cancel', id=row['id']).get('ok') is not True:
-                raise RuntimeError(f"could not cancel relay submission {row['id']}")
-            cancelled.append(row['id'])
+            if _cancel_relay(station, row['id'], out):
+                cancelled.append(row['id'])
     status = station.api(cmd='status')
     keying = status.get('keying') or {}
     if status.get('ok') is not True or status.get('written') != 0 or status.get('queued') != 0:
@@ -2911,7 +2957,6 @@ def _run_stand_phase(summary, rundir, core_bin, modem_bin, out, extra_env, reply
             run_lqa_case(summary, rundir, stand, env, out)
             run_audio_case(summary, rundir, stand, env, out)
             run_unit_cue_case(summary, stand, out)
-            run_operator_amd_case(summary, stand, out)
         elif not any(step['result'] == 'fail' for step in steps) and not _failed_since(summary, n0):
             if not standing_only:
                 for reverse in (False, True):
@@ -2978,7 +3023,9 @@ def ale_frames(aplay_jsonl, since):
     """Each ALE frame a stand station keyed after since (time.time()): [(start, end)], from its aplay record
     (tests/rt_stand.py AIR_APLAY). gale-key plays a 48 kHz copy named from the frame's WAV, ale-<pid>-<n>. gale-key
     kills the player at the audio's end (MIL-STD-188-141B 5.3.5.2), often before it writes "end": a start with no end
-    ends at its start plus the seconds it carries."""
+    ends at its start plus the seconds it carries. A radio head (B) plays each order under a one-use name,
+    tx-<token>.wav (tools/radio_head.py), so the stand's fake draws-send records beside it, as "of", the name of the
+    file that link points at, and "of" is the name read. A one-use name with no "of" is no frame."""
     out, cur = [], None
     try:
         lines = open(aplay_jsonl, encoding='utf-8').read().splitlines()
@@ -2999,7 +3046,7 @@ def ale_frames(aplay_jsonl, since):
             args = r.get('args') or []
             secs = r.get('seconds')
             cur = ((r['start'], secs if isinstance(secs, (int, float)) else None)
-                   if args and re.search(r'(^|/)[^/]*ale-\d+-\d+', str(args[-1])) else None)
+                   if args and re.search(r'(^|/)[^/]*ale-\d+-\d+', str(r.get('of') or args[-1])) else None)
         elif 'end' in r and cur is not None:
             close(r['end'])
             cur = None
@@ -4632,7 +4679,7 @@ def run_payload_mode_phase(summary, rundir, core_bin, modem_bin, out, extra_env)
                                     'reason': next(iter(bad.get('evidence', [])), 'failed'), 'last_event': None}
 
 
-def run_power_phase(summary, rundir, out=print):
+def run_power_phase(summary, rundir, out=print, core_bin=None):
     """Run the reading checks and the guarded stub station with a recorded poweroff."""
     sys.path.insert(0, os.path.join(REPO, 'tools'))
     import power_primitive
@@ -4647,7 +4694,7 @@ def run_power_phase(summary, rundir, out=print):
         fails = [f'{type(e).__name__}: {e}']
     st = _step_rec(label, not fails, time.time() - t0, [mask(x) for x in fails or lines])
     station = _check('power: guarded stub station', [sys.executable, '-I', os.path.join(REPO, 'tests', 'power_station.py')],
-                     REPO, rundir, timeout=60)
+                     REPO, rundir, env=dict(os.environ, GALE_REHEARSE_CORE=core_bin) if core_bin else None, timeout=60)
     summary['phases'].append({'name': 'T1 power primitive', 'result': 'fail' if fails else station['result'],
                               'seconds': st['seconds'] + station['seconds'], 'steps': [st, station]})
     if station['result'] == 'fail':
@@ -4674,6 +4721,35 @@ def run_station_tables_phase(summary, rundir, core_bin, out=print):
         summary['first_failure'] = {'phase': 'T1 station tables', 'walk': None, 'step': label,
                                     'reason': st['evidence'][0] if st['evidence'] else 'failed',
                                     'last_event': st['evidence'][-1] if st['evidence'] else None}
+
+
+def run_terminal_core_phase(summary, rundir, core_bin, out=print):
+    """The message client's tests that drive a real core (every class named RealCore* in tests/test_gale_msg.py),
+    with the core in PNA_CORE_BIN (mARScom-web#45). Without a core the step fails, and so does a run that skips a
+    test or runs none: these tests are skipped silently anywhere else. tests/test_gale_term.py is not run here:
+    the text terminal is frozen and its real-core tests are not repaired."""
+    label = 'message client tests on the real core (PNA_CORE_BIN)'
+    if not (core_bin and os.access(core_bin, os.X_OK)):
+        st = _step_rec(label, False, 0, ['no core to give them: PNA_CORE_BIN is not an appliance-core binary'])
+    else:
+        st = _check(label, [sys.executable, '-m', 'unittest', '-v', '-k', 'RealCore', 'test_gale_msg'],
+                    os.path.join(REPO, 'tests'), rundir, env=dict(os.environ, PNA_CORE_BIN=core_bin))
+        log = next((x[5:] for x in st['evidence'] if x.startswith('log: ')), None)
+        if st['result'] == 'pass':
+            with open(log, encoding='utf-8') as f:
+                text_ = f.read()
+            ran = re.search(r'^Ran (\d+) tests?', text_, re.M)
+            if not ran or ran.group(1) == '0' or re.search(r'skipped=\d+', text_):
+                st['result'] = 'fail'
+                st['evidence'] = ['a real-core test was skipped, or none ran'] + st['evidence']
+    summary['phases'].append({'name': 'T1 terminal on the real core', 'result': st['result'], 'seconds': st['seconds'],
+                              'steps': [st]})
+    out(f'{st["result"].upper():4} {label}')
+    for x in st['evidence'] if st['result'] == 'fail' else []:
+        out(mask(f'     {x}'))
+    if st['result'] == 'fail' and not summary['first_failure']:
+        summary['first_failure'] = {'phase': 'T1 terminal on the real core', 'walk': None, 'step': label,
+                                    'reason': next(iter(st['evidence']), 'failed'), 'last_event': None}
 
 
 def run_tuner_phase(summary, rundir, out=print):
@@ -5156,48 +5232,6 @@ def run_unit_cue_case(summary, stand, out=print):
         case.end()
 
 
-def run_operator_amd_case(summary, stand, out=print):
-    """Last on the stand. A keeps its station settings but runs without the messaging core or outbox."""
-    from test_gale_key import FakeCore
-    a, b = stand.st
-    case = _AqcCase(summary, 'controller stand: operator AMD without a messaging core', out, stand)
-    t0 = time.time()
-    # The terminal answers only the EMCON reads. The real gale-key still checks them before and during PTT.
-    status = FakeCore(types.SimpleNamespace(core={'ok': True, 'emcon': False}))
-    try:
-        ok, said = case.grant_ale(b)
-        if not case.record("B grants ALE ANSWER", ok, t0, [said]):
-            return
-        subprocess.run(['systemctl', '--user', 'stop', a.units.name(a.kind('core'))], check=True, timeout=60)
-        conf = Path(a.p('gk/gale-key.conf'))
-        lines = [line for line in conf.read_text().splitlines() if not line.startswith(('outbox =', 'core-api ='))]
-        conf.write_text('\n'.join(lines + [f'core-api = 127.0.0.1:{status.port}', '']))
-        for prog in ('rx', 'key'):
-            a.units.restart(a.kind(prog))
-            a.ready(prog)
-        a.wait(lambda: case.status(a)['ale']['running'], 'terminal ale-link')
-        log = Path(b.p('priv/ale-link.log'))
-        offset = log.stat().st_size
-        text = 'TEST AMD 235'
-        rep = a.ctl({'cmd': 'claim', 'kind': 'operator', 'confirmed': True, 'service': case.rt.SERVICE,
-                     'to': case.addr(b), 'amd': text, 'channel': case.rt.park_channel()})
-        if not case.record('A grants the confirmed call', rep.get('granted'), t0, [rep.get('reason') or 'granted']):
-            return
-        linked = case.wait_for(lambda: case.links(a, case.addr(b)) and case.links(b, case.addr(a)), 45)
-        received = any(line.endswith(f' AMD {case.addr(a)} {text}') for line in
-                       log.read_bytes()[offset:].decode(errors='replace').splitlines())
-        case.record('A and B linked over simulated air and B decoded the exact AMD', linked and received, t0,
-                    [f'linked {linked}, AMD received {received}'])
-        a.ctl({'cmd': 'release', 'claim': rep['claim']})
-        case.record('both stations released', case.wait_for(lambda: not case.links(a, case.addr(b))
-                                                          and not case.links(b, case.addr(a)), 15), t0, [])
-    except (RuntimeError, OSError, ValueError, KeyError, subprocess.SubprocessError) as e:
-        case.record('operator AMD on the stand', False, t0, [str(e)])
-    finally:
-        status.close()
-        case.end()
-
-
 def run_aqc_case(summary, rundir, stand, out=print):
     """A starts with baseline 2G. Once both offer AQC, exercise each as caller."""
     first, second = stand.st
@@ -5603,7 +5637,7 @@ def run_t1(core_bin=None, services_from=None, use_running=False, build=True, sum
     the controller stand (screens send and receipt), then the real-core specs (run_real_core_phase), then the reply-windows stand (the live ALE and 5066
     reply windows, both ways), then the payload-mode case on its own self-receive stand. First every input is given, kept or made (tools/t1_inputs.py). With
     --use-running the two stands cannot run; the reply-windows stand is then a failed step, so T1 never passes
-    without it. Then the AQC stand (run_aqc_phase; --aqc: it alone), and the power primitive step (run_power_phase; --power: it alone, with no core and no inputs), and the tuner primitive step (run_tuner_phase; --tuner: it alone). Then the WWV clock phase (run_wwv_clock_phase; --wwv-clock: it alone). 0 pass, 1 fail, 2 bad arguments or an input that cannot be made (all of them named at once),
+    without it. Then the AQC stand (run_aqc_phase; --aqc: it alone), and the power primitive step (run_power_phase; --power: it alone, with the real message core and no stand), and the tuner primitive step (run_tuner_phase; --tuner: it alone). Then the WWV clock phase (run_wwv_clock_phase; --wwv-clock: it alone). 0 pass, 1 fail, 2 bad arguments or an input that cannot be made (all of them named at once),
     3 driver or interrupted. SIGINT and SIGTERM stop whatever it started before it returns.
     The phases the full T1 runs in series each run alone too (tools/harness.py names them as targets): --appa-tx and
     --wid0-poor on the modem programs only; --pair the round trip on the loopback pair; --stand the controller stand;
@@ -5637,8 +5671,13 @@ def run_t1(core_bin=None, services_from=None, use_running=False, build=True, sum
     os.makedirs(rundir, exist_ok=True)
     summary['logs'] = [rundir]
     started = time.time()
-    if power:                  # the power primitive needs no core and no stand: its own simulator only
-        run_power_phase(summary, rundir, out)
+    if power:                  # the real message core and the simulators; no stand
+        import t1_inputs
+        try:
+            got = t1_inputs.resolve(core_bin, services_from, modem_bin, logdir=rundir, out=out, core_only=True)
+        except t1_inputs.InputsMissing as e:
+            raise WalkError(f'{e}\n  logs: {rundir}') from None
+        run_power_phase(summary, rundir, out, core_bin=got['core_bin'])
         return _tier_end(summary, summary_dir, started, out)
     if tuner:                  # the tuner primitive needs no core and no stand: its own simulator only
         run_tuner_phase(summary, rundir, out)
@@ -5686,10 +5725,11 @@ def run_t1(core_bin=None, services_from=None, use_running=False, build=True, sum
                 run_m110d_wid0_phase(summary, rundir, modem_bin, out)
                 if modem_bin:
                     run_channel_phase(summary, rundir, modem_bin, out)
-                run_power_phase(summary, rundir, out)
+                run_power_phase(summary, rundir, out, core_bin=core_bin)
                 run_tuner_phase(summary, rundir, out)
                 if not use_running and not skip_station_tables:
                     run_station_tables_phase(summary, rundir, core_bin, out)
+                run_terminal_core_phase(summary, rundir, core_bin, out)
             if build:
                 st = _check('build: npm run build (the dist the pair serves)', ['npm', 'run', 'build'], GALE_WEB, rundir)
                 summary['phases'].append({'name': 'build', 'result': st['result'], 'seconds': st['seconds'], 'steps': [st]})

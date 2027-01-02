@@ -48,14 +48,10 @@ function kioskBuild(): Plugin {
   };
 }
 
-// The stub's air (dev server only): two stub stations, each a page of its own (?air=OWN&peer=PEER),
-// send to each other through these frames, held in memory while the dev server runs. A frame is
-// posted with its `to`; a page asks for those addressed to it after the last it read. It is the
-// round-trip suite's loopback (ROADMAP 2026-11-30 08:59Z, rule 2); it never reaches dist/.
-function stubAir(): Plugin {
-  const frames: Record<string, unknown>[] = [];
+// The reference PDFs, served by the dev server as the kiosk's station maps serve them.
+function devReferences(): Plugin {
   return {
-    name: 'gale-stub-air',
+    name: 'gale-dev-references',
     apply: 'serve',
     configureServer(server) {
       // In the kiosk the station maps install these under the core's web root.
@@ -65,33 +61,11 @@ function stubAir(): Plugin {
           res.end(readFileSync(new URL('./docs/references/cisa/' + file, import.meta.url)));
         });
       }
-      server.middlewares.use('/__stub_air', (req, res) => {
-        res.setHeader('Content-Type', 'application/json');
-        if (req.method === 'POST') {
-          let body = '';
-          req.on('data', (c: Buffer) => { body += c.toString(); });
-          req.on('end', () => {
-            try {
-              frames.push(JSON.parse(body) as Record<string, unknown>);
-              res.end(JSON.stringify({ ok: true, n: frames.length }));
-            } catch {
-              res.statusCode = 400;
-              res.end(JSON.stringify({ ok: false }));
-            }
-          });
-          return;
-        }
-        const q = new URL(req.url ?? '/', 'http://stub').searchParams;
-        const after = Number(q.get('after') ?? '0') || 0;
-        const to = q.get('to') ?? '';
-        const out = frames.map((f, i): Record<string, unknown> => ({ ...f, n: i + 1 })).filter((f) => Number(f.n) > after && f.to === to);
-        res.end(JSON.stringify({ ok: true, frames: out, last: frames.length }));
-      });
     },
   };
 }
 
-// Hash the original bytes for the synchronous dev stub, including on insecure HTTP origins.
+// Hash the original bytes for the synchronous dev build, including on insecure HTTP origins.
 function guideHashes(): Plugin {
   return {
     name: 'gale-guide-hashes',
@@ -106,7 +80,7 @@ function guideHashes(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [guideHashes(), react(), noOutsideUrls(), kioskBuild(), stubAir()],
+  plugins: [guideHashes(), react(), noOutsideUrls(), kioskBuild(), devReferences()],
   base: './',
   build: { outDir: 'dist', sourcemap: false, assetsInlineLimit: 0 },
   server: { host: '127.0.0.1', port: 5173, strictPort: true },

@@ -7,19 +7,19 @@
    },
    {
     "key_expr": "String(i + 1)",
-    "loc": "apps/gale-web/src/screens/forms/FormEdit.tsx:146"
+    "loc": "apps/gale-web/src/screens/forms/FormEdit.tsx:173"
    },
    {
     "key_expr": "String(c.n)",
-    "loc": "apps/gale-web/src/screens/guide/Guide.tsx:367"
+    "loc": "apps/gale-web/src/screens/guide/Guide.tsx:368"
    },
    {
     "key_expr": "String(i + 1)",
-    "loc": "apps/gale-web/src/screens/guide/Guide.tsx:369"
+    "loc": "apps/gale-web/src/screens/guide/Guide.tsx:370"
    },
    {
     "key_expr": "k.key",
-    "loc": "apps/gale-web/src/screens/msg/Reports.tsx:160"
+    "loc": "apps/gale-web/src/screens/msg/Reports.tsx:166"
    }
   ],
   "key_table_entries_never_spread": []
@@ -27,46 +27,46 @@
  "case_pairs": [
   {
    "changes": true,
-   "loc": "apps/gale-web/src/screens/msg/Inbox.tsx:106",
+   "loc": "apps/gale-web/src/screens/msg/Inbox.tsx:107",
    "lower": "k",
    "lower_help": "Mark it received by this station (QSL), at once. Nothing is sent.",
    "lower_label": "Got it (QSL)",
    "related": true,
    "screen": "MSG-INBOX",
-   "upper_help": "QSL, and queue the receipt to the sender: traffic, asks first (press y).",
+   "upper_help": "QSL, and queue the receipt to the sender: traffic, asks first (press {key:confirm.yes}).",
    "upper_label": "Got it + receipt"
   },
   {
    "changes": true,
    "loc": "apps/gale-web/src/screens/msg/Pending.tsx:99",
    "lower": "d",
-   "lower_help": "Discard the selected format error, at once (u puts it back).",
+   "lower_help": "Discard the selected format error, at once ({key:msg-list.undo} puts it back).",
    "lower_label": "Discard",
    "related": true,
    "screen": "MSG-PENDING",
-   "upper_help": "Discard every format error listed here: one question naming exactly which, keyboard y only.",
+   "upper_help": "Discard every format error listed here: one question naming exactly which, keyboard {key:confirm.yes} only.",
    "upper_label": "Discard all"
   },
   {
    "changes": true,
    "loc": "apps/gale-web/src/screens/msg/Pending.tsx:96",
    "lower": "x",
-   "lower_help": "Mark the selected message processed, at once (u puts it back).",
+   "lower_help": "Mark the selected message processed, at once ({key:msg-list.undo} puts it back).",
    "lower_label": "Done",
    "related": true,
    "screen": "MSG-PENDING",
-   "upper_help": "Mark every message listed here processed: one question naming exactly which, keyboard y only.",
+   "upper_help": "Mark every message listed here processed: one question naming exactly which, keyboard {key:confirm.yes} only.",
    "upper_label": "All done"
   },
   {
    "changes": true,
-   "loc": "apps/gale-web/src/screens/msg/View.tsx:313",
+   "loc": "apps/gale-web/src/screens/msg/View.tsx:317",
    "lower": "k",
    "lower_help": "Mark it received by this station (QSL), at once. Nothing is sent.",
    "lower_label": "Got it (QSL)",
    "related": true,
    "screen": "MSG-VIEW",
-   "upper_help": "QSL, and queue the receipt to the sender: traffic, asks first (press y).",
+   "upper_help": "QSL, and queue the receipt to the sender: traffic, asks first (press {key:confirm.yes}).",
    "upper_label": "Got it + receipt"
   },
   {
@@ -82,7 +82,7 @@
   },
   {
    "changes": true,
-   "loc": "apps/gale-web/src/screens/radio/Radio.tsx:164",
+   "loc": "apps/gale-web/src/screens/radio/Radio.tsx:165",
    "lower": "h",
    "lower_help": "<dynamic: `Stay on the window shown for ${HOLD_DEFAULT_S} s >",
    "lower_label": "Hold",
@@ -93,7 +93,7 @@
   },
   {
    "changes": false,
-   "loc": "apps/gale-web/src/screens/guide/Guide.tsx:366",
+   "loc": "apps/gale-web/src/screens/guide/Guide.tsx:367",
    "lower": "n",
    "lower_help": "<dynamic: `The next first-start step: ${nextTitle}.`>",
    "lower_label": "Next step",
@@ -561,7 +561,7 @@
   {
    "code": "if (e.key === 'Enter' && !e.ctrlKey && !e.altKey) {",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/Setup.tsx:191",
+   "loc": "apps/gale-web/src/screens/Setup.tsx:192",
    "screens": [
     "first-run"
    ]
@@ -569,7 +569,7 @@
   {
    "code": "if (e.key === 'Enter' && !e.ctrlKey) {",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/bbs/BbsGuard.tsx:136",
+   "loc": "apps/gale-web/src/screens/bbs/BbsGuard.tsx:137",
    "screens": [
     "BBS-GUARD"
    ]
@@ -577,7 +577,7 @@
   {
    "code": "if (e.key === 'Enter' && !e.ctrlKey) {",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:208",
+   "loc": "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:209",
    "screens": [
     "BBS-ROUTES"
    ]
@@ -585,7 +585,7 @@
   {
    "code": "if (e.key === 'Enter' && !e.ctrlKey) {",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/bbs/BbsSetup.tsx:135",
+   "loc": "apps/gale-web/src/screens/bbs/BbsSetup.tsx:136",
    "screens": [
     "BBS-SETUP"
    ]
@@ -593,7 +593,7 @@
   {
    "code": "if (e.key === 'Enter' && !e.ctrlKey) {",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/channels/Channels.tsx:204",
+   "loc": "apps/gale-web/src/screens/channels/Channels.tsx:205",
    "screens": [
     "CHANNELS"
    ]
@@ -601,7 +601,7 @@
   {
    "code": "if (e.key === 'Enter') return e.preventDefault(), void send(question);",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/guide/Guide.tsx:470",
+   "loc": "apps/gale-web/src/screens/guide/Guide.tsx:471",
    "screens": [
     "guide"
    ]
@@ -609,7 +609,7 @@
   {
    "code": "onKeyDown={(e) => { if (e.key === 'Enter' && !e.ctrlKey) { e.preventDefault(); tapeGo(); } }} />",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/keys/Keys.tsx:201",
+   "loc": "apps/gale-web/src/screens/keys/Keys.tsx:202",
    "screens": [
     "KEYS"
    ]
@@ -617,7 +617,7 @@
   {
    "code": "onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), search(",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/msg/Activity.tsx:210",
+   "loc": "apps/gale-web/src/screens/msg/Activity.tsx:211",
    "screens": [
     "MSG-ACTIVITY"
    ]
@@ -625,7 +625,7 @@
   {
    "code": "onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/msg/Inbox.tsx:139",
+   "loc": "apps/gale-web/src/screens/msg/Inbox.tsx:140",
    "screens": [
     "MSG-INBOX"
    ]
@@ -633,7 +633,7 @@
   {
    "code": "if (event.key === 'Enter') {",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/msg/MonthlyReport.tsx:56",
+   "loc": "apps/gale-web/src/screens/msg/MonthlyReport.tsx:57",
    "screens": [
     "MONTHLY"
    ]
@@ -641,7 +641,7 @@
   {
    "code": "onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/msg/Outbox.tsx:144",
+   "loc": "apps/gale-web/src/screens/msg/Outbox.tsx:145",
    "screens": [
     "MSG-OUTBOX"
    ]
@@ -649,7 +649,7 @@
   {
    "code": "} else if (e.key === 'Enter') {",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/msg/Reports.tsx:188",
+   "loc": "apps/gale-web/src/screens/msg/Reports.tsx:194",
    "screens": [
     "MSG-REPORTS"
    ]
@@ -657,7 +657,7 @@
   {
    "code": "onChange={(e) => setPer(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), e.current",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/msg/Reports.tsx:214",
+   "loc": "apps/gale-web/src/screens/msg/Reports.tsx:220",
    "screens": [
     "MSG-REPORTS"
    ]
@@ -665,7 +665,7 @@
   {
    "code": "if (e.key === 'Enter' && !e.ctrlKey && !e.altKey && !e.metaKey) {",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/msg/Search.tsx:134",
+   "loc": "apps/gale-web/src/screens/msg/Search.tsx:135",
    "screens": [
     "MSG-SEARCH"
    ]
@@ -673,7 +673,7 @@
   {
    "code": "if (e.key === 'Enter' && !e.ctrlKey) {",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/msg/View.tsx:425",
+   "loc": "apps/gale-web/src/screens/msg/View.tsx:429",
    "screens": [
     "MSG-VIEW"
    ]
@@ -681,7 +681,7 @@
   {
    "code": "onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:334",
+   "loc": "apps/gale-web/src/screens/parity/Settings.tsx:342",
    "screens": [
     "SETTINGS"
    ]
@@ -689,7 +689,7 @@
   {
    "code": "onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), setFiltering(false), (e.currentTarget as HTMLInput",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/radio/Calls.tsx:125",
+   "loc": "apps/gale-web/src/screens/radio/Calls.tsx:126",
    "screens": [
     "CALLS"
    ]
@@ -697,7 +697,7 @@
   {
    "code": "if (e.key === 'Enter' && !e.ctrlKey) {",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/radio/Radio.tsx:176",
+   "loc": "apps/gale-web/src/screens/radio/Radio.tsx:177",
    "screens": [
     "RADIO"
    ]
@@ -713,7 +713,7 @@
   {
    "code": "if (e.key === 'Enter') {",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/settings/Book.tsx:386",
+   "loc": "apps/gale-web/src/screens/settings/Book.tsx:387",
    "screens": [
     "BOOK"
    ]
@@ -721,7 +721,7 @@
   {
    "code": "onKeyDown={(e) => { if (e.key === 'Enter' && !e.ctrlKey) { e.preventDefault(); go(); } }} />",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/settings/Identity.tsx:121",
+   "loc": "apps/gale-web/src/screens/settings/Identity.tsx:122",
    "screens": [
     "(shared: screens/settings/Identity.tsx)"
    ]
@@ -729,7 +729,7 @@
   {
    "code": "if (e.key === 'Enter' && !e.ctrlKey) {",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/settings/parts.tsx:64",
+   "loc": "apps/gale-web/src/screens/settings/parts.tsx:65",
    "screens": [
     "(shared: screens/settings/parts.tsx)"
    ]
@@ -737,7 +737,7 @@
   {
    "code": "if (e.key === 'Enter' && !e.ctrlKey) {",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/settings/parts.tsx:105",
+   "loc": "apps/gale-web/src/screens/settings/parts.tsx:106",
    "screens": [
     "(shared: screens/settings/parts.tsx)"
    ]
@@ -774,7 +774,7 @@
    "detail": "guide: n 'Next step' / N 'New conversation'. With Caps Lock on, one does the other's job. screens.ts says no two start-screen keys differ only in case; MAIN has t (TRAINING) and T (trim the scan).",
    "id": "K5",
    "loc": [
-    "apps/gale-web/src/screens/guide/Guide.tsx:366"
+    "apps/gale-web/src/screens/guide/Guide.tsx:367"
    ],
    "rank": 5,
    "screens": "guide",
@@ -787,10 +787,10 @@
    "detail": "F-keys F4, F6, F7, F9 are drawn only in the Station layer. Pressed in Operate each says 'is under Station setup: press F8 first' (frame/guards.ts fkeyCommand; screens.ts fkeyBar). HELP lists 'On every screen' F-keys by the layer in view. F8 changes its own label by layer, F1 is the guide and Shift+F1 is HELP.",
    "id": "K3",
    "loc": [
-    "apps/gale-web/src/screens.ts:154",
-    "apps/gale-web/src/screens.ts:156",
-    "apps/gale-web/src/screens.ts:157",
-    "apps/gale-web/src/screens.ts:160"
+    "apps/gale-web/src/screens.ts:146",
+    "apps/gale-web/src/screens.ts:148",
+    "apps/gale-web/src/screens.ts:149",
+    "apps/gale-web/src/screens.ts:152"
    ],
    "rank": 6,
    "screens": "all screens",
@@ -803,10 +803,10 @@
    "detail": "BBS-SETUP   'Flip'; MSG-INBOX M 'Mine only'; MSG-INBOX D 'Hide confirmed delivery'; MSG-INBOX P 'Show done'",
    "id": "K10",
    "loc": [
-    "apps/gale-web/src/screens/bbs/BbsSetup.tsx:124",
-    "apps/gale-web/src/screens/msg/Inbox.tsx:113",
+    "apps/gale-web/src/screens/bbs/BbsSetup.tsx:125",
     "apps/gale-web/src/screens/msg/Inbox.tsx:114",
-    "apps/gale-web/src/screens/msg/Inbox.tsx:115"
+    "apps/gale-web/src/screens/msg/Inbox.tsx:115",
+    "apps/gale-web/src/screens/msg/Inbox.tsx:116"
    ],
    "rank": 7,
    "screens": "BBS-SETUP, MSG-INBOX",
@@ -816,21 +816,21 @@
    "title": "Keys that work but are not drawn on the action bar"
   },
   {
-   "detail": "MSG-COMPOSE y 'Leave, drop it'; MSG-COMPOSE n 'Stay'; MSG-COMPOSE Ctrl+V 'Paste copied'; DEV-CONFIRM X 'Mark all done'; BBS-ROUTES - 'Up'; DUTY o 'On duty'; FORMS R 'Put back'; FORMS j 'Keymasters'; guide R 'Put back as built'; KEYS x 'Refuse'; MSG-INBOX k 'Got it (QSL)'; MSG-INBOX x 'Done (PROCESSED)'; MSG-INBOX P 'Show done'; MONTHLY g 'Read report'; MSG-OUTBOX x 'Cancel'; MSG-PENDING x 'Done'; MSG-VIEW k 'Got it (QSL)'; MSG-VIEW x 'Done'; NET i 'Check in'; NET x 'Close net'; NET j 'Pick station'; DETAILS k 'Calls'; DETAILS w 'Stations'; SETTINGS n 'Schedule'; CALLS x 'All stations'; RADIO a 'Pick a level'; RADIO ] 'Level up'; RADIO [ 'Level down'; BOOK t 'Address'; BOOK r 'End link'; BOOK t 'Add heard'",
+   "detail": "MSG-COMPOSE y 'Leave, drop it'; MSG-COMPOSE n 'Stay'; MSG-COMPOSE Ctrl+V 'Paste copied'; BBS-ROUTES - 'Up'; DUTY o 'On duty'; FORMS R 'Put back'; FORMS j 'Keymasters'; guide R 'Put back as built'; KEYS x 'Refuse'; MSG-INBOX k 'Got it (QSL)'; MSG-INBOX x 'Done (PROCESSED)'; MSG-INBOX P 'Show done'; MONTHLY g 'Read report'; MSG-OUTBOX x 'Cancel'; MSG-PENDING x 'Done'; MSG-VIEW k 'Got it (QSL)'; MSG-VIEW x 'Done'; NET i 'Check in'; NET x 'Close net'; NET j 'Pick station'; DETAILS k 'Calls'; DETAILS w 'Stations'; SETTINGS n 'Schedule'; CALLS x 'All stations'; RADIO a 'Pick a level'; RADIO ] 'Level up'; RADIO [ 'Level down'; BOOK t 'Address'; BOOK r 'End link'; BOOK t 'Add heard'",
    "id": "K7",
    "loc": [
-    "apps/gale-web/src/screens/Compose.tsx:721",
-    "apps/gale-web/src/screens/Compose.tsx:722",
-    "apps/gale-web/src/screens/Compose.tsx:726",
-    "apps/gale-web/src/screens/DevConfirm.tsx:15",
-    "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:191",
+    "apps/gale-web/src/screens/Compose.tsx:746",
+    "apps/gale-web/src/screens/Compose.tsx:747",
+    "apps/gale-web/src/screens/Compose.tsx:751",
+    "apps/gale-web/src/screens/bbs/BbsRoutes.tsx:192",
     "apps/gale-web/src/screens/duty/Duty.tsx:102",
     "apps/gale-web/src/screens/forms/Forms.tsx:97",
     "apps/gale-web/src/screens/forms/Forms.tsx:98",
-    "apps/gale-web/src/screens/guide/Guide.tsx:373",
-    "apps/gale-web/src/screens/keys/Keys.tsx:148",
-    "apps/gale-web/src/screens/msg/Inbox.tsx:103",
-    "apps/gale-web/src/screens/msg/Inbox.tsx:107"
+    "apps/gale-web/src/screens/guide/Guide.tsx:374",
+    "apps/gale-web/src/screens/keys/Keys.tsx:149",
+    "apps/gale-web/src/screens/msg/Inbox.tsx:104",
+    "apps/gale-web/src/screens/msg/Inbox.tsx:108",
+    "apps/gale-web/src/screens/msg/Inbox.tsx:116"
    ],
    "rank": 8,
    "screens": "see list",
@@ -840,7 +840,7 @@
    "title": "Action keys on other screens with no mnemonic"
   },
   {
-   "detail": "'back' on 30 screens; 'close' on 11 screens; 'close | back' on 9 screens",
+   "detail": "'back' on 29 screens; 'close' on 11 screens; 'close | back' on 9 screens",
    "id": "K9",
    "loc": [],
    "rank": 9,
@@ -854,8 +854,8 @@
    "detail": "keys.ts takes q (start screen) and ? (guide) on every screen when the screen's own action list does not bind them. Also y is the only yes in a question (confirm/protected.ts), and it is RX LOG's key on MAIN and 'Copy groups' on MSG-VIEW and 'Leave, drop it' on COMPOSE; keys.ts QUESTION_SETTLE_MS exists because of that clash.",
    "id": "K4",
    "loc": [
-    "apps/gale-web/src/keys.ts:122",
-    "apps/gale-web/src/keys.ts:121"
+    "apps/gale-web/src/keys.ts:129",
+    "apps/gale-web/src/keys.ts:128"
    ],
    "rank": 10,
    "screens": "all screens",
@@ -882,49 +882,49 @@
     "fkey": "F1",
     "help": "The guide page for this screen.",
     "label": "Guide",
-    "loc": "apps/gale-web/src/screens.ts:151"
+    "loc": "apps/gale-web/src/screens.ts:143"
    },
    {
     "fkey": "F2",
     "help": "New message (COMPOSE).",
     "label": "New message",
-    "loc": "apps/gale-web/src/screens.ts:152"
+    "loc": "apps/gale-web/src/screens.ts:144"
    },
    {
     "fkey": "F3",
     "help": "Received (INBOX).",
     "label": "Received",
-    "loc": "apps/gale-web/src/screens.ts:153"
+    "loc": "apps/gale-web/src/screens.ts:145"
    },
    {
     "fkey": "F5",
     "help": "Waiting to send (OUTBOX).",
     "label": "Waiting to send",
-    "loc": "apps/gale-web/src/screens.ts:155"
+    "loc": "apps/gale-web/src/screens.ts:147"
    },
    {
     "fkey": "F8",
     "help": "Station setup: machine mode, guard list, routing, reports, search, resends, the scanner, health, recordings. | Back to the operate keys: received, new message, waiting to send.",
     "label": "Station setup",
-    "loc": "apps/gale-web/src/screens.ts:159"
+    "loc": "apps/gale-web/src/screens.ts:151"
    },
    {
     "fkey": "F10",
     "help": "The start screen (MAIN).",
     "label": "Start",
-    "loc": "apps/gale-web/src/screens.ts:161"
+    "loc": "apps/gale-web/src/screens.ts:153"
    },
    {
     "fkey": "F11",
-    "help": "Turn on radio silence (EMCON) now. Press again and confirm with y to turn it off.",
+    "help": "Turn on radio silence (EMCON) now. Press again and confirm with {key:confirm.yes} to turn it off.",
     "label": "EMCON",
-    "loc": "apps/gale-web/src/screens.ts:162"
+    "loc": "apps/gale-web/src/screens.ts:154"
    },
    {
     "fkey": "F12",
     "help": "Next colour theme: amber, green, day.",
     "label": "Theme",
-    "loc": "apps/gale-web/src/screens.ts:163"
+    "loc": "apps/gale-web/src/screens.ts:155"
    }
   ],
   "station": [
@@ -932,73 +932,73 @@
     "fkey": "F1",
     "help": "The guide page for this screen.",
     "label": "Guide",
-    "loc": "apps/gale-web/src/screens.ts:151"
+    "loc": "apps/gale-web/src/screens.ts:143"
    },
    {
     "fkey": "F2",
     "help": "New message (COMPOSE).",
     "label": "New message",
-    "loc": "apps/gale-web/src/screens.ts:152"
+    "loc": "apps/gale-web/src/screens.ts:144"
    },
    {
     "fkey": "F3",
     "help": "Received (INBOX).",
     "label": "Received",
-    "loc": "apps/gale-web/src/screens.ts:153"
+    "loc": "apps/gale-web/src/screens.ts:145"
    },
    {
     "fkey": "F4",
     "help": "Needs action (PENDING).",
     "label": "Needs action",
-    "loc": "apps/gale-web/src/screens.ts:154"
+    "loc": "apps/gale-web/src/screens.ts:146"
    },
    {
     "fkey": "F5",
     "help": "Waiting to send (OUTBOX).",
     "label": "Waiting to send",
-    "loc": "apps/gale-web/src/screens.ts:155"
+    "loc": "apps/gale-web/src/screens.ts:147"
    },
    {
     "fkey": "F6",
     "help": "Find a message (SEARCH).",
     "label": "Find a message",
-    "loc": "apps/gale-web/src/screens.ts:156"
+    "loc": "apps/gale-web/src/screens.ts:148"
    },
    {
     "fkey": "F7",
     "help": "What happened (ACTIVITY).",
     "label": "What happened",
-    "loc": "apps/gale-web/src/screens.ts:157"
+    "loc": "apps/gale-web/src/screens.ts:149"
    },
    {
     "fkey": "F8",
     "help": "Station setup: machine mode, guard list, routing, reports, search, resends, the scanner, health, recordings. | Back to the operate keys: received, new message, waiting to send.",
     "label": "Back to operate",
-    "loc": "apps/gale-web/src/screens.ts:159"
+    "loc": "apps/gale-web/src/screens.ts:151"
    },
    {
     "fkey": "F9",
     "help": "Pass traffic on (ROUTING).",
     "label": "Pass traffic on",
-    "loc": "apps/gale-web/src/screens.ts:160"
+    "loc": "apps/gale-web/src/screens.ts:152"
    },
    {
     "fkey": "F10",
     "help": "The start screen (MAIN).",
     "label": "Start",
-    "loc": "apps/gale-web/src/screens.ts:161"
+    "loc": "apps/gale-web/src/screens.ts:153"
    },
    {
     "fkey": "F11",
-    "help": "Turn on radio silence (EMCON) now. Press again and confirm with y to turn it off.",
+    "help": "Turn on radio silence (EMCON) now. Press again and confirm with {key:confirm.yes} to turn it off.",
     "label": "EMCON",
-    "loc": "apps/gale-web/src/screens.ts:162"
+    "loc": "apps/gale-web/src/screens.ts:154"
    },
    {
     "fkey": "F12",
     "help": "Next colour theme: amber, green, day.",
     "label": "Theme",
-    "loc": "apps/gale-web/src/screens.ts:163"
+    "loc": "apps/gale-web/src/screens.ts:155"
    }
   ]
  },
@@ -1006,80 +1006,80 @@
   {
    "does": "text bigger",
    "key": "Ctrl+= / Ctrl++",
-   "loc": "apps/gale-web/src/keys.ts:61"
+   "loc": "apps/gale-web/src/keys.ts:68"
   },
   {
    "does": "text smaller",
    "key": "Ctrl+-",
-   "loc": "apps/gale-web/src/keys.ts:62"
+   "loc": "apps/gale-web/src/keys.ts:69"
   },
   {
    "does": "text size as it was",
    "key": "Ctrl+0",
-   "loc": "apps/gale-web/src/keys.ts:63"
+   "loc": "apps/gale-web/src/keys.ts:70"
   },
   {
    "does": "Keys and states (HELP)",
    "key": "Shift+F1",
-   "loc": "apps/gale-web/src/keys.ts:102"
+   "loc": "apps/gale-web/src/keys.ts:109"
   },
   {
    "does": "frame F-key (the screen's own F-key, see the F-key bar)",
    "key": "F1..F12",
-   "loc": "apps/gale-web/src/keys.ts:103"
+   "loc": "apps/gale-web/src/keys.ts:110"
   },
   {
    "does": "swallowed (browser keys), unless the screen binds it",
    "key": "Ctrl+R/W/L/P/S/F",
-   "loc": "apps/gale-web/src/keys.ts:106"
+   "loc": "apps/gale-web/src/keys.ts:113"
   },
   {
    "does": "back one screen (in a field: leave the field; with a box open: close it)",
    "key": "Esc",
-   "loc": "apps/gale-web/src/keys.ts:120"
+   "loc": "apps/gale-web/src/keys.ts:127"
   },
   {
    "does": "the guide page for this screen",
    "key": "?",
-   "loc": "apps/gale-web/src/keys.ts:121"
+   "loc": "apps/gale-web/src/keys.ts:128"
   },
   {
    "does": "the start screen (MAIN)",
    "key": "q",
-   "loc": "apps/gale-web/src/keys.ts:122"
+   "loc": "apps/gale-web/src/keys.ts:129"
   },
   {
    "does": "open the screen the letter names",
    "key": "screen letters (MAIN only)",
-   "loc": "apps/gale-web/src/keys.ts:124"
+   "loc": "apps/gale-web/src/keys.ts:131"
   }
  ],
  "generated_by": "tools/ui_audit/keymap.py",
  "keys_shown_nowhere": [
   {
    "key": "Ctrl+= / Ctrl++",
-   "loc": "apps/gale-web/src/keys.ts:61",
+   "loc": "apps/gale-web/src/keys.ts:68",
    "open_case": "text bigger: named on the key help page only",
    "screen": "(every screen)",
    "what": "text bigger"
   },
   {
    "key": "Ctrl+-",
-   "loc": "apps/gale-web/src/keys.ts:62",
+   "loc": "apps/gale-web/src/keys.ts:69",
    "open_case": "text smaller: named on the key help page only",
    "screen": "(every screen)",
    "what": "text smaller"
   },
   {
    "key": "Ctrl+0",
-   "loc": "apps/gale-web/src/keys.ts:63",
+   "loc": "apps/gale-web/src/keys.ts:70",
    "open_case": "text size as it was: named on the key help page only",
    "screen": "(every screen)",
    "what": "text size as it was"
   },
   {
    "key": "?",
-   "loc": "apps/gale-web/src/keys.ts:121",
+   "loc": "apps/gale-web/src/keys.ts:128",
    "open_case": "the guide page for this screen: on MAIN's bar, elsewhere on the key help page only",
    "screen": "(every screen)",
    "what": "the guide page for this screen"
@@ -1185,14 +1185,6 @@
    ],
    "start the practice over": [
     "TRAINING"
-   ]
-  },
-  "X": {
-   "all done": [
-    "MSG-PENDING"
-   ],
-   "mark all done": [
-    "DEV-CONFIRM"
    ]
   },
   "a": {
@@ -1846,7 +1838,7 @@
     "what": "Core spec section 3: 'F-keys as in section 2'; letters 'from the main screen'; 'Letters go to the focused text field when one has focus'"
    },
    {
-    "loc": "apps/gale-web/src/keys.ts:124",
+    "loc": "apps/gale-web/src/keys.ts:131",
     "what": "Letters open screens on MAIN only (c.screen === 'MAIN' && e.key.length === 1)"
    },
    {
@@ -1890,8 +1882,8 @@
   }
  },
  "screens": {
-  "bindings": 506,
-  "count": 41
+  "bindings": 503,
+  "count": 40
  },
  "standards": {
   "note": "No standard in the library defines a key, a function key or a key mnemonic for an operator terminal. Searched (text of the PDFs): MIL-STD-188-141B, MIL-STD-187-721D, MIL-STD-188-110B, FED-STD-1045A/1047, ACP 121, 124, 125, 126, 127 (G) and its expanded training guide, ACP 131 (F), 167, 193, 201, STANAG 5066 v1.2 Main and Annexes A, B, C, F, G, H, I and STANAG 5066 v2, the NTIA ALE handbook, the NISP Baseline 16 catalogue, and the Army MARS AM 6 set (Net Plan SEP 2019 and the 4 Jan 2021 final; Annexes A, B Joint MARS Enterprise, B Sup 3, C, E, G, I Message Forms, I Text Message Formats and Reports, J Message Procedures; the TTP 60 m operations; the Region 4 appendix), for: function key, keystroke, hotkey, key binding, soft key, keyboard shortcut, mnemonic, keyboard, user interface. AM 6 Annex I Text Message Formats and Reports says members enter data into the supplied software and names no key or screen (introduction). AM 6 Annex J Message Procedures (FOUO, PDF p.1-3) was read for the same terms. Hits: MIL-STD-188-141B PDF p.246 and p.510 (operator interface for entering time of day and for a traffic request: no keys named); Appendix D Figure D-19 (a conceptual pop-up menu user interface for remote control, mouse-oriented: no keys); ACP 167 'Function Key' (teletypewriter CR, LF, FIGS: not a screen key); NISP: no terminal key standard. NOT SEARCHED, no text layer: ACP 127 US SUP-1 (K) Correction 1, STANAG 5066 v1.2 Annexes D and E, STANAG 4285 (scanned). Not searched, not about operator terms: AM 6 Annex D (frequencies). The FOUO AM 6 annexes are cited by locator only (title and page); no text of them is copied here.",

@@ -6,7 +6,7 @@
 import type { CoreReply, CoreRequest, Status, Transport } from './types';
 import type { ContractCommand } from './core-api.gen';
 import type { AutoMode } from './services';
-import { clash, expectedStore, UNSTAMPED } from './expect';
+import { clash, expectedStore, storeName, UNSTAMPED } from './expect';
 import { noYes, writeOpen, yesOpen } from './yes';
 // calls.ts imports this module too; its lists are read only when a request is made, never while
 // the modules load, so the cycle is safe.
@@ -146,6 +146,21 @@ export const KEYING_STEPS: readonly string[] = ['bench', 'first_on_air'];
  * The ALE call's waits (the core's docs/api.md, "ALE calls"): ale_calls and the prepare read the
  * controller's status (5 s); the confirm and the release wait on its claim or release (15 s).
  */
+/**
+ * key_confirm answers only when the core has handed the frame on. On the controller link, with the normal controller
+ * time limit of 5 s, that takes at most: 1 s wait for a busy store, 5 s for the controller's `steps`, 5 s for its
+ * send channel, 5 s for its linked stations, 2 s for the payload mode data: 18 s (the core's api_key.cpp and
+ * gale_key.cpp submit_sis). The limit is above that, so a core at work is not given up on. No answer in this time
+ * says nothing about the air (confirm/controller.ts noAnswer).
+ */
+export const KEY_CONFIRM_TIMEOUT_MS = 30_000;
+
+/**
+ * `emcon`: on is on in the core at once, and answered after the core has asked the station controller to revoke its
+ * grants: 5 s or more with a controller that is slow (the core's core.cpp emcon_on, GaleKey revoke).
+ */
+export const EMCON_TIMEOUT_MS = 20_000;
+
 export const ALE_READ_TIMEOUT_MS = 10_000;
 export const ALE_ACT_TIMEOUT_MS = 20_000;
 
@@ -154,7 +169,7 @@ export const ALE_ACT_TIMEOUT_MS = 20_000;
  * carries `expect_store`, so the core refuses it if the other store is in force. `training`
  * itself is never held to a store by the core and is not stamped. Reads are never stamped, and
  * neither is a change the core refuses with the field in it (core/expect.ts UNSTAMPED).
- * Two stores expected at once: the change is refused here and nothing is sent.
+ * Two stores expected at once: the change is refused here and nothing is sent, EMCON on apart.
  */
 function changes(req: CoreRequest): boolean {
   if (req.cmd === 'training') return false;
@@ -165,8 +180,21 @@ function changes(req: CoreRequest): boolean {
   return f !== undefined && req[f] !== undefined && req[f] !== 'N' && req[f] !== false;
 }
 
+let silenceStore: boolean | undefined;
+
+/** The next EMCON on goes for the store `training` names. Said in the line before its call: none comes between. */
+export function nextSilenceStore(training: boolean): void {
+  silenceStore = training;
+}
+
 export function stamped(req: CoreRequest): CoreRequest | CoreReply {
   if (!changes(req)) return req;
+  // EMCON on goes for the store it was pressed in: it is always sent, beside one still unanswered for the other.
+  if (req.cmd === 'emcon' && req.on === 'Y' && silenceStore !== undefined) {
+    const expect_store = storeName(silenceStore);
+    silenceStore = undefined;
+    return { ...req, expect_store };
+  }
   const want = expectedStore();
   if (want === null) return req;
   if (want === 'clash') return { ok: false, error: clash(), store_mismatch: true, delivery: 'not-sent' };
@@ -238,7 +266,7 @@ export function makeApi(t: Transport) {
     return isRequest(s) ? t.request(s, timeoutMs) : Promise.resolve(s);
   };
   const call = (cmd: CoreCall, fields?: Fields, timeoutMs?: number): Promise<CoreReply> =>
-    send(encode(cmd, fields), timeoutMs);
+    send(encode(cmd, fields), timeoutMs ?? (cmd === 'emcon' ? EMCON_TIMEOUT_MS : undefined));
   // The core takes one flat JSON object and reads each tuner argument at the top level
   // (src/tuner.cpp, req["port"]); it nests them under `args` only when it forwards to the daemon.
   // A request with `args: {...}` is refused, "request must be one flat JSON object" (walk defect 9).
@@ -494,7 +522,7 @@ export function makeApi(t: Transport) {
     // dropped}. Whatever the core holds for the y stays in the core, bound to this connection
     // (core/client.ts, the one WebSocket).
     key_prepare: (f: { msg_id: string } | { burst: string }) => call('key_prepare', f),
-    key_confirm: (f: { prepare_id: string; confirm: 'Y' }) => call('key_confirm', f),
+    key_confirm: (f: { prepare_id: string; confirm: 'Y' }) => call('key_confirm', f, KEY_CONFIRM_TIMEOUT_MS),
     key_cancel: (prepareId: string) => call('key_cancel', { prepare_id: prepareId }),
     // A mode on, for one service: standing_prepare {mode, service} -> {prepare_id, expires_s,
     // confirm: {kind: standing, mode, service}}, then key_confirm. `service` is required: the core

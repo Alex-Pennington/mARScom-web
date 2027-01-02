@@ -1,6 +1,10 @@
 import { t } from '../sheet';
 import { describe, expect, it } from 'vitest';
-import { burstRoute, controllerKeys, CONTROLLER_ROUTE, controllerSendsOnly, keyingLine, loopbackPractice, sendRoute, trainingRefused, wavQueued } from './gate';
+import type { Api } from '../core/api';
+import { askRequeue } from '../screens/msg/acts';
+import { aleCallSpec } from '../screens/settings/Book';
+import type { ConfirmSpec } from './controller';
+import { burstRoute, controllerKeys, CONTROLLER_ROUTE, controllerSendsOnly, keyingLine, loopbackPractice, noRadioLines, noRadioOf, notKeyedText, sendRoute, trainingRefused, wavQueued } from './gate';
 
 describe('burstRoute: the pinned gale-tx WAV route or loopback, never in training', () => {
   it('takes the gale-tx burst route and loopback', () => {
@@ -84,5 +88,46 @@ describe("sendRoute: the station controller's SIS route, exactly, for a send thr
   it("its keying line says the radio is keyed, and only after the y", () => {
     expect(keyingLine(CONTROLLER_ROUTE)).toBe(controllerKeys());
     expect(controllerKeys()).toBe(t('gate.controller-keys'));
+  });
+});
+
+describe('a station with no transmitter (status.keying.no_radio, web#67)', () => {
+  it('reads the core word, and takes an absent field for no', () => {
+    expect(noRadioOf({ keying: { no_radio: true } })).toBe(true);
+    for (const st of [{ keying: { no_radio: false } }, { keying: {} }, {}, null]) expect(noRadioOf(st)).toBe(false);
+  });
+  it('changes the controller keying line alone, and only there', () => {
+    const lines = [controllerKeys(), wavQueued()];
+    expect(noRadioLines(lines, false)).toEqual(lines);
+    expect(noRadioLines(lines, true)).toEqual([t('gate.controller-no-radio'), wavQueued()]);
+    expect(t('gate.controller-no-radio')).toContain('no transmitter');
+    expect(controllerKeys()).toContain('if this station has a transmitter');
+  });
+  it('says that there is no transmitter after a y that keyed nothing, with the core reason', () => {
+    expect(notKeyedText('fake reason', true)).toContain('no transmitter');
+    expect(notKeyedText('fake reason', true)).toContain('fake reason');
+    expect(notKeyedText('fake reason', false)).toBe(t('confirm.not-keyed', { error: 'fake reason' }));
+  });
+});
+
+describe('the other lines of a question on a station with no transmitter (web#67)', () => {
+  const linesOf = (spec: ConfirmSpec, noRadio: boolean) => (typeof spec.lines === 'function' ? spec.lines(CONTROLLER_ROUTE, noRadio) : spec.lines);
+  it('a requeue does not say that the y sends it', () => {
+    for (const [state, tag] of [['failed', 'ask-requeue.line'], ['held', 'ask-requeue.line-held']]) {
+      let asked: ConfirmSpec | undefined;
+      askRequeue((s) => { asked = s; }, {} as Api, { id: 'M1', to: 'STAB1', service: 'amateur', core_state: state }, () => {});
+      expect(linesOf(asked!, false)).toContain(t(tag, { id: 'M1', to: 'STAB1' }));
+      expect(linesOf(asked!, true)).toContain(t(`${tag}-no-radio`, { id: 'M1', to: 'STAB1' }));
+      expect(linesOf(asked!, true)).not.toContain(t(tag, { id: 'M1', to: 'STAB1' }));
+    }
+  });
+  it('an ALE call does not say that it keys the radio', () => {
+    const entry = { name: 'PEER STATION', kind: 'station' as const, call: 'STAB1', ri: '', ale: '', members: '', note: '', service: 'amateur' };
+    for (const e of [entry, { ...entry, ale: 'B,A' }]) {
+      const spec = aleCallSpec(e, String, () => {}) as ConfirmSpec;
+      expect(linesOf(spec, false)[0]).toContain('keys the radio');
+      expect(linesOf(spec, true)[0]).toContain('no transmitter');
+      expect(linesOf(spec, true)[0]).not.toContain('keys the radio');
+    }
   });
 });

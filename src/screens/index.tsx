@@ -1,4 +1,3 @@
-import { lazy, Suspense } from 'react';
 import { Main } from './Main';
 import { Compose } from './Compose';
 import { Placeholder } from './Placeholder';
@@ -40,9 +39,6 @@ import { Channels } from './channels/Channels';
 import { Steps } from './steps/Steps';
 import { Book } from './settings/Book';
 
-// The dev confirm harness exists only in dev builds: import.meta.env.DEV is a constant false
-// in `vite build`, so this lazy import is dropped and dist/ has no DEV-CONFIRM.
-const DevConfirm = import.meta.env.DEV ? lazy(() => import('./DevConfirm').then((m) => ({ default: m.DevConfirm }))) : null;
 
 export function Screen({ id }: { id: string }) {
   if (id === 'first-run') return <Setup />;
@@ -84,6 +80,5 @@ export function Screen({ id }: { id: string }) {
   if (id === 'STEPS') return <Steps />;
   if (id === 'BOOK') return <Book />;
   if (id === 'guide') return <Guide />;
-  if (id === 'DEV-CONFIRM' && DevConfirm) return <Suspense fallback={null}><DevConfirm /></Suspense>;
   return <Placeholder id={id} />;
 }

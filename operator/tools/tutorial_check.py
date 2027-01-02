@@ -10,12 +10,11 @@ Each lesson starts with a front matter block (see tutorial/lessons/_template.md)
   - names a screen id that apps/gale-web/src/screens.ts does not define;
   - names a walk-tasks section, or a step row, that docs/ui-review/walk-tasks.new.md does not hold, or a
     guide-page step that is not a line of its core guide page;
-  - names a capture that apps/gale-web/e2e-roundtrip/screenshots.ts does not shoot (its SHOTS list, run by
-    screenshots.spec.ts through tools/kiosk_screenshots.sh), or whose PNG is missing;
-  - names a capture whose screen is not one of the lesson's screens;
   - cites a block as FILE:LINE: text, and that line does not hold the text.
 
-Per lesson it reports the existing stub e2e test or walk that covers it, or none. Stdlib only.
+NOT CHECKED until real-core lesson pictures and walks exist (tutorials#1, #2): that a lesson's capture is a shot
+of one of its screens and a real PNG, and that an e2e walk covers the lesson. Both were checked against the stub core's
+walks and pictures, which are deleted. Stdlib only.
 """
 import argparse
 import glob
@@ -29,16 +28,7 @@ TRACKS = ("member", "keymaster")
 PLACEHOLDER = "waits until after stage 8"
 WALK_TASKS = "docs/ui-review/walk-tasks.new.md"
 SCREENS_TS = "apps/gale-web/src/screens.ts"
-SHOTS_TS = "apps/gale-web/e2e-roundtrip/screenshots.ts"
 GUIDE_DIR = "apps/gale-web/src/core/core-guide"
-E2E_DIR = "apps/gale-web/e2e"
-# Guide pages that stand in for a walk: the stub e2e that exercises each (file, a test title it holds).
-PAGE_COVER = {
-    "START": [("walk.spec.ts", "a fresh box: SETUP, then one message"), ("w4-guide.spec.ts", "the walkthrough, the contents")],
-    "TRAINING": [("w4-training.spec.ts", "training on from the Station layer")],
-    "GUIDE-ASK": [("guide-ask.spec.ts", "T11 Ask keeps the conversation")],
-}
-
 
 def read(root, rel):
     with open(os.path.join(root, rel), encoding="utf-8") as f:
@@ -67,10 +57,6 @@ def screen_ids(root):
     return set(re.findall(r"\bid: '([^']+)'", read(root, SCREENS_TS)))
 
 
-def shots(root):
-    return dict(re.findall(r"file: '([^']+)', screen: '([^']+)'", read(root, SHOTS_TS)))
-
-
 def task_sections(root):
     """letter -> {row number -> (key cell, screen cell)} from the walk-tasks record."""
     out, cur = {}, None
@@ -87,30 +73,12 @@ def task_sections(root):
     return out
 
 
-def task_cover(root, letter):
-    src = read(root, os.path.join(E2E_DIR, "walk.spec.ts"))
-    m = re.search(r"new TaskWalk\((?:new PlaywrightUI\(page\)|page), '%s'" % letter, src)
-    if not m:
-        return []
-    titles = re.findall(r"test\('([^']*)'", src[: m.start()])
-    return [("walk.spec.ts", titles[-1] if titles else "")]
-
-
-def page_cover(root, page):
-    out = []
-    for f, title in PAGE_COVER.get(page, []):
-        p = os.path.join(root, E2E_DIR, f)
-        if os.path.exists(p) and title in read(root, os.path.join(E2E_DIR, f)):
-            out.append((f, title))
-    return out
-
-
-def check_lesson(root, name, text, screens, shot_map, sections):
-    """(errors, coverage, note) for one lesson file."""
+def check_lesson(root, name, text, screens, sections):
+    """The errors of one lesson file."""
     errs = []
     f, body = parse_lesson(text)
     if f is None:
-        return [f"{name}: no front matter block (--- ... ---)"], [], ""
+        return [f"{name}: no front matter block (--- ... ---)"]
     for k in FIELDS:
         if k not in f:
             errs.append(f"{name}: missing field '{k}'")
@@ -129,7 +97,6 @@ def check_lesson(root, name, text, screens, shot_map, sections):
         if s not in screens:
             errs.append(f"{name}: screen '{s}' is not in {SCREENS_TS}")
     # The walk and its steps.
-    cover, noted = [], ""
     walk = f["walk"]
     m = re.fullmatch(r"task ([a-z])", walk)
     p = re.fullmatch(r"page ([A-Z][A-Z-]*)", walk)
@@ -147,7 +114,6 @@ def check_lesson(root, name, text, screens, shot_map, sections):
                     errs.append(f"{name}: section {letter} has no step {sm.group(1)}")
                 elif sm.group(2) not in rows[int(sm.group(1))][0]:
                     errs.append(f"{name}: section {letter} step {sm.group(1)} is not '{sm.group(2)}'")
-        cover = task_cover(root, letter)
     elif p:
         page = p.group(1)
         path = os.path.join(GUIDE_DIR, page + ".page")
@@ -158,21 +124,8 @@ def check_lesson(root, name, text, screens, shot_map, sections):
             for st in f["steps"]:
                 if st not in page_text:
                     errs.append(f"{name}: step '{st}' is not a line of {path}")
-        cover = page_cover(root, page)
     else:
         errs.append(f"{name}: walk '{walk}' is not 'task <letter>' or 'page <NAME>'")
-    for c in f["captures"]:
-        if c not in shot_map:
-            errs.append(f"{name}: capture '{c}' is not a shot in {SHOTS_TS}")
-        elif shot_map[c] not in f["screens"]:
-            errs.append(f"{name}: capture '{c}' shows {shot_map[c]}, not one of the lesson's screens")
-        else:
-            try:
-                with open(os.path.join(root, "tutorial/captures", c), "rb") as png:
-                    if png.read(8) != b"\x89PNG\r\n\x1a\n":
-                        errs.append(f"{name}: invalid PNG {c}")
-            except OSError:
-                errs.append(f"{name}: missing capture {c}")
     # A cited block: FILE:LINE: text.
     if f["blocked"]:
         b = re.match(r"(\S+):(\d+): (.+)$", f["blocked"])
@@ -183,7 +136,7 @@ def check_lesson(root, name, text, screens, shot_map, sections):
                     errs.append(f"{name}: {b.group(1)} line {b.group(2)} does not hold '{b.group(3)}'")
             except (OSError, IndexError):
                 errs.append(f"{name}: cited block {b.group(1)}:{b.group(2)} cannot be read")
-    return errs, cover, noted
+    return errs
 
 
 def main(argv=None):
@@ -194,19 +147,18 @@ def main(argv=None):
     if [os.path.basename(p).split("-")[0] for p in lessons] != [f"T{i:02}" for i in range(1, 12)]:
         print("tutorial_check: expected T01 to T11 under tutorial/lessons/", file=sys.stderr)
         return 1
-    screens, shot_map, sections = screen_ids(a.root), shots(a.root), task_sections(a.root)
+    screens, sections = screen_ids(a.root), task_sections(a.root)
     bad = 0
     for path in lessons:
         name = os.path.basename(path)
         with open(path, encoding="utf-8") as fh:
-            errs, cover, note = check_lesson(a.root, name, fh.read(), screens, shot_map, sections)
-        cov = "; ".join(f'{f} "{t}"' for f, t in cover) or "none"
-        extra = f" ({note})" if note else ""
-        print(f"{name[:-3]}: {'FAIL' if errs else 'ok'}  covered by: {cov}{extra}")
+            errs = check_lesson(a.root, name, fh.read(), screens, sections)
+        print(f"{name[:-3]}: {'FAIL' if errs else 'ok'}")
         for e in errs:
             print(f"  {e}")
         bad += bool(errs)
     print(f"{len(lessons)} lessons, {bad} failing")
+    print("not checked until real-core lesson pictures and walks exist (tutorials#1, #2): captures, and the walk that covers each lesson")
     return 1 if bad else 0
 
 

@@ -2,7 +2,9 @@
 // draw_resends as built; docs/api.md parts_queue). A Station screen (spec section 8).
 //
 // The pooled resend queue: one row per request a station sent for parts of a long tape or
-// bundle, open ones first. Line 3 is the core's summary.
+// bundle, open ones first. Line 3 is the core's summary. Below the list: the requests whose
+// signature can't be checked (unchecked.ts); they are not rows and nothing sends them. They are
+// selected after the rows, and d drops one after the same question.
 // Enter opens the message the row is about. s sends
 // the selected row, A every eligible row, d drops the selected row: each asks one question,
 // keyboard y only (acts.ts). w picks when a send goes: now, or at the next net slot. The list
@@ -21,16 +23,17 @@ import css from '../../frame/frame.module.css';
 import { moveActions, refreshKey, selectionGone } from '../msg/common';
 import { MsgList, useRemembered, type Column } from '../msg/MsgList';
 import type { CoreReply } from '../../core/types';
-import { askDrop, askResend, askResendAll, DROPPABLE, emconNow, QUEUE_READ, type ResendRow, type ServiceOf, type When } from './acts';
-import { choiceText, sendable, serviceChoice } from '../compose/service';
+import { askDrop, askResend, askResendAll, DROPPABLE, emconNow, QUEUE_READ, serviceOfStation, type ResendRow, type When } from './acts';
+import { sendable, serviceChoice } from '../compose/service';
 import { listsRead, useServiceLists } from '../compose/lists';
 import { keyDef } from '../bbs/keydef';
 import { fmt, layoutOf, t, tt } from '../../sheet';
-import { shownService } from '../../core/services';
+import { serviceName } from '../../core/services';
 import { emconOf } from '../../core/emcon';
+import { dropRow, selectionOf, stationText, uncheckedLines, uncheckedMore, uncheckedRows } from './unchecked';
 
 /** Row states, plain words first and the core's word second. */
-const RESEND_STATES = ['WAIT', 'HELD-EMCON', 'FLAGGED', 'HELD-NET', 'SENT', 'DROPPED'];
+const RESEND_STATES = ['WAIT', 'HELD-EMCON', 'HELD-NET', 'SENT', 'DROPPED'];
 
 export function resendStateText(s: string | undefined, training = false): string {
   const k = String(s ?? '?').toUpperCase();
@@ -50,7 +53,7 @@ type Shown = ResendRow & { id: string };
 /** The list's columns, by id: what each shows. Which, and in what order, is the sheet's layout (resends.columns). */
 const CELLS: Record<string, Pick<Column<Shown>, 'cell' | 'right'>> = {
   message: { cell: (r) => r.title || `${r.kind ?? ''} ${r.tag ?? ''}` },
-  station: { cell: (r) => r.station ?? t('resends.unknown') },
+  station: { cell: stationText },
   parts: { cell: (r) => r.parts ?? '' },
   asked: { cell: (r) => ageText(r.age_s), right: true },
   state: { cell: (r) => resendStateText(r.state) },
@@ -58,7 +61,7 @@ const CELLS: Record<string, Pick<Column<Shown>, 'cell' | 'right'>> = {
 };
 
 export function Resends() {
-  const { api, ask, dispatch, state, say } = useFrame();
+  const { api, ask, dispatch, state, say, questionOpen } = useFrame();
   const [selId, setSelId] = useRemembered<string | null>('resends.sel', null);
   const [when, setWhen] = useRemembered<When>('resends.when', { when: 'NOW', net: '' });
   const [q, setQ] = useState<CoreReply | null>(null);
@@ -95,11 +98,15 @@ export function Resends() {
   }, [load, key]);
 
   const shown = rows ?? [];
-  const sel = selId === null ? -1 : shown.findIndex((x) => x.id === selId);
-  const cur = sel >= 0 ? shown[sel] : undefined;
-  const select = (i: number) => setSelId(shown[i]?.id ?? null);
+  const unchecked = uncheckedRows(q);
+  const { ids, sel, row: cur, unproven } = selectionOf(shown, unchecked, selId);
+  const select = (i: number) => setSelId(ids[i] ?? null);
+  const pickedLine = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
-    if (rows !== null && selectionGone(selId, shown)) setSelId(null);
+    pickedLine.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [unproven?.request]);
+  useEffect(() => {
+    if (rows !== null && selectionGone(selId, ids.map((id) => ({ id })))) setSelId(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows, selId]);
   const after = () => void load();
@@ -111,25 +118,16 @@ export function Resends() {
     else say(t('resends.no-message', { request: x.request }), true);
   };
   const emconOn = when.when === 'NOW' && (q?.emcon === true || emconOf(st) === true);
-  // The service a resend to a station goes in: its address book entry's, else the pick, else the
-  // one service this station sends in. Never assumed.
   const read = listsRead(lists);
   const canSend = sendable(lists.services ?? []);
-  const serviceOf: ServiceOf = (station) => {
-    if (!listsRead(lists)) return { why: t('resends.loading') };
-    const c = serviceChoice(station, picked, lists.book, lists.services);
-    const notHeld = lists.book === null ? t('resends.book-unread') : t('resends.not-held', { station: station || t('resends.unknown') });
-    if (c.kind === 'mixed') return { why: t('resends.mixed', { station, services: c.services.map(shownService).join(', ') }) };
-    if (c.kind === 'none') return { why: t(c.canPick ? 'resends.none-pick' : 'resends.none-no-service', { notHeld }) };
-    return { service: c.service, text: choiceText(c, lists.services, notHeld) };
-  };
+  const serviceOf = serviceOfStation(lists, picked);
   /** A row's service as the list shows it. */
   const serviceCell = (r: Shown): string => {
     if (!listsRead(lists)) return t('resends.cell-loading');
     const c = serviceChoice(String(r.station ?? ''), picked, lists.book, lists.services);
     if (c.kind === 'mixed') return t('resends.cell-mixed');
     if (c.kind === 'none') return t(c.canPick ? 'resends.cell-pick' : 'resends.unknown');
-    const name = lists.services.find((x) => x.service === c.service)?.name ?? c.service;
+    const name = serviceName(lists.services, c.service);
     return c.kind === 'pick' ? t('resends.cell-picked', { name }) : name;
   };
   const stateCell = (r: Shown): string => resendStateText(r.state, state.training);
@@ -137,12 +135,13 @@ export function Resends() {
   const columns: Column<Shown>[] = layoutOf('resends.columns').map((c) => ({ head: t(`resends.col.${c}`), ...cellOf[c] }));
 
   const actions: Action[] = [
-    { ...keyDef('resends', 'read'), run: () => (cur ? open(sel) : none()) },
+    { ...keyDef('resends', 'read'), run: () => (cur ? open(sel) : unproven ? say(t('resends.no-message', { request: unproven.request }), true) : none()) },
     {
       ...keyDef('resends', 'send'), changes: true,
       run: () => {
+        if (unproven) return say(t('resends.unchecked.no-send', { request: unproven.request }), true);
         if (!cur) return none();
-        if (!['WAIT', 'HELD-EMCON', 'FLAGGED'].includes(String(cur.state))) return say(t('resends.nothing-to-send', { request: cur.request, state: resendStateText(cur.state, state.training) }), true);
+        if (!['WAIT', 'HELD-EMCON'].includes(String(cur.state))) return say(t('resends.nothing-to-send', { request: cur.request, state: resendStateText(cur.state, state.training) }), true);
         if (emconOn) return say(t('resends-acts.not-sent', { why: emconNow(state.training) }), true);
         askResend(ask, api, cur, when, after, serviceOf);
       },
@@ -154,6 +153,7 @@ export function Resends() {
     {
       ...keyDef('resends', 'drop'), changes: true,
       run: () => {
+        if (unproven) return askDrop(ask, api, dropRow(unproven), after);
         if (!cur) return none();
         if (!(DROPPABLE as readonly string[]).includes(String(cur.state))) return say(t('resends.nothing-to-drop', { request: cur.request, state: resendStateText(cur.state, state.training) }), true);
         askDrop(ask, api, cur, after);
@@ -169,7 +169,7 @@ export function Resends() {
     },
     { ...keyDef('resends', 'again'), run: after },
     { ...keyDef('resends', 'back'), run: () => dispatch({ type: 'back' }) },
-    ...moveActions(sel, shown.length, select),
+    ...moveActions(sel, ids.length, select),
   ];
   useActions(actions);
 
@@ -202,7 +202,23 @@ export function Resends() {
       </div>
       {error && <p className={css.errorText} data-testid="list-error">{error}</p>}
       {rows === null ? <p data-testid="resends-reading" className={css.dim} {...tt('resends-reading')} /> : (
-        <MsgList testid="resends" rows={shown} columns={columns} sel={sel} onSelect={select} onOpen={open} empty={t('resends.empty')} />
+        <MsgList testid="resends" rows={shown} columns={columns} sel={sel < shown.length ? sel : -1} onSelect={select} onOpen={open} empty={t(unchecked.length ? 'resends.empty-unchecked' : 'resends.empty')} />
+      )}
+      {unchecked.length > 0 && (
+        <div data-testid="resends-unchecked">
+          <p className={css.errorText} data-testid="resends-unchecked-head" {...tt('resends.unchecked.head')} />
+          {unchecked.map((x) => {
+            const [asks, why] = uncheckedLines(x);
+            const on = x.request === unproven?.request;
+            return (
+              <p key={x.request} ref={on ? pickedLine : undefined} data-testid="resends-unchecked-row" data-id={x.request}
+                className={on ? css.selRow : undefined} data-selected={on ? 'true' : 'false'} onClick={() => !questionOpen && setSelId(x.request)}>
+                <span data-testid="resends-unchecked-asks" {...asks} /> <span data-testid="resends-unchecked-why" {...why} />
+              </p>
+            );
+          })}
+          {uncheckedMore(q) > 0 && <p data-testid="resends-unchecked-more" {...tt('resends.unchecked.more', { n: uncheckedMore(q) })} />}
+        </div>
       )}
     </section>
   );
