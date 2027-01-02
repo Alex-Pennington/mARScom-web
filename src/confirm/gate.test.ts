@@ -123,7 +123,7 @@ describe('the other lines of a question on a station with no transmitter (web#67
   });
   it('an ALE call does not say that it keys the radio', () => {
     const entry = { name: 'PEER STATION', kind: 'station', call: 'STAB1', ri: '', ale: '', members: '', note: '', service: 'amateur' };
-    for (const e of [entry, { ...entry, ale: 'NET@' }]) {
+    for (const e of [entry, { ...entry, ale: 'B,A' }]) {
       const spec = aleCallSpec(e, String, () => {}) as ConfirmSpec;
       expect(linesOf(spec, false)[0]).toContain('keys the radio');
       expect(linesOf(spec, true)[0]).toContain('no transmitter');
