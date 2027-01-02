@@ -30,7 +30,7 @@ def screen_ids(source, pattern):
     ids = set(re.findall(pattern + r"""\s*['"]([^'"]+)['"]""", source))
     if not ids:
         raise ValueError(f'no screen IDs matched {pattern}')
-    return ids - {'DEV-CONFIRM'}
+    return ids
 
 
 def inventory(web, groups):
@@ -48,7 +48,7 @@ def inventory(web, groups):
             elif table == 'fkeys':
                 if actions:
                     features.add('FKEYS')
-            elif table not in ('dev-confirm', 'placeholder'):
+            elif table != 'placeholder':
                 bindings.update((table, action) for action in actions)
 
     # Assign each binding exactly once, even when shared by several pages.
@@ -65,7 +65,7 @@ def inventory(web, groups):
 
 
 def page_index(paths):
-    # Like stub-guide.ts, resolve SCREENS aliases (including GW-* pages)
+    # Like the core's guide, resolve SCREENS aliases (including GW-* pages)
     # and PAGE ids. Ignore examples and prose that look like directives.
     pages, lookup = set(), {}
     for path in paths:
@@ -84,13 +84,14 @@ def page_index(paths):
 
 
 def generated_pages():
-    # The stub offers only some of the core's built-in forms.
+    # The core's built-in forms (the page's own table of them) and the message types the page names.
     forms = (WEB / 'src/screens/forms/gates.ts').read_text().split('const BUILT_IN_ACTION:', 1)[1].split('};', 1)[0]
     ids = {'FORM-' + name for name in re.findall(r'\b([A-Z][A-Z0-9_]*)\s*:', forms)}
-    stub = (WEB / 'src/core/stub-guide.ts').read_text()
-    for kind in ('FORM', 'TYPE'):
-        rows = stub.split(f'const {kind}S:', 1)[1].split('];', 1)[0]
-        ids.update(kind + '-' + name for name in re.findall(r"\['([A-Z0-9_]+)'", rows))
+    compose = (WEB / 'src/screens/Compose.tsx').read_text()
+    types = re.findall(r"export const (?:TEMPLATE|FREE_TEXT) = '([A-Z0-9_]+)'", compose)
+    if len(types) != 2:
+        raise ValueError('Compose.tsx names no message type: TEMPLATE and FREE_TEXT')
+    ids.update('TYPE-' + name for name in types)
     return ids
 
 
