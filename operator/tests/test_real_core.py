@@ -23,6 +23,7 @@ registers with reap_under) is stopped: SIGTERM to its process group, SIGKILL aft
 tearDownModule sweeps every such directory once more. The fake systemctl starts the core with
 default signal dispositions, as systemd does, and its stop ends with SIGKILL too.
 """
+import json
 import os
 import signal
 import socket
@@ -51,7 +52,27 @@ REFUSED_KEYS = (("tx-cmd", "/bin/true"), ("tx-arg", "--x"), ("advisor", "/bin/tr
                 ("s5066-sap", "3"), ("s5066-ttl", "60"), ("s5066-confirm", "node"),
                 ("s5066-broadcast", "each"), ("appa-port", "3000"))
 sys.path.insert(0, os.path.join(REPO, "tools"))
+import emcon_start  # noqa: E402
 import gale_msg  # noqa: E402
+
+# A made-up service table (as tests/test_gale_msg.py's): a send names its service, and the
+# core takes only a service it has a table for.
+SERVICE = {
+    "version": 1, "service": "mars", "display_name": "MARS (made up)", "worked": True, "transmit": True,
+    "radio": {"bands_hz": None, "data_segments_hz": None, "auto_segments_hz": None, "default_mode": "DIG",
+              "passband_hz": 3000, "waveforms": ["110a"]},
+    "keying": {"station_id": None, "identity_file": None, "call_pattern": None, "listen_only_without_call": False},
+    "priority": {"radio": 10, "operator": 60, "automatic": 20},
+    "messages": {"formats": ["16L_P2P_FULL", "16L_P2P_ABBR", "16L_P2P_SIMPLE", "16L_RI_FULL", "16L_RI_ABBR",
+                             "ACP127_PLAINDRESS", "ACP126_PLAINDRESS", "ACP126_SIMPLE", "ACP201_CHAT", "PLAIN"],
+                 "encryption": False, "module": "mars", "key_source": None, "acks": "none",
+                 "automatic_modes": ["routing", "machine", "auto_qsl"],
+                 "reference_old_s": 259200, "names_private": True},
+    "receive": {"scan_plan": None, "schedule_source": None, "park_channel": None, "overflow_engine": True,
+                "trim": None},
+    "data": {"word_log": "<terminal>/words", "captures": "<terminal>/captures", "spool": "<terminal>/spool",
+             "store": "<terminal>", "fallback": "fallback"},
+}
 
 
 # Every scratch directory made in this process whose processes are stopped after its test
@@ -676,11 +697,24 @@ class Core(Reaped):
         """No scanner socket; an outbox named in the file is ignored, and a send leaves the
         burst only in DIR/core/outbox. The install starts the core once (the fake systemd) and
         stops it: install_core.sh's launcher starts the core only on the station's identity,
-        which a new station's first start under the install makes."""
+        which a new station's first start under the install makes. The launcher's RADIO=(...)
+        line, where a station's setup adds core options (tools/fresh_station.py), is given a
+        service table, and EMCON is released as a test stand does (tools/emcon_start.py)."""
         sd = self.fake_systemd()
         self.install(systemctl=True, env=sd.env)
         self.wait_status()
         subprocess.run(["systemctl", "stop", "appliance-core.service"], env=sd.env, check=True)
+        services = os.path.join(self.f.base, "services")
+        os.mkdir(services)
+        with open(os.path.join(services, "mars.json"), "w") as fh:
+            json.dump(SERVICE, fh)
+        os.chmod(os.path.join(services, "mars.json"), 0o644)  # the core refuses a table others can write
+        os.chmod(services, 0o755)
+        text = self.read(self.lib("appliance-core-launch")).decode()
+        radio = [l for l in text.splitlines() if l.startswith("RADIO=(") and l.endswith(")")]
+        self.assertEqual(len(radio), 1, "one RADIO=(...) line in the launcher")
+        with open(self.lib("appliance-core-launch"), "w") as fh:
+            fh.write(text.replace(radio[0] + "\n", radio[0][:-1] + f" --services-dir {services} --services-unlocked)\n", 1))
         elsewhere = os.path.join(self.f.base, "elsewhere")
         conf = self.read(self.lib("appliance.conf.default")).decode()
         with open(self.data("appliance.conf"), "w") as fh:
@@ -698,7 +732,8 @@ class Core(Reaped):
         self.assertIn("--station K9TEST", line)
         self.assertEqual(self.wait_status().get("station"), "K9TEST")
         self.assertIn('"core": "running"', self.core_json())
-        r = gale_msg.send(self.port, "STA-B", "R", "INSTALL TEST")
+        emcon_start.release(lambda req: gale_msg.request(self.port, req), lambda line: None, "test core")
+        r = gale_msg.send(self.port, "STA-B", "R", "INSTALL TEST", service="mars")
         self.assertTrue(r.get("ok"), r)
         out = self.data("core/outbox")
         for _ in range(50):
