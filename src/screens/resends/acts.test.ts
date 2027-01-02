@@ -11,11 +11,7 @@ import { STUB_ROUTE, StubCore, StubTransport } from '../../core/stub';
 import { Confirmer, type ConfirmSpec } from '../../confirm/controller';
 import { t } from '../../sheet';
 import { trainingRefused, wavQueued } from '../../confirm/gate';
-<<<<<<< HEAD
-import { askDrop, askResend as askResendOf, askResendAll as askResendAllOf, cameInOf, emconNow, goesTo, sendsFor, settleStations, snapshot, within, type Ask, type ResendRow, type ServiceOf, type When } from './acts';
-=======
-import { askDrop, askResend as askResendOf, askResendAll as askResendAllOf, emconNow, failedSends, sendsFor, type Ask, type ResendRow, type ServiceOf, type When } from './acts';
->>>>>>> 6222172 (RESENDS: Resend all shows what the core did not send)
+import { askDrop, askResend as askResendOf, askResendAll as askResendAllOf, cameInOf, emconNow, failedSends, goesTo, sendsFor, settleStations, snapshot, within, type Ask, type ResendRow, type ServiceOf, type When } from './acts';
 import { t as sheetT } from '../../sheet';
 
 function rig() {
