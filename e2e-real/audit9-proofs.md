@@ -24,6 +24,8 @@ case. The pass revision is the one in the inventory. Draft #94 reports the
 separate stale-row regression. These are owner reports across revisions.
 No independent stand run or full release pass is implied.
 
+[New controls for all 15 cases with unpinned failure logs](paired-recheck.md#additional-controls-for-the-auditor) cover 126 entries. The original logs and counts below are unchanged.
+
 ## Elements
 
 | Element | Test name | Commit | Passing log | Broken-page log |
@@ -490,7 +492,7 @@ Earlier failure source [`9750df5`](https://github.com/Alex-Pennington/mARScom-we
 ✘  4 [chromium] › e2e-real/retention.spec.ts:7:1 › BBS reads the core choices and cancels local retention changes without applying a purge
 ```
 
-The failure log identifies the case and line. Its revision is unrecorded.
+The failure log identifies the case and line. Its revision is unrecorded. [Pinned rerun](paired-recheck.md#control-003).
 
 ### run-004
 
@@ -564,7 +566,7 @@ Earlier failure source [`cd76dc0`](https://github.com/Alex-Pennington/mARScom-we
 ✘  3 [chromium] › e2e-real/list-panels.spec.ts:9:1 › SETTINGS preserves the order and identities of multiple book, schedule and channel rows
 ```
 
-The failure log identifies the case and line. Its revision is unrecorded.
+The failure log identifies the case and line. Its revision is unrecorded. [Pinned rerun](paired-recheck.md#control-008).
 
 ### run-009
 
@@ -596,7 +598,7 @@ Earlier failure source [`9750df5`](https://github.com/Alex-Pennington/mARScom-we
 ✘  1 [chromium] › e2e-real/frame-panels.spec.ts:9:1 › MAIN mirrors core counts, receive availability and idle state in both layers
 ```
 
-The failure log identifies the case and line. Its revision is unrecorded.
+The failure log identifies the case and line. Its revision is unrecorded. [Pinned rerun](paired-recheck.md#control-010).
 
 ### run-011
 
@@ -612,7 +614,7 @@ The failure log identifies the case and line. Its revision is unrecorded.
 ✘  3 [chromium] › e2e-real/frame-panels.spec.ts:72:1 › STATION and SETTINGS report core identities, two service states and the missing keying unit
 ```
 
-The failure log identifies the case and line. Its revision is unrecorded.
+The failure log identifies the case and line. Its revision is unrecorded. [Pinned rerun](paired-recheck.md#control-011).
 
 ### run-012
 
@@ -734,7 +736,7 @@ Earlier failure source [`04890e8`](https://github.com/Alex-Pennington/mARScom-we
 ✘  1 [chromium] › e2e-real/detail-panels.spec.ts:8:1 › DETAILS and HEALTH draw the same core snapshot, fixed settings and source reasons
 ```
 
-The failure log identifies the case and line. Its revision is unrecorded.
+The failure log identifies the case and line. Its revision is unrecorded. [Pinned rerun](paired-recheck.md#control-019).
 
 ### run-020
 
@@ -842,7 +844,7 @@ Earlier failure source [`9750df5`](https://github.com/Alex-Pennington/mARScom-we
 ✘  4 [chromium] › e2e-real/guide-panels.spec.ts:173:1 › GUIDE Ask keeps the question and labels the actual help failure without inventing an answer
 ```
 
-The failure log identifies the case and line. Its revision is unrecorded.
+The failure log identifies the case and line. Its revision is unrecorded. [Pinned rerun](paired-recheck.md#control-026).
 
 ### run-027
 
@@ -890,7 +892,7 @@ Earlier failure source [`9750df5`](https://github.com/Alex-Pennington/mARScom-we
 ✘  1 [chromium] › e2e-real/guide-panels.spec.ts:27:1 › GUIDE opens the selected card, renders the core index and closes reference frames
 ```
 
-The failure log identifies the case and line. Its revision is unrecorded.
+The failure log identifies the case and line. Its revision is unrecorded. [Pinned rerun](paired-recheck.md#control-029).
 
 ### run-030
 
@@ -906,7 +908,7 @@ The failure log identifies the case and line. Its revision is unrecorded.
 ✘  2 [chromium] › e2e-real/guide-panels.spec.ts:102:1 › GUIDE distinguishes a missing screen mapping from an absent linked page
 ```
 
-The failure log identifies the case and line. Its revision is unrecorded.
+The failure log identifies the case and line. Its revision is unrecorded. [Pinned rerun](paired-recheck.md#control-030).
 
 ### run-031
 
@@ -922,7 +924,7 @@ The failure log identifies the case and line. Its revision is unrecorded.
 ✘  3 [chromium] › e2e-real/guide-panels.spec.ts:140:1 › GUIDE labels an English fallback only when the core reports it
 ```
 
-The failure log identifies the case and line. Its revision is unrecorded.
+The failure log identifies the case and line. Its revision is unrecorded. [Pinned rerun](paired-recheck.md#control-031).
 
 ### run-032
 
@@ -952,7 +954,7 @@ The failure log identifies the case and line. Its revision is unrecorded.
 ✘  5 [chromium] › e2e-real/guide-panels.spec.ts:223:1 › HELP separates current actions from frame keys and preserves the original screen
 ```
 
-The failure log identifies the case and line. Its revision is unrecorded.
+The failure log identifies the case and line. Its revision is unrecorded. [Pinned rerun](paired-recheck.md#control-033).
 
 ### run-034
 
@@ -1384,7 +1386,7 @@ Earlier failure source [`e26ff44`](https://github.com/Alex-Pennington/mARScom-we
 ✘  2 [chromium] › e2e-real/frame-panels.spec.ts:54:1 › MAIN rail, function row and action bar open their own destinations and return
 ```
 
-The failure log identifies the case and line. Its revision is unrecorded.
+The failure log identifies the case and line. Its revision is unrecorded. [Pinned rerun](paired-recheck.md#control-062).
 
 ### run-063
 
@@ -1414,7 +1416,7 @@ The failure log identifies the case and line. Its revision is unrecorded.
 ✘  2 [chromium] › e2e-real/detail-panels.spec.ts:54:1 › MAIN guide and theme buttons perform the actions shown on the function row
 ```
 
-The failure log identifies the case and line. Its revision is unrecorded.
+The failure log identifies the case and line. Its revision is unrecorded. [Pinned rerun](paired-recheck.md#control-064).
 
 ### run-065
 
@@ -1494,7 +1496,7 @@ Earlier failure source [`cd76dc0`](https://github.com/Alex-Pennington/mARScom-we
 ✘  1 [chromium] › e2e-real/form-fields.spec.ts:24:1 › CHANNEL displays both antenna values from the current station form as read-only text
 ```
 
-The failure log identifies the case and line. Its revision is unrecorded.
+The failure log identifies the case and line. Its revision is unrecorded. [Pinned rerun](paired-recheck.md#control-069).
 
 ### run-070
 
@@ -1524,7 +1526,7 @@ The failure log identifies the case and line. Its revision is unrecorded.
 ✘  2 [chromium] › e2e-real/form-fields.spec.ts:39:1 › FORM_EDIT opens the initial template text without applying an edit
 ```
 
-The failure log identifies the case and line. Its revision is unrecorded.
+The failure log identifies the case and line. Its revision is unrecorded. [Pinned rerun](paired-recheck.md#control-071).
 
 ### run-072
 
@@ -1540,7 +1542,7 @@ The failure log identifies the case and line. Its revision is unrecorded.
 ✘  4 [chromium] › e2e-real/list-panels.spec.ts:63:1 › BBS guard list marks the second real row selected without editing it
 ```
 
-The failure log identifies the case and line. Its revision is unrecorded.
+The failure log identifies the case and line. Its revision is unrecorded. [Pinned rerun](paired-recheck.md#control-072).
 
 ### run-073
 

@@ -2,6 +2,8 @@
 
 **60 open.** [Auditor’s index](audit9-proofs.md) covers the [original 399](https://github.com/Alex-Pennington/mARScom-web/blob/46f92b751192d11920a4ae78621c9e72c179d711/e2e-real/audit9-proofs.md) plus eight later [receive checks](receive-replay.md). The reviewer chooses the sample. Independent review and two clean full-suite runs are outstanding. See [scanner and owner evidence](replay-evidence.md) for the preceding count. Read the [follow-up evidence](follow-up.md) for BOOK, VIEW, GUIDE and the two additional classifications. Use [audit9.tsv](audit9.tsv) for the individual decisions, [page-comparison.md](page-comparison.md) for the two builds, the GUIDE failure and the three physical kiosk observations. No installed station was accessed.
 
+The [combined BOOK and VIEW runs](paired-recheck.md) passed 99/99 twice on fresh pairs. The same report adds pinned controls for 15 cases covering 126 entries.
+
 ## Recount
 
 In a clean checkout of this draft run `node e2e-real/audit9-count.mjs --open`. Only Node is required. The input is the 305 literal and 180 remaining names from [the published inventory](https://github.com/Alex-Pennington/mARScom-audit/issues/9#issuecomment-8298413651). Changing the set or its order, adding a duplicate, or omitting a required source fails validation. Exit 1 after printing totals means open rows remain.
