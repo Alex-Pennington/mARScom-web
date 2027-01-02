@@ -4,7 +4,7 @@
 // as README "Against the real core" says; its tx program is a do-nothing stand-in named
 // gale-tx, so the route reads "via gale-tx" and nothing is keyed.
 import { expect, test } from '@playwright/test';
-import { act, fkey, pattern, screenKey, words, wordsLike, yes } from './core';
+import { act, API, fkey, line, pattern, screenKey, words, wordsLike, yes } from './core';
 
 test.skip(process.env.GALE_REAL_MODE !== 'fresh', 'needs a fresh core in setup mode (GALE_REAL_MODE=fresh)');
 
@@ -76,4 +76,30 @@ test('a fresh real box: SETUP through the core\'s form, the station starts, then
   await expect(page.getByTestId('help-line')).toContainText(pattern('compose-note-queued', { id: new RegExp(`${CALL}-\\d+`), to: 'AAM492' }));
   console.log(`real fresh walk: SETUP keystrokes beyond the call: ${setupKeys.length} (${setupKeys.join(', ')}); send keystrokes beyond the text: ${sendKeys.length} (${sendKeys.join(', ')})`);
   expect(sendKeys.length).toBeLessThanOrEqual(9);
+});
+
+// apps#73: after the first start the core's settings_list must carry the call that was set, and the SETTINGS
+// screen must show it. Runs after the first-start test, on the same fresh core. Elements are found by test id and
+// data-id; the only words read are the core's own source value inside setting-detail (taken from the API, not
+// typed here).
+test('a fresh real box: SETTINGS, after the first start, shows the call that was set and where it comes from (apps#73)', async ({ page }) => {
+  const card = await line(API, { cmd: 'station_card' });
+  expect(card.station, 'the first-start test must have set the call on this core').toBe(CALL);
+  const rows = (await line(API, { cmd: 'settings_list' })).settings as { key: string; value: string; source: string }[];
+  const own = rows.filter((r) => r.key === 'station');
+  expect(own).toHaveLength(1);
+
+  await page.goto('/');
+  await expect(page.getByTestId('st-core')).toHaveText(words('strip.core-up'), { timeout: 20_000 });
+  await expect(page.getByTestId('station')).toHaveText(CALL);
+  await page.keyboard.press(fkey('layer-station'));
+  await page.keyboard.press(screenKey('SETTINGS'));
+  await expect(page.getByTestId('screen-id')).toHaveText('SETTINGS');
+  const row = page.getByTestId('settings-rows').locator('[data-id="station"]');
+  await expect(row).toHaveCount(1);
+  await expect(row.getByTestId('msg-list-cell').nth(1)).toHaveText(CALL);
+  expect(own[0].value).toBe(CALL); // the core's own row says the same as the page
+  expect(own[0].source).toBe('first start');
+  await row.click();
+  await expect(page.getByTestId('setting-detail')).toContainText(own[0].source);
 });
