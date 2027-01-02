@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { key, pinProfile } from '../e2e/sheet';
 import { act, actionId, expectGuide, fkey, open, screenKey, words } from './core';
+import { tid } from '../src/testid';
 import { observe, read } from './replies';
 
 test.skip(process.env.GALE_REAL_MODE !== 'pair', 'disposable loopback pair only');
@@ -87,7 +88,7 @@ test('GUIDE opens the selected card, renders the core index and closes reference
   const contents = page.getByTestId('guide-contents');
   await expect(contents.getByTestId('guide-contents-cell-page')).toHaveText(pages.map(p => p.id));
   for (const id of ['FORM-KEY_OPEN', 'MSG-INBOX', 'TYPE-FREE_FORM']) {
-    const item = contents.getByTestId('guide-entry-' + id);
+    const item = contents.getByTestId(tid('guide-entry-' + id));
     await expect(item).toContainText(pages.find(p => p.id === id)!.title);
     const choose = checkpoint();
     await item.dblclick();

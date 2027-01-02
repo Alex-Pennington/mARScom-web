@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { act, API, fkey, line, ME, open, screenKey, words } from './core';
+import { tid } from '../src/testid';
 import { observe, read } from './replies';
 
 test.skip(process.env.GALE_REAL_MODE !== 'pair', 'disposable controller-free pair only');
@@ -22,7 +23,7 @@ test('SETTINGS rechecks services before asking and keeps both selections unchang
   const settings = (name: string) => page.keyboard.press(act('radio-SETTINGS', name));
   await expect(page.getByTestId('settings-services')).toBeVisible();
   await settings('services');
-  const row = page.getByTestId('services-rows-row-' + i);
+  const row = page.getByTestId(tid('services-rows-row-' + i));
   await row.click();
   const picked = row.getByTestId('service-pick');
   await expect(picked).toHaveText(words('service-pick.work'));
@@ -33,6 +34,7 @@ test('SETTINGS rechecks services before asking and keeps both selections unchang
   expect((await check('services_list')).services).toEqual(before);
   await decline(page);
   expect(await services()).toEqual(before);
+  const openingBook = checkpoint();
   await settings('book');
   const current = async () => {
     const all = (await read('settings_list')).settings as { key: string }[];
@@ -40,7 +42,10 @@ test('SETTINGS rechecks services before asking and keeps both selections unchang
   };
   const start = await current();
   expect(start).toBeDefined();
+  expect((await openingBook('settings_list')).settings).toContainEqual(start);
   await expect(page.getByTestId('book-auto')).toBeVisible();
+  // The outer row is drawn with a placeholder during the initial read.
+  await expect(page.getByTestId('book-auto-hint')).toHaveText(words('book-auto-hint'));
   await page.keyboard.press(act('book', 'add-heard'));
   await decline(page);
   expect(await current()).toEqual(start);

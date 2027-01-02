@@ -85,7 +85,7 @@ The comparison includes the deletions in `git diff --name-status 2f77f11...0a68c
 
 ## Element ledger
 
-[Audit 9](https://github.com/Alex-Pennington/mARScom-audit/issues/9) lists 485 IDs in two blocks against Web `f12f132`. **203 tested, 3 gone, 279 open.** The order below matches the issue. Cases run against the assembled appliance core in a browser. A positive lookup, direct interaction or checked child scoped by the ID counts. An absence-only assertion, an unchecked string, a keyboard shortcut without a button lookup and a red test do not count. The original 32 cases at `c791f29` covered 28 literal and 7 other IDs by this rule. The separate missing-store run is required for `nodata-why` and the closed local help endpoint for `guide-ask-not-reachable`.
+[Audit 9](https://github.com/Alex-Pennington/mARScom-audit/issues/9) lists 485 IDs in two blocks against Web `f12f132`. **206 tested, 3 gone, 276 open.** The order below matches the issue. Cases run against the assembled appliance core in a browser. A positive lookup, direct interaction or checked child scoped by the ID counts. An absence-only assertion, an unchecked string, a keyboard shortcut without a button lookup and a red test do not count. The original 32 cases at `c791f29` covered 28 literal and 7 other IDs by this rule. The separate missing-store run is required for `nodata-why` and the closed local help endpoint for `guide-ask-not-reachable`.
 
 The linked line identifies the lookup, and the case line identifies the Playwright test. The MAIN navigation helper clicks each named button and checks the destination. Guide entry checks use a loop over three explicit pages. Pending label checks observe the rendered element before a fast reply removes it. The PDF checks verify frame URLs only. No reference documents are installed. Reserved items stay in the count until verified in a passing test or shown to be gone.
 
@@ -96,7 +96,7 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | ID | State | Evidence or reason |
 | --- | --- | --- |
 | `activity-q` | tested | [lookup-work L114](lookup-work.spec.ts#L114), case L76 |
-| `alias-pane` | tested | [guide-work L143](guide-work.spec.ts#L143), case L92 |
+| `alias-pane` | tested | [guide-work L144](guide-work.spec.ts#L144), case L93 |
 | `atab-io` | tested | [lookup-work L105](lookup-work.spec.ts#L105), case L76 |
 | `atab-msg` | tested | [lookup-work L106](lookup-work.spec.ts#L106), case L76 |
 | `bbs-changed` | tested | [retention L36](retention.spec.ts#L36), case L7 |
@@ -109,8 +109,8 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `book-ale-control` | open | No station controller or active ALE session. Calls and station control are out of scope. |
 | `book-ale-pick` | open | No station controller or active ALE session. Calls and station control are out of scope. |
 | `book-ale-why` | tested | [list-panels L46](list-panels.spec.ts#L46), case L9 |
-| `book-auto` | tested | [selection-work L43](selection-work.spec.ts#L43), case L13 |
-| `book-auto-unavailable` | open | The real settings table contains the automatic addition setting. |
+| `book-auto` | tested | [selection-work L46](selection-work.spec.ts#L46), case L14 |
+| `book-auto-unavailable` | open | The transient reading placeholder is not a verified unavailable-setting state. The real table provides the setting. |
 | `book-edit` | tested | [record-work L38](record-work.spec.ts#L38), case L27 |
 | `book-not-messages` | open | No entry marked unsuitable for messaging in this disposable book. |
 | `book-to` | open | No station controller or active ALE session. Calls and station control are out of scope. |
@@ -132,7 +132,7 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `clock` | tested | [frame-panels L19](frame-panels.spec.ts#L19), case L9 |
 | `compose-dual` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
 | `compose-error` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
-| `compose-leave` | tested | [message-work L179](message-work.spec.ts#L179), case L143 |
+| `compose-leave` | tested | [message-work L180](message-work.spec.ts#L180), case L144 |
 | `compose-leave-title` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
 | `compose-leave-typed` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
 | `compose-payload-mode-label` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
@@ -151,49 +151,49 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `details-lqa` | tested | [detail-panels L20](detail-panels.spec.ts#L20), case L8 |
 | `f-ant_rx` | tested | [record-work L168](record-work.spec.ts#L168), case L157 |
 | `f-ant_tx` | tested | [record-work L169](record-work.spec.ts#L169), case L157 |
-| `f-broadcast` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
-| `f-correct` | tested | [message-work L125](message-work.spec.ts#L125), case L95 |
-| `f-how` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
+| `f-broadcast` | open | Routing controls are separately assigned. |
+| `f-correct` | tested | [message-work L126](message-work.spec.ts#L126), case L96 |
+| `f-how` | open | Key screens and tape controls are separately assigned. The walks do not handle key material. |
 | `f-label` | tested | [record-work L167](record-work.spec.ts#L167), case L157 |
 | `f-payload-mode` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
 | `f-procedure` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
-| `f-rule-key` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
+| `f-rule-key` | open | Routing controls are separately assigned. |
 | `f-service` | tested | [record-work L37](record-work.spec.ts#L37), case L27 |
 | `f-setting` | tested | [record-work L235](record-work.spec.ts#L235), case L216 |
-| `f-tag` | tested | [message-work L119](message-work.spec.ts#L119), case L95 |
-| `f-tape` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
-| `f-tx-de` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
-| `f-tx-key` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
+| `f-tag` | tested | [message-work L120](message-work.spec.ts#L120), case L96 |
+| `f-tape` | open | Key screens and tape controls are separately assigned. The walks do not handle key material. |
+| `f-tx-de` | open | The receipt, sending and retransmission controls are separately assigned. |
+| `f-tx-key` | open | The receipt, sending and retransmission controls are separately assigned. |
 | `f-use` | tested | [record-work L171](record-work.spec.ts#L171), case L157 |
-| `ff-service` | open | This picker is conditional on a traffic form. The template test opens BOOK. |
-| `filter` | tested | [message-work L76](message-work.spec.ts#L76), case L45 |
-| `form-result` | open | The template walk opens a form without running the action. |
-| `form-service` | open | This picker is conditional on a traffic form. The template test opens BOOK. |
+| `ff-service` | open | FormEdit.tsx requires a traffic or unknown gate with multiple eligible services and a free choice. No such picker is exercised by the read-only forms. |
+| `filter` | tested | [message-work L77](message-work.spec.ts#L77), case L46 |
+| `form-result` | open | This output appears only after form submission. The read-only checks stop before the separately assigned confirmation. |
+| `form-service` | open | FormEdit.tsx draws this on traffic or unknown forms. The read-only checks open built-in nontraffic forms only. |
 | `guide-ask-answer` | open | No answering help service on the pair. The two refusal paths cannot prove an answer or choices. |
 | `guide-ask-choices` | open | No answering help service on the pair. The two refusal paths cannot prove an answer or choices. |
-| `guide-ask-error` | tested | [guide-work L85](guide-work.spec.ts#L85), case L68 |
-| `guide-ask-help` | tested | [guide-panels L199](guide-panels.spec.ts#L199), case L173 |
-| `guide-ask-input` | tested | [guide-work L73](guide-work.spec.ts#L73), case L68 |
+| `guide-ask-error` | tested | [guide-work L86](guide-work.spec.ts#L86), case L69 |
+| `guide-ask-help` | tested | [guide-panels L200](guide-panels.spec.ts#L200), case L174 |
+| `guide-ask-input` | tested | [guide-work L74](guide-work.spec.ts#L74), case L69 |
 | `guide-ask-marks` | open | No answering help service on the pair. The two refusal paths cannot prove an answer or choices. |
-| `guide-ask-not-reachable` | tested | [guide-panels L200](guide-panels.spec.ts#L200), case L173 |
+| `guide-ask-not-reachable` | tested | [guide-panels L201](guide-panels.spec.ts#L201), case L174 |
 | `guide-ask-pick` | open | No answering help service on the pair. The two refusal paths cannot prove an answer or choices. |
-| `guide-ask-prompt` | tested | [guide-panels L178](guide-panels.spec.ts#L178), case L173 |
-| `guide-ask-question` | tested | [guide-panels L195](guide-panels.spec.ts#L195), case L173 |
-| `guide-ask-turn` | tested | [guide-panels L193](guide-panels.spec.ts#L193), case L173 |
-| `guide-ask-turn-a` | tested | [guide-panels L198](guide-panels.spec.ts#L198), case L173 |
-| `guide-ask-turns` | tested | [guide-panels L192](guide-panels.spec.ts#L192), case L173 |
-| `guide-ask-waiting` | tested | [guide-panels L187](guide-panels.spec.ts#L187), case L173 |
-| `guide-ask-you` | tested | [guide-panels L196](guide-panels.spec.ts#L196), case L173 |
-| `guide-contents` | tested | [guide-work L39](guide-work.spec.ts#L39), case L7 |
-| `guide-document` | tested | [guide-panels L66](guide-panels.spec.ts#L66), case L27 |
-| `guide-editor` | tested | [guide-panels L54](guide-panels.spec.ts#L54), case L27 |
-| `guide-error` | tested | [guide-panels L128](guide-panels.spec.ts#L128), case L102 |
-| `guide-not-found` | tested | [guide-panels L121](guide-panels.spec.ts#L121), case L102 |
-| `guide-opened` | tested | [guide-panels L44](guide-panels.spec.ts#L44), case L27 |
-| `guide-reading` | tested | [guide-panels L31](guide-panels.spec.ts#L31), case L27 |
-| `guide-see` | tested | [guide-panels L38](guide-panels.spec.ts#L38), case L27 |
-| `guide-served` | tested | [guide-panels L152](guide-panels.spec.ts#L152), case L140 |
-| `guide-steps` | tested | [guide-work L30](guide-work.spec.ts#L30), case L7 |
+| `guide-ask-prompt` | tested | [guide-panels L179](guide-panels.spec.ts#L179), case L174 |
+| `guide-ask-question` | tested | [guide-panels L196](guide-panels.spec.ts#L196), case L174 |
+| `guide-ask-turn` | tested | [guide-panels L194](guide-panels.spec.ts#L194), case L174 |
+| `guide-ask-turn-a` | tested | [guide-panels L199](guide-panels.spec.ts#L199), case L174 |
+| `guide-ask-turns` | tested | [guide-panels L193](guide-panels.spec.ts#L193), case L174 |
+| `guide-ask-waiting` | tested | [guide-panels L188](guide-panels.spec.ts#L188), case L174 |
+| `guide-ask-you` | tested | [guide-panels L197](guide-panels.spec.ts#L197), case L174 |
+| `guide-contents` | tested | [guide-work L40](guide-work.spec.ts#L40), case L8 |
+| `guide-document` | tested | [guide-panels L67](guide-panels.spec.ts#L67), case L28 |
+| `guide-editor` | tested | [guide-panels L55](guide-panels.spec.ts#L55), case L28 |
+| `guide-error` | tested | [guide-panels L129](guide-panels.spec.ts#L129), case L103 |
+| `guide-not-found` | tested | [guide-panels L122](guide-panels.spec.ts#L122), case L103 |
+| `guide-opened` | tested | [guide-panels L45](guide-panels.spec.ts#L45), case L28 |
+| `guide-reading` | tested | [guide-panels L32](guide-panels.spec.ts#L32), case L28 |
+| `guide-see` | tested | [guide-panels L39](guide-panels.spec.ts#L39), case L28 |
+| `guide-served` | tested | [guide-panels L153](guide-panels.spec.ts#L153), case L141 |
+| `guide-steps` | tested | [guide-work L31](guide-work.spec.ts#L31), case L8 |
 | `health-check` | tested | [detail-panels L39](detail-panels.spec.ts#L39), case L8 |
 | `health-clock` | tested | [detail-panels L38](detail-panels.spec.ts#L38), case L8 |
 | `health-engine` | tested | [detail-panels L40](detail-panels.spec.ts#L40), case L8 |
@@ -203,23 +203,23 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `health-radios` | tested | [detail-panels L52](detail-panels.spec.ts#L52), case L8 |
 | `health-scanlog` | tested | [detail-panels L42](detail-panels.spec.ts#L42), case L8 |
 | `heard-source` | open | Separate controller history work. No corresponding call or heard station in the empty pair. |
-| `help-frame` | tested | [guide-panels L233](guide-panels.spec.ts#L233), case L223 |
-| `help-from` | tested | [guide-panels L229](guide-panels.spec.ts#L229), case L223 |
-| `help-own` | tested | [guide-panels L230](guide-panels.spec.ts#L230), case L223 |
-| `help-states` | tested | [guide-panels L239](guide-panels.spec.ts#L239), case L223 |
-| `inbox` | tested | [message-work L51](message-work.spec.ts#L51), case L45 |
+| `help-frame` | tested | [guide-panels L234](guide-panels.spec.ts#L234), case L224 |
+| `help-from` | tested | [guide-panels L230](guide-panels.spec.ts#L230), case L224 |
+| `help-own` | tested | [guide-panels L231](guide-panels.spec.ts#L231), case L224 |
+| `help-states` | tested | [guide-panels L240](guide-panels.spec.ts#L240), case L224 |
+| `inbox` | tested | [message-work L52](message-work.spec.ts#L52), case L46 |
 | `inbox-check-legend` | open | No matching receive, decode or check record in these walks. The practice list exercises MSG rows. |
 | `inc-call` | open | No station controller or active ALE session. Calls and station control are out of scope. |
 | `inc-detail` | open | No station controller or active ALE session. Calls and station control are out of scope. |
 | `inc-noradio` | open | No station controller or active ALE session. Calls and station control are out of scope. |
 | `inc-own` | tested | [frame-panels L26](frame-panels.spec.ts#L26), case L9 |
 | `inc-scanning` | open | No station controller or active ALE session. Calls and station control are out of scope. |
-| `key-list` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
-| `keys-cipher` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
-| `keys-now` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
-| `keys-published` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
-| `keys-rally` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
-| `keys-tape` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
+| `key-list` | open | Key screens and tape controls are separately assigned. The walks do not handle key material. |
+| `keys-cipher` | open | Key screens and tape controls are separately assigned. The walks do not handle key material. |
+| `keys-now` | open | Key screens and tape controls are separately assigned. The walks do not handle key material. |
+| `keys-published` | open | Key screens and tape controls are separately assigned. The walks do not handle key material. |
+| `keys-rally` | open | Key screens and tape controls are separately assigned. The walks do not handle key material. |
+| `keys-tape` | open | Key screens and tape controls are separately assigned. The walks do not handle key material. |
 | `listen-only` | tested | [frame-panels L86](frame-panels.spec.ts#L86), case L72 |
 | `main-ale-up` | open | No station controller or active ALE session. Calls and station control are out of scope. |
 | `main-call` | tested | [frame-panels L28](frame-panels.spec.ts#L28), case L9 |
@@ -228,18 +228,18 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `main-decode-close` | open | No matching receive, decode or check record in these walks. The practice list exercises MSG rows. |
 | `main-decode-view` | open | No matching receive, decode or check record in these walks. The practice list exercises MSG rows. |
 | `main-last-call` | tested | [frame-panels L30](frame-panels.spec.ts#L30), case L9 |
-| `main-received` | tested | [message-work L31](message-work.spec.ts#L31), case L26 |
+| `main-received` | tested | [message-work L32](message-work.spec.ts#L32), case L27 |
 | `main-received-heard` | open | No matching receive, decode or check record in these walks. The practice list exercises MSG rows. |
 | `main-rx` | tested | [frame-panels L25](frame-panels.spec.ts#L25), case L9 |
 | `main-rx-none` | tested | [frame-panels L25](frame-panels.spec.ts#L25), case L9 |
-| `main-services` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
+| `main-services` | open | The service name on the start screen is assigned separately. |
 | `main-signal` | tested | [frame-panels L31](frame-panels.spec.ts#L31), case L9 |
 | `main-title` | tested | [frame-panels L20](frame-panels.spec.ts#L20), case L9 |
 | `main-trim` | open | No trim offer from the controller-free pair. |
 | `main-tx-indicator` | tested | [frame-panels L24](frame-panels.spec.ts#L24), case L9 |
 | `more` | open | The selected practice list does not prove a further page is available. |
 | `msg-list-group` | open | Separate OUTBOX work. The existing real-core return from the untouched draft is red. |
-| `msg-list-head` | tested | [message-work L56](message-work.spec.ts#L56), case L45 |
+| `msg-list-head` | tested | [message-work L57](message-work.spec.ts#L57), case L46 |
 | `no-header` | open | No matching receive, decode or check record in these walks. The practice list exercises MSG rows. |
 | `nodata-why` | tested | [missing-store L30](missing-store.spec.ts#L30), case L10 |
 | `outbox-counts` | open | Separate OUTBOX work. The existing real-core return from the untouched draft is red. |
@@ -248,7 +248,7 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `panel-bbs-edit` | tested | [retention L30](retention.spec.ts#L30), case L7 |
 | `panel-purge` | tested | [retention L25](retention.spec.ts#L25), case L7 |
 | `panel-tag` | open | Separate message view work. The current selection and edit tests do not check this element. |
-| `panel-transmit` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
+| `panel-transmit` | open | The receipt, sending and retransmission controls are separately assigned. |
 | `panel-tune` | open | No fitted tuner. Unit panel assertions are assigned separately. |
 | `pending-counts-format-errors` | open | Separate PENDING work. Existing row selection does not check this element. |
 | `pending-counts-needs-action` | open | Separate PENDING work. Existing row selection does not check this element. |
@@ -277,15 +277,15 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `report-error` | tested | [lookup-work L134](lookup-work.spec.ts#L134), case L119 |
 | `report-note` | tested | [lookup-work L126](lookup-work.spec.ts#L126), case L119 |
 | `report-title` | tested | [lookup-work L141](lookup-work.spec.ts#L141), case L119 |
-| `resends-net` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
-| `resends-service` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
-| `resends-summary` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
-| `resends-when` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
+| `resends-net` | open | The resend queue is separately assigned. |
+| `resends-service` | open | The resend queue is separately assigned. |
+| `resends-summary` | open | The resend queue is separately assigned. |
+| `resends-when` | open | The resend queue is separately assigned. |
 | `roundtrip` | open | The core refuses steps without a station controller. Unit panels are assigned separately. |
-| `routes-standing` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
-| `routes-why-not` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
+| `routes-standing` | open | Routing controls are separately assigned. |
+| `routes-why-not` | open | Routing controls are separately assigned. |
 | `rt-unit` | open | The core refuses steps without a station controller. Unit panels are assigned separately. |
-| `rule-service` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
+| `rule-service` | open | Routing controls are separately assigned. |
 | `rxlog-absent` | tested | [station-work L70](station-work.spec.ts#L70), case L65 |
 | `rxlog-burst` | open | Reserved receive input work. No receiver has written a log on this pair. |
 | `rxlog-burst-capture` | open | Reserved receive input work. No receiver has written a log on this pair. |
@@ -319,20 +319,20 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `screen-TUNER` | open | No fitted tuner. Unit panel assertions are assigned separately. |
 | `screen-label` | tested | [frame-panels L18](frame-panels.spec.ts#L18), case L9 |
 | `search` | tested | [lookup-work L64](lookup-work.spec.ts#L64), case L23 |
-| `service-pick` | tested | [selection-work L27](selection-work.spec.ts#L27), case L13 |
+| `service-pick` | tested | [selection-work L28](selection-work.spec.ts#L28), case L14 |
 | `service-state` | tested | [frame-panels L100](frame-panels.spec.ts#L100), case L72 |
 | `services-published-key` | open | No published station key on this fixture. Key material is assigned separately. |
 | `setting-edit` | tested | [record-work L234](record-work.spec.ts#L234), case L216 |
 | `settings-ale` | open | No station controller or active ALE session. Calls and station control are out of scope. |
-| `settings-emcon` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
-| `settings-emcon-real` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
-| `settings-emcon-restart` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
+| `settings-emcon` | open | Silence controls are separately assigned. |
+| `settings-emcon-real` | open | Silence controls are separately assigned. |
+| `settings-emcon-restart` | open | Silence controls are separately assigned. |
 | `settings-filter` | tested | [record-work L226](record-work.spec.ts#L226), case L216 |
 | `settings-find-none` | tested | [frame-panels L105](frame-panels.spec.ts#L105), case L72 |
 | `settings-fixed-title` | tested | [detail-panels L25](detail-panels.spec.ts#L25), case L8 |
 | `settings-keying` | tested | [frame-panels L95](frame-panels.spec.ts#L95), case L72 |
 | `settings-rows` | tested | [record-work L230](record-work.spec.ts#L230), case L216 |
-| `settings-services` | tested | [selection-work L23](selection-work.spec.ts#L23), case L13 |
+| `settings-services` | tested | [selection-work L24](selection-work.spec.ts#L24), case L14 |
 | `settings-table` | tested | [detail-panels L26](detail-panels.spec.ts#L26), case L8 |
 | `settings-why` | open | settings_list succeeds on this pair, so no refusal reason appears. |
 | `shown-caption` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
@@ -341,7 +341,7 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `shown-key` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
 | `shown-more` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
 | `shown-more-label` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
-| `shown-more-value` | tested | [message-work L163](message-work.spec.ts#L163), case L143 |
+| `shown-more-value` | tested | [message-work L164](message-work.spec.ts#L164), case L144 |
 | `shown-service` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
 | `shown-service-label` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
 | `shown-service-value` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
@@ -356,11 +356,11 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `st-scanner` | tested | [frame-panels L39](frame-panels.spec.ts#L39), case L9 |
 | `st-services` | tested | [frame-panels L101](frame-panels.spec.ts#L101), case L72 |
 | `station-call-locked` | open | The fixture station setting is editable. No lock reason is supplied. |
-| `station-fresh` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
+| `station-fresh` | open | The startup and first-run workflow is assigned separately. |
 | `station-keying` | open | The pair reports no keying service. Only the missing-unit explanation is drawn. |
 | `station-keying-how` | tested | [frame-panels L82](frame-panels.spec.ts#L82), case L72 |
 | `station-keying-words` | tested | [frame-panels L82](frame-panels.spec.ts#L82), case L72 |
-| `station-next` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
+| `station-next` | open | The startup and first-run workflow is assigned separately. |
 | `station-rows` | tested | [station-work L23](station-work.spec.ts#L23), case L15 |
 | `station-service-call` | tested | [frame-panels L78](frame-panels.spec.ts#L78), case L72 |
 | `status-strip` | tested | [frame-panels L34](frame-panels.spec.ts#L34), case L9 |
@@ -378,7 +378,7 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `tuner-channel` | open | No fitted tuner. Unit panel assertions are assigned separately. |
 | `tuner-not-fitted` | tested | [station-work L170](station-work.spec.ts#L170), case L163 |
 | `tx-indicator` | tested | [frame-panels L22](frame-panels.spec.ts#L22), case L9 |
-| `tx-sends` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
+| `tx-sends` | open | The receipt, sending and retransmission controls are separately assigned. |
 | `view-arrived` | open | Separate message view work. The current selection and edit tests do not check this element. |
 | `view-arrived-title` | open | Separate message view work. The current selection and edit tests do not check this element. |
 | `view-check` | open | Separate message view work. The current selection and edit tests do not check this element. |
@@ -403,25 +403,25 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 
 ### Other IDs
 
-81 tested, 3 gone, **96 open**.
+84 tested, 3 gone, **93 open**.
 
 | ID | State | Evidence or reason |
 | --- | --- | --- |
-| `action-/` | tested | [message-work L73](message-work.spec.ts#L73), case L45 |
+| `action-/` | tested | [message-work L74](message-work.spec.ts#L74), case L46 |
 | `action-2` | tested | [frame-panels L60](frame-panels.spec.ts#L60), case L54 |
 | `action-A` | open | Shortcut on a separately owned equipment or status panel. No proven button lookup here. |
-| `action-D` | open | The keys used by message view and pending walks do not verify their buttons. The inbox D chip has its own toggle-D tag. |
-| `action-Delete` | tested | [guide-work L162](guide-work.spec.ts#L162), case L92 |
+| `action-D` | open | The message view and pending walks use keys and do not verify this button. INBOX uses toggle-D for its chip. |
+| `action-Delete` | tested | [guide-work L163](guide-work.spec.ts#L163), case L93 |
 | `action-E` | tested | [station-work L209](station-work.spec.ts#L209), case L192 |
-| `action-Enter` | tested | [message-work L85](message-work.spec.ts#L85), case L45 |
-| `action-Escape` | tested | [guide-work L156](guide-work.spec.ts#L156), case L92 |
-| `action-K` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
+| `action-Enter` | tested | [message-work L86](message-work.spec.ts#L86), case L46 |
+| `action-Escape` | tested | [guide-work L157](guide-work.spec.ts#L157), case L93 |
+| `action-K` | open | The receipt, sending and retransmission controls are separately assigned. |
 | `action-P` | tested | [retention L24](retention.spec.ts#L24), case L7 |
 | `action-R` | open | Training panel inputs are assigned separately. The store switch in setup is insufficient evidence. |
-| `action-X` | open | The keys used by message view and pending walks do not verify their buttons. The inbox D chip has its own toggle-D tag. |
+| `action-X` | open | The message view and pending walks use keys and do not verify this button. INBOX uses toggle-D for its chip. |
 | `action-a` | tested | [frame-panels L64](frame-panels.spec.ts#L64), case L54 |
-| `action-d` | open | The keys used by message view and pending walks do not verify their buttons. The inbox D chip has its own toggle-D tag. |
-| `action-e` | tested | [message-work L82](message-work.spec.ts#L82), case L45 |
+| `action-d` | open | The message view and pending walks use keys and do not verify this button. INBOX uses toggle-D for its chip. |
+| `action-e` | tested | [message-work L83](message-work.spec.ts#L83), case L46 |
 | `action-g` | tested | [frame-panels L67](frame-panels.spec.ts#L67), case L54 |
 | `action-h` | tested | [detail-panels L55](detail-panels.spec.ts#L55), case L8 |
 | `action-l` | open | Shortcut on a separately owned equipment or status panel. No proven button lookup here. |
@@ -434,8 +434,8 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `action-v` | open | Shortcut on a separately owned equipment or status panel. No proven button lookup here. |
 | `action-w` | tested | [frame-panels L66](frame-panels.spec.ts#L66), case L54 |
 | `action-x` | tested | [frame-panels L69](frame-panels.spec.ts#L69), case L54 |
-| `action-y` | open | The keys used by message view and pending walks do not verify their buttons. The inbox D chip has its own toggle-D tag. |
-| `alias-empty` | tested | [guide-work L143](guide-work.spec.ts#L143), case L92 |
+| `action-y` | open | The message view and pending walks use keys and do not verify this button. INBOX uses toggle-D for its chip. |
+| `alias-empty` | tested | [guide-work L144](guide-work.spec.ts#L144), case L93 |
 | `bbs-row-accept` | tested | [retention L20](retention.spec.ts#L20), case L7 |
 | `bbs-row-ack` | tested | [retention L21](retention.spec.ts#L21), case L7 |
 | `bbs-val-accept` | tested | [retention L20](retention.spec.ts#L20), case L7 |
@@ -456,7 +456,7 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `channels-row-2` | tested | [list-panels L54](list-panels.spec.ts#L54), case L9 |
 | `channels-row-3` | tested | [list-panels L55](list-panels.spec.ts#L55), case L9 |
 | `channels-row-4` | tested | [list-panels L56](list-panels.spec.ts#L56), case L9 |
-| `errors-row-0` | tested | [message-work L211](message-work.spec.ts#L211), case L188 |
+| `errors-row-0` | tested | [message-work L212](message-work.spec.ts#L212), case L189 |
 | `f-call` | tested | [record-work L36](record-work.spec.ts#L36), case L27 |
 | `f-minutes` | tested | [record-work L120](record-work.spec.ts#L120), case L89 |
 | `f-more-area` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
@@ -464,46 +464,46 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `f-more-svc_text` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
 | `f-ri` | tested | [record-work L39](record-work.spec.ts#L39), case L27 |
 | `f-time` | tested | [record-work L98](record-work.spec.ts#L98), case L89 |
-| `ff-ant_rx` | open | Generated by a form field key in FormEdit.tsx. No matching field in the BOOK template walk. |
-| `ff-ant_tx` | open | Generated by a form field key in FormEdit.tsx. No matching field in the BOOK template walk. |
-| `ff-fingerprint` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
-| `ff-passphrase` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
-| `ff-text` | open | Generated by a form field key in FormEdit.tsx. No matching field in the BOOK template walk. |
+| `ff-ant_rx` | tested | [form-fields L31](form-fields.spec.ts#L31), case L24 |
+| `ff-ant_tx` | tested | [form-fields L32](form-fields.spec.ts#L32), case L24 |
+| `ff-fingerprint` | open | Key screens and tape controls are separately assigned. The walks do not handle key material. |
+| `ff-passphrase` | open | This belongs to BACKUP or RESTORE. No passphrase or startup bundle is used here. |
+| `ff-text` | tested | [form-fields L43](form-fields.spec.ts#L43), case L39 |
 | `fkey-F1` | tested | [detail-panels L69](detail-panels.spec.ts#L69), case L59 |
 | `fkey-F10` | tested | [frame-panels L50](frame-panels.spec.ts#L50), case L54 |
-| `fkey-F11` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
+| `fkey-F11` | open | Silence controls are separately assigned. |
 | `fkey-F12` | tested | [detail-panels L65](detail-panels.spec.ts#L65), case L59 |
 | `fkey-F3` | tested | [frame-panels L59](frame-panels.spec.ts#L59), case L54 |
 | `fkey-F4` | open | Separate PENDING and OUTBOX walks. Keyboard navigation alone does not exercise the function row button. |
 | `fkey-F5` | open | Separate PENDING and OUTBOX walks. Keyboard navigation alone does not exercise the function row button. |
 | `fkey-F6` | tested | [frame-panels L62](frame-panels.spec.ts#L62), case L54 |
 | `fkey-F8` | tested | [frame-panels L41](frame-panels.spec.ts#L41), case L9 |
-| `fkey-F9` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
+| `fkey-F9` | open | Routing controls are separately assigned. |
 | `forms-list-row-0` | tested | [station-work L206](station-work.spec.ts#L206), case L192 |
 | `guard-row-1` | tested | [list-panels L75](list-panels.spec.ts#L75), case L66 |
 | `guide-ask-choice-1` | open | No answering help service on the pair. The two refusal paths cannot prove an answer or choices. |
 | `guide-ask-choice-3` | open | No answering help service on the pair. The two refusal paths cannot prove an answer or choices. |
-| `guide-entry-FORM-KEY_OPEN` | tested | [guide-panels L90](guide-panels.spec.ts#L90), case L27 |
-| `guide-entry-MSG-INBOX` | tested | [guide-panels L90](guide-panels.spec.ts#L90), case L27 |
-| `guide-entry-TYPE-FREE_FORM` | tested | [guide-panels L90](guide-panels.spec.ts#L90), case L27 |
-| `guide-see-EMCON` | tested | [guide-panels L41](guide-panels.spec.ts#L41), case L27 |
-| `guide-step-KEYS` | tested | [guide-panels L83](guide-panels.spec.ts#L83), case L27 |
-| `guide-step-SETUP` | tested | [guide-panels L82](guide-panels.spec.ts#L82), case L27 |
-| `guide-steps-cell-done` | tested | [guide-panels L81](guide-panels.spec.ts#L81), case L27 |
-| `guide-topic-ask` | tested | [guide-work L72](guide-work.spec.ts#L72), case L68 |
-| `guide-topic-screen` | tested | [guide-panels L37](guide-panels.spec.ts#L37), case L27 |
+| `guide-entry-FORM-KEY_OPEN` | tested | [guide-panels L91](guide-panels.spec.ts#L91), case L28 |
+| `guide-entry-MSG-INBOX` | tested | [guide-panels L91](guide-panels.spec.ts#L91), case L28 |
+| `guide-entry-TYPE-FREE_FORM` | tested | [guide-panels L91](guide-panels.spec.ts#L91), case L28 |
+| `guide-see-EMCON` | tested | [guide-panels L42](guide-panels.spec.ts#L42), case L28 |
+| `guide-step-KEYS` | tested | [guide-panels L84](guide-panels.spec.ts#L84), case L28 |
+| `guide-step-SETUP` | tested | [guide-panels L83](guide-panels.spec.ts#L83), case L28 |
+| `guide-steps-cell-done` | tested | [guide-panels L82](guide-panels.spec.ts#L82), case L28 |
+| `guide-topic-ask` | tested | [guide-work L73](guide-work.spec.ts#L73), case L69 |
+| `guide-topic-screen` | tested | [guide-panels L38](guide-panels.spec.ts#L38), case L28 |
 | `heard-list-row-0` | open | Separate controller history work. No corresponding call or heard station in the empty pair. |
 | `heard-list-row-1` | open | Separate controller history work. No corresponding call or heard station in the empty pair. |
 | `heard-list-row-4` | open | Separate controller history work. No corresponding call or heard station in the empty pair. |
-| `inbox-row-1` | tested | [message-work L101](message-work.spec.ts#L101), case L95 |
-| `inbox-row-2` | tested | [message-work L54](message-work.spec.ts#L54), case L45 |
-| `inbox-row-3` | tested | [message-work L55](message-work.spec.ts#L55), case L45 |
+| `inbox-row-1` | tested | [message-work L102](message-work.spec.ts#L102), case L96 |
+| `inbox-row-2` | tested | [message-work L55](message-work.spec.ts#L55), case L46 |
+| `inbox-row-3` | tested | [message-work L56](message-work.spec.ts#L56), case L46 |
 | `issue-more-area` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
 | `issue-subject` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
 | `issue-text` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
 | `issue-to_station` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
 | `keying-world` | gone | Station.tsx keyingLines emits only ptt_line, engineering_readouts, station and updated_at. |
-| `keys-list-row-0` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
+| `keys-list-row-0` | open | Key screens and tape controls are separately assigned. The walks do not handle key material. |
 | `list-head-1` | open | Separate PENDING work. Existing row selection does not check this element. |
 | `main-decode-channel` | open | No matching receive, decode or check record in these walks. The practice list exercises MSG rows. |
 | `main-decode-modem` | open | No matching receive, decode or check record in these walks. The practice list exercises MSG rows. |
@@ -542,12 +542,12 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `rail-RADIO` | open | Shortcut on a separately owned equipment or status panel. No proven button lookup here. |
 | `rail-TUNER` | open | Shortcut on a separately owned equipment or status panel. No proven button lookup here. |
 | `recv-AMD` | open | No matching receive, decode or check record in these walks. The practice list exercises MSG rows. |
-| `recv-MSG` | tested | [message-work L33](message-work.spec.ts#L33), case L26 |
-| `resends-empty` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
-| `resends-row-0` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
-| `resends-row-1` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
-| `resends-row-2` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
-| `resends-row-3` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
+| `recv-MSG` | tested | [message-work L34](message-work.spec.ts#L34), case L27 |
+| `resends-empty` | open | The resend queue is separately assigned. |
+| `resends-row-0` | open | The resend queue is separately assigned. |
+| `resends-row-1` | open | The resend queue is separately assigned. |
+| `resends-row-2` | open | The resend queue is separately assigned. |
+| `resends-row-3` | open | The resend queue is separately assigned. |
 | `rt-last` | open | The core refuses steps without a station controller. Unit panels are assigned separately. |
 | `rt-last-text` | open | The core refuses steps without a station controller. Unit panels are assigned separately. |
 | `rxlog-burst-line-0` | open | Reserved receive input work. No receiver has written a log on this pair. |
@@ -569,7 +569,7 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `set-route` | open | Routing is assigned separately, including the send-route setting. |
 | `set-send_queue` | tested | [detail-panels L32](detail-panels.spec.ts#L32), case L8 |
 | `set-stale` | tested | [detail-panels L30](detail-panels.spec.ts#L30), case L8 |
-| `setup-f-net_word` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
+| `setup-f-net_word` | open | The startup and first-run workflow is assigned separately. |
 | `shown-area` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
 | `shown-country` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
 | `shown-net_flag` | open | Separate COMPOSE work. No positive assertion for this field in a passing walk here. |
@@ -585,5 +585,5 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `st-overloads` | open | No receiver counters or GPS source. Equipment inputs are assigned separately. |
 | `station-rows-row-0` | tested | [frame-panels L81](frame-panels.spec.ts#L81), case L72 |
 | `tab-TEXT` | open | Separate message view work. The current selection and edit tests do not check this element. |
-| `toggle-D` | tested | [message-work L68](message-work.spec.ts#L68), case L45 |
-| `toggle-P` | tested | [message-work L69](message-work.spec.ts#L69), case L45 |
+| `toggle-D` | tested | [message-work L69](message-work.spec.ts#L69), case L46 |
+| `toggle-P` | tested | [message-work L70](message-work.spec.ts#L70), case L46 |

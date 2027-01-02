@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { act, actionId, fkey, open, screenKey, words, yes } from './core';
+import { tid } from '../src/testid';
 import { observe, read } from './replies';
 
 test.skip(process.env.GALE_REAL_MODE !== 'pair', 'disposable loopback pair only');
@@ -119,7 +120,7 @@ test('BBS-SETUP cancels an edit and BBS-GUARD puts the guard list back after a r
   await key('save');
   await yes(page, one);
   await expect.poll(guards).toEqual([...before, one]);
-  const row = page.getByTestId('guard-row-' + before.length);
+  const row = page.getByTestId(tid('guard-row-' + before.length));
   await row.click();
   await key('g-edit');
   const field = page.getByTestId('f-guard');
