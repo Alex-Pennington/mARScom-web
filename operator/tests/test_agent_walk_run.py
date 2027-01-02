@@ -187,6 +187,28 @@ class AleFrames(unittest.TestCase):
         got = self.frames([{"start": 10.0, "args": ["/x/ale-1-1.wav"], "seconds": 0.784}, {"end": 10.9, "seconds": 0.78}])
         self.assertEqual(got, [(10.0, 10.9)])
 
+    def test_a_radio_head_s_frame_is_named_by_the_file_its_one_use_name_points_at(self):
+        """T1 2027-01-01: no frame of B's was found once the radio head played each order as tx-<token>.wav."""
+        tx = "/x/priv/unit-tx/tx-%032x.wav"
+        got = self.frames([{"start": 10.0, "args": [tx % 1], "of": "ale-77-1.wav"}, {"end": 13.53, "seconds": 3.53},
+                           {"start": 20.0, "args": [tx % 2], "of": "arq-77-1.wav"}, {"end": 22.0, "seconds": 2.0},
+                           {"start": 30.0, "args": [tx % 3], "of": "sis-0011223344556677-1.wav"}, {"end": 32.0},
+                           {"start": 40.0, "args": [tx % 4]}, {"end": 42.0},
+                           {"start": 50.0, "args": [tx % 5], "of": "ale-77-2-alt.wav"}, {"end": 53.92}])
+        self.assertEqual(got, [(10.0, 13.53), (50.0, 53.92)])
+
+    def test_a_radio_head_that_keys_no_frame_has_none_so_no_answer_time_and_no_twas(self):
+        """The Pi sends no ALE frame (nothing at all, or a data burst only, or its call alone and then no TWAS): the
+        ALE case's checks find none to time or to count."""
+        tx = "/x/priv/unit-tx/tx-%032x.wav"
+        call = [{"start": 10.0, "args": [tx % 1], "of": "ale-77-1.wav"}, {"end": 13.53}]
+        answer = [(14.0, 17.92)]
+        for silent in ([], [{"start": 10.0, "args": [tx % 2], "of": "arq-77-1.wav"}, {"end": 13.53}]):
+            self.assertEqual(self.frames(silent), [])
+            self.assertIsNone(aw.ale_turnaround(self.frames(silent), answer))
+        self.assertIsNotNone(aw.ale_turnaround(self.frames(call), answer))
+        self.assertEqual(self.frames(call, since=30.0), [], "no frame keyed after the end: no TWAS")
+
     def test_not_ale_too_early_or_no_length_is_no_frame(self):
         got = self.frames([{"start": 10.0, "args": ["/x/burst-1.wav"], "seconds": 1.0},
                            {"start": 1.0, "args": ["/x/ale-1-1.wav"], "seconds": 0.5},

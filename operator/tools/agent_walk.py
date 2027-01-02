@@ -3016,7 +3016,9 @@ def ale_frames(aplay_jsonl, since):
     """Each ALE frame a stand station keyed after since (time.time()): [(start, end)], from its aplay record
     (tests/rt_stand.py AIR_APLAY). gale-key plays a 48 kHz copy named from the frame's WAV, ale-<pid>-<n>. gale-key
     kills the player at the audio's end (MIL-STD-188-141B 5.3.5.2), often before it writes "end": a start with no end
-    ends at its start plus the seconds it carries."""
+    ends at its start plus the seconds it carries. A radio head (B) plays each order under a one-use name,
+    tx-<token>.wav (tools/radio_head.py), so the stand's fake draws-send records beside it, as "of", the name of the
+    file that link points at, and "of" is the name read. A one-use name with no "of" is no frame."""
     out, cur = [], None
     try:
         lines = open(aplay_jsonl, encoding='utf-8').read().splitlines()
@@ -3037,7 +3039,7 @@ def ale_frames(aplay_jsonl, since):
             args = r.get('args') or []
             secs = r.get('seconds')
             cur = ((r['start'], secs if isinstance(secs, (int, float)) else None)
-                   if args and re.search(r'(^|/)[^/]*ale-\d+-\d+', str(args[-1])) else None)
+                   if args and re.search(r'(^|/)[^/]*ale-\d+-\d+', str(r.get('of') or args[-1])) else None)
         elif 'end' in r and cur is not None:
             close(r['end'])
             cur = None
