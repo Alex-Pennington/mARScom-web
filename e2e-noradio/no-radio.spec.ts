@@ -1,5 +1,5 @@
 // A station with no transmitter (web#67): the question before y says so, and so does the line after a y
-// that keyed nothing.
+// that keyed nothing. Neither that question nor the one asked again says what is keyed or a station ID.
 //
 // Needs, and fails without (it never skips):
 //  - PNA_CORE_BIN: an appliance-core that has status.keying.no_radio. That takes both
@@ -17,7 +17,7 @@ import { accessSync, chmodSync, constants, existsSync, mkdirSync, mkdtempSync, r
 import net from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { releaseEmcon } from '../e2e-roundtrip/emcon';
 import { act, API, fkey, line, words } from '../e2e-real/core';
 
@@ -31,6 +31,9 @@ const STATION = process.env.MARSCOM_STATION ?? resolve(REPO, '../..');
 
 const running: ChildProcess[] = [];
 let dir = '';
+/** Starts the station controller and waits until it answers and names its send channel. */
+let startController: () => Promise<{ p: ChildProcess; send: string }>;
+let station: ChildProcess;
 
 /** A program of the test, and the end of what it wrote, for the message when it stops. */
 function start(cmd: string, args: string[], env: Record<string, string>): { p: ChildProcess; said: () => string } {
@@ -94,20 +97,26 @@ test.beforeAll(async () => {
   }).map(([k, v]) => `${k} = ${v}\n`).join(''));
   const env = { GREYBEARD_SERVICES_DIR: p('services'), GREYBEARD_CHANNELS_DIR: p('channels'), GREYBEARD_SERVICES_UNLOCKED: '1' };
 
-  const controller = start('python3', ['-I', rx, '--private', p('priv'), '--test-fakes', 'run'], env);
-  await expect.poll(async () => {
-    if (controller.p.exitCode !== null) {
+  startController = async () => {
+    const controller = start('python3', ['-I', rx, '--private', p('priv'), '--test-fakes', 'run'], env);
+    await expect.poll(async () => {
+      if (controller.p.exitCode !== null) {
+        const log = p('priv', 'gale-rx.log');
+        throw new Error(`gale_rx.py stopped: ${controller.said()}${existsSync(log) ? readFileSync(log, 'utf8').slice(-2000) : ''}`);
+      }
+      return (await ctl(sock, { cmd: 'status' })).no_radio;
+    }, { message: 'the controller with radio = none answers', timeout: 30_000 }).toBe(true);
+    // A refused table must fail here, with the controller's words, and not later as a missing question.
+    let send = '';
+    await expect.poll(async () => {
+      const channels = (await ctl(sock, { cmd: 'status' })).send_channel as Record<string, string> | undefined;
       const log = p('priv', 'gale-rx.log');
-      throw new Error(`gale_rx.py stopped: ${controller.said()}${existsSync(log) ? readFileSync(log, 'utf8').slice(-2000) : ''}`);
-    }
-    return (await ctl(sock, { cmd: 'status' })).no_radio;
-  }, { message: 'the controller with radio = none answers', timeout: 30_000 }).toBe(true);
-  // A refused table must fail here, with the controller's words, and not later as a missing question.
-  await expect.poll(async () => {
-    const channels = (await ctl(sock, { cmd: 'status' })).send_channel as Record<string, string> | undefined;
-    const log = p('priv', 'gale-rx.log');
-    return channels?.[SERVICE] ?? `no send_channel: ${controller.said()}${existsSync(log) ? readFileSync(log, 'utf8').slice(-2000) : ''}`;
-  }, { message: `the controller names a send channel for ${SERVICE}`, timeout: 30_000 }).not.toMatch(/^no send_channel/);
+      send = channels?.[SERVICE] ?? `no send_channel: ${controller.said()}${existsSync(log) ? readFileSync(log, 'utf8').slice(-2000) : ''}`;
+      return send;
+    }, { message: `the controller names a send channel for ${SERVICE}`, timeout: 30_000 }).not.toMatch(/^no send_channel/);
+    return { p: controller.p, send };
+  };
+  station = (await startController()).p;
 
   const server = start(core, [
     '--db-dir', p('db'), '--captures', p('caps'), '--api-port', String(API), '--web-port', '4101', '--web-root', join(REPO, 'dist'),
@@ -128,8 +137,8 @@ test.afterAll(async () => {
   if (dir) rmSync(dir, { recursive: true, force: true });
 });
 
-test('no transmitter: the question before y and the line after it say so', async ({ page }) => {
-  test.setTimeout(120_000);
+/** Writes a message and sends it, up to the core's question before the y. */
+async function askToSend(page: Page, subject: string): Promise<void> {
   await releaseEmcon((f) => line(API, { cmd: 'emcon', ...f }));
   const put = await line(API, { cmd: 'book_put', name: PEER, kind: 'station', call: PEER, service: SERVICE });
   expect(put.ok, String(put.error)).toBe(true);
@@ -145,10 +154,22 @@ test('no transmitter: the question before y and the line after it say so', async
   await expect(page.getByTestId('shown-routing')).toBeVisible();
   await page.keyboard.type(PEER);
   await page.keyboard.press('Tab');
-  await page.keyboard.type('NO RADIO CHECK');
+  await page.keyboard.type(subject);
   await page.keyboard.press('Tab');
   await page.keyboard.type('NOTHING GOES ON THE AIR');
   await page.keyboard.press(act('compose', 'send'));
+}
+
+/** The part of the line of what is keyed between the message and the channel, which no run knows before. */
+const keyed = () => words('confirm.keys-line', { msg: '|', service: SERVICE.toUpperCase(), channel: '|' }).split('|')[1];
+/** The start of the station ID line. */
+const stationId = () => words('confirm.station-id', { id: '|', more: '', exp: '' }).split('|')[0];
+/** The line of the time to answer, whole: the seconds are the core's. */
+const answerWithin = () => new RegExp(`^${words('confirm.answer-within', { s: '|' }).replace(/[.()]/g, '\\$&').replace('|', '\\d+')}$`);
+
+test('no transmitter: the question before y and the line after it say so', async ({ page }) => {
+  test.setTimeout(120_000);
+  await askToSend(page, 'NO RADIO CHECK');
 
   const question = page.getByTestId('confirm');
   const help = page.getByTestId('help-line');
@@ -156,6 +177,10 @@ test('no transmitter: the question before y and the line after it say so', async
   await expect.poll(async () => (await question.count() ? await question.textContent() : `no question; the help line: ${await help.textContent()}`),
     { timeout: 30_000 }).toContain(words('gate.controller-no-radio'));
   await expect(question).not.toContainText(words('gate.controller-keys'));
+  // Nor what is keyed, nor a station ID: only the time to answer stands there, on a line of its own.
+  await expect(question).not.toContainText(keyed());
+  await expect(question).not.toContainText(stationId());
+  await expect(question.getByTestId('confirm-line').filter({ hasText: answerWithin() })).toHaveCount(1);
   await page.waitForTimeout(600); // the core takes no y under 0.5 s after its question
   await page.keyboard.press(act('confirm', 'yes'));
   await expect(question).toHaveCount(0);
@@ -164,4 +189,44 @@ test('no transmitter: the question before y and the line after it say so', async
   await expect(help).toContainText(said, { timeout: 30_000 });
   // Once, also when the core's own words begin with it (web#67, item 2).
   expect((await help.textContent())!.match(/not keyed/g)).toHaveLength(1);
+});
+
+// The channel of a station with no transmitter is the park_channel of the service's table, which the controller
+// reads at its start. A changed table and a restart between the question and the y move it: the core sends
+// nothing and gives a new question, which the screen asks (askAgain).
+test('no transmitter: the question asked again for a new channel says no station ID and not what is keyed', async ({ page }) => {
+  test.setTimeout(120_000);
+  await askToSend(page, 'NO RADIO MOVED');
+
+  const question = page.getByTestId('confirm');
+  await expect(question).toContainText(words('gate.controller-no-radio'), { timeout: 30_000 });
+  // The message's id, from the line that says it is written.
+  const [before, after] = words('confirm.written-line', { ids: '|' }).split('|');
+  const written = (await question.getByTestId('confirm-line').filter({ hasText: before }).textContent())!;
+  const msg = written.slice(before.length, -after.length);
+
+  const file = join(dir, 'services', `${SERVICE}.json`);
+  const table = JSON.parse(readFileSync(file, 'utf8')) as { receive: { park_channel: string } };
+  const was = table.receive.park_channel;
+  const now = was === 'QAF3' ? 'QAF1' : 'QAF3';
+  // The installer puts every channel of the table in the core's plan, so the new one is there too.
+  const planned = await line(API, { cmd: 'channel_put', name: now, service: SERVICE });
+  expect(planned.ok, String(planned.error)).toBe(true);
+  table.receive.park_channel = now;
+  writeFileSync(file, JSON.stringify(table));
+  const stopped = new Promise((r) => station.once('exit', r));
+  station.kill('SIGTERM');
+  await stopped;
+  const again = await startController();
+  station = again.p;
+  expect(again.send).toBe(now);
+
+  // Both questions begin with the same sentence. Each question is a new panel, so the first panel must be
+  // gone before anything here is read as the second.
+  const first = await question.elementHandle();
+  await page.keyboard.press(act('confirm', 'yes'));
+  await first!.waitForElementState('hidden', { timeout: 30_000 });
+  // The whole of the second question: no station ID line, no line of what is keyed.
+  await expect(question.getByTestId('confirm-line')).toHaveText(
+    [words('confirm.moved-line', { was, now, msg }), words('gate.controller-no-radio'), answerWithin()], { timeout: 30_000 });
 });
