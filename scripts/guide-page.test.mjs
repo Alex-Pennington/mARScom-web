@@ -45,11 +45,12 @@ const additions = {
 // count of a part check changed their words; no key entry changed.
 // Key helps and screen helps name keys by their {key:table.action} token (web#36); the shown words did not change.
 // RESENDS names where a resend goes and why it refuses: five added entries; no key entry changed.
+// A request message that cannot be read has its own refusal: one added entry; no key entry changed.
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
     'sheets/new': 'c104aebc3ab84a377efcf9cb12979106324caddb363539fefb2ec767bf1e3601',
-    'lang/en/new': '88b687d5dfce38cab33453d355e4c3298ef0d84450cd99d6187e6ecaeab83092',
-    'lang/ste/new': 'c9adc893250ba8555ccc730199aacdffcee3e7eef7146ad85f3b9cbcf3f7d230',
+    'lang/en/new': 'c056c38466d39612884e2936b6b924992c698261f71c633fb9a6833b4ad4f7d7',
+    'lang/ste/new': 'a461d3ccc04116347e7e2ee5eecd40fb2cc03d0bab866602332db8530f271cf8',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {
