@@ -139,6 +139,7 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
   // After an update the browser can still run the old page (web#69): looked at each time the connection comes up,
   // the first time too, and, while it stays up, in steps of BUILD_LOOK_MS and when the page comes to the front. It
   // loads itself only where nothing can be lost; nothing is keyed or sent by a load.
+  const told = useRef('');
   const typed = useRef(false);
   useEffect(() => {
     const on = () => { typed.current = true; };
@@ -166,6 +167,10 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
         || confirmer.onBehindRelease || !!transport.releaseUnanswered?.();
       const what = newBuild({ mine: MINE, served, busy, loadedFor: loadedFor() });
       if (what === 'none' || (what === 'load' && loadOnce(served))) return;
+      // A page that stayed open says it one time for a build, and never over another line, a question or a y in work:
+      // the next look says it then.
+      if (open && (told.current === served || s.note !== null || s.working || confirmer.busy)) return;
+      told.current = served;
       say(t('note.new-build'), true);
     };
     const front = () => { if (document.visibilityState === 'visible') void look(true); };
