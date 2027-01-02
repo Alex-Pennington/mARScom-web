@@ -91,6 +91,19 @@ export function radioClockText(clock: unknown, lastWwv: unknown, health: CoreRep
   return typeof lastWwv === 'number' && lastWwv > 0 ? t('radio.clock.with-block', { set, ago: agoText(now - lastWwv) }) : set;
 }
 
+/**
+ * The table of radios to draw. When a read fails, the last rows stay, marked as not read now, with the failure and
+ * the age of what they show. They must never look like the state now: a row says if the radio is keyed.
+ */
+export function radiosNow(reply: CoreReply | null, last: CoreReply | null): CoreReply | null {
+  if (!reply || reply.ok || !last) return reply;
+  const at = typeof last.status_at === 'number' ? last.status_at : null;
+  return {
+    ...last, status_ok: false, radios_why: hidePaths(reply.error ?? noReply()),
+    status_age_s: at === null ? null : Math.max(0, Math.round(Date.now() / 1000 - at)),
+  };
+}
+
 export function Radio() {
   const { api, ask, dispatch, state, say, runKey } = useFrame();
   const read = useCallback(() => api.scanner_status(), [api]);
@@ -122,7 +135,7 @@ export function Radio() {
   }, [panel?.kind]);
 
   const shown = reply?.ok ? reply : last;
-  const rcv = receivers.reply?.ok ? receivers.reply : receivers.last ?? receivers.reply;
+  const rcv = radiosNow(receivers.reply, receivers.last);
   const fit = scannerFit(rcv, state.radio.health, shown);
   /** receivers[] is drawn only when radios[] is absent: radios[] has every radio, the scanner's own part below has its window. */
   const older = radioFacts(rcv) === null;
