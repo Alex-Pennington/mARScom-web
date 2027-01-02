@@ -17,23 +17,6 @@
         "label": "Yes: keyboard only"
       }
     },
-    "dev-confirm": {
-      "back": {
-        "help": "Back one screen.",
-        "key": "Escape",
-        "label": "Back"
-      },
-      "mark": {
-        "help": "Mark every pending message processed (protected).",
-        "key": "X",
-        "label": "Mark all done"
-      },
-      "transmit": {
-        "help": "Send a received message on again (protected, pinned route only).",
-        "key": "T",
-        "label": "Transmit"
-      }
-    },
     "fkeys": {
       "activity": {
         "help": "What happened (ACTIVITY).",
