@@ -11,9 +11,8 @@ test('SETTINGS preserves the order and identities of multiple book, schedule and
   const books = async () => (await read('book_list')).entries as { name: string }[];
   const slots = async () => (await read('sched_list')).schedules as { name: string; auto_open: boolean }[];
   const channels = async () => (await read('channels_list')).channels as { name: string; service: string }[];
-  expect(await books()).toEqual([]);
-  expect(await slots()).toEqual([]);
-  expect(await channels()).toEqual([]);
+  // T1 runs every file on one pair: earlier tests may have left rows.
+  const before = [await books(), await slots(), await channels()];
   try {
     for (const [name, call, time] of [['DESK-B', PEER, '0900'], ['DESK-A', ME, '0800']]) {
       await read('book_put', { name, kind: 'station', call, service: SERVICE });
@@ -28,10 +27,10 @@ test('SETTINGS preserves the order and identities of multiple book, schedule and
     const addresses = await books();
     const schedule = await slots();
     const rows = await channels();
-    expect(addresses).toHaveLength(2);
-    expect(schedule).toHaveLength(2);
-    for (const slot of schedule) expect(slot.auto_open).toBe(false);
-    expect(rows).toHaveLength(5);
+    expect(addresses).toHaveLength(before[0].length + 2);
+    expect(schedule).toHaveLength(before[1].length + 2);
+    for (const slot of schedule.filter((s) => s.name.startsWith('DESK-'))) expect(slot.auto_open).toBe(false);
+    expect(rows).toHaveLength(before[2].length + 5);
     await open(page);
     await page.keyboard.press(fkey('layer-station'));
     await page.keyboard.press(screenKey('SETTINGS'));
@@ -57,9 +56,7 @@ test('SETTINGS preserves the order and identities of multiple book, schedule and
   } finally {
     await page.close();
     for (const remove of undo.reverse()) await remove();
-    expect(await channels()).toEqual([]);
-    expect(await slots()).toEqual([]);
-    expect(await books()).toEqual([]);
+    expect([await books(), await slots(), await channels()]).toEqual(before);
   }
 });
 

@@ -11,7 +11,7 @@ test('MAIN mirrors core counts, receive availability and idle state in both laye
   const log = await read('rx_log');
   expect(log).toMatchObject({ available: false, lines: [] });
   expect((await read('scanner_status')).source).toBe(false);
-  expect(status).toMatchObject({ station: ME, sending: '', received: 0 });
+  expect(status).toMatchObject({ station: ME, sending: '' });
   await open(page);
   const title = page.getByTestId('title-bar');
   await expect(title).toContainText(String(status.station));

@@ -74,9 +74,9 @@ test('MAIN guide and theme buttons perform the actions shown on the function row
   await expect(page.getByTestId('screen-id')).toHaveText('MAIN');
   await page.keyboard.press(screenKey('MSG-INBOX'));
   await expect(page.getByTestId('action-u')).toHaveRole('button');
-  expect((await read('list', { dir: 'in' })).messages).toEqual([]);
-  await expect(page.getByTestId('inbox-empty')).toBeVisible();
+  // T1 runs every file on one pair: earlier tests may have left messages.
+  const before = (await read('list', { dir: 'in' })).messages;
   await page.getByTestId('action-u').click();
   await expect(page.getByTestId('help-line')).toHaveText(words('undo.nothing'));
-  expect((await read('list', { dir: 'in' })).messages).toEqual([]);
+  expect((await read('list', { dir: 'in' })).messages).toEqual(before);
 });
