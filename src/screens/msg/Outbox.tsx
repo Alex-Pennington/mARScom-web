@@ -86,7 +86,7 @@ export function Outbox() {
     { head: t('msg-col-record'), cell: (m, n) => String(m.record ?? n + 1), right: true },
     { head: t('msg-col-dtg'), cell: (m) => dtgText(m) },
     { head: t('msg-col-prec'), cell: (m) => precText(m.prec) },
-    { head: t('msg-col-to'), cell: (m) => m.to ?? unknown() },
+    { head: t('msg-col-to'), cell: (m) => m.to ?? unknown(), nowrap: true },
     { head: t('msg-col-id'), cell: (m) => m.id },
     { head: t('msg-col-next'), cell: (m) => (place[m.id] ? t('outbox-next', { n: place[m.id] }) : dash()), right: true },
     // State is the link's state alone: the Delivery mark says delivery.
