@@ -6,6 +6,7 @@ The first inventory at `fe02d8a` preceded the test changes. The [test inventory]
 
 | Test revision | Build served | Selection | Result |
 | --- | --- | --- | --- |
+| `9750df5` | Original | All eight files together on an ordinary pair | **31 passed, 1 failed** (OUTBOX), no skips |
 | `e943453` | Original | Seven `*-work` files together | 29 passed, OUTBOX and DETAILS failed |
 | `e943453` | [#87](https://github.com/Alex-Pennington/mARScom-web/pull/87) | Same seven files together | 30 passed, STEPS failed |
 | `9750df5` | Both | `station-work` after waiting for initial reads | 8 passed on each build |
@@ -58,6 +59,7 @@ core=$!
 Wait for both API ports in `core.log`. Choose one line below for the corresponding table row. Use the #87 checkout for the last two. The existing Playwright configuration runs one worker. Training is global to this core.
 
 ```sh
+npm run test:real -- --output="$scratch/results" guide-work lookup-work message-work operator-work record-work selection-work station-work missing-store
 npm run test:real -- --output="$scratch/results" guide-work lookup-work message-work operator-work record-work selection-work station-work
 npm run test:real -- --output="$scratch/results" station-work
 npm run test:real -- --output="$scratch/results" missing-store
