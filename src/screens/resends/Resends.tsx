@@ -28,7 +28,7 @@ import { choiceText, sendable, serviceChoice } from '../compose/service';
 import { listsRead, useServiceLists } from '../compose/lists';
 import { keyDef } from '../bbs/keydef';
 import { fmt, layoutOf, t, tt } from '../../sheet';
-import { shownService } from '../../core/services';
+import { serviceName, shownService } from '../../core/services';
 import { emconOf } from '../../core/emcon';
 import { dropRow, selectionOf, stationText, uncheckedLines, uncheckedMore, uncheckedRows } from './unchecked';
 
@@ -131,7 +131,7 @@ export function Resends() {
     if (c.kind === 'none') return { why: t(c.canPick ? 'resends.none-pick' : 'resends.none-no-service', { notHeld }) };
     if (!came) return { service: c.service, text: choiceText(c, lists.services, notHeld) };
     if (c.service !== came) return { why: t('resends-acts.two-services', { stations: station, services: [came, c.service].map(shownService).join(', ') }) };
-    return { service: came, text: t('resends-acts.service-of-message', { name: lists.services.find((x) => x.service === came)?.name ?? came }) };
+    return { service: came, text: t('resends-acts.service-of-message', { name: serviceName(lists.services, came) }) };
   };
   /** A row's service as the list shows it. */
   const serviceCell = (r: Shown): string => {
@@ -139,7 +139,7 @@ export function Resends() {
     const c = serviceChoice(String(r.station ?? ''), picked, lists.book, lists.services);
     if (c.kind === 'mixed') return t('resends.cell-mixed');
     if (c.kind === 'none') return t(c.canPick ? 'resends.cell-pick' : 'resends.unknown');
-    const name = lists.services.find((x) => x.service === c.service)?.name ?? c.service;
+    const name = serviceName(lists.services, c.service);
     return c.kind === 'pick' ? t('resends.cell-picked', { name }) : name;
   };
   const stateCell = (r: Shown): string => resendStateText(r.state, state.training);
