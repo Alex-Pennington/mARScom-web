@@ -1,6 +1,6 @@
 # Screen evidence for [audit 9](https://github.com/Alex-Pennington/mARScom-audit/issues/9)
 
-**Still open.** Use [audit9.tsv](audit9.tsv) for the individual decisions, [page-comparison.md](page-comparison.md) for the two builds, the GUIDE failure and the three physical kiosk observations. No installed station was accessed.
+**117 open.** Read the [follow-up evidence](follow-up.md) for BOOK, VIEW, GUIDE and the two additional classifications. Use [audit9.tsv](audit9.tsv) for the individual decisions, [page-comparison.md](page-comparison.md) for the two builds, the GUIDE failure and the three physical kiosk observations. No installed station was accessed.
 
 ## Recount
 
@@ -8,13 +8,13 @@ In a clean checkout of this draft run `node e2e-real/audit9-count.mjs --open`. O
 
 | Inventory | Proved | Gone | Cannot happen at these pins | Needs hardware | Open |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Literal, 305 | 210 | 0 | 4 | 0 | 91 |
+| Literal, 305 | 212 | 0 | 4 | 0 | 89 |
 | Other, 180 | 139 | 3 | 10 | 0 | 28 |
-| All, 485 | 349 | 3 | 14 | 0 | 119 |
+| All, 485 | 351 | 3 | 14 | 0 | 117 |
 
 The ledger identifies a walk by Web commit and `file.spec.ts:case-line`. The evidence column gives the lookup or core comparison. Read the cited version, including when the current branch has an older file. Most proofs are from the combined Web tree below. The 30 credited unit cases are from the owners' published results at 4fad4a3, 452bc09 and 83e7551, not independent stand runs here. One element can appear in several walks but counts once. A negative assertion is not positive evidence that an element appeared.
 
-The previous 208 proved and three retired names left 274. Of those, the initial assignment split was 174 here, 64 with [#90](https://github.com/Alex-Pennington/mARScom-web/pull/90) including its [#92](https://github.com/Alex-Pennington/mARScom-web/pull/92) repair, and 36 with [the sending owner](https://github.com/Alex-Pennington/mARScom-web/tree/3814903/e2e-real). The remaining 119 split 46, 37 and 36 respectively. The #90 controller-stale warning is open again because b77bf6f reports an intermittent failure. The sending suite had no verified passing receipt here. No other owner's walk was rewritten.
+The previous 208 proved and three retired names left 274. Of those, the initial assignment split was 174 here, 64 with [#90](https://github.com/Alex-Pennington/mARScom-web/pull/90) including its [#92](https://github.com/Alex-Pennington/mARScom-web/pull/92) repair, and 36 with [the sending owner](https://github.com/Alex-Pennington/mARScom-web/tree/3814903/e2e-real). The remaining 117 split 45, 36 and 36 respectively. The controller warning is credited only on the separately tested [#94](https://github.com/Alex-Pennington/mARScom-web/pull/94). The sending suite had no verified passing receipt here. No other owner's walk was rewritten.
 
 The unproved conditions include controller and scanner replies, real receive and recording data, earlier-release behavior, and answers from the configured help service. The loopback pair cannot supply all of them. An absent fixture or unrun test is insufficient to declare a physical device mandatory. In particular the GPS simulator covers the connected, no-fix state. No live help provider, radio or station was used.
 
@@ -140,4 +140,4 @@ The disconnected #87 local-write fixture ran compose-after-write.spec.ts twice, 
 
 ### Scope of the screen freeze
 
-All draft changes are additions under e2e-real/. No screen text, application source, test runner, earlier test or station installation changed. The controlled failures used discarded page copies. The GUIDE behavior above needs review at the response type and browser policy boundary. No wording change is proposed.
+This draft changes only e2e-real/, including the BOOK walk. The results above describe the original suite before the follow-up. No screen text, application source, test runner or station installation changed in this draft. The controlled failures used discarded page copies.

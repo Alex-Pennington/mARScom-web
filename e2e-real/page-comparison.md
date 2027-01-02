@@ -1,9 +1,8 @@
 # Does T1 serve the appliance page?
 
 **Both clean builds served the same six files.** Six walks passed on each.
-One installation difference matters in GUIDE. With the two reference PDFs
-copied as in the station maps, the GUIDE walk failed. Chromium tried to
-download each document and the reader stayed empty.
+On both builds the two reference files are absent. Both keys open a reader
+that appears empty. [Steps and image](#guide-difference-reproduced-offline).
 
 This is the offline comparison for [audit #9](https://github.com/Alex-Pennington/mARScom-audit/issues/9).
 It tests the page on a real loopback core. The physical kiosk and the
@@ -97,23 +96,34 @@ The local wait page and taller viewport checks above were separate.
 
 ## GUIDE difference reproduced offline
 
-On each clean root, F1 then **f** (NIFOG) or **a** (AUXFOG) put “404 Not
-Found” in the reader. Escape returned to the guide. The last walk accepts
-that response because the base build omits the documents.
+Use the unmodified core, a fresh pair and the clean web root without
+`references/`. Run `npm run test:real -- guide-missing.spec.ts` with the pair
+settings in [the evidence](audit9-proof.md). The walk uses Chromium at
+1280 × 1024, with downloads disabled.
 
-To reproduce the additional check, copy the two files from
-`docs/references/cisa/` into `references/` under a scratch copy of the root
-as in `examples/deploy/stations/*.map` (lines 200–202 and 258–260). Repeat
-the GUIDE command. Both responses matched the source bytes, NIFOG 2.02
-(6,735,362 bytes) and AUXFOG 1.1 (3,427,518 bytes). Both returned HTTP 200
-as `application/octet-stream`. Core `src/web_server.cpp` lines 125–40 and
-519–21 lack a PDF type and set `nosniff`. The walk failed at
-`guide-panels.spec.ts:72` on the first document, expecting
-`application/pdf`. Checking both keys individually at 1280 × 1024 with
-downloads disabled showed an empty reader, an aborted navigation and a
-download event for each. Escape returned in both cases. The kiosk policy
-also restricts downloads. Its exact prompt and PDF viewer behavior need
-a kiosk observation.
+1. From MAIN press F1, then **f** for NIFOG. The reader fills the page.
+2. Press Escape. The same MAIN guide card returns.
+3. Press **a** for AUXFOG. The same dark reader appears. Escape returns again.
+
+Both choices are offered. Both references return HTTP 404 and `text/plain`.
+The reader contains “404 Not Found” in black in the upper left on a
+background of RGB (11, 9, 6). It is effectively blank. An HTTP or DOM
+check alone misses the problem. The passing walk documents a defect.
+
+![The reader shows almost black 404 text against the dark background](guide-missing.png)
+
+This is the complete reader from the offline browser, without the surrounding
+station frame. Both keys gave byte-identical PNGs on the appliance and T1
+roots and on the integration page. SHA-256
+`704787e7469f7741fa75c0cd4bafd8c0b39d3c6a98220efa6cc304f83fdfae7d`.
+The walk failed when a discarded build pointed **f** at a different file.
+
+**Proposal for review only.** Check availability before opening the frame.
+On a missing file keep the current guide card and show a high-contrast
+explanation using the existing error presentation. Review any wording
+separately before changing the page. No screen change is included.
+
+For the separate map-only case, Apps 7ed132f `appliance/src/web_server.cpp` L125–140 serves installed PDFs as `application/octet-stream` because the type table lacks PDF.
 
 ## Still to observe on a real kiosk
 

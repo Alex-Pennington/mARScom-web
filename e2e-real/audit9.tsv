@@ -115,7 +115,7 @@ inbox	PROVED	952b7c8 message-work.spec.ts:46	Lookup L52 on the integration pair.
 inbox-check-legend	OPEN	f12f132 src/screens/msg/Inbox.tsx:148	Needs a visible inbox row with a check from the real decoder.
 inc-call	OPEN	368adc9 units-main.spec.ts:36	#90 L39 covers a replayed incoming call and resumed scan. Awaiting evidence of a passing run.
 inc-detail	OPEN	368adc9 units-main.spec.ts:36	#90 L41 covers a replayed incoming call and resumed scan. Awaiting evidence of a passing run.
-inc-noradio	OPEN	f12f132 src/screens/main/panels.ts:172	Requires no controller, no active scanner and a launcher no-radio record with the store available (radio-state.ts:112 and test_station_view.cpp:735).
+inc-noradio	PROVED	0e2b6ed no-radio.spec.ts:5	L13–15. MAIN displayed the reason read from station_health after the launcher found no receiver library. Two fresh pairs passed.
 inc-own	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L26 on the integration pair.
 inc-scanning	OPEN	368adc9 units-main.spec.ts:36	#90 L46 covers a replayed incoming call and resumed scan. Awaiting evidence of a passing run.
 key-list	PROVED	03250d7 forms-ledger.spec.ts:188	L202. The hidden key list reports MSG-PENDING and a ready allDone key. The question names the pending IDs. No leaves the records unchanged.
@@ -169,7 +169,7 @@ radio-no-scanner	PROVED	4fad4a3 units-radio.spec.ts:172	L174. #90 reports 10 of 
 radio-not-served	CANNOT HAPPEN	f12f132 src/screens/radio/Radio.tsx:191	Requires an unknown scanner_status command (common.ts:111). Core station_view.cpp:3796 handles it even without a scanner.
 radio-plan	PROVED	4fad4a3 units-radio.spec.ts:12	L17. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
 radio-radios	PROVED	4fad4a3 units-radio.spec.ts:12	L31. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
-radio-radios-why	OPEN	b77bf6f units-radio.spec.ts:169	#90 L174. The combined case passed at 4fad4a3, but the owner reports the isolated controller-stale warning fails in most attempts.
+radio-radios-why	PROVED	fe79632 units-radio.spec.ts:169	L174. Owner of #94 reports two failures before and two passes with the repair over #90. Display state only. No timing claim.
 radio-receivers	CANNOT HAPPEN	f12f132 src/screens/radio/Radio.tsx:204	Legacy table at L204 needs receiver rows without a radios array (fit.ts:74, rx.ts:308). Core station_view.cpp:2743,2818 always writes radios, even when empty.
 radio-stale	PROVED	4fad4a3 units-radio.spec.ts:147	L153. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
 radio-state	PROVED	4fad4a3 units-radio.spec.ts:12	L16. #90 reports 10 of 11 passed with the scanner replay and simulated radios. Only the trim indicator failed.
