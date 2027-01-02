@@ -379,7 +379,7 @@ class Panel(unittest.TestCase):
             self.assertEqual(a._send_msg, "not queued (No): nothing was sent")
         gale_term.send_core(a, lambda: "B", lambda: "FAKE TEXT")  # no question asked: nothing sent either
         self.assertEqual(a._send_msg, "not queued (No): nothing was sent")
-        self.assertEqual(asked[0], "queue ROUTINE to B, service mars (the only service on), as WAV, not keyed? y/N: ")
+        self.assertEqual(asked[0], "ROUTINE to B, service mars (only on), WAV, not keyed? y/N: ")
         self.assertFalse([r for r in self.fc.requests if r.get("cmd") == "send"])
 
     def test_no_question_off_the_burst_route(self):

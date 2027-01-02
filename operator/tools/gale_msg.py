@@ -120,11 +120,14 @@ def compose_templates(port):
     return request(port, {"cmd": "compose_templates"})
 
 
-def compose_form(port, template, procedure=None):
-    """The fields of one template (in its usual procedure, or the one given)."""
+def compose_form(port, template, procedure=None, service=None):
+    """The fields of one template (in its usual procedure, or the one given). service: the defaults
+    (From, DE, the station's own call) are that service's own address; with none, the station's call."""
     req = {"cmd": "compose_form", "template": template}
     if procedure:
         req["procedure"] = procedure
+    if service:
+        req["service"] = service
     return request(port, req)
 
 
@@ -141,9 +144,10 @@ def draft(cmd, template, procedure, values, **extra):
     return req
 
 
-def compose_check(port, template, values, procedure=None):
+def compose_check(port, template, values, procedure=None, service=None):
     """The issues for a draft; with no errors, ready and the whole message as preview."""
-    return request(port, draft("compose_check", template, procedure, values))
+    extra = {"service": service} if service else {}
+    return request(port, draft("compose_check", template, procedure, values, **extra))
 
 
 def compose_send(port, template, values, procedure=None, service=None):

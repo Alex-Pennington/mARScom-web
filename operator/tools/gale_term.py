@@ -2139,7 +2139,8 @@ MAX_FIELD_LINES = 40                         # most lines typed into one several
 
 def compose_state():
     return {"stage": None, "templates": None, "procs": {}, "sel": 0, "form": None, "proc": None, "vals": {},
-            "touched": set(), "fsel": 0, "check": None, "box": None, "pick": None, "confirm": None, "reply": None}
+            "touched": set(), "fsel": 0, "check": None, "box": None, "pick": None, "confirm": None, "reply": None,
+            "service": None}
 
 
 def compose_secret_keys(a):
@@ -2168,7 +2169,7 @@ def compose_close(a):
     for k in compose_secret_keys(a):
         cm["vals"][k] = ""
     cm.update({"stage": None, "form": None, "vals": {}, "touched": set(), "check": None, "box": None, "pick": None,
-               "confirm": None, "reply": None})
+               "confirm": None, "reply": None, "service": None})
     if back and a.core_port:
         a._view = "mm" if a._mm["sid"] else "main"
 
@@ -2223,17 +2224,20 @@ def compose_open(a):
     cm["sel"] = max(0, min(cm["sel"], len(cm["templates"]) - 1))
 
 
-def compose_load(a, template, procedure=None):
+def compose_load(a, template, procedure=None, service=None):
     """The form for a template (compose_form). Defaults fill every field the operator
-    has not set; what they set is kept when the procedure changes."""
+    has not set; what they set is kept when the procedure or the service changes.
+    service: the one the message goes in (compose_send); its own address is in the defaults,
+    and the core checks the draft by its rules."""
     cm = a._cmp
-    r = gale_msg.compose_form(a.core_port, template, procedure)
+    r = gale_msg.compose_form(a.core_port, template, procedure, service)
     if not r.get("ok"):
         compose_say(a, "core: no form: " + str(r.get("error", "no reply")), True)
         return False
     keep = {k: v for k, v in cm["vals"].items() if k in cm["touched"]} if cm["form"] and \
         cm["form"].get("template") == r.get("template", template) else {}
     cm["form"], cm["proc"] = r, procedure or None  # None: the template's usual one, not sent
+    cm["service"] = service
     fields = compose_fields(a)
     cm["vals"] = {f["key"]: keep.get(f["key"], str(f.get("default", ""))) for f in fields}
     cm["touched"] = {k for k in keep if k in cm["vals"]}
@@ -2258,7 +2262,7 @@ def compose_template(a):
 def compose_check(a):
     """compose_check on the draft as it stands; the issues and preview come from it."""
     cm = a._cmp
-    r = gale_msg.compose_check(a.core_port, compose_template(a), cm["vals"], cm["proc"])
+    r = gale_msg.compose_check(a.core_port, compose_template(a), cm["vals"], cm["proc"], cm.get("service"))
     cm["check"] = r
     if not r.get("ok"):
         compose_say(a, "core: not checked: " + str(r.get("error", "no reply")), True)
@@ -2350,9 +2354,13 @@ def compose_confirm_values(a):
 
 def compose_send(a, ask=None):
     """s: when the check is clean, the one question (only on the gale-tx or loopback
-    route); y sends compose_send. Nothing else sends. The question names the message's
-    service (message_service); ask reads the operator's choice when more than one is on."""
+    route); y sends compose_send. Nothing else sends. The service is settled first
+    (message_service; ask reads the operator's choice when more than one is on), then the
+    form is loaded and checked again for it, so the defaults are its own address."""
     cm = a._cmp
+    # A form loaded for an earlier question's service: this message may go in another.
+    if cm.get("service") and not compose_load(a, compose_template(a), cm["proc"]):
+        return
     if not compose_ready(a):
         n = len(compose_errors(a))
         compose_say(a, f"not sent: {n} error(s) to fix first" if n else "not sent: not checked yet", True)
@@ -2361,12 +2369,15 @@ def compose_send(a, ask=None):
     if not ok:
         compose_say(a, "not sent: " + modem, True)
         return
-    ck, form = cm["check"], cm["form"] or {}
+    ck = cm["check"]
     # The addresses the core routes by, in its order (api_server.cpp draft_service).
     addresses = next((cm["vals"][n] for n in ("to_station", "routing", "calls", "call") if cm["vals"].get(n)),
                      ck.get("to_station"))
-    picked = cm["vals"].get("service") or (item_service(cm["reply"]) if cm["reply"] else "")
-    service, words = message_service(a, ask, addresses, str(picked or "").strip().lower())
+    picked = cm["vals"].get("service")
+    of_message = not picked and cm["reply"] is not None
+    if of_message:
+        picked = item_service(cm["reply"])
+    service, words = message_service(a, ask, addresses, str(picked or "").strip().lower(), of_message=of_message)
     if service is None:
         compose_say(a, "not sent: " + words, True)
         return
@@ -2375,6 +2386,14 @@ def compose_send(a, ask=None):
         if not ok:
             compose_say(a, "not sent: " + modem, True)
             return
+    if not compose_load(a, compose_template(a), cm["proc"], service):
+        return
+    if not compose_ready(a):
+        if cm["check"].get("ok"):  # else compose_check has said why
+            compose_say(a, f"not sent: {len(compose_errors(a))} error(s) to fix for the {printable(service)} service",
+                        True)
+        return
+    ck, form = cm["check"], cm["form"] or {}
     targets = " ".join(printable(t) for t in (ck.get("to_targets") or []) if t)
     what = "a reply to " + printable(cm["reply"]["id"]) if cm["reply"] else "a message"
     lines = [f"{printable(form.get('title', compose_template(a)))}: {what} queued for the air (compose_send).",
@@ -2543,6 +2562,7 @@ def compose_key(a, k, ask, ask_secret=None):
         f = compose_current(a)
         if f:
             compose_set(a, f["key"], str(f.get("default", "")))
+            cm["touched"].discard(f["key"])  # the default again: it follows the service's
     elif k == ord("p"):
         compose_next_procedure(a)
     elif k in BACK_KEYS:
@@ -5804,6 +5824,16 @@ def yn(v):
     return "Y" if v is True or str(v).upper() in YES_WORDS else "N"
 
 
+def service_list(names, room=40):
+    """The services for a prompt, whole names only: the ones that do not fit are counted."""
+    names = [printable(s) for s in names]
+    shown = []
+    while len(shown) < len(names) and len(", ".join(names[:len(shown) + 1])) <= room:
+        shown.append(names[len(shown)])
+    more = len(names) - len(shown)
+    return ", ".join(shown) + (f", +{more} more" if more else "")
+
+
 def settle_service(a, ask, addresses, picked="", offer=False):
     """The one rule for the service of a send or of a routing rule, as the web page settles it
     (serviceChoice): the Station book's service of the addresses; else `picked`; else the one service the
@@ -5832,15 +5862,17 @@ def settle_service(a, ask, addresses, picked="", offer=False):
     if not svc and len(can) == 1:
         svc, kind = can[0], "only"
     if len(can) > 1 and ask is not None and (offer or not svc):
-        shown = ", ".join(printable(s) for s in can)[:40]
+        shown = service_list(can)
         typed = ask(f"service ({shown}; Enter: {printable(picked or '') or 'none'}): ", 32)
         svc, kind = (typed or svc or "").strip().lower(), "pick"
     return svc or None, kind if svc else "none", found, can, r.get("ok") is True
 
 
-def message_service(a, ask, addresses, picked=""):
+def message_service(a, ask, addresses, picked="", of_message=False, short=False):
     """(service, words for the question) or (None, why): the service a message or a resend to these
-    addresses goes in (settle_service). With more than one on, the operator chooses."""
+    addresses goes in (settle_service). With more than one on, the operator chooses.
+    of_message: picked is the answered message's service, not the operator's choice.
+    short: the words for a question on one line."""
     svc, kind, found, can, read = settle_service(a, ask, addresses, picked)
     if kind == "two":
         return None, (f"the addresses are of two services ({', '.join(printable(s) for s in found)}): "
@@ -5851,6 +5883,10 @@ def message_service(a, ask, addresses, picked=""):
     if not svc:
         return None, not_held + (": pick its service" if can else ", and the core lists no service to send it in")
     how = {"book": "from the Station book", "only": "the only service on", "pick": "picked"}[kind]
+    if kind == "pick" and of_message:
+        how = "of the message"
+    if short:
+        how = {"book": "book", "only": "only on"}.get(kind, how)
     return svc, f"service {printable(svc)} ({how})"
 
 
@@ -7952,14 +7988,14 @@ def send_core(a, ask_to, ask_text, confirm=None, ask=None):
     if why is None:
         to, prec, body, why = gale_msg.parse_send(f"{to} {a._core_prec} {text}")
     ok, modem = (False, "") if why else burst_route(a)
-    service, words = message_service(a, ask, to) if ok else (None, "")
+    service, words = message_service(a, ask, to, short=True) if ok else (None, "")
     if why:
         a._send_msg, a._send_err = "not sent: " + why, True
     elif not ok:
         a._send_msg, a._send_err = "not sent: " + modem, True
     elif service is None:
         a._send_msg, a._send_err = "not sent: " + words, True
-    elif (confirm(f"queue {gale_msg.PRECS[prec]} to {to}, {words}, as WAV, not keyed? y/N: ") if confirm is not None and
+    elif (confirm(f"{gale_msg.PRECS[prec]} to {to}, {words}, WAV, not keyed? y/N: ") if confirm is not None and
           not flush_keys() else "").strip().lower() != "y":
         a._send_msg, a._send_err = "not queued (No): nothing was sent", False
     elif burst_route(a) != (True, modem):

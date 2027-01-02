@@ -5868,7 +5868,7 @@ class RealCoreMessageService(RealCore):
             asked = []
             gale_term.send_core(a, lambda: to, lambda: "FAKE TEXT", lambda q: asked.append(q) or "y")
             self.assertIn("core queued", a._send_msg)
-            self.assertIn("service mars (the only service on)", asked[0])
+            self.assertIn("service mars (only on)", asked[0])
 
     def compose_to(self, a, to):
         """A FREE_FORM message to `to` on the MSG-COMPOSE screen, checked and ready."""
@@ -5894,6 +5894,19 @@ class RealCoreMessageService(RealCore):
         self.assertIn("service mars (the only service on)", gale_term.render(a, time.time(), 100, 40).text())
         gale_term.compose_key(a, ord("y"), lambda t, n: "")
         self.assertIn("core queued", a._send_msg)
+
+    def test_the_second_service_composes_with_its_own_call(self):
+        # test-b has its own address: a draft loaded with no service holds the station's call as From and DE
+        a = self.start(peers=[], second_call="FAKEB9")
+        self.compose_to(a, "AAM777")
+        gale_term.compose_key(a, ord("s"), lambda t, n: "test-b" if t.startswith("service (") else "")
+        self.assertIsNotNone(a._cmp["confirm"], a._send_msg)
+        gale_term.compose_key(a, ord("y"), lambda t, n: "")
+        self.assertIn("core queued", a._send_msg)
+        mid = re.search(r"core queued (\S+)", a._send_msg).group(1)
+        body = self.gm.request(self.port, {"cmd": "get", "id": mid})["messages"][0]["body"]
+        self.assertIn("DE FAKEB9", body)
+        self.assertNotIn("AAM499", body)
 
     def test_two_services_the_operator_chooses_or_nothing_goes(self):
         a = self.start(peers=[], second=True)
@@ -5922,7 +5935,7 @@ class RealCoreMessageService(RealCore):
         gale_term.send_core(a, lambda: "AAM498", lambda: "FAKE TEXT", lambda q: asked.append(q) or "y",
                             lambda text, n: seen.append(text) or "")
         self.assertEqual(seen, [])
-        self.assertIn("service mars (from the Station book)", asked[0])
+        self.assertIn("service mars (book)", asked[0])
         self.assertIn("core queued", a._send_msg)
 
 
