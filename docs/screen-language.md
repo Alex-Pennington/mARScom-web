@@ -1,6 +1,7 @@
 # Screen language of the operator's web page, examined against ASD-STE100
 
 This is the evaluation for mARScom-web issue 10. It changes no screen text and no code.
+The texts were read in candidate 14 (`c92dc82`). Some of them are different in older versions.
 
 ## 1. Result
 
