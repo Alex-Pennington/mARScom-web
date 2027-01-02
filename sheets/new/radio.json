@@ -253,12 +253,12 @@
         "label": "Release"
       },
       "submit-hold": {
-        "help": "Give the order typed. Enter in the box does the same.",
+        "help": "Give the order typed. {key:box.enter} in the box does the same.",
         "key": "Ctrl+Enter",
         "label": "Hold it"
       },
       "submit-record": {
-        "help": "Give the order typed. Enter in the box does the same.",
+        "help": "Give the order typed. {key:box.enter} in the box does the same.",
         "key": "Ctrl+Enter",
         "label": "Record, after a question"
       },
@@ -376,7 +376,7 @@
         "label": "Radio silence ON"
       },
       "find": {
-        "help": "Show only the settings whose label holds what you type. Enter or Esc leaves the box.",
+        "help": "Show only the settings whose label holds what you type. {key:box.enter} or {key:box.leave} leaves the box.",
         "key": "/",
         "label": "Find"
       },
@@ -396,7 +396,7 @@
         "label": "Reset"
       },
       "save": {
-        "help": "Asks first, by the setting's gate. Enter in the box does the same.",
+        "help": "Asks first, by the setting's gate. {key:box.enter} in the box does the same.",
         "key": "Ctrl+Enter",
         "label": "Set"
       },

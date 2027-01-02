@@ -53,7 +53,7 @@
         "label": "Close"
       },
       "pick-to": {
-        "help": "Type an ALE address, a group, AllCall or AnyCall. Use commas between group addresses. Press Enter to go back to the channel list.",
+        "help": "Type an ALE address, a group, AllCall or AnyCall. Use commas between group addresses. Press {key:box.enter} to go back to the channel list.",
         "label": "Address"
       },
       "remove": {
@@ -65,7 +65,7 @@
         "label": "Read again"
       },
       "save": {
-        "help": "Asks one question first (keyboard {key:confirm.yes}). Enter in a box does the same.",
+        "help": "Asks one question first (keyboard {key:confirm.yes}). {key:box.enter} in a box does the same.",
         "label": "Save"
       }
     },
@@ -99,7 +99,7 @@
         "label": "Read again"
       },
       "save": {
-        "help": "The core asks first. For a new channel, type its designator, then press {key:confirm.yes}. For all others, press {key:confirm.yes} once. Enter in a box does the same.",
+        "help": "The core asks first. For a new channel, type its designator, then press {key:confirm.yes}. For all others, press {key:confirm.yes} once. {key:box.enter} in a box does the same.",
         "label": "Save"
       }
     },
@@ -129,13 +129,13 @@
         "label": "Read again"
       },
       "save": {
-        "help": "Asks one question first (keyboard {key:confirm.yes}). Enter in a box does the same.",
+        "help": "Asks one question first (keyboard {key:confirm.yes}). {key:box.enter} in a box does the same.",
         "label": "Save"
       }
     },
     "setup": {
       "set": {
-        "help": "Set the call of this station. The core asks first. Press {key:confirm.yes} on the keyboard. Enter in the field does the same.",
+        "help": "Set the call of this station. The core asks first. Press {key:confirm.yes} on the keyboard. {key:box.enter} in the field does the same.",
         "label": "Set the call sign"
       }
     },
@@ -165,7 +165,7 @@
         "label": "Service call"
       },
       "set": {
-        "help": "Asks first, by the setting's gate. Enter in the box does the same.",
+        "help": "Asks first, by the setting's gate. {key:box.enter} in the box does the same.",
         "label": "Set"
       }
     },

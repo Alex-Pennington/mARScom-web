@@ -19,6 +19,7 @@
 // favourites), station_health (`sources`, the files it read) and captures_list. Paths are shown as the
 // core gives them; none carries a frequency.
 
+import { BOX_KEYS } from '../../keys';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { hidePaths } from '../../core/paths';
 import { useActions, useFrame, type Action } from '../../state/context';
@@ -335,7 +336,7 @@ export function Settings() {
         <label data-text-id="settings-find-label" data-testid="settings-find-label">
           <b>{keyed('radio-SETTINGS', 'find').key}</b> {t('settings-find-label')}{' '}
           <input ref={filterRef} className={css.filter} data-testid="settings-filter" aria-label={t('settings-filter.aria-label')} name="find" value={filter} spellCheck={false} autoComplete="off"
-            onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
+            onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === BOX_KEYS.enter.key && e.currentTarget.blur()} />
         </label>
       </p>
     ),

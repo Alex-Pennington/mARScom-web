@@ -26,6 +26,7 @@
 // so, and t sends nothing until a row comes. A core without book_list answers "unknown cmd": the
 // screen says so and asks again only every RX_BACKOFF_MS.
 
+import { BOX_KEYS } from '../../keys';
 import { useCallback, useEffect, useState } from 'react';
 import { useActions, useFrame, type Action } from '../../state/context';
 import { t, textIdOf, tt } from '../../sheet';
@@ -383,7 +384,7 @@ export function Book() {
               setPick({ ...pick, to, sel: 0, rows: pickRows(pick.channels, cur?.service ?? '', {
                 to, lqaSelect: ale.lqaSelect, lqaPoll: ale.lqaPoll, store: ale.store, choices: ale.followOn }) });
             }} onKeyDown={e => {
-              if (e.key === 'Enter') {
+              if (e.key === BOX_KEYS.enter.key) {
                 e.preventDefault();
                 e.stopPropagation();
                 setPick({ ...pick, editing: false });

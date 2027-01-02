@@ -49,9 +49,9 @@ const additions = {
 // transmitter (web#67). The `box` key table holds the keys that a box, a field or the frame takes (web#36).
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
-    'sheets/new': 'a53c2e404362c304f9dbddbea647991b41f500c04d32e982df77cd826bf30f6f',
+    'sheets/new': '517cd2b0d341da9f58e37af4647e4aa47fdd0f593891f6af8eefde93985924d5',
     'lang/en/new': 'c55c7e4fe28ec31be2d17a07e3e326a4285b7869f5865877ac9b360ee78f4d92',
-    'lang/ste/new': 'f45c8ef9f9094ab212c1982edc086ef9dc5b6756dfb6b21997d239f62b919daa',
+    'lang/ste/new': '71facd77cb8891f2ec5ae2d0457d6cf0c1df4b93b2f4f7ce495ecdf5c117b7e2',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {
