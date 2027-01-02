@@ -784,6 +784,10 @@ export function Compose() {
           value={vals.to_station} onFocus={focusHelp('to_station')} onBlur={() => void checkTyped()}
           onChange={(e) => set('to_station', e.target.value.toUpperCase())} />
         {issueLine('to_station')}
+        {/* With more than one service the label of the service field says it. ALL is no one station. */}
+        {listsRead && addr.kind === 'unlisted' && canSend.length < 2 && toTyped !== 'ALL' && (
+          <div className={css.issue} data-testid="compose-not-held" data-text-id={textIdOf(notHeld)}>{notHeld}</div>
+        )}
       </>
     ),
     'service': (
