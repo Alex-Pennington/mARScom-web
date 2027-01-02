@@ -4,9 +4,9 @@ import { expect, test } from '@playwright/test';
 import { words, yes } from './core';
 import { observe, read } from './replies';
 
-test.skip(process.env.GALE_REAL_MODE !== 'fresh', 'needs a disposable core in first-run setup');
+// A separate startup mode, as in setup.spec.ts. Run against its own empty store.
 
-test('first start shows the saved station and the next step returned by SETUP', async ({ page }) => {
+if (process.env.GALE_REAL_MODE === 'fresh') test('first start shows the saved station and the next step returned by SETUP', async ({ page }) => {
   const call = 'QQ9TEST';
   const checkpoint = observe(page);
   const opening = checkpoint();

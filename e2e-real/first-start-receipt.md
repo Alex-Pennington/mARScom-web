@@ -38,7 +38,7 @@ and `station-keying` outside the positive count.
 | Selection | Result |
 | --- | --- |
 | Fresh, original build | 1/1 passed, repeated on an independent empty store |
-| Pair, this file selected separately | 0 run, 1 declared skip |
+| Pair mode has no first-start fixture. The registration is limited to fresh mode. | Separate command above |
 | Fresh, remove the entire `station-fresh` paragraph in a disposable copy of `src/screens/Station.tsx` and rebuild | Failed at line 35, station confirmation missing |
 | Fresh, restore that paragraph, remove only `station-next` and rebuild | Failed at line 38, next step missing |
 
