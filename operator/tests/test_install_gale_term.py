@@ -243,8 +243,8 @@ def script_tools():
     return m.group(1).split() if m else []
 
 
-# The shipped tools ~/gale-term runs as programs (gale-term itself; gale-key --unkey and gale-voice
-# send, which it runs): their main() runs there. Every other shipped tool is only imported.
+# The shipped tools that run as programs in ~/gale-term (gale-term itself, gale-key and gale-voice
+# send): their main() runs there. Every other shipped tool is only imported.
 PROGRAMS = ("gale_term.py", "gale_key.py", "gale_voice.py")
 
 
@@ -283,7 +283,7 @@ class Basics(Reaped):
 
     def test_an_imported_modules_main_is_not_followed(self):
         self.assertNotIn("scan_set.py", tools_imported("lqa_db.py"), "lqa_db's main() only")
-        self.assertIn("gale_key.py", tools_imported("gale_term.py"))
+        self.assertIn("gale_ctl.py", tools_imported("gale_term.py"))
 
     def test_every_tool_a_shipped_tool_imports_is_shipped(self):
         # ~/gale-term holds TOOLS and nothing else of tools/: a module one of them imports and

@@ -1,0 +1,177 @@
+// BUNDLE_MAKE and BUNDLE_LOAD on the page against a real appliance-core: a --loopback-pair AAM491,AAM492 on one
+// machine with the tests, the app loaded from the core's web port, which serves one station (AAM491). A bundle is
+// one service's, and the core refuses both calls with none. Runs with one service on and with more: the core's
+// services_list says which. The BUNDLE_SEND test keys the send, so it needs a station controller: it runs on T1's
+// controller stand (tests/rt_stand.py, simulated air) and is skipped on the loopback pair; the others run on the
+// pair. Nothing reaches a radio.
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { expect, test, type Page } from '@playwright/test';
+import { act, AIR_MS, API, CONTROLLER, fkey, line, ME, needsController, open, PEER, PEER_API, releaseEmcon, screenKey, SERVICE, STAND, words, yes, knowPeer } from './core';
+
+test.skip(process.env.GALE_REAL_MODE === 'fresh', 'runs against a pair of stations');
+const PAIR = 'runs against a loopback pair';
+
+const RUN = Date.now().toString(36).toUpperCase().slice(-5);
+const DIR = mkdtempSync(join(tmpdir(), 'bundle-'));
+type Row = { service: string; display_name: string; worked: boolean };
+let on: Row[] = [];
+const nameOf = (service: string): string => on.find((s) => s.service === service)!.display_name;
+
+/** Each station takes the other's card and checks it, so a bundle's signer counts as checked. */
+async function checkedCards(): Promise<void> {
+  for (const [from, to] of [[API, PEER_API], [PEER_API, API]]) {
+    const own = await line(from, { cmd: 'station_card' });
+    const got = await line(to, { cmd: 'card_import', text: String(own.card) });
+    expect(got.ok, String(got.error)).toBe(true);
+    expect((await line(to, { cmd: 'card_check', station: String(got.station), fingerprint: String(got.fingerprint) })).ok).toBe(true);
+  }
+}
+
+/** A Station book entry of the station on `port`, so a bundle holds something only that station had. */
+async function entry(port: number, name: string): Promise<void> {
+  const r = await line(port, { cmd: 'book_put', name, kind: 'station', call: name, service: SERVICE });
+  expect(r.ok, String(r.error)).toBe(true);
+}
+
+async function booked(port: number, name: string): Promise<boolean> {
+  return ((await line(port, { cmd: 'book_list' })).entries as { name: string }[]).some((e) => e.name === name);
+}
+
+async function form(page: Page, id: string): Promise<void> {
+  await open(page);
+  await page.keyboard.press(fkey('layer-station'));
+  await page.keyboard.press(screenKey('FORMS'));
+  await page.getByTestId('forms-list').getByText(id, { exact: true }).dblclick();
+  await expect(page.getByTestId('screen-FORM-EDIT')).toHaveAttribute('data-form', id);
+  await expect(page.getByTestId('form-service')).toBeVisible();
+}
+
+/** With one service on it is shown and nothing is asked; with more, the operator picks. */
+async function service(page: Page, pick: string): Promise<void> {
+  if (on.length === 1) {
+    await expect(page.getByTestId('ff-service')).toHaveCount(0);
+  } else {
+    await page.getByTestId('ff-service').selectOption(pick);
+  }
+  await expect(page.getByTestId('form-service')).toContainText(nameOf(pick));
+}
+
+const submit = (page: Page) => page.keyboard.press(act('form-edit', 'run'));
+const done = async (page: Page, action: string) => expect(page.getByTestId('form-result-title')).toHaveText(words('form-result-title.done', { action }));
+const loaded = async (page: Page) => expect(page.getByTestId('form-result')).toContainText(words('form-edit.result-line', { k: 'loaded', v: 'true' }));
+
+test.beforeAll(async () => {
+  await line(API, { cmd: 'training', on: 'N' });
+  await releaseEmcon();
+  await knowPeer();
+  await checkedCards();
+  on = ((await line(API, { cmd: 'services_list' })).services as Row[]).filter((s) => s.worked);
+  expect(on.map((s) => s.service)).toContain(SERVICE);
+});
+
+test('BUNDLE_MAKE on the page makes a bundle of one service, which the other station loads', async ({ page }) => {
+  test.skip(STAND, PAIR);
+  const name = `MK${RUN}`;
+  const out = join(DIR, 'page.pnb');
+  await entry(API, name);
+  await form(page, 'BUNDLE_MAKE');
+  if (on.length > 1) {
+    await page.getByTestId('ff-out').fill(out);
+    await submit(page);
+    await expect(page.getByTestId('confirm')).toHaveCount(0);
+    expect(existsSync(out)).toBe(false);
+  }
+  await service(page, SERVICE);
+  await page.getByTestId('ff-out').fill(out);
+  await submit(page);
+  await yes(page, nameOf(SERVICE));
+  await done(page, 'bundle_make');
+  expect(readFileSync(out, 'utf8')).toContain(`BOOK ${name}`);
+  expect(await booked(PEER_API, name)).toBe(false);
+  const r = await line(PEER_API, { cmd: 'bundle_load', file: out, service: SERVICE });
+  expect(r.ok, String(r.error)).toBe(true);
+  expect(await booked(PEER_API, name)).toBe(true);
+});
+
+test('BUNDLE_LOAD on the page loads the other station\'s bundle from a file', async ({ page }) => {
+  test.skip(STAND, PAIR);
+  const name = `LF${RUN}`;
+  await entry(PEER_API, name);
+  const made = await line(PEER_API, { cmd: 'bundle_make', service: SERVICE });
+  expect(made.ok, String(made.error)).toBe(true);
+  const file = join(DIR, 'peer.pnb');
+  writeFileSync(file, String(made.text));
+  expect(await booked(API, name)).toBe(false);
+  await form(page, 'BUNDLE_LOAD');
+  await service(page, SERVICE);
+  await page.getByTestId('ff-file').fill(file);
+  await submit(page);
+  await expect(page.getByTestId('confirm')).toContainText(nameOf(SERVICE));
+  expect(await booked(API, name)).toBe(false);
+  await yes(page);
+  await done(page, 'bundle_load');
+  await loaded(page);
+  expect(await booked(API, name)).toBe(true);
+});
+
+test('BUNDLE_LOAD on the page loads a bundle that came in, and warns of another service than its message\'s', async ({ page }) => {
+  test.skip(STAND, PAIR);
+  const name = `LM${RUN}`;
+  await entry(PEER_API, name);
+  const sent = await line(PEER_API, { cmd: 'bundle_send', to: ME, service: SERVICE });
+  expect(sent.ok, String(sent.error)).toBe(true);
+  expect(sent.failed).toEqual([]);
+  const first = (sent.sent as { station: string; ids: string[] }[])[0].ids[0];
+  await expect.poll(async () => (await line(API, { cmd: 'get', id: first })).ok, { timeout: AIR_MS }).toBe(true);
+  expect(PEER).not.toBe(ME);
+  await form(page, 'BUNDLE_LOAD');
+  await page.getByTestId('ff-id').selectOption(first);
+  const other = on.find((s) => s.service !== SERVICE);
+  const warning = (into: string) => words('forms-gates.bundle-other', { of: nameOf(SERVICE), into: nameOf(into) });
+  if (other) {
+    await service(page, other.service);
+    await submit(page);
+    await expect(page.getByTestId('confirm')).toContainText(warning(other.service));
+    await page.keyboard.press(act('confirm', 'no'));
+    await expect(page.getByTestId('confirm')).toHaveCount(0);
+    expect(await booked(API, name)).toBe(false);
+  }
+  await service(page, SERVICE);
+  await submit(page);
+  await expect(page.getByTestId('confirm')).toContainText(nameOf(SERVICE));
+  await expect(page.getByTestId('confirm')).not.toContainText(warning(SERVICE).split(' ')[0]);
+  await yes(page);
+  await done(page, 'bundle_load');
+  await loaded(page);
+  expect(await booked(API, name)).toBe(true);
+});
+
+test('BUNDLE_SEND on the page sends a bundle after a y, and the other station loads it', CONTROLLER, async ({ page }) => {
+  await needsController();
+  const name = `SD${RUN}`;
+  await entry(API, name);
+  await open(page);
+  await page.keyboard.press(fkey('layer-station'));
+  await page.keyboard.press(screenKey('FORMS'));
+  await page.getByTestId('forms-list').getByText('BUNDLE_SEND', { exact: true }).dblclick();
+  await page.getByTestId('ff-to').selectOption([PEER]);
+  await expect(page.getByTestId('form-service')).toContainText(nameOf(SERVICE));
+  await submit(page);
+  await yes(page, nameOf(SERVICE));
+  await done(page, 'bundle_send');
+  await expect(page.getByTestId('form-result')).toContainText(words('form-edit.result-items', { k: 'failed', n: '0' }));
+  let id = '';
+  await expect.poll(async () => {
+    const list = await line(PEER_API, { cmd: 'list', dir: 'in', include_processed: 'Y', limit: '50' });
+    for (const m of list.messages as { id: string }[]) {
+      const got = (await line(PEER_API, { cmd: 'get', id: m.id })).messages as { body?: string }[] | undefined;
+      if (got?.[0]?.body?.includes(`BOOK ${name}`)) id = m.id;
+    }
+    return id;
+  }, { timeout: AIR_MS }).not.toBe('');
+  const r = await line(PEER_API, { cmd: 'bundle_load', id, service: SERVICE });
+  expect(r.ok, String(r.error)).toBe(true);
+  expect(await booked(PEER_API, name)).toBe(true);
+});

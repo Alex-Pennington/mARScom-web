@@ -1667,7 +1667,7 @@ class Views(Base):
         out = self.view("help")
         for part in ("GALE-TERM  Help", "q        quit", "F1       help", "?  the guide", "h  hold the window",
                      "C  record a channel", "Answer, Decline, Call, End Call: link control", "Linked    stage 6",
-                     "t        send", "k: 6a, dummy load only", "O / F2   settings", "A   play it",
+                     "t        send", "O / F2   settings", "A   play it",
                      "R  release the hold", "P  switch plan",
                      "(needs --control: read only now)", "Esc back"):
             self.assertIn(part, out)
@@ -2560,6 +2560,9 @@ class FakeFormsCore:
             if self.echo_secret_error:  # a reply that would repeat the frequency
                 return {"ok": False, "error": f"fake: {vals.get('frequency')} kHz refused"}
             return {"ok": True, "name": vals.get("name"), "result": "added", "frequency_changed": True}
+        # The core's words: a bundle is one service's (api_server.cpp bundle_cmd).
+        if cmd in ("bundle_make", "bundle_load", "bundle_send") and not vals.get("service"):
+            return {"ok": False, "error": "service: name the service the bundle is of"}
         if cmd == "bundle_make":
             return {"ok": True, "tag": "FAKE-TAG", "by": "FAKEA", "for": vals.get("for", ""), "parts": 2,
                     "frequencies": "sealed", "frequencies_sealed": 3, "need_frequency": ["P9"],
@@ -2645,6 +2648,14 @@ class FakeFormsCore:
                     "undecided": [{"station": u["station"], "fingerprint": u["fingerprint"], "question": u["question"]}
                                   for u in self.keymasters["undecided"]],
                     "next": "FAKEUND wants to be your keymaster: answer it first."}
+        if cmd == "book_list":
+            return {"ok": True, "entries": []}
+        if cmd == "services_list":
+            return {"ok": True, "services": [{"service": "mars", "worked": True, "transmit": True}]}
+        if cmd == "parts_list":
+            return {"ok": True, "sets": [{"id": "FAKEB-7", "from": "FAKEB"}], "requests": []}
+        if cmd == "get":
+            return {"ok": True, "messages": [{"id": req.get("id"), "from": "FAKEB"}]}
         return {"ok": False, "error": "unknown cmd"}
 
 
@@ -3527,15 +3538,16 @@ class RealCoreProbes(FormsBase):
     held at A. A's gale-tx is a stand-in named gale-tx that makes nothing, so the route
     check passes and every No is proved on the core's own queue and keymaster list."""
 
-    def start(self, name):
+    def start(self, name, services=False):
         d = os.path.join(self.d, name)
         os.makedirs(os.path.join(d, "cap"))
+        opts = core_services(d)[0] if services else []
         port = gale_term_free_port()
         log = open(os.path.join(d, "core.log"), "w")
         self.logs.append(log)
         p = subprocess.Popen([os.environ["PNA_CORE_BIN"], "--db-dir", os.path.join(d, "db"), "--api-port", str(port),
-                              "--tx-mode", "600S", "--captures", os.path.join(d, "cap"), "--tx-cmd", self.gale_tx],
-                             stdout=log, stderr=subprocess.STDOUT)
+                              "--tx-mode", "600S", "--captures", os.path.join(d, "cap"), "--tx-cmd", self.gale_tx,
+                              *opts], stdout=log, stderr=subprocess.STDOUT)
         self.procs.append(p)
         gm = gale_term.gale_msg
         for _ in range(50):
@@ -3589,6 +3601,9 @@ class RealCoreProbes(FormsBase):
         self.assertTrue(gale_term.burst_route(self.a)[0], self.gm.status(self.port).get("modem"))
 
     def test_probe1_net_tape_send_cleared(self):
+        port, _ = self.start("FAKEC", services=True)  # a send needs a service that is on
+        self.port = port
+        self.a = gale_term.parse_args(["--dir", os.path.join(self.d, "term-c"), "--once", "--core-port", str(port)])
         gale_term.form_load(self.a, "NET_TAPE")
         self.a._view = "forms"
         self.setv("net", "PROBENET")
@@ -4806,8 +4821,6 @@ class Training(TrainingBase):
         self.assertIsNone(a._frm["confirm"])
         gale_term.send_start(a, lambda: "FAKE", lambda q: "y")
         self.assertEqual(a._send_msg, "not written: training: nothing is sent")
-        gale_term.key6a_start(a, lambda q: "y")
-        self.assertEqual(a._send_msg, "6a: not keyed: training: nothing is sent")
         gale_term.mm_main(a)
         self.g("m")
         self.g("K")
@@ -6217,6 +6230,237 @@ class RealCoreResendPool(unittest.TestCase):
         self.assertEqual(len(self.waiting(side_a)), 2)
 
 
+@unittest.skipUnless(os.environ.get("PNA_CORE_BIN") and os.access(os.environ.get("PNA_CORE_BIN", ""), os.X_OK),
+                     "PNA_CORE_BIN (an appliance-core binary) not given")
+class RealCoreFormService(FormsBase):
+    """The forms that send, on two real cores on a loopback pair with two services on: the question
+    names where the traffic goes and in which service, and the core takes it. Nothing keys."""
+    free_pair = RealCoreMessages.free_pair
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp(prefix="gale_formsvc_real_")
+        self.addCleanup(shutil.rmtree, self.d)
+        port = self.free_pair()
+        err = open(os.path.join(self.d, "core.stderr"), "w")
+        self.addCleanup(err.close)
+        # two services on; a test named *_one_service has one
+        core_opts, term_opts = core_services(self.d, second=not self.id().endswith("_one_service"))
+        p = subprocess.Popen([os.environ["PNA_CORE_BIN"], "--loopback-pair", "FAKEA1,FAKEB1", "--db-dir", self.d,
+                              "--api-port", str(port), *core_opts], stdout=subprocess.DEVNULL, stderr=err)
+
+        def stop():
+            p.terminate()
+            try:
+                p.wait(10)
+            except subprocess.TimeoutExpired:
+                p.kill()
+        self.addCleanup(stop)
+        self.gm = gm = gale_term.gale_msg
+        for _ in range(200):
+            if gm.status(port).get("ok") and gm.status(port + 1).get("ok"):
+                break
+            time.sleep(0.1)
+        core_ready(port, ["FAKEB1"])
+        core_ready(port + 1, ["FAKEA1"])
+        self.port_a, self.port_b = port, port + 1
+        for sender, receiver, to in ((port, port + 1, "FAKEB1"), (port + 1, port, "FAKEA1")):
+            mid = self.call(sender, cmd="card_send", to=to, service="mars")["id"]
+            self.until(f"{mid} never arrived", lambda: gm.request(receiver, {"cmd": "get", "id": mid}).get("ok"))
+            card = self.call(receiver, cmd="card_import", id=mid)
+            self.call(receiver, cmd="card_check", station=card["station"], fingerprint=card["fingerprint"])
+        self.a = gale_term.parse_args(["--dir", os.path.join(self.d, "ta"), "--once", "--core-port", str(port),
+                                       *term_opts])
+        self.b = gale_term.parse_args(["--dir", os.path.join(self.d, "tb"), "--once", "--core-port", str(port + 1),
+                                       *term_opts])
+        self.a_term = self.a
+
+    def tearDown(self):
+        pass
+
+    def call(self, where, **req):
+        r = self.gm.request(where, req)
+        self.assertTrue(r.get("ok"), (req["cmd"], r))
+        return r
+
+    def until(self, what, f):
+        for _ in range(150):
+            got = f()
+            if got:
+                return got
+            time.sleep(0.1)
+        self.fail(what)
+
+    def sent(self):
+        """{id: service} of what A's core has queued or sent."""
+        rows = self.call(self.port_a, cmd="list", limit=200)["messages"]
+        ids = [m["id"] for m in rows if m.get("direction") == "out"]
+        return {i: gale_term.item_service(self.call(self.port_a, cmd="get", id=i)["messages"][0]) for i in ids}
+
+    def load(self, form, **values):
+        self.a._frm["box"] = None
+        self.a._view = "forms"
+        self.assertTrue(gale_term.form_load(self.a, form), self.a._frm["msg"])
+        for key, value in values.items():
+            self.goto(key)
+            gale_term.form_set(self.a, gale_term.form_current(self.a), value)
+
+    def yes(self, before, *lines):
+        """The open question holds these lines; y: something new goes, all of it in mars."""
+        c = self.a._frm["confirm"]
+        self.assertIsNotNone(c, self.a._frm["msg"])
+        for line in lines:
+            self.assertTrue(any(x.startswith(line) for x in c["lines"]), (line, c["lines"]))
+        self.assertEqual(self.sent(), before)  # nothing went before the y
+        self.key("y")
+        box = self.a._frm["box"]
+        self.assertEqual((box or {}).get("kind"), "done", (self.a._frm["msg"], box))
+        new = {i: s for i, s in self.sent().items() if i not in before}
+        self.assertTrue(new, box["lines"])
+        self.assertEqual(set(new.values()), {"mars"}, new)
+
+    def done(self):
+        box = self.a._frm["box"]
+        self.assertEqual((box or {}).get("kind"), "done", (self.a._frm["msg"], box))
+        return box["lines"]
+
+    def booked(self, port):
+        return {e["name"]: gale_term.item_service(e) for e in self.call(port, cmd="book_list")["entries"]}
+
+    def make_bundle(self, *answers):
+        """A: a book entry of its own, then BUNDLE_MAKE to a file. Returns the file and the result's lines."""
+        self.call(self.port_a, cmd="book_put", name="FAKEZ9", kind="station", call="FAKEZ9", service="mars")
+        out = os.path.join(self.d, "bundle.pnb")
+        self.a = self.a_term
+        self.load("BUNDLE_MAKE", out=out)
+        self.key("s", *answers)
+        lines = self.done()
+        with open(out) as f:
+            self.assertIn("BOOK FAKEZ9", f.read())
+        return out, lines
+
+    def load_bundle(self, *answers, **values):
+        """B: BUNDLE_LOAD up to its question. Nothing is in the book before the y. Returns its lines."""
+        self.a = self.b
+        self.load("BUNDLE_LOAD", **values)
+        self.key("s", *answers)
+        c = self.a._frm["confirm"]
+        self.assertIsNotNone(c, (self.a._frm["msg"], self.a._frm["box"]))
+        self.assertNotIn("FAKEZ9", self.booked(self.port_b))
+        return c["lines"]
+
+    def send_bundle(self):
+        """A: BUNDLE_SEND to FAKEB1. Returns the id of the first part, once B holds it."""
+        self.a = self.a_term
+        before = self.sent()
+        self.load("BUNDLE_SEND", to="FAKEB1")
+        self.key("s")
+        self.yes(before, "Goes to FAKEB1.", "Service mars (from the Station book)")
+        first = min((i for i in self.sent() if i not in before), key=lambda i: (len(i), i))
+        self.until("the bundle never arrived",
+                   lambda: self.gm.request(self.port_b, {"cmd": "get", "id": first}).get("ok"))
+        return first
+
+    def test_bundle_make_and_load_with_one_service(self):
+        out, lines = self.make_bundle()
+        self.assertEqual(self.last_ask.plain, [])
+        self.assertIn("Service mars (the only service on).", lines)
+        lines = self.load_bundle(file=out)
+        self.assertEqual(self.last_ask.plain, [])
+        self.assertIn("Service mars (the only service on).", lines)
+        self.key("y")
+        self.done()
+        self.assertEqual(self.booked(self.port_b).get("FAKEZ9"), "mars")
+
+    def test_bundle_make_and_load_with_two_services(self):
+        out = os.path.join(self.d, "none.pnb")
+        self.load("BUNDLE_MAKE", out=out)
+        self.key("s", "")
+        self.assertIn("pick the service of the bundle", self.a._frm["msg"])
+        self.assertFalse(os.path.exists(out))
+        out, lines = self.make_bundle("mars")
+        self.assertIn("Service mars (picked).", lines)
+        lines = self.load_bundle("mars", file=out)
+        self.assertIn("Service mars (picked).", lines)
+        self.key("y")
+        self.done()
+        self.assertEqual(self.booked(self.port_b).get("FAKEZ9"), "mars")
+
+    def test_bundle_send_and_load_from_the_message(self):
+        self.call(self.port_a, cmd="book_put", name="FAKEZ9", kind="station", call="FAKEZ9", service="mars")
+        first = self.send_bundle()
+        warning = "Warning: the message with this bundle is of the mars service."
+        lines = self.load_bundle("test-b", id=first)
+        self.assertTrue(any(x.startswith(warning) for x in lines), lines)
+        self.key("n")
+        self.assertNotIn("FAKEZ9", self.booked(self.port_b))
+        lines = self.load_bundle("mars", id=first)
+        self.assertFalse(any(x.startswith("Warning") for x in lines), lines)
+        self.key("y")
+        self.done()
+        self.assertEqual(self.booked(self.port_b).get("FAKEZ9"), "mars")
+
+    def unbook(self):
+        self.call(self.port_a, cmd="book_remove", name="FAKEB1")
+
+    def ask_again(self, tag):
+        body = f"PNA PARTS REQUEST BUNDLE {tag}\nMISSING 1\nEND REQUEST\n"
+        self.call(self.port_b, cmd="compose_send", template="FREE_FORM", procedure="ACP127_PLAINDRESS",
+                  service="mars", prec="R", routing="FAKEA1", to="FAKEA1", to_station="FAKEA1", text=body)
+
+        def waiting():
+            rows = self.call(self.port_a, cmd="parts_queue", limit=100).get("rows") or []
+            return [r for r in rows if r.get("state") == "WAIT"]
+        return self.until("the request never reached the resend queue", waiting)[0]["request"]
+
+    def test_card_send_takes_the_book_s_service_or_the_operator_s(self):
+        before = self.sent()
+        self.load("CARD_SEND", to="FAKEB1")
+        self.key("s")
+        self.assertEqual(self.last_ask.plain, [])
+        self.yes(before, "Goes to FAKEB1.", "Service mars (from the Station book)")
+        self.unbook()
+        before = self.sent()
+        self.load("CARD_SEND", to="FAKEB1")
+        self.key("s", "")
+        self.assertIsNone(self.a._frm["confirm"])
+        self.assertIn("pick its service", self.a._frm["msg"])
+        self.key("s", "mars")
+        self.yes(before, "Goes to FAKEB1.", "Service mars (picked)")
+
+    def test_bundle_send(self):
+        before = self.sent()
+        self.load("BUNDLE_SEND", to="FAKEB1")
+        self.key("s")
+        self.yes(before, "Goes to FAKEB1.", "Service mars (from the Station book)")
+
+    def test_parts_repeat_and_the_resend_queue(self):
+        r = self.call(self.port_a, cmd="bundle_send", to="FAKEB1", service="mars")
+        self.assertEqual(r["failed"], [])
+        tag, first = r["sent"][0]["tag"], r["sent"][0]["ids"][0]
+        self.until("the bundle never arrived",
+                   lambda: self.gm.request(self.port_b, {"cmd": "get", "id": first}).get("ok"))
+        rid = self.ask_again(tag)
+        self.unbook()  # two services are on: the operator must choose
+        before = self.sent()
+        self.load("PARTS_REPEAT", id=rid)
+        if any(f["key"] == "service" for f in gale_term.form_fields(self.a)):  # the core whose form has the box
+            self.key("s")
+            self.assertEqual(self.last_ask.plain, [])
+            self.assertIn("Service field", self.a._frm["msg"])
+            self.load("PARTS_REPEAT", id=rid, service="mars")
+            self.key("s")
+            self.assertEqual(self.last_ask.plain, [])
+            self.yes(before, "Goes to FAKEB1.", "Service mars (from the form)")
+        else:
+            self.key("s", "mars")
+            self.yes(before, "Goes to FAKEB1.", "Service mars (picked)")
+        self.ask_again(tag)
+        before = self.sent()
+        self.load("PARTS_QUEUE", queue="ALL")
+        self.key("s", "mars")
+        self.yes(before, "Goes to FAKEB1.", "Service mars (picked)")
+
+
 # ---- TUNER (l): the LDG AT-200PC, through the core, against the real simulator ---------------
 # The simulator is tools/ldg_tuner.py serve --simulate in a process of its own: no port is
 # opened, nothing keys. A fake core forwards each tuner_* request line to its socket as it
@@ -7205,7 +7449,7 @@ class ServicesCore(MouseBase):
 
 
 class ServicesFile(ScreenBase):
-    """The file route (Send's Enter), the 6a key and the amateur-ask check."""
+    """The file route (Send's Enter) and the amateur-ask check."""
     fake_tx, finish = Send.fake_tx, Send.finish  # its helpers, not its tests
 
     def tagged(self, a):
@@ -7229,60 +7473,6 @@ class ServicesFile(ScreenBase):
             gale_term.send_start(a, lambda: self.fail("asked"), lambda q: self.fail("asked"))
             self.assertIn(why, a._send_msg)
             self.assertIsNone(a._send_job)
-
-    def queue(self, a, service):
-        """One complete queued WAV in --tx-dir, its record tagged service (None: untagged)."""
-        os.makedirs(a.tx_dir, exist_ok=True)
-        base = os.path.join(a.tx_dir, "20261126T000000Z-600S")
-        with wave.open(base + ".wav", "wb") as w:
-            w.setnchannels(1)
-            w.setsampwidth(2)
-            w.setframerate(8000)
-            w.writeframes(bytes(1600))
-        rec = {"wav": os.path.basename(base) + ".wav", "state": gale_ctl.QUEUED, "mode": "600S", "gale_tx": {}}
-        if service:
-            rec["service"] = service
-        with open(base + ".json", "w") as f:
-            json.dump(rec, f)
-
-    def key6a(self, a, answer, channel_service=SVC):
-        """k against a stand-in gale-key service: prepare answers with a token, a key fails the
-        test. The radio's channel is a made-up label of channel_service."""
-        import unittest.mock
-
-        def svc(path, req, timeout):
-            if req.get("cmd") != "prepare":
-                self.fail(f"gale-key asked {req.get('cmd')}: keyed")
-            return {"ok": True, "exit": 0, "token": "FAKETOKEN", "confirm": {
-                "kind": "bench", "service": req["service"], "channel": req["channel"], "control": "local", "id": False,
-                "ptt": "rts"}}, True
-        a._key_chan.update(t=None)
-        with unittest.mock.patch.object(gale_term, "key6a_channel_now",
-                                        lambda a: ("FAKE-CH", None, channel_service)), \
-                unittest.mock.patch.object(gale_term, "svc_ask", svc), \
-                unittest.mock.patch.object(gale_term.subprocess, "Popen", lambda *x, **k: self.fail("keyed")):
-            gale_term.key6a_start(a, answer)
-
-    def test_6a_refuses_a_wav_of_no_service(self):
-        a = gale_term.parse_args(["--dir", self.d])
-        self.queue(a, None)
-        self.key6a(a, lambda q: self.fail("asked"))
-        self.assertIn("6a: not keyed: the WAV it names no service", a._send_msg)
-
-    def test_6a_refuses_a_channel_of_another_service(self):
-        a = gale_term.parse_args(["--dir", self.d])
-        self.queue(a, SVC)
-        self.key6a(a, lambda q: self.fail("asked"), channel_service="amateur")
-        self.assertIn(f"the radio's channel is a amateur channel, and this WAV is of service {SVC}", a._send_msg)
-
-    def test_6a_asks_with_the_service_named(self):
-        a = gale_term.parse_args(["--dir", self.d])
-        self.queue(a, SVC)
-        asked = []
-        self.key6a(a, lambda q: asked.append(q) or "n")
-        self.assertEqual(len(asked), 1)
-        self.assertIn(f"service {SVC}", asked[0])
-        self.assertEqual(a._send_msg, "6a: not keyed")
 
     def private_station(self):
         """Made-up names of the fixture service that keeps its names private (test-svc: its table's

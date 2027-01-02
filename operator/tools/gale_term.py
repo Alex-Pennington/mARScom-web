@@ -15,13 +15,8 @@ own); while the core's status says training, TRAINING is on every screen and not
 chain already writes and never connects to ale-engine (the engine serves one front end
 at a time). With --control it also gives ale-scan orders through its control socket
 (tools/gale_ctl.py); without it, it sends no order. Send has gale-tx write a typed
-message as a 110A WAV under --tx-dir, listed as "queued, not keyed: stage 6a". Only while
-the gale-key service answers its status does Send offer the stage 6a action (k), a bench
-key of the newest queued WAV into the dummy load on the radio's channel (the core's
-radio_channel). k asks the service to prepare it, shows the service's summary in its y
-question, and sends the key with the service's one-shot token on the operator's y alone.
-gale-key holds every guard (the interlock, the playback watchdog, PTT off on every exit);
-gale-term never keys and shows the service's result or refusal.
+message as a 110A WAV under --tx-dir, listed as "queued, not keyed: stage 6a". gale-term
+never keys and asks gale-key for no key.
 
   python3 -I tools/gale_term.py [--dir DIR] [source options] [--once [--size 80x25] [--view V]]
 
@@ -50,12 +45,6 @@ Sources (every one can be given by path; defaults are under --dir):
   --audio-device DEV    ALSA device captures are played to (aplay -D)
   --gale-tx PATH        gale-tx for Send (default gale-tx on PATH, else ~/.local/bin/gale-tx)
   --tx-dir DIR          where Send writes <UTC>-<MODE>.bin, .wav and .json (default DIR/tx)
-  --key-socket PATH     gale-key's service socket for k (default: gale-key's host file's,
-                        else /run/gale-key/key.sock)
-  --unkey-socket PATH   gale-key's unkey socket (default: the host file's, else
-                        /run/gale-key/unkey.sock)
-  --gale-key PATH       gale-key, run only as `gale-key --unkey` when the unkey socket does not
-                        answer (default tools/gale_key.py beside this file)
   --voice-dir DIR       Voice (w): speech WAVs to send are read from DIR/in, Codec2 voice
                         heard is decoded to DIR/rx for playing (default DIR/voice). Voice
                         sent goes to --tx-dir as <UTC>-<MODE>-voice.*, queued like Send's
@@ -85,11 +74,9 @@ import json
 import os
 import re
 import signal
-import socket
 import sqlite3
 import subprocess
 import sys
-import threading
 import time
 import wave
 from collections import deque
@@ -101,7 +88,6 @@ sys.path.insert(0, HERE)  # python3 -I leaves the script's directory off sys.pat
 import gale_ctl  # noqa: E402  (control socket, captures, playback)
 import gale_msg  # noqa: E402  (the message core: queue, store, acks; --core-port only)
 import lqa_db  # noqa: E402  (addresses, classify, messages: the database's own rules)
-import gale_key  # noqa: E402  (stage 6a: the service's socket paths and limits; gale-term never keys)
 import services  # noqa: E402  (the one loader of the service tables: a send carries its own service)
 try:  # Codec2 voice (M7). A copy installed without it still runs; the Voice view says so.
     import gale_voice  # noqa: E402
@@ -940,7 +926,6 @@ def dump(panels):
 # right, the Signal strip below, then a status line and the key line.
 
 
-
 def load_addresses(path):
     """An address list: one ADDRESS [name ...] per line, # starts a comment. Returns
     ({address: name}, None), or ({}, "no file") / ({}, "unreadable"). Never typed on
@@ -1456,7 +1441,6 @@ def model(a, now):
                          "src": "AMD", "to": x["called"]})
     msgs += infer_senders(a._verdicts.poll(now), a._words.by_khz, a._join_cache)
     send_poll(a)
-    key6a_poll(a)
     voice_poll(a)
     msgs += a._sent.poll()
     m["core"] = core_poll(a)
@@ -1910,7 +1894,6 @@ def key_text(a, view):
             base = (([("n", "key"), (" new message  ", "dim")] if core else [])
                     + [("1-4" if core else "1-3", "key"), (" prec  " if core else " mode  ", "dim"), ("Enter", "key"),
                        (" type the message  ", "dim")] + ([("c", "key"), (" route  ", "dim")] if a.core_port else [])
-                    + ([("k", "key"), (" key 6a  ", "dim")] if not core and key6a_visible(a) else [])
                     + base)
         return base
     return keyline(main_keys(a))
@@ -1992,7 +1975,7 @@ def help_lines(a):
             ("  F1       help    O / F2   settings    Esc  back    F10  the main screen", None),
             ("  v        captures  i  details (M1)  w  voice (Codec2)  f  forms  t  send", None),
             ("  j / k    pick a capture     A   play it (aplay)     S   stop playing", None),
-            ("  t        send: gale-tx writes a 110A WAV, not keyed; k: 6a, dummy load only", None),
+            ("  t        send: gale-tx writes a 110A WAV, not keyed", None),
             ("Message screens (--core-port; on each: ? guide, Esc back, q or F10 main)", "accent"),
             ("  m inbox  p pending  o outbox  c new  s search  a activity  r reports", None),
             ("  b machine mode (BBS)  g guard list  u routing rules  e resends  l tuner", None),
@@ -2055,10 +2038,8 @@ def send_lines(a, m, w=80):
     modes = "   ".join((f"[{i + 1}] {md}" + (" <" if md == a._send_mode else "  "))
                        for i, md in enumerate(gale_ctl.TX_MODES))
     if a._send_route == "core":
-        return key6a_now(a)[1] + core_send_lines(a, m, iw)
-    k6 = key6a_visible(a) or key6a_now(a)[0] is not None
-    L = [("Send a message as a 110A WAV file. Enter keys nothing." if k6
-          else "Send a message as a 110A WAV file. Nothing is keyed.", "accent")]
+        return core_send_lines(a, m, iw)
+    L = [("Send a message as a 110A WAV file. Nothing is keyed.", "accent")]
     if a.core_port:
         L.append(("  route    file (gale-tx)  < c: core", None))
     if found:
@@ -2071,11 +2052,9 @@ def send_lines(a, m, w=80):
           ("           carrier, lead, tail: gale-tx's defaults", "dim"),
           (f"  file     {os.path.join(a.tx_dir, '<UTC>-<MODE>')}.wav .bin .json", None),
           (f"  then     {gale_ctl.QUEUED}", None),
-          ("           Enter alone plays nothing and keys nothing; only k keys (6a)" if k6
-           else "           nothing plays the file and no transmitter is keyed", "dim"),
+          ("           nothing plays the file and no transmitter is keyed", "dim"),
           (f"  text     printable ASCII, at most {gale_ctl.TX_MAX_CHARS} characters (and the line)", None),
           (f"           starts with {gale_ctl.TEST_PREFIX}: added when missing, shown before y", "dim")]
-    L += key6a_lines(a)
     if a._send_job:
         L.append((f"  now      gale-tx writing {os.path.basename(a._send_job['base'])}.wav ...", "accent"))
     elif a._send_msg:
@@ -2798,11 +2777,6 @@ def draw_compose(a, m, w, h):
     if a._send_msg:
         c.put(h - 1 - len(keys), 1, a._send_msg, "error" if a._send_err else "accent", iw)
     put_key_rows(c, keys, iw)
-    k6 = key6a_now(a)[1]
-    if k6:  # gale-key keying, or the alarm: over the header's notes, so it is never hidden
-        c.put(0, 17, " " * max(0, w - 17), "header")
-        t = " ".join(k6[0][0].split())
-        c.put(0, 17, t if t.startswith("6a:") else "6a: " + t, "error", max(1, w - 18))
     return c
 
 
@@ -2821,17 +2795,21 @@ def draw_compose(a, m, w, h):
 #
 # What gale-term asks the member before a submit, one question per submit, default No:
 #  - a call that queues traffic for the air (bundle_send, card_send, parts_request,
-#    parts_resend, net_tape with send=Y): only when the core's status names the gale-tx
-#    burst route (or the loopback practice pair), and it says it is queued as a WAV, not
-#    keyed;
+#    parts_resend, parts_queue_send, net_tape with send=Y): only when the core's status
+#    names the gale-tx burst route (or the loopback practice pair), and it says it is
+#    queued as a WAV, not keyed, where it goes and in which service (form_goes);
 #  - a keymaster acceptance (keymaster_accept; card_check with any value that reads as yes,
 #    whatever its name), naming the one keymaster;
-#  - a template change (form_template_put, form_template_reset).
+#  - a template change (form_template_put, form_template_reset);
+#  - a bundle to load (bundle_load): it names the service, and warns when the message that carries the
+#    bundle is of another. A bundle is one service's, so bundle_make takes a service too; it asks no y
+#    and its result names the service.
 # Each is decided on the request the core will build from the resolved values (the core's
 # template reading and defaults, ported below), never on what was typed. Keys typed ahead
 # are dropped before each question, and the route is asked again after a yes.
 
-TRAFFIC_ACTIONS = ("bundle_send", "card_send", "parts_request", "parts_resend")
+TRAFFIC_ACTIONS = ("bundle_send", "card_send", "parts_request", "parts_resend", "parts_queue_send")
+BUNDLE_ACTIONS = ("bundle_make", "bundle_load")  # transmit nothing; the core refuses them with no service
 FREE_KINDS = ("text", "textblock", "time", "pattern")  # typed, not picked from a list
 BLIND_NOTE = "Template unreadable: every typed field is hidden, as a secret."
 TEMPLATE_ACTIONS = ("form_template_put", "form_template_reset")
@@ -3404,7 +3382,117 @@ def confirm_values(a):
     return [redact(a, x) for x in out]
 
 
-def form_submit_start(a):
+def form_goes(a, ask, act, rq):
+    """Where a form's traffic goes and in which service, before its question: (goes, None) or (None, why).
+    goes: "lines" for the question; "send", the service form_submit carries (None: the form's own field
+    names it); "pool", what the resend queue would send (PARTS_QUEUE), read again after the y.
+
+    The one route function's rule (the core's docs/api.md): form_submit passes its service to the call
+    the form runs. A form with a Service field of its own is not asked a second time."""
+    fields = form_fields(a)
+    has_field = any(f["key"] == "service" or f.get("_as") == "service" for f in fields)
+    fixed = next((x.get("value") for x in (a._frm["form"] or {}).get("fixed") or []
+                  if isinstance(x, dict) and x.get("key") == "service"), "")
+    own = core_trim(str(rq.get("service") or fixed or "")).lower()
+    ask_one = None if has_field else ask  # the form's own field is the place to choose
+    rid = str(rq.get("id") or "")
+    stations, lines, pool, message = [], [], None, None
+    if act == "parts_queue_send":
+        sends, requests, why = resend_pool(a)
+        if why:
+            return None, why
+        pool, pool_read = (sends, sorted(x["request"] for x in requests)), (sends, requests)
+        lines = resend_goes_to(sends)
+    elif rid and act in ("parts_request", "parts_resend"):  # the station of a part or of a request
+        r = gale_msg.request(a.core_port, {"cmd": "parts_list"})
+        rows = r.get("sets" if act == "parts_request" else "requests") or []
+        who = next((str(x.get("from") or "") for x in rows if isinstance(x, dict) and str(x.get("id")) == rid), "")
+        if not who:
+            return None, (f"the station of {printable(rid)} can't be read "
+                          f"({mm_err(r) if not r.get('ok') else 'not in the parts list'})")
+        stations = [who]
+        if act == "parts_request":  # the core sends the ask in the service of the part, whatever is named
+            message, why = asked_service(a, rid)
+            if why:
+                return None, why
+    else:
+        named = rq.get("members" if act == "net_tape" else "to") or ""
+        stations = [x for x in re.split(r"[\s,;]+", str(named).upper()) if x]
+    if stations:
+        lines = ["Goes to " + ", ".join(printable(x) for x in stations) + "."]
+    send = None
+    box = next((core_trim(str(form_resolved(a).get(f["key"]) or "")).lower() for f in fields
+                if f["key"] == "service" or f.get("_as") == "service"), "")
+    other = message or own
+    if box and other and box != other:  # the core would send in `other`, and the screen shows both
+        return None, (f"the Service field says {printable(box)}, but this goes in the {printable(other)} service: "
+                      "clear the field")
+    if message:
+        service, words, send = message, f"service {printable(message)} (of the message)", message
+    elif own:
+        service, words = own, f"service {printable(own)} (from the form)"
+    else:
+        if pool is not None:
+            service, words = resend_service(a, ask_one, *pool_read)
+        elif act == "parts_resend" and rid:
+            service, words = resend_service(a, ask_one, [], [{"request": rid, "station": stations[0]}])
+        else:
+            service, words = message_service(a, ask_one, " ".join(stations))
+        if service is None:
+            return None, (words or "nothing waits in the resend queue") + (
+                ": choose it in the Service field" if has_field else "")
+        send = service
+    call = str(gale_msg.status(a.core_port).get("station") or "")
+    lines.append(words[0].upper() + words[1:] + (f", from {printable(call)}" if call else "") + ".")
+    return {"lines": lines, "send": send, "pool": pool}, None
+
+
+def bundle_service(a, ask, rq):
+    """({"lines", "send"}, None) or (None, why): the service a bundle to make or load is of, as the page
+    settles it: the form's own Service field; else the one service that is on; else the operator's choice.
+    Never a guess. "send": what form_submit carries (None: the form's field or fixed value names it).
+    A message that carries the bundle names its own service: another choice is warned of, not changed."""
+    fields = form_fields(a)
+    own_field = next((f for f in fields if f["key"] == "service" or f.get("_as") == "service"), None)
+    fixed = next((x.get("value") for x in (a._frm["form"] or {}).get("fixed") or []
+                  if isinstance(x, dict) and x.get("key") == "service"), "")
+    chosen = core_trim(str(rq.get("service") or fixed or (own_field and form_resolved(a).get(own_field["key"]))
+                           or "")).lower()
+    send, how = None, "from the form"
+    if not chosen:
+        if own_field:
+            return None, "choose the service of the bundle in the Service field"
+        r = mm_call(a, "services_list")
+        if not r.get("ok"):
+            return None, "the services can't be read (" + mm_err(r) + ")"
+        on = [str(x.get("service") or "").strip().lower() for x in r.get("services") or []
+              if isinstance(x, dict) and x.get("worked") is True]
+        on = [x for x in on if x]
+        if not on:
+            return None, "a bundle is of one service, and the core lists no service that is on"
+        if len(on) == 1:
+            chosen, how = on[0], "the only service on"
+        else:
+            typed = ask(f"service of the bundle ({service_list(on)}): ", 32) if ask is not None else None
+            chosen, how = (typed or "").strip().lower(), "picked"
+            if not chosen:
+                return None, "pick the service of the bundle"
+            if chosen not in on:
+                return None, f"{printable(chosen)} is not a service that is on"
+        send = chosen
+    lines = [f"Service {printable(chosen)} ({how})."]
+    rid = str(rq.get("id") or "")
+    if rid:
+        of, why = asked_service(a, rid)
+        if why:
+            return None, f"the message {printable(rid)} can't be read, so the bundle is not there"
+        if of and of != chosen:
+            lines.append(f"Warning: the message with this bundle is of the {printable(of)} service. "
+                         f"You load it into the {printable(chosen)} service.")
+    return {"lines": lines, "send": send}, None
+
+
+def form_submit_start(a, ask=None):
     """s: check, then ask the one question this submit needs (if any), then submit."""
     fr = a._frm
     form_check(a)
@@ -3434,11 +3522,27 @@ def form_submit_start(a):
         if not ok:
             forms_say(a, "not submitted: " + modem, True)
             return
+        # the destination and the service, before the question
+        goes, why = form_goes(a, ask, act, res if rq is None else rq)
+        if why:
+            forms_say(a, "not submitted: " + redact(a, why), True)
+            return
         lines = [f"{title}: {act} queues traffic for the air.", WAV_NOT_KEYED + "."]
-        lines += confirm_values(a)
+        lines += goes["lines"] + confirm_values(a)
         lines.append("  parts: the core splits anything over 6000 bytes into numbered parts")
         set_confirm(a, {"kind": "traffic", "title": "Queue traffic", "lines": lines, "question": "Queue it?",
-                        "modem": modem})
+                        "modem": modem, "send": goes["send"], "pool": goes["pool"]})
+        return
+    if act in BUNDLE_ACTIONS:
+        of, why = bundle_service(a, ask, res if rq is None else rq)
+        if why:
+            forms_say(a, "not submitted: " + redact(a, why), True)
+            return
+        if act == "bundle_load":
+            set_confirm(a, {"kind": "bundle", "title": "Load a startup bundle", "send": of["send"],
+                            "lines": of["lines"] + confirm_values(a), "question": "Load it?"})
+        else:
+            form_submit_now(a, of["send"], of["lines"])
         return
     # card_check with keymaster=Y accepts a keymaster. Fail closed: any value the request
     # carries that reads as yes, under any name, takes the question; so does a template
@@ -3468,20 +3572,42 @@ def set_confirm(a, c):
     a._frm["confirm"] = c
 
 
-def form_submit_now(a):
-    """form_submit; the reply in a box, secrets dropped after it."""
+def submit_refused(r):
+    """(why lines, whether anything went) from a submit's reply: the call's own "failed" list, and a net
+    tape's members that got an error. ([], ...) when nothing was refused."""
+    res = r.get("result") if isinstance(r.get("result"), dict) else {}
+    failed = [str(f) for f in res.get("failed") or [] if not isinstance(f, (dict, list))]
+    rows = [x for k in ("sent", "resent", "members", "sealed") for x in res.get(k) or [] if isinstance(x, dict)]
+    failed += [f"{x.get('station')}: {x['error']}" for x in rows if x.get("error")]
+    return failed, any(not x.get("error") and (x.get("ids") or x.get("id")) for x in rows)
+
+
+def form_submit_now(a, service=None, head=()):
+    """form_submit; the reply in a box, secrets dropped after it. service: the one the question named.
+    head: lines the box starts with (the service of a bundle, which asks no question)."""
     fr = a._frm
-    r = gale_msg.form_submit(a.core_port, form_id(a), form_values(a))
+    values = form_values(a)
+    if service:
+        values["service"] = service
+    r = gale_msg.form_submit(a.core_port, form_id(a), values)
     if not r.get("ok"):
         if isinstance(r.get("problems"), list) and r["problems"]:
             fr["check"] = {"ok": True, "ready": False, "problems": r["problems"]}
             forms_say(a, "not done: " + redact(a, r.get("error", "some fields need a look")), True)
             return
-        lines = result_lines(a, r)
+        lines = list(head) + result_lines(a, r)
         forms_say(a, "not done: " + redact(a, r.get("error", "the call failed")), True)
         fr["box"] = {"title": f"{printable(form_id(a))}: not done", "lines": lines, "top": 0, "kind": "result"}
         return
-    lines = result_lines(a, r)
+    lines = list(head) + result_lines(a, r)
+    failed, some = submit_refused(r)
+    if failed:  # the call ran, and refused some or all of what it was to send: never under "done"
+        word = "not all sent" if some else "not sent"
+        fr["box"] = {"title": f"{printable(form_id(a))}: {word}", "lines": [redact(a, f) for f in failed] + lines,
+                     "top": 0, "kind": "result"}
+        forms_say(a, f"{printable(form_id(a))} {word}: " + redact(a, failed[0]), True)
+        forms_wipe(a)
+        return
     nxt = [str(n.get("form")) for n in (r.get("next_forms") or []) if isinstance(n, dict) and n.get("form")]
     fr["box"] = {"title": f"{printable(form_id(a))}: done ({printable(r.get('action', ''))})", "lines": lines,
                  "top": 0, "kind": "done", "next": nxt}
@@ -3771,7 +3897,14 @@ def confirm_yes(a):
             forms_say(a, "not queued: the core's route changed since the question" if ok
                       else "not queued: " + modem, True)
             return
-        form_submit_now(a)
+        if c.get("pool") is not None:  # a station may have asked since the question
+            sends, requests, why = resend_pool(a)
+            if why or (sends, sorted(x["request"] for x in requests)) != c["pool"]:
+                forms_say(a, "not queued: " + (why or "the resend queue changed since the question: ask again"), True)
+                return
+        form_submit_now(a, c.get("send"))
+    elif c["kind"] == "bundle":
+        form_submit_now(a, c["send"])
     elif c["kind"] in ("keymaster", "template"):
         form_submit_now(a)
     elif c["kind"] == "km_accept":
@@ -3911,7 +4044,7 @@ def forms_key(a, k, ask, ask_secret):
         elif k == ord("h"):  # ? is the guide on every screen
             form_help(a)
         elif k == ord("s"):
-            form_submit_start(a)
+            form_submit_start(a, ask)
         elif k == ord("x"):
             f = form_current(a)
             if f:
@@ -6946,8 +7079,7 @@ def draw_view(a, m, view, w, h):
     if view == "send" and a._send_route == "core" and a._cmp["stage"]:
         return draw_compose(a, m, w, h)
     if view == "send":
-        note = key6a_now(a)[0] or ("(to the message core)" if a._send_route == "core" else
-                                   "(file; k: 6a dummy load)" if key6a_visible(a) else "(file only, nothing is keyed)")
+        note = "(to the message core)" if a._send_route == "core" else "(file only, nothing is keyed)"
         return draw_lines(a, "Send", send_lines(a, m, w), w, h, view, note)
     if view == "voice":
         return draw_lines(a, "Voice", voice_lines(a, m, w, h), w, h, view, voice_key_state(a)[0])
@@ -7026,8 +7158,8 @@ def screen_id(a, view=None):
 # ---- training: made-up traffic in a store of the core's own, marked TRAINING ---------------
 # The core loads sample traffic into a separate store and says so in its status. While its
 # status says training, gale-term shows TRAINING on every screen, offers no question that
-# would queue traffic, refuses every send (the core's, the file route's, Voice's and 6a's
-# keying) with TRAINING_REFUSED, and drops what it holds from one store when the core
+# would queue traffic, refuses every send (the core's, the file route's and Voice's)
+# with TRAINING_REFUSED, and drops what it holds from one store when the core
 # changes to the other: drafts, the message list, the opened message, the log.
 
 TRAINING_KEY = ord("T")
@@ -7663,31 +7795,6 @@ def prompt(scr, text, interval_ms, maxlen=80):
     return "" if "\x1b" in s else s.strip()
 
 
-def prompt_y(scr, text, interval_ms, timeout_s):
-    """A y/N question on the bottom row, answered by one key: "y" only for a y pressed alone on
-    the keyboard after the question shows. Any other key, Esc, a y with more input behind it
-    (a paste, or keys typed ahead) or no key within timeout_s is No ("")."""
-    h, w = scr.getmaxyx()
-    flush_keys()
-    try:
-        scr.move(h - 1, 0)
-        scr.clrtoeol()
-        scr.addnstr(h - 1, 0, text, max(1, w - 1))
-        scr.refresh()
-    except curses.error:
-        pass
-    scr.timeout(max(1, int(timeout_s * 1000)))
-    try:
-        k = scr.getch()
-    except curses.error:
-        k = -1
-    finally:
-        scr.timeout(interval_ms)
-    if k not in (ord("y"), ord("Y")):
-        return ""
-    return "" if burst_follows(scr, interval_ms) else "y"
-
-
 def prompt_secret(scr, text, interval_ms, maxlen=80):
     """Read one secret line on the bottom row with the echo off: each character shows as
     *, Backspace takes one back, Enter ends, Esc cancels (empty). Returned exactly as
@@ -7845,8 +7952,6 @@ def key(a, scr, k):
             a._core_prec = CORE_PRECS[k - ord("1")]
         elif not core and ord("1") <= k < ord("1") + len(gale_ctl.TX_MODES):
             a._send_mode = gale_ctl.TX_MODES[k - ord("1")]
-        elif k == ord("k") and not core and key6a_visible(a):
-            key6a_start(a, lambda text: prompt_y(scr, text, ms, KEY6A_ASK_S))
         elif k in (10, 13, curses.KEY_ENTER) and core:
             send_core(a, lambda: prompt(scr, "to STATION: ", ms, 16),
                       lambda: prompt(scr, f"message ({gale_msg.PRECS[a._core_prec]}): ", ms, gale_ctl.TX_MAX_CHARS),
@@ -8068,7 +8173,7 @@ def private_ask(a, service, text, confirm):
 def tag_service(base, service):
     """Write service into BASE.json, the queued record gale_ctl.poll_send just wrote (and
     world, the same value, for one release); None, or why not. A record that can't be tagged
-    is removed, so it is never keyed (newest_queued reads only a record beside its WAV)."""
+    is removed, so it is never keyed."""
     path = base + ".json"
     d, _, err = read_json(path)
     if d is not None:
@@ -8149,401 +8254,6 @@ def stop_send(a):
         a._send_job = None
 
 
-# ---- stage 6a: key the newest queued WAV into the dummy load, through gale-key -----------------
-# gale-key (tools/gale_key.py, gale-key.service) is the station's one keying service and holds every
-# keying guard (docs/gale-tx.md, "gale-key"). gale-term never keys and never runs gale-key as a
-# keyer. k is a bench key into the dummy load. While its y question shows, k asks the service to
-# prepare the send, and the question carries the service's summary. Only the operator's keyboard
-# y sends the key, with the service's one-shot token. Any other key, Esc, or no answer within
-# KEY6A_ASK_S is No, and the token is dropped unsent. Every refusal shows the service's own reason.
-# When the service does not answer, k is hidden: "gale-key not answering". Nothing else keys.
-# Whether k shows, and whether the station is ready for a bench key, come from the service's
-# status over its socket. The station user cannot read gale-key's state directory, so the service
-# is the only truthful source. Unkey goes to the service's unkey socket, which cuts a key in
-# progress. Only when that socket does not answer does gale-term run `gale-key --unkey`, the
-# documented fallback (CAT 88 with no service).
-
-KEY6A_STOP_S = 5.0
-KEY6A_UNKEY_S = 15.0
-KEY6A_ASK_S = 60.0         # the y question's timeout: no answer is No, well inside the token's 120 s
-KEY6A_PREPARE_S = 30.0     # the service runs every gate before it answers prepare
-KEY6A_KEY_S = None  # the key's reply comes when the key has ended
-KEY6A_STATUS_S = 2.0       # the service's status is asked at most this often
-KEY6A_STATUS_TIMEOUT_S = 0.5
-KEY6A_WARN = "6a: RADIO MAY BE KEYED"
-KEY6A_NOT_ANSWERING = "gale-key not answering"
-KEY6A_NO_SERVICE = "the gale-key service did not answer: not keyed (nothing else keys)"
-KEY6A_NO_CHANNEL = "the radio's channel is not known to the station (not set since the core started)"
-KEY6A_NO_CORE = "the radio's channel is not known: no message core (--core-port) to ask"
-
-
-def key6a_sockets(a):
-    """(key socket, unkey socket): --key-socket and --unkey-socket, else the host file's, else
-    gale-key's defaults."""
-    ks, us = a.key_socket, a.unkey_socket
-    if not (ks and us):
-        try:
-            hc = gale_key.HostConf(gale_key.HOST_CONF)
-            hs, hu = hc.socket, hc.unkey_socket
-        except gale_key.Refused:
-            hs, hu = gale_key.DEFAULT_SOCKET, gale_key.DEFAULT_UNKEY_SOCKET
-        ks, us = ks or hs, us or hu
-    return ks, us
-
-
-def svc_ask(path, req, timeout):
-    """One request to the gale-key service: (reply or None, sent). sent is False when the request
-    never reached it (no socket, nothing listening): then nothing was keyed by it."""
-    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-    s.settimeout(timeout)
-    sent = False
-    try:
-        s.connect(path)
-        s.sendall(json.dumps(req).encode() + b"\n")
-        sent = True
-        buf = b""
-        while b"\n" not in buf and len(buf) < (1 << 20):
-            d = s.recv(65536)
-            if not d:
-                break
-            buf += d
-        rep = json.loads(buf.split(b"\n", 1)[0].decode("utf-8")) if b"\n" in buf else None
-        return (rep if isinstance(rep, dict) else None), sent
-    except (OSError, ValueError, UnicodeDecodeError):
-        return None, sent
-    finally:
-        s.close()
-
-
-def key6a_status(a, fresh=False):
-    """The service's status reply, or None when it does not answer. Asked at most every
-    KEY6A_STATUS_S. Not asked while a key runs: the service answers one request at a time."""
-    c = a._key_status
-    if a._key_job and c["t"] is not None:
-        return c["rep"]
-    now = time.monotonic()
-    if fresh or c["t"] is None or now - c["t"] >= KEY6A_STATUS_S:
-        rep, _ = svc_ask(key6a_sockets(a)[0], {"cmd": "status"}, KEY6A_STATUS_TIMEOUT_S)
-        c["t"], c["rep"] = now, (rep if rep and rep.get("ok") else None)
-    return c["rep"]
-
-
-def key6a_bench_why(st):
-    """Why the service's status says a bench key would be refused, from the fields that gate one
-    (docs/gale-tx.md, "Guards"); [] when none does. The on-air markers (bench_confirmed,
-    on_air_enabled) do not gate a bench key and are left out. The dummy-load interlock is not in
-    the status of an older service: gale-key checks it at prepare, and its refusal shows then.
-    A service whose status carries interlock.dummy_load (ok, why; the 1 h expiry included)
-    has it judged here too."""
-    why = []
-    il = key6a_interlock(st)
-    if il is not None and il.get("ok") is not True:
-        why.append("dummy load: " + printable(str(il.get("why") or "not confirmed"))[:100])
-    if st.get("ptt_port") != "held":
-        why.append(printable(str(st.get("ptt_port_why") or "the PTT port is not held")))
-    if st.get("keying"):
-        why.append(printable(str(st["keying"])))
-        return why
-    if st.get("emcon") is None:
-        why.append("the core does not answer: EMCON cannot be checked")
-    elif st.get("emcon") is not False:
-        why.append("EMCON is on")
-    if st.get("id_call_set") is not True:
-        why.append("no ID call: listen only")
-    return why
-
-
-def key6a_interlock(st):
-    """The service status's interlock.dummy_load ({ok, why}), or None from an older service
-    whose status has no interlock field."""
-    il = st.get("interlock") if isinstance(st, dict) else None
-    dl = il.get("dummy_load") if isinstance(il, dict) else None
-    return dl if isinstance(dl, dict) else None
-
-
-def key6a_channel(a, fresh=False, service=None):
-    """(label, None) for the channel the transmitting radio is on, as the station reports it, or
-    (None, why): the core status's radio_channel ({label, service, since, source}, the station
-    controller's report). The label only, never a frequency, never typed. A null or missing
-    label refuses, and so, when service is given, does a channel of another service. Asked at
-    most every KEY6A_STATUS_S."""
-    c = a._key_chan
-    now = time.monotonic()
-    if fresh or c["t"] is None or now - c["t"] >= KEY6A_STATUS_S:
-        c["t"], c["v"] = now, key6a_channel_now(a)
-    label, why, *rest = c["v"]
-    if label is not None and service is not None:
-        cs = rest[0] if rest else None
-        if cs != service:
-            return None, (f"the radio's channel is a {printable(str(cs or 'no service'))[:16]} channel, and this "
-                          f"WAV is of service {printable(str(service))[:16]}")
-    return label, why
-
-
-def key6a_channel_now(a):
-    if not a.core_port:
-        return None, KEY6A_NO_CORE
-    st = gale_msg.status(a.core_port)
-    if not st.get("ok"):
-        return None, "the radio's channel is not known: the core's status can't be read"
-    rc = st.get("radio_channel")
-    label = rc.get("label") if isinstance(rc, dict) else None
-    if not isinstance(label, str) or not label.strip():
-        return None, KEY6A_NO_CHANNEL
-    return label.strip(), None, item_service(rc)
-
-
-def key6a_visible(a):
-    """The 6a lines and k show when the gale-key service answers its status."""
-    return key6a_status(a) is not None
-
-
-def key6a_offered(a):
-    """Send's k would key now: the file route, the service ready for a bench key, and the radio's
-    channel known. Then it keys the newest queued WAV in --tx-dir, a voice one too."""
-    if a._send_route == "core":
-        return False
-    st = key6a_status(a)
-    return st is not None and not key6a_bench_why(st) and key6a_channel(a)[0] is not None
-
-
-def key6a_cmd(a):
-    exe = a.gale_key
-    return [sys.executable, "-I", exe] if exe.endswith(".py") else [exe]
-
-
-def wav_seconds(path):
-    import wave
-    try:
-        with wave.open(path, "rb") as w:
-            return w.getnframes() / float(w.getframerate())
-    except (OSError, EOFError, wave.Error, ZeroDivisionError):
-        return None
-
-
-def newest_queued(tx_dir):
-    """The newest complete queued WAV from the Send screen, as {"wav", "mode", "seconds"}, or
-    None. Complete: <UTC>-<MODE>.json is there (gale_ctl.poll_send writes it only after
-    gale-tx exits 0), names the WAV, is in the queued state, holds gale-tx's summary, and the
-    WAV reads."""
-    try:
-        names = sorted(e.name for e in os.scandir(tx_dir) if e.name.endswith(".json") and not e.name.startswith("."))
-    except OSError:
-        return None
-    for n in reversed(names):
-        d, _, _ = read_json(os.path.join(tx_dir, n))
-        wav = os.path.join(tx_dir, n[:-5] + ".wav")
-        if (not d or d.get("wav") != n[:-5] + ".wav" or d.get("state") != gale_ctl.QUEUED
-                or not isinstance(d.get("gale_tx"), dict) or not os.path.isfile(wav)):
-            continue
-        secs = wav_seconds(wav)
-        if secs is None:
-            continue
-        return {"wav": wav, "mode": printable(str(d.get("mode", "?"))), "seconds": secs,
-                "service": item_service(d) or item_service(d["gale_tx"])}
-    return None
-
-
-def key6a_now(a):
-    """What gale-key is doing, whatever the route or the service's status do meanwhile: (header
-    note, lines). Keying: KEYED; ended abnormally: the alarm; else (None, [])."""
-    if a._key_job:
-        return "(6a: KEYED now)", [
-            (f"  KEYED    {os.path.basename(a._key_job['wav'])}: gale-key running (Ctrl-C unkeys)", "error")]
-    if a._key_alarm:
-        return "(6a: RADIO MAY BE KEYED)", [(a._key_alarm, "error")]
-    return None, []
-
-
-def key6a_lines(a):
-    """The Send screen's 6a lines. On the core route only KEYED or the alarm (key6a_now). On the
-    file route with the service not answering: that k is hidden, and why."""
-    if a._send_route == "core":
-        return key6a_now(a)[1]
-    st = key6a_status(a)
-    if st is None:
-        return key6a_now(a)[1] + [(f"  6a       k is hidden: {KEY6A_NOT_ANSWERING}", "dim")]
-    L = []
-    if a._key_alarm:
-        L.append((a._key_alarm, "error"))
-    why = key6a_bench_why(st)
-    label, ch_why = key6a_channel(a)
-    q = newest_queued(a.tx_dir)
-    L += [("Stage 6a: into the dummy load only, through gale-key (not on air)", "accent"),
-          ("  6a       k: key the newest queued WAV into the dummy load (FT-897D)", None),
-          ("  gale-key " + ("ready for a bench key" if not why else "not ready: " + "; ".join(why)),
-           None if not why else "error"),
-          (("  interlock checked by gale-key when k prepares the key", "dim") if key6a_interlock(st) is None
-           else ("  interlock dummy load confirmed", None) if key6a_interlock(st).get("ok") is True
-           else ("  interlock " + printable(str(key6a_interlock(st).get("why") or "not confirmed"))[:66], "error")),
-          ("  channel  " + (printable(label)[:16] if label else ch_why), None if label else "error"),
-          ("  next     " + (f"{os.path.basename(q['wav'])} ({q['mode']}, {q['seconds']:.1f} s, "
-                             f"{printable(str(q['service'] or 'no service'))[:16]})" if q else "nothing queued"), None if q else "dim")]
-    if a._key_job:
-        L.append((f"  KEYED    {os.path.basename(a._key_job['wav'])}: gale-key running (Ctrl-C unkeys)", "error"))
-    return L
-
-
-def key6a_summary(c):
-    """The prepare reply's summary for the y question: the channel's label, service, PTT method and
-    whether the ID goes out. Never a frequency (the service's summary has none)."""
-    return (f"{printable(str(c.get('channel', '?')))[:16]}, service {printable(str(c.get('service', '?')))[:16]}, "
-            f"PTT {printable(str(c.get('ptt', '?')))[:4]}" + (", ID if due" if c.get("id") else ""))
-
-
-def key6a_start(a, ask):
-    """k on the Send screen. Checks, then the service's prepare for the newest queued WAV (a bench
-    key on the radio's channel), then the y question with the service's summary (ask(text)
-    returns the answer). Only y, no sooner than gale-key's CONFIRM_MIN_S and before the token
-    expires, sends the key with the token, in a thread: the reply comes when the key ends."""
-    a._key_status["t"] = None  # ask the service afresh
-    a._key_chan["t"] = None
-    if a._key_job:
-        a._send_msg, a._send_err = "6a: gale-key is already keying", True
-    elif training_now(a):
-        a._send_msg, a._send_err = "6a: not keyed: " + TRAINING_REFUSED, True
-    elif a._send_job or getattr(a, "_voice_job", None):  # Send and Voice both write into --tx-dir
-        a._send_msg, a._send_err = "6a: not keyed: gale-tx is still writing a WAV", True
-    else:
-        q = newest_queued(a.tx_dir)
-        label, ch_why = key6a_channel(a, service=q["service"] if q else None)
-        if not q:
-            a._send_msg, a._send_err = "6a: not keyed: nothing complete is queued (Enter writes a WAV first)", True
-        elif service_refusal(a, q["service"]):
-            a._send_msg, a._send_err = "6a: not keyed: the WAV " + service_refusal(a, q["service"]), True
-        elif label is None:
-            a._send_msg, a._send_err = "6a: not keyed: " + ch_why, True
-        else:
-            key6a_ask(a, ask, q, label)
-    a._msg = a._send_msg
-
-
-def key6a_ask(a, ask, q, label):
-    """prepare, the y question, and on y the key with the token. The token lives only here: it is
-    sent once, with the key, or dropped."""
-    name = os.path.basename(q["wav"])
-    req = {"kind": "bench", "wav": os.path.abspath(q["wav"]), "service": q["service"], "channel": label,
-           "control": "local", "final": False}
-    ksock = key6a_sockets(a)[0]
-    prep, _ = svc_ask(ksock, dict(req, cmd="prepare"), KEY6A_PREPARE_S)
-    if prep is None:
-        a._send_msg, a._send_err = "6a: not keyed: " + KEY6A_NO_SERVICE, True
-        return
-    token, c = prep.get("token"), prep.get("confirm")
-    if not prep.get("ok") or not isinstance(token, str) or not token or not isinstance(c, dict):
-        why = printable(str(prep.get("reason") or "no token given"))[:160]
-        a._send_msg, a._send_err = f"6a: not keyed: gale-key refused (exit {prep.get('exit', '?')}): {why}", True
-        return
-    if c.get("kind") != "bench":
-        a._send_msg, a._send_err = "6a: not keyed: gale-key's summary is not a bench key", True
-        return
-    asked = time.monotonic()
-    ans = (flush_keys() or ask(f"6a: key {name} ({q['mode']}, {q['seconds']:.1f} s) into the DUMMY LOAD, "
-                               f"{key6a_summary(c)}? y/N: ") or "").strip()
-    waited = time.monotonic() - asked
-    if ans.lower() != "y":
-        a._send_msg, a._send_err = "6a: not keyed", False
-    elif training_now(a):  # the core went into training while the question was up
-        a._send_msg, a._send_err = "6a: not keyed: " + TRAINING_REFUSED, True
-    elif key6a_channel(a, fresh=True, service=q["service"])[0] != label:  # the radio moved during the question
-        a._send_msg, a._send_err = "6a: not keyed: the radio's channel changed while the question was up", True
-    elif waited < gale_key.CONFIRM_MIN_S:  # no person answers that fast: typed ahead, or not a person
-        a._send_msg, a._send_err = (f"6a: not keyed: that y came under {gale_key.CONFIRM_MIN_S:g} s after the "
-                                    "question; press k again"), True
-    elif waited >= gale_key.CONFIRM_TTL_S:
-        a._send_msg, a._send_err = (f"6a: not keyed: the question was open over {gale_key.CONFIRM_TTL_S:g} s; "
-                                    "press k again"), True
-    else:
-        j = {"wav": q["wav"], "started": time.monotonic(), "done": threading.Event(), "reply": None, "sent": False}
-        j["thread"] = threading.Thread(target=key6a_run, args=(j, ksock, dict(req, cmd="key", token=token)),
-                                       name="gale-key-6a", daemon=True)
-        a._key_job, a._key_alarm = j, ""
-        j["thread"].start()
-        a._send_msg, a._send_err = f"6a: keying {name} into the dummy load through gale-key ...", False
-
-
-def key6a_run(j, path, req):
-    """The key request, in its own thread: its reply comes when the key has ended."""
-    try:
-        j["reply"], j["sent"] = svc_ask(path, req, KEY6A_KEY_S)
-    finally:
-        j["done"].set()
-
-
-def key6a_unkey(a):
-    """Unkey through the service's unkey socket, which cuts a key in progress. Only when it does
-    not answer: `gale-key --unkey`, the documented fallback (it tries the socket again, then CAT 88
-    with no service). Returns a short result."""
-    usock = key6a_sockets(a)[1]
-    rep, _ = svc_ask(usock, {"cmd": "unkey"}, KEY6A_UNKEY_S)
-    if rep is not None:
-        if rep.get("ok"):
-            return "gale-key unkeyed: PTT off sent"
-        return f"gale-key unkey exit {rep.get('exit', '?')}: {printable(str(rep.get('reason') or 'not cleared'))[:80]}"
-    try:
-        r = subprocess.run(key6a_cmd(a) + ["--unkey", "--unkey-socket", usock], stdin=subprocess.DEVNULL,
-                           capture_output=True, timeout=KEY6A_UNKEY_S)
-    except (OSError, subprocess.TimeoutExpired) as e:
-        return f"the unkey socket did not answer; gale-key --unkey failed: {type(e).__name__}"
-    if r.returncode == 0:
-        return "the unkey socket did not answer; gale-key --unkey sent PTT off"
-    return f"the unkey socket did not answer; gale-key --unkey exit {r.returncode}"
-
-
-def key6a_finish(a, j):
-    """Turn a finished key request into the status line. A key that reached the service and got no
-    reply, exit 5 (PTT off could not be sent), or a key not ended with PTT off sent: unkey and
-    raise the alarm."""
-    rep, sent = j.get("reply"), j.get("sent")
-    name = os.path.basename(j["wav"])
-    code = rep.get("exit") if isinstance(rep, dict) else None
-    why = printable(str((rep or {}).get("reason") or ""))[:120]
-    if rep is None and not sent:
-        a._send_msg, a._send_err = "6a: not keyed: " + KEY6A_NO_SERVICE, True
-    elif (rep is None or not isinstance(code, int) or code == gale_key.EXIT_UNKEY
-          or (rep.get("keyed") and rep.get("unkey") != "sent")):
-        how = "gave no reply" if rep is None else f"exit {code}" + (f": {why}" if why else "")
-        a._key_alarm = f"{KEY6A_WARN}: gale-key {how}; {key6a_unkey(a)}. Check the radio; switch it off if in doubt."
-        a._send_msg, a._send_err = a._key_alarm, True
-    elif code == 0 and rep.get("keyed"):
-        a._send_msg, a._send_err = f"6a: keyed {name} for {rep.get('keyed_s', '?')} s, PTT off sent", False
-    else:
-        a._send_msg, a._send_err = f"6a: gale-key exit {code}: {why or 'no reason given'}", True
-    a._msg = a._send_msg
-
-
-def key6a_poll(a):
-    """Finish a key request when its reply has come."""
-    j = a._key_job
-    done = j.get("done") if j else None
-    if done is None or not done.is_set():
-        return
-    a._key_job = None
-    key6a_finish(a, j)
-
-
-def key6a_interrupt(a):
-    """Ctrl-C while a key runs: unkey through the service, which cuts the key (exit 4)."""
-    j = a._key_job
-    if j and not (j.get("done") and j["done"].is_set()):
-        a._send_msg, a._send_err = "6a: Ctrl-C: " + key6a_unkey(a), True
-        a._msg = a._send_msg
-
-
-def key6a_stop(a):
-    """Quitting while a key runs: unkey, wait for the reply, then finish as usual (no reply raises
-    the alarm and unkeys again). The result is kept and printed after the screen closes."""
-    j = a._key_job
-    if not j:
-        return
-    key6a_interrupt(a)
-    if not (j.get("done") and j["done"].wait(KEY6A_STOP_S)):
-        j = dict(j, reply=None, sent=True)
-    a._key_job = None
-    key6a_finish(a, j)
-    a._exit_note = a._send_msg
-
-
 def stop_play(a):
     if a._player and a._player.poll() is None:
         a._player.terminate()
@@ -8559,8 +8269,7 @@ def stop_play(a):
 # modem verdicts beside the captures. a decodes the picked one with c2dec (gale_voice) to
 # VOICE_DIR/rx and plays it with aplay, as a capture is played. Voice sent: a WAV picked
 # from VOICE_DIR/in, encoded and written by gale-voice send (gale-tx) to --tx-dir, queued
-# like Send's text. This view never plays or keys it; Send's k (stage 6a, key6a_start) keys
-# the newest queued WAV, a voice one too, into the dummy load.
+# like Send's text. This view never plays or keys it.
 
 VOICE_MODES = gale_voice.MODES if gale_voice is not None else ("1200S", "1200L", "2400S")
 VOICE_SRC_N = 20     # WAVs listed to send
@@ -8613,19 +8322,8 @@ def voice_state(a):
 
 
 def voice_key_state(a):
-    """(header note, first lines) of the Voice view: what Send's k (stage 6a) is doing. The
-    view keys nothing itself, but what it queues, k keys."""
+    """(header note, first lines) of the Voice view. The view keys nothing."""
     head = "Codec2 voice over 110A, between our own units: not MELPe."
-    if a._key_job:
-        return "(Codec2; 6a: KEYED now)", [
-            (head + " gale-key is keying.", "accent"),
-            (f"  KEYED    {os.path.basename(a._key_job['wav'])}: gale-key running (Ctrl-C unkeys)", "error")]
-    if a._key_alarm:
-        return "(Codec2; 6a: RADIO MAY BE KEYED)", [(head, "accent"), (a._key_alarm, "error")]
-    if key6a_offered(a):
-        return "(Codec2; Send's k: 6a dummy load)", [
-            (head + " Enter keys nothing.", "accent"),
-            ("  6a       Send's k keys the newest queued WAV, voice too, into the dummy load", None)]
     return "(Codec2, files only, nothing is keyed)", [(head + " Nothing is keyed.", "accent")]
 
 
@@ -8925,7 +8623,6 @@ def run_curses(a):
                         stop_play(a)
                         stop_send(a)
                         stop_voice(a)
-                        key6a_stop(a)
                         return
                     if a._msg != before:
                         msg_at = None
@@ -8939,14 +8636,10 @@ def run_curses(a):
                         stop_play(a)
                         stop_send(a)
                         stop_voice(a)
-                        key6a_stop(a)
                         return
                     if a._msg != before:
                         msg_at = None
             except KeyboardInterrupt:
-                if a._key_job:  # Ctrl-C unkeys through gale-key's unkey socket; the terminal stays
-                    key6a_interrupt(a)
-                    continue
                 stop_play(a)
                 stop_send(a)
                 stop_voice(a)
@@ -8983,12 +8676,6 @@ def parse_args(argv):
     ap.add_argument("--audio-device", help="ALSA device for playing captures (aplay -D)")
     ap.add_argument("--gale-tx", help="gale-tx for the Send screen (default: gale-tx on PATH, else ~/.local/bin/gale-tx)")
     ap.add_argument("--tx-dir", help="where Send writes payload, WAV and JSON (default DIR/tx)")
-    ap.add_argument("--gale-key", default=os.path.join(HERE, "gale_key.py"),
-                    help="gale-key, run only as `gale-key --unkey` when the unkey socket does not answer")
-    ap.add_argument("--key-socket", help="gale-key's service socket for k (default: gale-key's host file's, "
-                                         "else /run/gale-key/key.sock)")
-    ap.add_argument("--unkey-socket", help="gale-key's unkey socket (default: gale-key's host file's, else "
-                                           "/run/gale-key/unkey.sock)")
     ap.add_argument("--voice-dir", help="Voice: speech WAVs to send in DIR/in, voice heard decoded to DIR/rx "
                                         "(default DIR/voice)")
     ap.add_argument("--core-port", type=int, help="message core on 127.0.0.1:PORT; without it the core is not asked")
@@ -9063,8 +8750,6 @@ def parse_args(argv):
     a._voice_job, a._voice_msg, a._voice_err, a._voice_focus = None, "", False, "rx"
     a._vsel_rx, a._vsel_src, a._voice_rx, a._voice_srcs = None, None, [], []
     a._send_mode, a._send_job, a._send_msg, a._send_err = gale_ctl.TX_MODES[0], None, "", False
-    a._key_job, a._key_alarm, a._exit_note = None, "", ""
-    a._key_status, a._key_chan = {"t": None, "rep": None}, {"t": None, "v": (None, None)}
     # With the message core, Send goes through it (queue, acks, log); c switches to the file route.
     a._send_route, a._core_prec = ("core" if a.core_port else "file"), "R"
     a._core, a._cmp, a._frm, a._mm = core_state(), compose_state(), forms_state(), mm_state()
@@ -9090,9 +8775,7 @@ def main(argv=None):
     try:
         run_curses(a)
     except KeyboardInterrupt:
-        key6a_stop(a)
-    if a._exit_note:
-        print(a._exit_note, file=sys.stderr)
+        pass
     return 0
 
 

@@ -276,9 +276,9 @@ describe('the stub follows the core: a send carries its own service', () => {
     const three = await withYes(() => r.api.form_submit({ form: 'CARD_SEND', to: 'AAM493' }));
     expect(svc((three.result as { id: string }).id)).toBe('mars');
     expect(await withYes(() => r.api.form_submit({ form: 'CARD_SEND', to: 'AAM493', service: 'amateur' }))).toMatchObject({ ok: false, error: 'refused: crossing: an amateur message to a mars station (PRACTICE THREE)' });
-    // A bundle: each station's copy goes, or says why not.
-    const bundle = await withYes(() => r.api.form_submit({ form: 'BUNDLE_SEND', to: 'AAM492 AAM493' }));
-    expect(bundle.result).toMatchObject({ ok: true, sent: [{ station: 'AAM493' }], failed: ['AAM492: no service: an address not in the book needs the service picked at compose'] });
+    // A bundle is one service's: each station's copy goes in it.
+    const bundle = await withYes(() => r.api.form_submit({ form: 'BUNDLE_SEND', to: 'AAM492 AAM493', service: 'mars' }));
+    expect(bundle.result).toMatchObject({ ok: true, sent: [{ station: 'AAM492' }, { station: 'AAM493' }], failed: [] });
     // The resend queue: a pooled send to ALL is a broadcast, which needs its service named.
     r.core.practiceResends();
     const before = r.core.outbox.length;
