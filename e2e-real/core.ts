@@ -219,8 +219,8 @@ export async function open(page: Page): Promise<void> {
  * screen letters work again. Waits for the box to take them, so no later key is typed into it.
  */
 async function leaveCallBox(page: Page): Promise<void> {
-  const rows = (await line(API, { cmd: 'services_list' })).services as { identity?: unknown; listen_only?: boolean }[];
-  if (!rows.some((r) => r.identity && r.listen_only)) return;
+  const rows = (await line(API, { cmd: 'services_list' })).services as { worked?: boolean; identity?: unknown; listen_only?: boolean }[];
+  if (!rows.some((r) => r.worked && r.identity && r.listen_only)) return;
   const box = page.getByTestId('f-service-call');
   await expect(box).toBeFocused();
   await page.keyboard.press('Escape');
