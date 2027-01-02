@@ -58,11 +58,13 @@ const additions = {
 // A core that does not answer added its words
 // (web#78); no key entry changed.
 // Our own message has its own words for its text, not "as received" (web#79).
+// A form result names the OUTBOX and claims no y and no time. Twelve STE entries say what the English says;
+// no key label changed.
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
     'sheets/new': '517cd2b0d341da9f58e37af4647e4aa47fdd0f593891f6af8eefde93985924d5',
-    'lang/en/new': 'a33f72b9ca1ded634f0251264db5ec1fb507cc326888012138e882d02efb125c',
-    'lang/ste/new': 'fcf65c8a3e24f170fad2d99358c3f0088db1c2ca55bc937afacc5630a8b554fe',
+    'lang/en/new': '9d066b3537b6f107b5e3f354c32f7e6f3d0ffbacab34bf9c3ba4eff32449231a',
+    'lang/ste/new': '2232fed3f85a3d0c1c1e2b2897b58e73d0405945cce6489a0074db9bb46b770c',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {
