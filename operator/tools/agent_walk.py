@@ -3082,6 +3082,107 @@ def _log_len(path):
         return 0
 
 
+EMCON_GRANTS_S = 10   # the wait for EMCON's revoke to show in the core's status
+
+
+def ale_emcon_steps(A, B, station_b, b_addr, record, walked):
+    """The end of the ALE case: during EMCON a station does not answer an ALE call by itself. A (gale-key) calls
+    station B (the radio head), from A's BOOK each time: B grants ALE answers and answers; EMCON on at B by the
+    core's own command, and the call is heard and not answered; EMCON off by its two steps, still not answered,
+    as EMCON took the grant away; granted again, answered. "Keys nothing" is read from the key record of B's
+    simulated radio (its aplay.jsonl, which the fake draws-send writes), any new line. "Heard" is read from B's
+    own controller log. The page walks do each call, grant and end; EMCON is the core's line API."""
+    b_log, b_keys = station_b.p('priv', 'gale-rx.log'), station_b.p('aplay.jsonl')
+
+    def grants_gone():
+        import emcon_leg
+        end = time.time() + EMCON_GRANTS_S
+        while True:
+            status = B.api({'cmd': 'status'})
+            keying = status.get('keying') or {}
+            core, held = emcon_leg.core_grants(status), emcon_leg.grant_modes(keying.get('grants'))
+            if (not core and held == set()) or time.time() >= end:
+                return not core and held == set(), f"core's modes: {sorted(core)}; controller's grants: {held}"
+            time.sleep(0.5)
+
+    def end_link(label, t0):
+        got = walked(label, t0, lambda: A.walk(lambda d: ale_end_walk(A, d, b_addr)))
+        if got is None:
+            return False
+        end = time.time() + ALE_CALL_S
+        while ale_calls_read(B).get('linked') and time.time() < end:
+            time.sleep(0.5)
+        return record(label, not ale_calls_read(B).get('linked'), t0, [f"A's BOOK: {got[0]}"])
+
+    def answered(label):
+        t0, n = time.time(), _log_len(b_keys)
+        got = walked(label, t0, lambda: A.walk(lambda d: ale_call_walk(A, d, b_addr)))
+        if got is None:
+            return False
+        (state, line), _ = got
+        keyed = _log_len(b_keys) - n
+        if not record(label, state == 'linked' and keyed > 0, t0,
+                      [f"A's BOOK: {line}", f"B's key record: {keyed} new line(s)"]):
+            return False
+        return end_link(f'{label}; then the link ends', time.time())
+
+    def silent(label, n):
+        """The call that B must hear and not answer; n: the length of B's key record from which nothing may come."""
+        t0, n_log = time.time(), _log_len(b_log)
+        got = walked(label, t0, lambda: A.walk(lambda d: ale_call_walk(A, d, b_addr, cap_s=ALE_FAIL_S)))
+        if got is None:
+            return False
+        (state, line), _ = got
+        heard = [str(e.get('why')) for e in _log_events(b_log, n_log) if e.get('event') == 'ale-frame-refused']
+        keyed = _log_len(b_keys) - n
+        ok = record(label, state == 'failed' and 'no response' in line and bool(heard) and not keyed, t0,
+                    [f"A's BOOK: {line}", f"B heard the call and refused the answer {len(heard)} time(s): "
+                     f"{heard[:1] or 'nothing in its log, so its silence proves nothing'}",
+                     f"B's key record: {keyed} new line(s)"])
+        if state == 'linked':
+            end_link(f'{label}: the link that B made is ended', time.time())
+        return ok
+
+    def grant(label):
+        t0 = time.time()
+        got = walked(label, t0, lambda: B.walk(lambda d: ale_steps_walk(B, d)))
+        if got is None:
+            return False
+        row = ale_row(B)
+        return record(label, got[0] == 'granted' and row.get('ok') is True, t0,
+                      [f"STEPS: {got[0]}", f"steps' ale_answer: ok {row.get('ok')}, granted {row.get('granted')}"])
+
+    if not grant('EMCON: B, with EMCON off, grants ALE ANSWER by keys'):
+        return
+    if not answered('EMCON: off at B and ALE answers granted: A calls B, B answers, the link is up'):
+        return
+    t0, n = time.time(), _log_len(b_keys)
+    rep = B.api({'cmd': 'emcon', 'on': 'Y'})
+    record("EMCON: on at B by the core's command", rep.get('ok') is True and rep.get('emcon') is True, t0,
+           [f"emcon reply: ok {rep.get('ok')}, emcon {rep.get('emcon')}, cause {rep.get('emcon_cause')}"])
+    gone, said = grants_gone()
+    record("EMCON: on at B takes B's standing grants away", gone, t0, [said])
+    # The call is made also when a check above failed: it shows what B keys.
+    silent('EMCON: on at B: A calls B, B hears the call, keys nothing, and A has no answer', n)
+    t0 = time.time()
+    ask = B.api({'cmd': 'emcon', 'on': 'N'})
+    yes = B.api({'cmd': 'emcon', 'on': 'N', 'prepare_id': ask.get('prepare_id'), 'confirm': 'Y'})
+    if not record('EMCON: off at B by its two steps (prepare, yes)',
+                  ask.get('released') is False and ask.get('emcon') is True and yes.get('emcon') is False, t0,
+                  [f"prepare: emcon {ask.get('emcon')}, released {ask.get('released')}",
+                   f"yes: ok {yes.get('ok')}, emcon {yes.get('emcon')}"]):
+        return
+    silent('EMCON: off again, no new permission: A calls B, B hears the call and keys nothing', _log_len(b_keys))
+    if not grant('EMCON: B grants ALE ANSWER again by keys'):
+        return
+    answered('EMCON: off and granted again: A calls B, B answers, the link is up')
+    # B had no ALE grant before these steps: the later cases find it so.
+    t0 = time.time()
+    rep = B.api({'cmd': 'standing_off', 'mode': 'ale'})
+    gone, said = grants_gone()
+    record("EMCON: B's ALE answers are turned off again", rep.get('ok') is True and gone, t0, [said])
+
+
 def run_ale_case(summary, rundir, stand, env, rt_out, out=print):
     """The ALE case (above), as one phase, walked on the stand stations' own pages. A call still up when it ends
     is ended from B's BOOK (the caller's) (r), as the operator ends it; the pages are closed."""
@@ -3332,6 +3433,8 @@ def run_ale_case(summary, rundir, stand, env, rt_out, out=print):
         # 6. MAIN on both pages shows the end: B's TWAS ended it at both (MIL-STD-188-141B A.5.5.3.5; JITC Subtest 35).
         main_reads("MAIN shows the link ended on both: B's reads A (this station called), A's reads B (it called this "
                    "station); ale_calls confirms each", 'ended')
+        # 7. During EMCON a station does not answer by itself. A's page calls B, the radio head (object a here).
+        ale_emcon_steps(A, B, a, a_addr, record, walked)
     finally:
         # B call still up is ended as the operator ends it: from B's BOOK.
         if up and 'B' in pages:
