@@ -16,6 +16,7 @@ import { moveActions, refreshKey, selectionGone } from './common';
 import { MsgList, useRemembered, type Column } from './MsgList';
 import { dash, errText, unknown } from './text';
 import { ackMark, deliveryMark, dtgText, filterRows, LIST_LIMIT, outStateHelp, outStateText, pageLimit, precText, receiptMark, rowsOf, type MsgRow } from './rows';
+import { BOX_KEYS } from '../../keys';
 
 /**
  * The header's counts. Waiting counts what the status strip's "waiting" counts: queued, and
@@ -141,7 +142,7 @@ export function Outbox() {
         <label data-text-id="outbox-find-label" data-testid="outbox-find-label">
           <b>{OUTBOX_KEYS.find.key}</b> {t('outbox-find-label')}{' '}
           <input ref={filterRef} className={css.filter} data-testid="filter" aria-label={t('outbox-filter.aria-label')} name="find" value={filter} spellCheck={false} autoComplete="off"
-            onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
+            onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === BOX_KEYS.enter.key && e.currentTarget.blur()} />
         </label>
         {more && <span data-testid="more" {...tt('msg.more')} />}
       </div>

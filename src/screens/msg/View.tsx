@@ -30,6 +30,7 @@ import { t, textIdOf, tt } from '../../sheet';
 import { publishedKeys, type PublishedKey } from '../../core/published';
 import { dash, errText, unknown } from './text';
 import { openReply } from './reply';
+import { BOX_KEYS } from '../../keys';
 import {
   ackMark, decodedBytes, decodeLines, deliveryMark, precText, receiptByText, dtgText, groupLines, inStateText, isUnverified, messageLines, noHeader, outStateHelp, outStateText, PAGE_ROWS, propValue, propKeys, receptionLines, unverifiedNote, whenText, whenTimeText, type MsgRow,
 } from './rows';
@@ -425,7 +426,7 @@ export function View() {
             onChange={(e) => setTagText(e.target.value)}
             onKeyDown={(e) => {
               // Enter goes through the frame's checks, as the action's own key does (review N5).
-              if (e.key === 'Enter' && !e.ctrlKey) {
+              if (e.key === BOX_KEYS.enter.key && !e.ctrlKey) {
                 e.preventDefault();
                 runKey(VIEW_KEYS.setTheTag.key);
               }

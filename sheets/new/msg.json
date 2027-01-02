@@ -78,7 +78,7 @@
         "label": "Export"
       },
       "find": {
-        "help": "Show only the rows holding what you type. Esc leaves the box. Filters with no button: {key:msg-inbox.mineOnly} mine only, {key:msg-inbox.hideDelivered} hide confirmed delivery, {key:msg-inbox.showDone} show done.",
+        "help": "Show only the rows holding what you type. {key:box.leave} leaves the box. Filters with no button: {key:msg-inbox.mineOnly} mine only, {key:msg-inbox.hideDelivered} hide confirmed delivery, {key:msg-inbox.showDone} show done.",
         "key": "/",
         "label": "Find"
       },
@@ -198,7 +198,7 @@
         "label": "Export"
       },
       "find": {
-        "help": "Show only the rows holding what you type. Esc leaves the box.",
+        "help": "Show only the rows holding what you type. {key:box.leave} leaves the box.",
         "key": "/",
         "label": "Find"
       },
@@ -287,7 +287,7 @@
         "label": "Period summary, as a draft (COMTRAFICSUM)"
       },
       "days": {
-        "help": "Put the cursor in the first day. Tab moves on; Esc leaves the fields.",
+        "help": "Put the cursor in the first day. {key:box.next} moves on; {key:box.leave} leaves the fields.",
         "key": "/",
         "label": "Days"
       },
@@ -319,7 +319,7 @@
         "show": "Esc"
       },
       "fields": {
-        "help": "Put the cursor in the first field. Tab moves on; Esc leaves the fields.",
+        "help": "Put the cursor in the first field. {key:box.next} moves on; {key:box.leave} leaves the fields.",
         "key": "/",
         "label": "Fields"
       },
@@ -334,7 +334,7 @@
         "label": "Read"
       },
       "search": {
-        "help": "Ask the core for the messages that match (Enter in a field does the same).",
+        "help": "Ask the core for the messages that match ({key:box.enter} in a field does the same).",
         "key": "Ctrl+Enter",
         "label": "Search"
       }
@@ -445,7 +445,7 @@
         "label": "Send it again"
       },
       "setTheTag": {
-        "help": "Set the operator tag, at once ({key:msg-list.undo} puts the old one back). Enter in the box does the same.",
+        "help": "Set the operator tag, at once ({key:msg-list.undo} puts the old one back). {key:box.enter} in the box does the same.",
         "key": "Ctrl+Enter",
         "label": "Set the tag"
       },

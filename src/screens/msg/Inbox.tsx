@@ -16,6 +16,7 @@ import { idCell, MsgList, partyCell, useRemembered, type Column } from './MsgLis
 import { openReply } from './reply';
 import { errText } from './text';
 import { dtgText, filterRows, inStateText, isUnverified, pageLimit, precText, rowsOf, type MsgRow } from './rows';
+import { BOX_KEYS } from '../../keys';
 
 interface Toggles {
   mine: boolean;
@@ -136,7 +137,7 @@ export function Inbox() {
         <label data-text-id="inbox-find-label" data-testid="inbox-find-label">
           <b>{INBOX_KEYS.find.key}</b> {t('inbox-find-label')}{' '}
           <input ref={filterRef} className={css.filter} data-testid="filter" aria-label={t('inbox-filter.aria-label')} name="find" value={filter} spellCheck={false} autoComplete="off"
-            onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
+            onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === BOX_KEYS.enter.key && e.currentTarget.blur()} />
         </label>
         {more && <span data-testid="more" {...tt('msg.more')} />}
       </div>
