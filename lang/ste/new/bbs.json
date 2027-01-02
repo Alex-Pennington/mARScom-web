@@ -53,7 +53,7 @@
         "label": "Alias map"
       },
       "save": {
-        "help": "Asks one question first (keyboard y). Enter in a box does the same.",
+        "help": "Asks one question first (keyboard {key:confirm.yes}). Enter in a box does the same.",
         "label": "Save"
       }
     },
@@ -99,15 +99,15 @@
         "label": "Routing OFF"
       },
       "routing-on": {
-        "help": "Turn routing ON. The core sends on traffic that matches by itself. Use the keyboard y only, on the pinned route, never in Practice traffic.",
+        "help": "Turn routing ON. The core sends on traffic that matches by itself. Use the keyboard {key:confirm.yes} only, on the pinned route, never in Practice traffic.",
         "label": "Routing ON"
       },
       "save-rule": {
-        "help": "Asks one question first (keyboard y). Enter in a box does the same.",
+        "help": "Asks one question first (keyboard {key:confirm.yes}). Enter in a box does the same.",
         "label": "Save the rule"
       },
       "set-it": {
-        "help": "Asks one question first (keyboard y). Enter in a box does the same.",
+        "help": "Asks one question first (keyboard {key:confirm.yes}). Enter in a box does the same.",
         "label": "Set it"
       },
       "up": {
@@ -125,7 +125,7 @@
         "label": "Back"
       },
       "change": {
-        "help": "Change the field that you are on (on the screen only. Press s to save). Press Space to flip a yes/no or to move a choice on.",
+        "help": "Change the field that you are on (on the screen only. Press {key:bbs-setup.save} to save). Press {key:bbs-setup.flip} to flip a yes/no or to move a choice on.",
         "label": "Change"
       },
       "close": {
@@ -133,7 +133,7 @@
         "label": "Close"
       },
       "count-ask": {
-        "help": "The dry run counts what goes. Then the core asks one question. Use the keyboard y only. Enter in the box does the same.",
+        "help": "The dry run counts what goes. Then the core asks one question. Use the keyboard {key:confirm.yes} only. Enter in the box does the same.",
         "label": "Count, then ask"
       },
       "flip": {
@@ -145,25 +145,25 @@
         "label": "Purge"
       },
       "save": {
-        "help": "Save the fields that you changed here, and only those. The core asks one question. Use the keyboard y only. Answer by itself (MACHINE MODE) ON has its own question.",
+        "help": "Save the fields that you changed here, and only those. The core asks one question. Use the keyboard {key:confirm.yes} only. Answer by itself (MACHINE MODE) ON has its own question.",
         "label": "Save"
       },
       "set-it": {
-        "help": "Set the field on the screen (s saves it). Enter in the box does the same.",
+        "help": "Set the field on the screen ({key:bbs-setup.save} saves it). Enter in the box does the same.",
         "label": "Set it"
       }
     },
     "form-edit": {
       "back": {
-        "help": "The first Esc checks the form (form_check) and leaves the field. The second Esc goes back to the forms.",
+        "help": "The first Esc checks the form (form_check) and leaves the field. The second {key:form-edit.back} goes back to the forms.",
         "label": "Back"
       },
       "queue": {
-        "help": "Run the form. The core asks first. Press y on the keyboard. The core checks it again first.",
+        "help": "Run the form. The core asks first. Press {key:confirm.yes} on the keyboard. The core checks it again first.",
         "label": "Queue it"
       },
       "run": {
-        "help": "Run the form. The core asks first. Press y on the keyboard. The core checks it again first.",
+        "help": "Run the form. The core asks first. Press {key:confirm.yes} on the keyboard. The core checks it again first.",
         "label": "Run it"
       }
     },
@@ -189,7 +189,7 @@
         "label": "Fill in"
       },
       "keep": {
-        "help": "Keep this template on this box. The core asks first. Press y on the keyboard.",
+        "help": "Keep this template on this box. The core asks first. Press {key:confirm.yes} on the keyboard.",
         "label": "Keep the template"
       },
       "keymasters": {
@@ -239,7 +239,7 @@
         "label": "Down"
       },
       "edit": {
-        "help": "Edit this page on the box (Station setup). Ctrl+Enter saves, after one question.",
+        "help": "Edit this page on the box (Station setup). {key:guide.save-page} saves, after one question.",
         "label": "Edit page"
       },
       "end": {
@@ -279,7 +279,7 @@
         "label": "Related page"
       },
       "save-page": {
-        "help": "Write this page on the box. The core asks first. Press y on the keyboard.",
+        "help": "Write this page on the box. The core asks first. Press {key:confirm.yes} on the keyboard.",
         "label": "Save the page"
       },
       "start": {
@@ -317,7 +317,7 @@
         "label": "Accept"
       },
       "accept-go": {
-        "help": "The core asks first. Press y on the keyboard.",
+        "help": "The core asks first. Press {key:confirm.yes} on the keyboard.",
         "label": "Accept"
       },
       "again": {
@@ -333,7 +333,7 @@
         "label": "Check a card"
       },
       "check-go": {
-        "help": "The core asks first. Press y on the keyboard.",
+        "help": "The core asks first. Press {key:confirm.yes} on the keyboard.",
         "label": "Check"
       },
       "install": {
@@ -361,19 +361,19 @@
         "label": "Close"
       },
       "tape-install": {
-        "help": "Asks first: a word typed, then y on the keyboard.",
+        "help": "Asks first: a word typed, then {key:confirm.yes} on the keyboard.",
         "label": "Install"
       },
       "tape-load": {
-        "help": "Asks first: a word typed, then y on the keyboard.",
+        "help": "Asks first: a word typed, then {key:confirm.yes} on the keyboard.",
         "label": "Load"
       },
       "tape-open": {
-        "help": "Asks first: a word typed, then y on the keyboard.",
+        "help": "Asks first: a word typed, then {key:confirm.yes} on the keyboard.",
         "label": "Open"
       },
       "tape-zeroize": {
-        "help": "Asks first: a word typed, then y on the keyboard.",
+        "help": "Asks first: a word typed, then {key:confirm.yes} on the keyboard.",
         "label": "Zeroize"
       },
       "typing-close": {
@@ -403,11 +403,11 @@
         "label": "Read"
       },
       "send": {
-        "help": "Send the selected request's parts again: traffic, one question, keyboard y only.",
+        "help": "Send the selected request's parts again: traffic, one question, keyboard {key:confirm.yes} only.",
         "label": "Send"
       },
       "send-all": {
-        "help": "Send every request that waits. One question names exactly which requests, the sends. Use the keyboard y only.",
+        "help": "Send every request that waits. One question names exactly which requests, the sends. Use the keyboard {key:confirm.yes} only.",
         "label": "Send all"
       },
       "when-net": {

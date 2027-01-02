@@ -279,7 +279,10 @@ export function View() {
 
   const openTransmit = async () => {
     if (!m) return;
-    setTx({ to: m.from, de: String(state.status?.station ?? ''), ale: '', key: '', compress: false, lines: '' });
+    // Our own message goes again to the recipient of its row (one station or ALL), never to its
+    // sender, which is this station. With no recipient in the row the operator types it.
+    const to = inbound ? m.from : m.to === unknown() ? '' : m.to;
+    setTx({ to, de: String(state.status?.station ?? ''), ale: '', key: '', compress: false, lines: '' });
     setPanel('transmit');
     const r = await api.keys_list();
     // The nets of the keys held (keys_list's KeyRow has no name: its net is what a send names).

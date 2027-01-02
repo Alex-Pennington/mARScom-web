@@ -1,14 +1,14 @@
 // Alex, 2026-11-26: "unverified in this context is ambuguious and it takes up a lot of screen space".
 // No list row anywhere says UNVERIFIED; a list shows ✓ or ✗ only when a content check exists, and
 // the reason for no check lives in the detail view. The wording is check.ts's alone.
-import { t as expectedSheetText } from '../sheet';
+import { setLang, t as expectedSheetText } from '../sheet';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { App } from '../App';
 import { StubCore, StubTransport } from '../core/stub';
 import type { FrameState } from '../state/frame';
 import { forgetRemembered } from './msg/MsgList';
-import { checkLegend, CHECK_MARK, CHECK_WORDS, checkDetail, noCheckLine, NO_CHECK_WHY, NO_HEADER, resultMark, resultWord } from './check';
+import { checkLegend, checkLine, CHECK_MARK, CHECK_WORDS, checkDetail, noCheckLine, NO_CHECK_WHY, NO_HEADER, resultMark, resultWord } from './check';
 import { noHeader } from './msg/rows';
 import { burstWhy } from './rxlog/RxLog';
 import { lineText, listWhy, type RxRow } from './rxlog/rx';
@@ -126,5 +126,29 @@ describe('a decode with no header: a dim mark in a list, never UNKNOWN; the deta
     await waitFor(() => expect(screen.getByTestId('main-received').textContent).toMatch(/110A/));
     // The new profile's line names the decode, so it carries no sender mark and never UNKNOWN.
     expect(screen.getByTestId('main-received').textContent).not.toMatch(/UNKNOWN/);
+  });
+});
+
+describe('the count of a part check carries the limit of the check (Alex-Pennington/mARScom-modem#100)', () => {
+  it.each(['en', 'ste'])('%s', (l) => {
+    setLang(l);
+    try {
+      expect(checkLine({ state: 'part', verified: 30, bytes: 45 })).toContain(l === 'en'
+        ? '30 of 45 bytes; not proof against a few wrong bytes.' : '30 of 45 bytes. It is not proof against a few wrong bytes.');
+    } finally {
+      setLang(null);
+    }
+  });
+});
+
+// Alex-Pennington/mARScom-modem#99: gale-rx adds an end to the phrase (tools/gale_rx.py, an audio overrun), and
+// the result stays "real". A list and MAIN have one line each at 1280x720, so each shows the part that fits.
+describe('the phrase of a whole check, with or without an end, is never shown', () => {
+  const END = '; an audio overrun overlaps it';
+  it.each(['', END])('end "%s": list, MAIN and burst view', (end) => {
+    const line = { result: 'real', why: `content check verified every byte${end}` };
+    expect(listWhy(line)).toBe(`${CHECK_WORDS.whole}; ${CHECK_WORDS.wholeNot}${end}`);
+    expect(listWhy(line, true)).toBe(`${CHECK_WORDS.whole}${end}`);
+    expect(burstWhy(line)).toBe(checkLine({ state: 'good' }) + end);
   });
 });

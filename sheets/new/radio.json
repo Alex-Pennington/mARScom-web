@@ -248,7 +248,7 @@
         "label": "Record"
       },
       "release": {
-        "help": "Scan again (at once; h holds again).",
+        "help": "Scan again (at once; {key:radio-RADIO.hold} holds again).",
         "key": "r",
         "label": "Release"
       },
@@ -334,7 +334,7 @@
         "label": "ALE answers OFF"
       },
       "ale-on": {
-        "help": "Answer ALE calls to this station by itself: a standing grant, with its own y.",
+        "help": "Answer ALE calls to this station by itself: a standing grant, with its own {key:confirm.yes}.",
         "key": "a",
         "label": "ALE answers ON"
       },
@@ -406,7 +406,7 @@
         "label": "Schedule"
       },
       "services": {
-        "help": "Turn a service off or on: the pick, then one y.",
+        "help": "Turn a service off or on: the pick, then one {key:confirm.yes}.",
         "key": "s",
         "label": "Services"
       },
@@ -416,7 +416,7 @@
         "label": "Steps"
       },
       "svc-set": {
-        "help": "Set the services worked as picked: one y, then in force at once. Nothing keys.",
+        "help": "Set the services worked as picked: one {key:confirm.yes}, then in force at once. Nothing keys.",
         "key": "Ctrl+Enter",
         "label": "Set"
       },
@@ -466,12 +466,12 @@
         "show": "Esc"
       },
       "full": {
-        "help": "A full tune (up to about 20 s): a transmit, one question, keyboard y only.",
+        "help": "A full tune (up to about 20 s): a transmit, one question, keyboard {key:confirm.yes} only.",
         "key": "f",
         "label": "Full tune"
       },
       "memory": {
-        "help": "A memory tune (up to about 6 s): a transmit, one question, keyboard y only.",
+        "help": "A memory tune (up to about 6 s): a transmit, one question, keyboard {key:confirm.yes} only.",
         "key": "m",
         "label": "Memory tune"
       },
@@ -486,7 +486,7 @@
         "label": "Store"
       },
       "tune": {
-        "help": "A tune puts RF on the antenna: pick memory or full, then one question, keyboard y only. Refused while TX is locked and in Practice traffic.",
+        "help": "A tune puts RF on the antenna: pick memory or full, then one question, keyboard {key:confirm.yes} only. Refused while TX is locked and in Practice traffic.",
         "key": "t",
         "label": "Tune (a transmit)"
       }

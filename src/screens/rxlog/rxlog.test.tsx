@@ -158,7 +158,7 @@ describe('RX LOG', () => {
     const cells = (n: number) => within(row(n)).getAllByRole('cell').map((c) => c.textContent);
     expect(cells(0)).toEqual([shortTime(isoMs(NOW - 5)), 'rsp2:scan:1', 'failed', '110A 300L', expectedSheetText('rxlog-quality.start', { n: 3.1 }), 'no decode', '', 'preamble found; lost sync in block 2']);
     expect(cells(0)[0]).toMatch(/^\d{2}-\d{4}Z$/);
-    expect(cells(2)).toEqual([expect.any(String), 'rsp2:scan:1', 'checked', '110A 600L', expectedSheetText('rxlog-quality.start', { n: 17.2 }), sheetText('check.decoded'), sheetText('check.mark-whole'), 'content check verified every byte']);
+    expect(cells(2)).toEqual([expect.any(String), 'rsp2:scan:1', 'checked', '110A 600L', expectedSheetText('rxlog-quality.start', { n: 17.2 }), sheetText('check.decoded'), sheetText('check.mark-whole'), `${sheetText('check.words-whole')}; ${sheetText('check.words-whole-not')}`]);
     expect(cells(10)).toEqual([expect.any(String), 'ft897d:PRAC-NET', 'cue', '-', '-', 'not checked', '', 'the scanner heard traffic on the net channel']);
     expect(screen.getByTestId('rxlog-count').textContent).toBe(sheetText('rxlog-count', { shown: "11", all: "11" }));
     expect(document.body.textContent).not.toMatch(/PASS|FAIL\b/);
@@ -266,7 +266,9 @@ describe('RX LOG', () => {
     expect(line(2)).toEqual([expect.any(String), 'checked', '110A 600L', expectedSheetText('rxlog-quality.start', { n: 17.2 }), sheetText('check.decoded'), sheetText('check.mark-whole'),
       sheetText('check.detail-whole', {
         mark: sheetText('check.mark-whole'), words: sheetText('check.words-whole'), limit: sheetText('check.words-whole-limit'),
-      }) + '; content check verified every byte']);
+      })]);
+    // Alex-Pennington/mARScom-modem#99: the log line's phrase claims more than the check does.
+    expect(document.body.textContent).not.toMatch(/verified every byte/);
     expect(screen.getByTestId('rxlog-burst-line-2').className).toMatch(/real/);
     expect(screen.getByTestId('rxlog-burst-detail').textContent).toContain([
       sheetText('rxlog-burst-detail.bytes', { n: 45 }),

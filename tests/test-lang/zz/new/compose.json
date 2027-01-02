@@ -250,7 +250,7 @@
     "main-log-line": "{time}Z {id}{text}",
     "main-log-notime": "--:--",
     "main-own-entry": "{service} {addresses}",
-    "main-own-no-file": "nó fílé",
+    "main-own-no-file": "nóné sét",
     "main-own-none": "nóné",
     "main-own-none-listed": "nóné lístéd",
     "main-own-sep": "; ",

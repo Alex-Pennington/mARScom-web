@@ -4680,7 +4680,12 @@ def view_retransmit(a, ask):
     streams = route_streams(a)
     route = (ask(f"route ({', '.join(streams)[:30] or 'none listed'}; Enter: {streams[0] if streams else 'none'}): ",
                  30) or (streams[0] if streams else "")).strip()
-    to = (ask(f"recipient (Enter: {printable(m.get('from', ''))}): ", 40) or str(m.get("from", ""))).strip().upper()
+    # Our own message goes again to the recipient of its row, never to its sender, which is this
+    # station. With no recipient in the row there is no default: the operator types it.
+    own = m.get("direction") == "out"
+    dflt = str(m.get("to" if own else "from", "") or "")
+    prompt = "recipient: " if own and not dflt else f"recipient (Enter: {printable(dflt)}): "
+    to = (ask(prompt, 40) or dflt).strip().upper()
     st = gale_msg.status(a.core_port)
     de = (ask(f"DE (Enter: {printable(st.get('station', ''))}): ", 20) or str(st.get("station", ""))).strip().upper()
     ale = (ask("ALE address (Enter: none): ", 20) or "").strip().upper()
@@ -6850,7 +6855,7 @@ def training_answer(a, k):
                   else "training: " + r["error"])
         return
     on = training_now(a)
-    a._msg = (f"training on: {printable(r.get('samples') or 0)} sample messages; {TRAINING_REFUSED}" if on
+    a._msg = (f"training on: sample traffic: {printable(r.get('samples') or 0)}, others can show; {TRAINING_REFUSED}" if on
               else "training off: the station's own store")
     if on != c["on"]:
         a._msg = "training: the core's status still says " + ("on" if on else "off")

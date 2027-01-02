@@ -6,7 +6,7 @@ import { makeApi } from '../../core/api';
 import { StubCore, StubTransport } from '../../core/stub';
 import { Confirmer, type ConfirmSpec } from '../../confirm/controller';
 import { askReload, askTraining, notServed, realText, type Ask } from './acts';
-import { t as sheetT } from '../../sheet';
+import { setLang, t as sheetT } from '../../sheet';
 
 const ownCounts = (received: number, waiting: number, written?: number) =>
   sheetT('training-real.counts', {
@@ -162,6 +162,29 @@ describe('TRAINING R: start the practice over (reload)', () => {
     await r.c.yes(r.c.open!);
     expect(r.changes().filter((x) => x.reload)).toEqual([]);
     expect(r.notes.at(-1)).toBe(sheetT('confirm.training-flipped-on', { refused: sheetT('training-reload.refused'), store: sheetT('store.own') }));
+  });
+});
+
+describe('web#67: no sample traffic played in is not an empty practice store', () => {
+  it.each(['en', 'ste'])('%s: on and reload, count 0: the line gives the sample count only, and says there can be other messages', async (l) => {
+    setLang(l);
+    try {
+      for (const reload of [false, true]) {
+        const r = rig();
+        const real = r.api.training;
+        r.api.training = async (a) => ({ ...(await real(a)), samples: 0 });
+        if (reload) askReload(r.ask, r.api, noop);
+        else askTraining(r.ask, r.api, true, noop);
+        await r.asked();
+        await r.c.yes(r.c.open!);
+        const line = r.notes.at(-1)!;
+        expect(line).not.toMatch(/0 sample messages/);
+        expect(line).toContain('from the sample traffic: 0.');
+        expect(line).toContain('can also hold other messages');
+      }
+    } finally {
+      setLang(null);
+    }
   });
 });
 

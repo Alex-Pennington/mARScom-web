@@ -13,7 +13,7 @@
         "label": "Add heard"
       },
       "ale-call": {
-        "help": "Place a 2G ALE call to the picked station. Pick the channel (Enter on the first row: the channel of the radio now). The core then asks one question that names its address, the service and the channel. Press y. This keys the radio.",
+        "help": "Place a 2G ALE call to the picked station. Pick the channel (Enter on the first row: the channel of the radio now). The core then asks one question that names its address, the service and the channel. Press {key:confirm.yes}. This keys the radio.",
         "label": "ALE call"
       },
       "back": {
@@ -29,7 +29,7 @@
         "label": "Edit"
       },
       "end-link": {
-        "help": "End the ALE call that you placed here and that is up. The core asks one question. Press y. The station keys its TWAS.",
+        "help": "End the ALE call that you placed here and that is up. The core asks one question. Press {key:confirm.yes}. The station keys its TWAS.",
         "label": "End link"
       },
       "export": {
@@ -41,11 +41,11 @@
         "label": "Import"
       },
       "import-save": {
-        "help": "Asks one question first (keyboard y), then the core adds or replaces the rows.",
+        "help": "Asks one question first (keyboard {key:confirm.yes}), then the core adds or replaces the rows.",
         "label": "Import"
       },
       "pick-ask": {
-        "help": "Asks one question for a call on the picked channel, then y.",
+        "help": "Asks one question for a call on the picked channel, then {key:confirm.yes}.",
         "label": "Call on it"
       },
       "pick-close": {
@@ -65,7 +65,7 @@
         "label": "Read again"
       },
       "save": {
-        "help": "Asks one question first (keyboard y). Enter in a box does the same.",
+        "help": "Asks one question first (keyboard {key:confirm.yes}). Enter in a box does the same.",
         "label": "Save"
       }
     },
@@ -99,7 +99,7 @@
         "label": "Read again"
       },
       "save": {
-        "help": "The core asks first. For a new channel, type its designator, then press y. For all others, press y once. Enter in a box does the same.",
+        "help": "The core asks first. For a new channel, type its designator, then press {key:confirm.yes}. For all others, press {key:confirm.yes} once. Enter in a box does the same.",
         "label": "Save"
       }
     },
@@ -129,13 +129,13 @@
         "label": "Read again"
       },
       "save": {
-        "help": "Asks one question first (keyboard y). Enter in a box does the same.",
+        "help": "Asks one question first (keyboard {key:confirm.yes}). Enter in a box does the same.",
         "label": "Save"
       }
     },
     "setup": {
       "set": {
-        "help": "Set the call of this station. The core asks first. Press y on the keyboard. Enter in the field does the same.",
+        "help": "Set the call of this station. The core asks first. Press {key:confirm.yes} on the keyboard. Enter in the field does the same.",
         "label": "Set the call sign"
       }
     },
@@ -175,11 +175,11 @@
         "label": "Back"
       },
       "clear": {
-        "help": "Clear the dummy-load confirmation. Type CLEAR, then press y. On the 857Draws unit, this closes its transmit gate. On other stations, it stops the bench key. It does not stop on-air keying there.",
+        "help": "Clear the dummy-load confirmation. Type CLEAR, then press {key:confirm.yes}. On the 857Draws unit, this closes its transmit gate. On other stations, it stops the bench key. It does not stop on-air keying there.",
         "label": "Clear dummy load"
       },
       "make": {
-        "help": "Ask the picked step: its question, its typed answer, then y. A step that keys keys the radio.",
+        "help": "Ask the picked step: its question, its typed answer, then {key:confirm.yes}. A step that keys keys the radio.",
         "label": "Make the step"
       },
       "reread": {
@@ -187,7 +187,7 @@
         "label": "Read again"
       },
       "run-test": {
-        "help": "Start the round-trip test. The core asks one question. Press y. It keys both radios into their dummy loads. You must confirm the dummy load here first.",
+        "help": "Start the round-trip test. The core asks one question. Press {key:confirm.yes}. It keys both radios into their dummy loads. You must confirm the dummy load here first.",
         "label": "Run test"
       },
       "service": {
@@ -205,11 +205,11 @@
         "label": "Back"
       },
       "enter": {
-        "help": "Start a practice store of made-up traffic. What you do in practice does not go on the air. If the real station is not in radio silence (EMCON), it can still transmit by itself. The core asks one question. Press y on the keyboard.",
+        "help": "Start a practice store of made-up traffic. What you do in practice does not go on the air. If the real station is not in radio silence (EMCON), it can still transmit by itself. The core asks one question. Press {key:confirm.yes} on the keyboard.",
         "label": "Enter Practice traffic"
       },
       "leave": {
-        "help": "Back to the station's own store: one question, keyboard y.",
+        "help": "Back to the station's own store: one question, keyboard {key:confirm.yes}.",
         "label": "Leave Practice traffic"
       },
       "reread": {
@@ -879,7 +879,7 @@
     "training-ask.already-off": "Practice traffic is already off",
     "training-ask.already-on": "Practice traffic is already on",
     "training-ask.done-off": "Practice traffic off: the station's own store",
-    "training-ask.done-on": "Practice traffic on: {n} sample messages are in the practice store. What you do in practice does not go on the air. If the real station is not in radio silence (EMCON), it can still transmit by itself.",
+    "training-ask.done-on": "Practice traffic on. Messages from the sample traffic: {n}. The practice store can also hold other messages. What you do in practice does not go on the air. If the real station is not in radio silence (EMCON), it can still transmit by itself.",
     "training-ask.failed": "{refused}: {why}",
     "training-ask.off.ask": "Leave Practice traffic?",
     "training-ask.off.l1": "Leave Practice traffic: back to the station's own store and its own traffic.",
@@ -911,7 +911,7 @@
     "training-refusal.not-served": "{refused}: {why}",
     "training-refusal.unread": "{refused}: the core cannot read Practice traffic ({err})",
     "training-reload.ask": "Start the practice over?",
-    "training-reload.done": "practice started again: {n} sample messages are in the practice store{on}. What you do in practice does not go on the air. If the real station is not in radio silence (EMCON), it can still transmit by itself.",
+    "training-reload.done": "practice started again{on}. Messages from the sample traffic: {n}. The practice store can also hold other messages. What you do in practice does not go on the air. If the real station is not in radio silence (EMCON), it can still transmit by itself.",
     "training-reload.done-on": ". Practice traffic is on",
     "training-reload.failed": "{refused}: {why}{where}",
     "training-reload.l1": "The core empties the practice store and fills it again with the sample traffic, as new.",
