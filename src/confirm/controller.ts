@@ -567,7 +567,7 @@ export class Confirmer {
             return;
           }
           prepareIds.push(String(p.prepare_id));
-          keyLines.push(...summaryLines(p, modem));
+          keyLines.push(...summaryLines(p, modem, noRadioOf(st)));
           preparedAt = Date.now();
         }
       } else if (standing) {
@@ -1081,14 +1081,16 @@ export class Confirmer {
    * again, for the messages the core did not send, each with the core's new dialog and its summary
    * (the new channel). A new question (a new seq), so the panel arms afresh and only a new keyboard
    * y keys; No, Esc or a drop cancels the new dialogs and the messages stay written. `said` is
-   * what the first y did for the other messages, kept for the last line.
+   * what the first y did for the other messages, kept for the last line. On a station with no
+   * transmitter the first question's sentence about that follows the moved lines.
    */
   private askAgain(c: OpenConfirm, moved: readonly Moved[], said: readonly string[], head: string, kept: readonly string[]): OpenConfirm {
     const ids = moved.map((m) => m.msg);
     const lines = [
       ...moved.map((m) => t('confirm.moved-line', { ...fromTo(m), msg: m.msg })),
+      ...(c.noRadio ? [t('gate.controller-no-radio')] : []),
       ...(said.length ? [t('confirm.first-y-stands', { said: said.join('; ') })] : []),
-      ...moved.flatMap((m) => summaryLines(m.reply, c.modem)),
+      ...moved.flatMap((m) => summaryLines(m.reply, c.modem, c.noRadio)),
     ];
     // The messages the first y left unkeyed for another reason stay named in the last line.
     const others = kept.filter((x) => !ids.includes(x));
@@ -1385,16 +1387,20 @@ function undone(id: string, state: string, undoes: 'receipt' | 'held'): { text: 
  * are shown when the core gives them (it has none with the controller link). A standing grant
  * names its mode and its service. `world` is read where `service` is missing, for one release.
  * Each value through safeText; the core already replaces any frequency in the text it passes on.
+ * On a station with no transmitter (`noRadio`) nothing is keyed and no station ID goes out: in place of
+ * those two lines stands only the time to answer, when the core gives one.
  */
-export function summaryLines(p: CoreReply, modem: string | null = null): string[] {
+export function summaryLines(p: CoreReply, modem: string | null = null, noRadio = false): string[] {
   const c = p.confirm && typeof p.confirm === 'object' ? (p.confirm as Record<string, unknown>) : null;
-  const exp = typeof p.expires_s === 'number' ? ` ${t('confirm.answer-within', { s: p.expires_s })}` : '';
+  const within = typeof p.expires_s === 'number' ? t('confirm.answer-within', { s: p.expires_s }) : '';
+  const exp = within ? ` ${within}` : '';
   // With no summary, the line names who keys: on the controller route the station controller does
   // (gate.ts controllerKeys()), elsewhere gale-key. A standing grant is gale-key's (no modem given).
   if (!c) return [t(isControllerRoute(modem) ? 'confirm.prepared-controller' : 'confirm.prepared-gale-key', { exp })];
   const tv = (v: unknown) => coreText(v) || t('confirm.unknown');
   const service = shownService(tv(c.service ?? c.world)).toUpperCase();
   if (c.kind === 'standing') return [t('confirm.standing-grant', { mode: tv(c.mode), service, exp })];
+  if (noRadio) return within ? [within] : [];
   const id = t(c.id === true ? 'confirm.id-goes' : c.id === false ? 'confirm.id-none' : 'confirm.id-unsaid');
   const more = [c.control !== undefined ? t('confirm.control', { value: tv(c.control) }) : '', c.ptt !== undefined ? t('confirm.ptt', { value: tv(c.ptt).toUpperCase() }) : ''].join('');
   return [
