@@ -95,6 +95,14 @@ describe('the Ask topic', () => {
     expect(snap.elements.some((e) => e.testid.startsWith('main-call') && e.text !== '')).toBe(false);
     expect(screen.getByTestId('guide-ask-marks').textContent).toBe(t('guide-ask.marks', { n: 1 }));
   });
+  it.each([['operate', 'layer.operate'], ['station', 'layer.station']] as const)('says which layer the operator is in: %s', async (layer, word) => {
+    const { core } = setup({ layer });
+    await ask('Which key?');
+    await screen.findByTestId('guide-ask-answer');
+    const snap = JSON.parse(String(core.calls.find((c) => c.cmd === 'help_ask')!.screen)) as { lines: string[] };
+    expect(snap.lines[0]).toBe(`Top of the screen: ${t(word)}`);
+    expect(screen.getByTestId('layer').textContent).toBe(t(word));
+  });
   it('an empty question sends nothing', async () => {
     const { core } = setup();
     await ask('   ');
