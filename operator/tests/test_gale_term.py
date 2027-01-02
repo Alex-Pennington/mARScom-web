@@ -3789,6 +3789,9 @@ class FakeGuideCore(FakeFormsCore):
                         {"request": "AAM496-21", "message": "AAM498-12", "kind": "tape", "tag": "4HNPQ2XR",
                          "title": "tape 4HNPQ2XR", "station": "AAM496", "parts": "3", "asked": 1700000000,
                          "age_s": 120, "state": "FLAGGED"}]
+        # Each request came in as a message with that id, as in the real core: get gives its service.
+        self.request_messages = [dict(FAKE_MESSAGES[2], id=r["request"], **{"from": r["station"]},
+                                      body="FAKE PARTS REQUEST", record=1) for r in self.resends]
         super().__init__(**kw)
 
     # ---- the in box -------------------------------------------------------------------
@@ -3807,6 +3810,8 @@ class FakeGuideCore(FakeFormsCore):
     def spec_answer(self, req):
         cmd = req.get("cmd")
         m = next((x for x in self.messages if x["id"] == req.get("id")), None)
+        if cmd == "get" and not m:
+            m = next((x for x in self.request_messages if x["id"] == req.get("id")), None)
         if cmd == "list" and "dir" in req:
             rows = [self.row(x) for x in self.messages if x["direction"] == req["dir"]]
             if not req.get("include_processed"):
@@ -4029,7 +4034,7 @@ class FakeGuideCore(FakeFormsCore):
         if cmd == "list" and not self.setup:  # today's plain list: newest first, both ways, dir ignored
             return {"ok": True, "messages": self.messages[:int(req.get("limit", 50))]}
         if cmd == "get" and not self.setup:
-            m = [x for x in self.messages if x["id"] == req.get("id")]
+            m = [x for x in self.messages + self.request_messages if x["id"] == req.get("id")]
             return {"ok": True, "messages": m} if m else {"ok": False, "error": "no message with that id"}
         if cmd == "compose_templates":
             return {"ok": True, "procedures": [{"id": "FAKE_PROC", "title": "Fake", "summary": "Fake.",
