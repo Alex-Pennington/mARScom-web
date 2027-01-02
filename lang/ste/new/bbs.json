@@ -53,7 +53,7 @@
         "label": "Alias map"
       },
       "save": {
-        "help": "Asks one question first (keyboard {key:confirm.yes}). Enter in a box does the same.",
+        "help": "Asks one question first (keyboard {key:confirm.yes}). {key:box.enter} in a box does the same.",
         "label": "Save"
       }
     },
@@ -103,11 +103,11 @@
         "label": "Routing ON"
       },
       "save-rule": {
-        "help": "Asks one question first (keyboard {key:confirm.yes}). Enter in a box does the same.",
+        "help": "Asks one question first (keyboard {key:confirm.yes}). {key:box.enter} in a box does the same.",
         "label": "Save the rule"
       },
       "set-it": {
-        "help": "Asks one question first (keyboard {key:confirm.yes}). Enter in a box does the same.",
+        "help": "Asks one question first (keyboard {key:confirm.yes}). {key:box.enter} in a box does the same.",
         "label": "Set it"
       },
       "up": {
@@ -133,7 +133,7 @@
         "label": "Close"
       },
       "count-ask": {
-        "help": "The dry run counts what goes. Then the core asks one question. Use the keyboard {key:confirm.yes} only. Enter in the box does the same.",
+        "help": "The dry run counts what goes. Then the core asks one question. Use the keyboard {key:confirm.yes} only. {key:box.enter} in the box does the same.",
         "label": "Count, then ask"
       },
       "flip": {
@@ -149,13 +149,13 @@
         "label": "Save"
       },
       "set-it": {
-        "help": "Set the field on the screen ({key:bbs-setup.save} saves it). Enter in the box does the same.",
+        "help": "Set the field on the screen ({key:bbs-setup.save} saves it). {key:box.enter} in the box does the same.",
         "label": "Set it"
       }
     },
     "form-edit": {
       "back": {
-        "help": "The first Esc checks the form (form_check) and leaves the field. The second {key:form-edit.back} goes back to the forms.",
+        "help": "The first {key:box.leave} checks the form (form_check) and leaves the field. The second {key:form-edit.back} goes back to the forms.",
         "label": "Back"
       },
       "queue": {
@@ -411,11 +411,11 @@
         "label": "Send all"
       },
       "when-net": {
-        "help": "Send now, or hold the sends for the next net slot (Tab to the net box names one).",
+        "help": "Send now, or hold the sends for the next net slot ({key:box.next} to the net box names one).",
         "label": "When: net slot"
       },
       "when-now": {
-        "help": "Send now, or hold the sends for the next net slot (Tab to the net box names one).",
+        "help": "Send now, or hold the sends for the next net slot ({key:box.next} to the net box names one).",
         "label": "When: now"
       }
     }
