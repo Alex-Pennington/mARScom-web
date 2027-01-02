@@ -381,7 +381,7 @@
     "forms-gates.queues-line": "{title}: {action} queues traffic for the air, {wav}.",
     "forms-gates.refuse-field": "not run: {label}: {why}",
     "forms-gates.refuse-service": "not run: {form} {verb} traffic, and a send carries its service: none is known for it",
-    "forms-gates.refuse-service-bundle": "not run: a bundle is of one service ({form}), and none is chosen",
+    "forms-gates.refuse-service-bundle": "not run: {form} needs the service of the bundle, and none is chosen",
     "forms-gates.refused": "not run",
     "forms-gates.reset-failed": "not put back: {why}",
     "forms-gates.reset-line": "Form {form} goes back to the template built into the core (form_template_reset); the one changed here is dropped.",
