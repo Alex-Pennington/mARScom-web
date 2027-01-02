@@ -107,9 +107,11 @@ export function memberMap(fields: readonly FormField[]): MemberMap {
 
 /**
  * The template's keys as the member's fields fill them, over the starting values a draft brings
- * (reply_draft `values`, 80f5721), over the template's defaults.
+ * (reply_draft `values`, 80f5721), over the template's defaults. The draft's `to_station` goes with the draft's own
+ * To (`draftTo`): with another address in To, a form whose To does not fill `to_station` leaves it out, and the core
+ * takes the first addressee.
  */
-export function buildRequest(template: string, fields: readonly FormField[], vals: Record<Asked, string>, prec?: string, base: Record<string, string> = {}, more: Record<string, string> = {}): Record<string, string> & { template: string } {
+export function buildRequest(template: string, fields: readonly FormField[], vals: Record<Asked, string>, prec?: string, base: Record<string, string> = {}, more: Record<string, string> = {}, draftTo = ''): Record<string, string> & { template: string } {
   const map = memberMap(fields);
   const req: Record<string, string> & { template: string } = { template };
   for (const f of fields) req[f.key] = String(f.default ?? '');
@@ -118,6 +120,7 @@ export function buildRequest(template: string, fields: readonly FormField[], val
   for (const f of askedFields(fields, map)) if (f.key in more) req[f.key] = more[f.key];
   if (prec && fields.some((f) => f.key === 'prec')) req.prec = prec;
   const to = vals.to_station.trim();
+  if (base.to_station !== undefined && to.toUpperCase() !== draftTo.trim().toUpperCase()) delete req.to_station;
   for (const k of map.to) req[k] = to;
   let text = vals.text;
   if (map.subject) req[map.subject] = vals.subject.trim();
@@ -482,7 +485,7 @@ export function Compose() {
   // The procedure goes in the request only when one is picked (or a reply names one): left out, the
   // core uses the template's usual one, which is what COMPOSE shows.
   const fieldsToSend = (form: readonly FormField[] = all) => {
-    const req = buildRequest(template, form, vals, draft?.prec, draft?.values, more);
+    const req = buildRequest(template, form, vals, draft?.prec, draft?.values, more, draft?.to);
     if (draft?.procedure) req.procedure = draft.procedure;
     if (payloadMode) {
       req.service = service;
@@ -595,11 +598,13 @@ export function Compose() {
             return next;
           });
         } else if (r.ok && live.current) {
-          // Back compares the next blank message with the same starting values
-          // the form shows. Never restore a submitted secret.
-          setAfterWrite(true);
+          // A reply is forgotten whole: the screen is then a plain new message.
+          // Else Back compares the next blank message with the same starting
+          // values the form shows. Never restore a submitted secret.
+          if (draft?.replyTo) dispatch({ type: 'draftClear' });
+          else setAfterWrite(true);
           setVals(EMPTY);
-          setMore(Object.fromEntries(asked.map((f) => [f.key, nextMore(f)])));
+          setMore(Object.fromEntries(asked.map((f) => [f.key, draft?.replyTo ? (fieldSecret(f, all) ? '' : String(f.default ?? '')) : nextMore(f)])));
           setPicked('');
           setTransport('');
           setModePick(undefined);

@@ -168,6 +168,8 @@ export type FrameAction =
   | { type: 'realEmcon'; on: boolean | null }
   | { type: 'radio'; scanner?: CoreReply | null; health?: CoreReply | null; services?: CoreReply | null; receivers?: CoreReply | null; tuner?: CoreReply | null }
   | { type: 'keys'; keysFor: KeysFor }
+  /** A reply was written: Compose holds no draft, as a plain new message. The screen stays as it is. */
+  | { type: 'draftClear' }
   /** `procedure` '': the template's usual one. */
   | { type: 'draftSet'; template?: string; prec?: string; procedure?: string };
 
@@ -318,6 +320,8 @@ function step(s: FrameState, a: FrameAction): FrameState {
           tuner: a.tuner === undefined ? s.radio.tuner : a.tuner,
         },
       };
+    case 'draftClear':
+      return { ...s, draft: null };
     case 'draftSet':
       // Compose's template, procedure and precedence pick (B): kept with the draft, so the guide's type page
       // and a return to Compose name the one picked. Not a navigation: the screen stays as it is.

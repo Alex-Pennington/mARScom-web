@@ -67,21 +67,22 @@ export function addressService(to: string, book: readonly BookAddr[]): AddrServi
 /**
  * To as the screens name it: a station's short name from the book shows as its call, with the name
  * after it (the core's docs/api.md, "A short name in To"). A name that is itself an RI stays as
- * typed, as it does in the heading. `first`: compose_check's `to_station`, the core's own answer for
- * the first word.
+ * typed, as it does in the heading. `first`: compose_check's `to_station`, the station the core sends to. Where it is
+ * neither To's first word nor the call the book gives that word, it is named alone.
  */
 export function namedTo(to: string, book: readonly BookAddr[] | null | undefined, service: string, first = ''): string {
   const words = to.trim().split(/[\s,;]+/).filter(Boolean);
   let renamed = false;
-  const out = words.map((word, i) => {
+  const out = words.map((word) => {
     const w = bookKey(word);
     const entry = (book ?? []).find((e) => e.name === w && e.service === service);
-    const call = i === 0 && first && bookKey(first) !== w ? bookKey(first)
-      : entry && entry.call && entry.call !== w && !isRi(w) ? entry.call : '';
+    const call = entry && entry.call && entry.call !== w && !isRi(w) ? entry.call : '';
     if (!call) return word;
     renamed = true;
     return `${call} (${w})`;
   });
+  const station = bookKey(first);
+  if (station && station !== bookKey(words[0]) && !out[0]?.startsWith(`${station} (`)) return station;
   return renamed ? out.join(' ') : to;
 }
 
