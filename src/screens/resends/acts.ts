@@ -16,10 +16,13 @@
 // Training: the traffic gate
 // refuses the sends.
 // Services (greybeard-ale roadmap #18, stage 1; the core's docs/api.md, "Services"): the parts
-// calls take `service`, and a pooled send to ALL is refused without one. A resend goes in the
-// service of the station that asked, as the screen settles it (ServiceOf: its address book
-// entry's, else the operator's pick). The question names it and parts_queue_send carries it; a
-// station with none known is refused before any question, and none is ever assumed.
+// calls take `service`, and a pooled send to ALL is refused without one. The core sends to ALL a
+// part that several stations asked for, and checks no crossing for ALL: so the service is settled
+// here for EVERY station a send answers (settle). Each one's is the service of its request message,
+// which its address book entry may not contradict, else that entry's, else the operator's pick
+// (ServiceOf). One send is one service. The question names it and the destination; a station with
+// none known is refused before any question, and none is ever assumed. The queue is read again
+// before each write, and nothing is sent when it changed.
 
 import type { Api } from '../../core/api';
 import type { ConfirmSpec } from '../../confirm/controller';
@@ -27,6 +30,7 @@ import { sendNote, unknownSend } from '../../confirm/controller';
 import { keyingLine } from '../../confirm/gate';
 import type { CoreReply } from '../../core/types';
 import { t } from '../../sheet';
+import { shownService } from '../../core/services';
 
 export type Ask = (spec: ConfirmSpec) => void;
 
@@ -46,9 +50,10 @@ export interface ResendRow {
 
 /**
  * The service a resend to `station` goes in, as the screen settled it: the service and how it
- * shows (its name, and where it came from), or why none is known.
+ * shows (its name, and where it came from), or why none is known. `came`: the service of the
+ * station's request message, when it names one.
  */
-export type ServiceOf = (station: string) => { service: string; text: string } | { why: string };
+export type ServiceOf = (station: string, came?: string) => { service: string; text: string } | { why: string };
 
 /** One pooled send waiting in the queue (parts_queue items). */
 export interface ResendItem {
@@ -106,6 +111,68 @@ function rowsOf(q: CoreReply): ResendRow[] {
   return Array.isArray(q.rows) ? (q.rows as ResendRow[]).filter((x) => x && typeof x.request === 'string' && x.request) : [];
 }
 
+const itemsOf = (q: CoreReply): ResendItem[] => (Array.isArray(q.items) ? (q.items as ResendItem[]) : []);
+const itemText = (it: ResendItem): string => JSON.stringify([it.kind, it.tag, it.part, it.to, [...(it.asked_by ?? [])].sort()]);
+
+/** The waiting requests that the sends for `rows` answer, those rows among them. */
+function behindOf(rows: readonly ResendRow[], q: CoreReply): ResendRow[] {
+  const pool = sendsFor(rows, itemsOf(q));
+  const others = rowsOf(q).filter((x) => (ELIGIBLE as readonly string[]).includes(String(x.state)) && sendsFor([x], pool).length > 0 && !rows.some((r) => r.request === x.request));
+  return [...rows, ...others];
+}
+
+/** What a question said of the queue: the sends and the requests behind them. */
+const snapshot = (rows: readonly ResendRow[], q: CoreReply) => ({ sends: sendsFor(rows, itemsOf(q)).map(itemText), requests: behindOf(rows, q).map((x) => x.request) });
+
+/** Whether the sends for `rows` now hold nothing the question did not. */
+function within(rows: readonly ResendRow[], q: CoreReply, asked: ReturnType<typeof snapshot>): boolean {
+  const now = snapshot(rows, q);
+  return now.sends.every((x) => asked.sends.includes(x)) && now.requests.every((x) => asked.requests.includes(x));
+}
+
+/** Where the sends go, as lines of the question: ALL, with who asked, and the single stations. */
+function goesTo(items: readonly ResendItem[]): string[] {
+  const all = [...new Set(items.filter((i) => i.to === 'ALL').map((i) => [...(i.asked_by ?? [])].sort().join(', ')))];
+  const one = [...new Set(items.filter((i) => i.to && i.to !== 'ALL').map((i) => String(i.to)))].sort();
+  return [
+    ...all.map((stations) => t('resends-acts.goes-all', { stations })),
+    ...(one.length ? [t('resends-acts.goes-one', { stations: one.join(', ') })] : []),
+  ];
+}
+
+/** The service of the message a request came in (get), or '' when it names none. */
+async function cameIn(api: Api, request: string): Promise<string> {
+  const r = await api.get({ id: request });
+  const m = r.ok && Array.isArray(r.messages) ? (r.messages[0] as { service?: unknown } | undefined) : undefined;
+  return typeof m?.service === 'string' ? m.service.toLowerCase() : '';
+}
+
+/**
+ * The one service of the sends for `rows`, settled for every station they answer, and how it shows
+ * (the first row's station's words); or why not, with that station's request.
+ */
+async function settle(api: Api, rows: readonly ResendRow[], q: CoreReply, serviceOf: ServiceOf): Promise<{ service: string; text: string } | { why: string; request: string }> {
+  const behind = behindOf(rows, q);
+  const stations = [...new Set([...rows.map((x) => String(x.station ?? '')), ...sendsFor(rows, itemsOf(q)).flatMap((i) => i.asked_by ?? [])])];
+  const found: { service: string; text: string }[] = [];
+  for (const station of stations) {
+    const mine = behind.filter((x) => String(x.station ?? '') === station);
+    const request = mine[0]?.request ?? rows[0].request;
+    const came = new Set<string>();
+    for (const x of mine) {
+      const service = await cameIn(api, x.request);
+      if (service) came.add(service);
+    }
+    if (came.size > 1) return { why: t('resends-acts.two-services', { stations: station, services: [...came].map(shownService).join(', ') }), request };
+    const sv = serviceOf(station, [...came][0]);
+    if ('why' in sv) return { why: sv.why, request };
+    found.push(sv);
+  }
+  const services = [...new Set(found.map((x) => x.service))];
+  if (services.length > 1) return { why: t('resends-acts.two-services', { stations: stations.join(', '), services: services.map(shownService).join(', ') }), request: rows[0].request };
+  return found[0];
+}
+
 /** Rows s may send: a part waiting or flagged. */
 export const SENDABLE = ['WAIT', 'HELD-EMCON', 'FLAGGED'] as const;
 
@@ -140,6 +207,8 @@ export function askResend(ask: Ask, api: Api, row: ResendRow, w: When, after: ()
   let cur: ResendRow = row;
   let service = '';
   let serviceText = '';
+  let items: ResendItem[] = [];
+  let asked: ReturnType<typeof snapshot> = { sends: [], requests: [] };
   ask({
     title: t('resends-acts.send-title', { row: rowText(row) }),
     gate: 'traffic',
@@ -155,10 +224,12 @@ export function askResend(ask: Ask, api: Api, row: ResendRow, w: When, after: ()
       if (!(SENDABLE as readonly string[]).includes(String(now.state))) return { ok: false, text: t('resends-acts.nothing-left', { request: row.request, state: String(now.state ?? '?') }) };
       if (w.when === 'NOW' && r.emcon === true) return { ok: false, text: t('resends-acts.not-sent', { why: emconNow(r.training === true) }) };
       // The service, before any question: a send carries its own, and none is ever assumed.
-      const sv = serviceOf(String(now.station ?? ''));
+      const sv = await settle(api, [now], r, serviceOf);
       if ('why' in sv) return { ok: false, text: t('resends-acts.not-sent', { why: sv.why }) };
       service = sv.service;
       serviceText = sv.text;
+      items = sendsFor([now], itemsOf(r));
+      asked = snapshot([now], r);
       cur = now;
       return { ok: true };
     },
@@ -166,6 +237,7 @@ export function askResend(ask: Ask, api: Api, row: ResendRow, w: When, after: ()
       keyingLine(modem ?? ''),
       t('resends-acts.send-resend', { row: rowText(cur), request: cur.request }),
       t('resends-acts.send-pooled'),
+      ...goesTo(items),
       t('resends-acts.send-service', { service: serviceText }),
       ...(cur.state === 'FLAGGED' ? [t('resends-acts.send-flagged')] : []),
       whenText(w),
@@ -175,6 +247,12 @@ export function askResend(ask: Ask, api: Api, row: ResendRow, w: When, after: ()
     refused: t('resends-acts.send-refused'),
     // A burst send (gale-key): it writes the parts; the question keys them (confirm/controller.ts).
     write: async () => {
+      const again = await api.parts_queue(QUEUE_READ);
+      const now = again.ok ? rowsOf(again).find((x) => x.request === row.request) : undefined;
+      if (!now || !within([now], again, asked)) {
+        after();
+        return { text: again.ok ? t('resends-acts.changed', { request: row.request }) : t('resends-acts.not-sent', { why: err(again) }), error: true, ids: [] };
+      }
       const r = await api.parts_queue_send({ request: row.request, when: w.when, net: w.net || undefined, service });
       after();
       return r.ok ? { text: sendResult(r, t('resends-acts.what-request', { request: row.request })), ids: resendIds(r, w) } : { ...sendNote(r, ''), ids: [] };
@@ -263,6 +341,8 @@ function leftWords(l: ResendRow, named: readonly ResendRow[], q: CoreReply): str
 export function askResendAll(ask: Ask, api: Api, w: When, after: () => void, serviceOf: ServiceOf): void {
   /** Each named request's service, as settled in the check. */
   const services = new Map<string, { service: string; text: string }>();
+  let items: ResendItem[] = [];
+  let asked: ReturnType<typeof snapshot> = { sends: [], requests: [] };
   let rows: ResendRow[] = [];
   let left: ResendRow[] = [];
   let q: CoreReply | null = null;
@@ -288,13 +368,14 @@ export function askResendAll(ask: Ask, api: Api, w: When, after: () => void, ser
       if (rows.length === 0) return { ok: false, text: left.length ? t('resends-acts.all-flagged', { list: left.map((x) => x.request).join(', ') }) : t('resends-acts.all-none'), error: !!left.length };
       // The service of each, before any question: a send carries its own, and none is ever assumed.
       services.clear();
-      for (const x of rows) {
-        const sv = serviceOf(String(x.station ?? ''));
-        if ('why' in sv) return { ok: false, text: t('resends-acts.all-no-service', { request: x.request, why: sv.why }) };
-        services.set(x.request, sv);
-      }
+      // Every station a send answers, not only the named rows'.
+      const sv = await settle(api, rows, r, serviceOf);
+      if ('why' in sv) return { ok: false, text: t('resends-acts.all-no-service', { request: sv.request, why: sv.why }) };
+      for (const x of rows) services.set(x.request, sv);
+      items = sendsFor(rows, itemsOf(r));
+      asked = snapshot(rows, r);
       q = r;
-      sends = sendsFor(rows, Array.isArray(r.items) ? (r.items as ResendItem[]) : []).length;
+      sends = items.length;
       return { ok: true };
     },
     lines: (modem) => {
@@ -308,6 +389,7 @@ export function askResendAll(ask: Ask, api: Api, w: When, after: () => void, ser
         head,
         t('resends-acts.send-service', { service: [...new Set(rows.map((x) => services.get(x.request)?.text ?? t('resends.unknown')))].join('; ') }),
         t('resends-acts.all-pooled'),
+        ...goesTo(items),
         ...(left.length ? [t('resends-acts.all-left', { list: left.map((x) => leftWords(x, rows, q!)).join('; ') })] : []),
         t('resends-acts.all-when-route', { when: whenText(w), modem: String(modem) }),
       ];
@@ -333,6 +415,10 @@ export function askResendAll(ask: Ask, api: Api, w: When, after: () => void, ser
         if (!cur || !(ELIGIBLE as readonly string[]).includes(String(cur.state)) || flaggedNow) {
           answered++;
           continue;
+        }
+        if (!within([cur], now, asked)) {
+          failed.push(t('resends-acts.changed', { request: row.request }));
+          break;
         }
         const sv = services.get(row.request);
         if (!sv) {

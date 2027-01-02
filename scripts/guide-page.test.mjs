@@ -47,6 +47,7 @@ const additions = {
 // The help of an unacked message names the real key of "Send again", and why a setting is locked says "this
 // screen", not "the kiosk". The controller's keying line and a y that keyed nothing say that a station has no
 // transmitter (web#67). The `box` key table holds the keys that a box, a field or the frame takes (web#36).
+// RESENDS names where a resend goes and why it refuses: five added entries; no key entry changed.
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
     'sheets/new': '517cd2b0d341da9f58e37af4647e4aa47fdd0f593891f6af8eefde93985924d5',
