@@ -126,7 +126,8 @@ test('OUTBOX reads both real lists before filtering and opening an empty draft',
   const messages = await answer('list', { dir: 'out' });
   const queue = await answer('queue');
   expect(messages.messages).toEqual((await read('list', { dir: 'out' })).messages);
-  expect(queue.queue).toEqual((await read('queue')).queue);
+  expect(queue.messages).toEqual([]);
+  expect(queue.messages).toEqual((await read('queue')).messages);
   await page.keyboard.press(act('msg-outbox', 'find'));
   const filter = page.getByTestId('filter');
   await expect(filter).toBeFocused();
