@@ -48,6 +48,7 @@ test('DUTY records the confirmed shift, log entry and turnover only', async ({ p
   await yes(page, 'Handed over');
   await expect.poll(current).toMatchObject({ on_duty: false, last_turnover: 'Handed over' });
   await expect(page.getByTestId('duty-last-turnover')).toContainText('Handed over');
+  await expect(page.getByTestId('duty-log-cell-entry').filter({ hasText: 'Handed over' })).toBeVisible();
   const answer = checkpoint();
   await duty('read-again');
   expect((await answer('duty_status')).on_duty).toBe(false);
@@ -103,9 +104,13 @@ test('CHAT reads history and link format again while a local draft stays out of 
 test('NET opens an exercise, checks a member in and out and closes the same net', async ({ page }) => {
   const checkpoint = observe(page);
   const net = (name: string) => page.keyboard.press(act('net', name));
+  const loading = checkpoint();
   await visit(page, 'NET');
+  await loading('net_list');
+  const firstSchedule = checkpoint();
   await net('schedule');
   await expect(page.getByTestId('net-schedule')).toBeVisible();
+  await firstSchedule('sched_list');
   const schedule = checkpoint();
   await net('read-again-schedule');
   expect((await schedule('sched_list')).schedules).toEqual((await read('sched_list')).schedules);
@@ -139,6 +144,7 @@ test('NET opens an exercise, checks a member in and out and closes the same net'
     const rows = await current() as { checkins: { out_at: number }[] }[];
     return rows[0].checkins[0].out_at;
   }).toBeGreaterThan(0);
+  await expect(page.getByTestId('net-checkins')).toContainText(words('net-checkins-cell.out'));
   const detail = checkpoint();
   await net('read-again');
   const checked = (await detail('net_status', { net: id })).net as { checkins: { out_at: number }[] }[];

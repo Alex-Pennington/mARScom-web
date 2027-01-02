@@ -47,7 +47,17 @@ test('GUIDE navigates the core index and keeps a cancelled page edit out of stor
   await key('topic-prev');
   await expect(page.getByTestId('guide-steps')).toBeVisible();
   await key('start');
-  await expect(page.getByTestId('screen-id')).toHaveText('MAIN');
+  const screen = page.getByTestId('screen-id');
+  await expect(screen).toHaveText('MAIN');
+  await page.keyboard.press(fkey('guide'));
+  await expect(card).toHaveAttribute('data-page', 'MAIN');
+  await key('topic-next');
+  await expect(page.getByTestId('guide-steps')).toBeVisible();
+  // The pair's next step is a form guide page. Stay in the reader.
+  expect(start.next_screen).toMatch(/^FORM-/);
+  await key('next');
+  await expect(screen).toHaveText('guide');
+  await expect(card).toHaveAttribute('data-page', String(start.next_screen));
 });
 
 test('GUIDE shows the real missing help-unit refusal, then clears the conversation', async ({ page }) => {

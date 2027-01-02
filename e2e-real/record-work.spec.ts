@@ -54,6 +54,7 @@ test('BOOK adds, cancels an edit, changes a note, exports, removes and imports t
   await key('save');
   await yes(page, name);
   await expect.poll(saved).toMatchObject({ ...entry, note: 'Revised' });
+  await expect(row).toContainText('Revised');
   const again = checkpoint();
   await key('reread');
   expect((await again('book_list')).entries).toEqual(await entries());
@@ -116,12 +117,18 @@ test('SCHEDULE stores only the confirmed manual slot, opens that net by hand and
   await key('save');
   await yes(page, name);
   await expect.poll(slot).toMatchObject({ ...expected, minutes: 45 });
+  await expect(row.getByRole('cell', { name: '45', exact: true })).toBeVisible();
   const reread = checkpoint();
   await key('reread');
   expect((await reread('sched_list')).schedules).toContainEqual(expect.objectContaining({ ...expected, minutes: 45 }));
   await key('back');
   await page.keyboard.press(fkey('main'));
+  // NET remounts the detail pane when the first list selects a previous net.
+  const loading = checkpoint();
   await page.keyboard.press(screenKey('NET'));
+  const nets = (await loading('net_list')).nets as { name: string }[];
+  await expect(page.getByTestId('net-list').locator('tr[data-id]')).toHaveCount(nets.length);
+  if (nets.length) await expect(page.getByTestId('net-roster')).toBeVisible();
   await page.keyboard.press(act('net', 'schedule'));
   await page.getByTestId('net-schedule').locator('tr[data-id]').filter({ hasText: name }).click();
   const answer = checkpoint();
@@ -176,6 +183,7 @@ test('CHANNELS edits a hand-entered designator and preserves it on a refused rel
   await key('save');
   await yes(page, name);
   await expect.poll(selected).toMatchObject({ ...channel, use: 'PRACTICE' });
+  await expect(row).toContainText('PRACTICE');
   const reread = checkpoint();
   await key('reread');
   expect((await reread('channels_list')).channels).toEqual(await rows());
@@ -220,7 +228,9 @@ test('SETTINGS filters by the core label, changes book additions, then restores 
   await key('change');
   await editor.selectOption('yes');
   await key('save');
+  const changed = checkpoint();
   await yes(page, start.label);
+  await changed('settings_list');
   await expect.poll(setting).toMatchObject({ source: 'operator', value: 'yes' });
   const answer = checkpoint();
   await key('again');
