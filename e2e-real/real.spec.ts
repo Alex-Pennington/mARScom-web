@@ -114,6 +114,8 @@ test('section 8 walk on the real core: a first-time member sends one message in 
   expect(walk).toEqual({ guide: false, station: false });
   console.log(`real-core walk keystrokes beyond the text: ${pressed.length} (${pressed.join(', ')})`);
   expect(pressed.length).toBeLessThanOrEqual(9);
+  // The help line says "Queued" before the y. These states come only after it: the station has sent the message.
+  await expect.poll(async () => String(((await line(API, { cmd: 'get', id })).messages as { state?: string }[])[0]?.state), { timeout: AIR_MS }).toMatch(/^(sent|acked|unacked)$/);
   // It left this station and the peer holds it: the real queue took it.
   await expect.poll(async () => {
     const l = await line(PEER_API, { cmd: 'list', dir: 'in', include_processed: 'Y', limit: '200' });
