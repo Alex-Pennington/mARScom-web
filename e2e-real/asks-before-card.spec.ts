@@ -54,9 +54,16 @@ const uncheckedOf = async (tag: string): Promise<Unchecked | undefined> =>
   ((await queue()).unchecked_rows as Unchecked[] | undefined ?? []).find((r) => r.tag === tag);
 
 /** This station's sent messages that carry the part of tape `tag`: the resend, once it goes. */
-const partsOut = async (tag: string, before: string[]): Promise<Out[]> =>
-  ((await line(API, { cmd: 'list', dir: 'out', limit: '500' })).messages as Out[])
-    .filter((m) => !before.includes(m.id) && m.body?.includes(`PNA TAPE ${tag}`));
+const partsOut = async (tag: string, before: string[]): Promise<Out[]> => {
+  const ids = ((await line(API, { cmd: 'list', dir: 'out', limit: '500' })).messages as Out[])
+    .map((m) => m.id).filter((id) => !before.includes(id));
+  const mine: Out[] = [];
+  for (const id of ids) {
+    const m = (await line(API, { cmd: 'get', id })) as unknown as Out;
+    if (m.body?.includes(`PNA TAPE ${tag}`)) mine.push({ ...m, id });
+  }
+  return mine;
+};
 
 /** The other station's card on the air, then this operator loads it and checks it by voice. */
 async function peerCardComes(): Promise<void> {
