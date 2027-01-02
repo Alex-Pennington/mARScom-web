@@ -63,11 +63,12 @@ const additions = {
 // Help texts outside key and screen helps name their keys by token too (web#36). MSG-VIEW's tab keys show as
 // Left and Right, as MSG-ACTIVITY's do.
 // The help and hint texts name their keys by token too (web#36); the shown words did not change.
+// The day box help names its month keys, and the tick box help names no key (web#36).
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
     'sheets/new': 'bcdaa44e5b47a9fcdc8494f52c8843ad2b19d2ed0eb1f9c1dd35a36609c7d0f8',
-    'lang/en/new': 'fd36092877bc3746a3aa851749d0439cbb37915725e7cb1f560b20b5a04a3337',
-    'lang/ste/new': '30cbac1036c9c2fecb2215eb758e961cb8e3c5fb83df5144867c31999c7ae1e7',
+    'lang/en/new': '6257817bbfacee2f5be208a82fa5c7fa289b24988e586ce2133868a5aaac69af',
+    'lang/ste/new': '7ceebe6907b16225dd7e52ac637b52551f552f8c98fa195535ffe0983a72d302',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {

@@ -258,7 +258,7 @@
     "main-received-check": "{id} · {check}",
     "main-received-heard": "{time}Z  {waveform}  {channel}  {size}, nó cóntént chéck",
     "main-received-heard.live": "{time}Z  {waveform}  {channel}  {size}, {check}",
-    "main-received-hint": "Úp ánd Dówn píck á rów. {key:main.received-open} ópéns íts détáíls.",
+    "main-received-hint": "{key:main.received-down} píck á rów. {key:main.received-open} ópéns íts détáíls.",
     "main-received-message": "mésságé",
     "main-received-nocheck": "{id} · nó cóntént chéck",
     "main-received-none": "nóthíng ýét, fróm thé wórd lóg (ÁMD) ór thé ín bóx",

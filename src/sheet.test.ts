@@ -269,12 +269,12 @@ describe('no key is typed by hand next to what it does', () => {
 
 /** web#36: the shapes of a key typed by hand (as in screens/guide/pages.test.ts). a and i are also words:
  * they are seen only in "press a to", "press a.", "(a)" and "a = ". Not seen: a or i in other forms, Delete,
- * Insert, PgUp, PgDn, [ and ], and texts other than a key help and a help or hint text (a tag with help or
+ * Insert, [ and ], and texts other than a key help and a help or hint text (a tag with help or
  * hint as one of its parts, parts being set off by . or -). */
 const TYPED = [
   /\b(?:Ctrl|Control|Alt|Shift)(?:\+[A-Za-z0-9=-]+)+/g,
   /\bF(?:1[0-2]|[1-9])\b/g,
-  /\b(?:Esc|Escape|Tab|Backspace|Del|Page Up|Page Down|Up|Down|Left|Right|Home|End|Space)\b(?!\+)/g,
+  /\b(?:Esc|Escape|Tab|Backspace|Del|Page Up|Page Down|PageUp|PageDown|PgUp|PgDn|Up|Down|Left|Right|Home|End|Space)\b(?!\+)/g,
   /\bEnter\b(?!\s+(?:the|your|a|an|each|its|only)\b)/g,
   /(?:(?<=[Pp]ress )|(?<=[Pp]ush ))(?!a\b)\S(?![\w'])/g,
   /(?<=[Tt]he )\S(?= key\b)/g,
@@ -287,11 +287,8 @@ const TYPED = [
 ];
 const HELP_TAG = /(?:^|[.-])(?:help|hint)(?:[.-]|$)/;
 /** What the check lets stand, per file and text. A count never goes up.
- * Words that name no key: "Up" and "Down" are the direction of a move, "End" is the verb, "s" is the unit of
- * seconds, and B and C in members-hint are example calls.
- * Keys that no action of a key table holds, so no token can name them: Up and Down in main-received-hint (the
- * table shows received-down as "Up/Down" and received-up as "ArrowUp") and in reports-day-help (the day box
- * takes the arrows itself), and Space in search-filter-help (the tick box takes it itself). */
+ * These words name no key: "Up" and "Down" are the direction of a move, "End" is the verb, "s" is the unit of
+ * seconds, and B and C in members-hint are example calls. */
 const TYPED_LEFT: Record<string, Record<string, number>> = {
   'sheets/new/bbs.json': { 'guide.down': 1, 'guide.page-down': 1, 'guide.page-up': 1, 'guide.up': 1 },
   'sheets/new/compose.json': { 'duty.off': 1 },
@@ -299,12 +296,10 @@ const TYPED_LEFT: Record<string, Record<string, number>> = {
   'sheets/new/radio.json': { 'radio-RADIO.hold': 1, 'radio-TUNER.full': 1, 'radio-TUNER.memory': 1 },
   'sheets/new/settings.json': { 'book.end-link': 1 },
   'lang/en/new/bbs.json': { 'bbs-field.duty_s.help': 1, 'bbs-guard.members-hint': 2 },
-  'lang/en/new/compose.json': { 'main-received-hint': 2 },
-  'lang/en/new/msg.json': { 'reports-day-help': 2, 'search-filter-help': 1 },
   'lang/en/new/radio.json': { 'radio.trim.help.on': 1 },
   'lang/ste/new/bbs.json': { 'bbs-field.duty_s.help': 1, 'bbs-guard.members-hint': 2, 'guide.down': 1, 'guide.page-down': 1, 'guide.page-up': 1, 'guide.up': 1 },
-  'lang/ste/new/compose.json': { 'duty.off': 1, 'main-received-hint': 2 },
-  'lang/ste/new/msg.json': { 'reports-day-help': 2, 'search-filter-help': 1, 'msg-activity.down': 1, 'msg-activity.up': 1, 'msg-list.down': 1, 'msg-list.up': 1 },
+  'lang/ste/new/compose.json': { 'duty.off': 1 },
+  'lang/ste/new/msg.json': { 'msg-activity.down': 1, 'msg-activity.up': 1, 'msg-list.down': 1, 'msg-list.up': 1 },
   'lang/ste/new/radio.json': { 'radio.trim.help.on': 1, 'radio-RADIO.hold': 1, 'radio-TUNER.full': 1, 'radio-TUNER.memory': 1 },
   'lang/ste/new/settings.json': { 'book.end-link': 1 },
 };
