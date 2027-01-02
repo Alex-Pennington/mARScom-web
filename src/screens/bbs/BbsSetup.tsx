@@ -10,12 +10,12 @@
 // saved.
 
 import { keyingOf, standingByServiceText } from '../../core/scanner';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { useActions, useFrame, type Action, type Keypress } from '../../state/context';
 import css from '../../frame/frame.module.css';
 import { moveActions } from '../msg/common';
 import type { CoreReply } from '../../core/types';
-import { BBS_FIELDS, draftAfterSave, draftOf, machineOnText, parseField, valueTag, valueText, type BbsValues } from './fields';
+import { BBS_FIELDS, draftAfterSave, draftOf, machineOnText, otherMachineCalls, parseField, valueTag, valueText, type BbsValues } from './fields';
 import { askBbsSave, askPurge, bbsChanges } from './acts';
 import { doMachineOff } from './direct';
 import { keyDef } from './keydef';
@@ -167,7 +167,8 @@ export function BbsSetup() {
               const v = f.kind === 'fixed' ? held[f.key] : draft[f.key];
               const changed = f.key in changes;
               return (
-                <tr key={f.key} className={i === sel ? css.selRow : undefined} aria-selected={i === sel} data-testid={`bbs-row-${f.key}`}
+                <Fragment key={f.key}>
+                <tr className={i === sel ? css.selRow : undefined} aria-selected={i === sel} data-testid={`bbs-row-${f.key}`}
                   onClick={() => !questionOpen && select(i)} onDoubleClick={() => { if (!questionOpen) { select(i); runKey('Enter'); } }}
                   onMouseEnter={() => dispatch({ type: 'hover', help: t('bbs-setup.row-help', { label: f.label.trim(), help: f.help }) })} onMouseLeave={() => dispatch({ type: 'hover', help: null })}>
                   <td data-testid="bbs-field-label" style={{ whiteSpace: 'pre' }}>{f.label}</td>
@@ -176,6 +177,14 @@ export function BbsSetup() {
                     ? <td className={css.dim} data-testid={`bbs-val-${f.key}`} {...tt(`bbs-field.${f.key}.value`, { value: valueText(f.key, v as unknown) })} />
                     : <td data-testid={`bbs-val-${f.key}`} data-text-id={valueTag(f.key, v as unknown) ?? textIdOf(valueText(f.key, v as unknown))}>{valueText(f.key, v as unknown)}</td>}
                 </tr>
+                {f.key === 'machine_call' && otherMachineCalls(held).map((a) => (
+                  <tr key={`${f.key}-${a}`} data-testid="bbs-row-machine_call-more">
+                    <td data-testid="bbs-field-label" style={{ whiteSpace: 'pre' }}>{f.label}</td>
+                    <td data-testid="bbs-field-changed"></td>
+                    <td className={css.dim} data-testid="bbs-val-machine_call-more">{a}</td>
+                  </tr>
+                ))}
+                </Fragment>
               );
             })}
           </tbody>

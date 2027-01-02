@@ -92,6 +92,17 @@ export function valueTag(key: string, v: unknown): string | undefined {
   return f?.choices?.some(([k]) => k === v) ? `bbs-field.${key}.${String(v)}` : undefined;
 }
 
+/**
+ * The addresses bbs_get's machine_calls names besides machine_call (the station's call with -CM):
+ * the service addresses, each with -CM, that also take a machine command. The screen shows each as
+ * a row under Machine call sign, as the core gives it; no sentence is added.
+ */
+export function otherMachineCalls(held: Record<string, unknown>): string[] {
+  const all = held.machine_calls;
+  if (!Array.isArray(all)) return [];
+  return all.filter((a): a is string => typeof a === 'string' && a !== '' && a !== held.machine_call);
+}
+
 /** The editable values bbs_get gave, typed as the core gives them. */
 export function draftOf(held: Record<string, unknown>): BbsValues {
   const out: BbsValues = {};
