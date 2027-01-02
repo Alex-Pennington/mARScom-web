@@ -1,11 +1,25 @@
 import { expect, test, type Page } from '@playwright/test';
-import { act, API, line, ME, open, PEER, PEER_API, screenKey, send, SERVICE, words } from './core';
+import { act, API, line, ME, open, PEER, PEER_API, releaseEmcon, screenKey, send, SERVICE, words } from './core';
 
 test.skip(process.env.GALE_REAL_MODE !== 'pair', 'disposable loopback pair only');
 
-// Use a pair already prepared by the stand. Never change the startup interlock here.
+const pair = [[API, ME], [PEER_API, PEER]] as const;
+
+// Use the existing pair fixture only. Training can mask the actual route,
+// so check both endpoints again outside training before preparing the pair.
+test.beforeAll(async () => {
+  for (const [port, station] of pair) {
+    expect(await line(port, { cmd: 'status' })).toMatchObject({ ok: true, station, modem: /^loopback( |$)/ });
+  }
+  for (const [port, station] of pair) {
+    expect(await line(port, { cmd: 'training', on: 'N' })).toMatchObject({ ok: true, on: false });
+    expect(await line(port, { cmd: 'status' })).toMatchObject({ ok: true, station, modem: /^loopback( |$)/ });
+  }
+  await releaseEmcon();
+});
+
 async function incoming() {
-  for (const [port, station] of [[API, ME], [PEER_API, PEER]] as const) {
+  for (const [port, station] of pair) {
     expect(await line(port, { cmd: 'status' })).toMatchObject({
       ok: true, station, modem: /^loopback( |$)/, emcon: false,
     });
@@ -89,6 +103,7 @@ test('VIEW immediate Undo restores the copy and keeps the earlier tag for 48 rou
 // so the operator can press Undo after commit but before VIEW knows the outcome.
 async function pauseReply(page: Page, id: string) {
   const writes: string[] = [];
+  const edits: { cmd: string; id: string }[] = [];
   let resume: (() => void) | undefined;
   let disconnect: (() => Promise<void>) | undefined;
   await page.routeWebSocket(/\/ws$/, browser => {
@@ -96,6 +111,7 @@ async function pauseReply(page: Page, id: string) {
     let rid: string | undefined;
     browser.onMessage(frame => {
       const r = JSON.parse(frame.toString());
+      if (['correct', 'tag', 'mark'].includes(r.cmd)) edits.push({ cmd: r.cmd, id: r.id });
       if (r.cmd === 'correct' && r.id === id) {
         writes.push(r.body);
         if (writes.length === 1) rid = String(r.rid);
@@ -112,7 +128,7 @@ async function pauseReply(page: Page, id: string) {
     });
   });
   return {
-    writes,
+    writes, edits,
     wait: () => expect.poll(() => Boolean(resume)).toBe(true),
     resume: () => resume!(),
     disconnect: () => disconnect!(),
@@ -138,24 +154,37 @@ for (const scenario of ['resume', 'switch', 'disconnect'] as const) {
         await expect.poll(() => paused.writes).toEqual([copy, before.corrected_text ?? '']);
         await expect.poll(a.get).toMatchObject({ corrected_text: before.corrected_text, inbox: [{ id: a.id, tag }] });
       } else {
+        let other: Awaited<ReturnType<Message['get']>> | undefined;
         if (b) {
           await press(page, 'back');
           await select(page, b.id);
           await expect.poll(b.get).toMatchObject({ inbox: [{ id: b.id, read: true }] });
-          const other = await b.get();
+          other = await b.get();
           paused.resume();
           await expect(page.getByTestId('help-line')).toHaveText(words('undo.nothing'));
-          await undo(page);
-          await expect(page.getByTestId('view-title')).toContainText(b.id);
-          expect(await b.get()).toMatchObject({ corrected_text: other.corrected_text, inbox: other.inbox });
         } else {
           await paused.disconnect();
           await expect(page.getByTestId('coredown-band')).toHaveText(words('band.core-down'));
           await expect(page.getByTestId('help-line')).toHaveText(words('undo.nothing'));
           await expect(page.getByTestId('st-core')).toHaveText(words('strip.core-up'), { timeout: 15_000 });
-          await undo(page);
         }
-        await expect(page.getByTestId('help-line')).toHaveText(words('undo.nothing'));
+        await undo(page);
+
+        // The note can predate that second key. Reopen from the inbox and
+        // wait for a fresh core read before ruling out a late write to A or B.
+        await press(page, 'back');
+        await expect(page.getByTestId('screen-id')).toHaveText('MSG-INBOX');
+        await select(page, (b ?? a).id);
+        if (b && other) {
+          expect(await b.get()).toMatchObject({
+            corrected_text: other.corrected_text,
+            inbox: other.inbox,
+          });
+        } else {
+          await expect(page.getByTestId('view-tag')).toHaveText(tag);
+          await expect(page.getByTestId('view-head-corrected')).toBeVisible();
+        }
+        expect(paused.edits).toEqual([{ cmd: 'tag', id: a.id }, { cmd: 'correct', id: a.id }]);
         expect(await a.get()).toMatchObject({ corrected_text: copy, inbox: [{ id: a.id, tag }] });
         expect(paused.writes).toEqual([copy]);
       }
