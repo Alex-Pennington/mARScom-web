@@ -184,7 +184,7 @@ export function settingRows(r: { status: O | null; feed: O | null; heard: O | nu
 
 
 export function Settings() {
-  const { api, ask, askSilence, dispatch, say, state, emconReleases } = useFrame();
+  const { api, ask, dispatch, say, state, emconReleases } = useFrame();
   const filterRef = useRef<HTMLInputElement>(null);
   const [filter, setFilter] = useState('');
   // ALE answers, from the controller's ALE ANSWER row in steps: a grant the step made is the controller's
@@ -296,10 +296,7 @@ export function Settings() {
     // where the label says so too.
     { ...keyed('radio-SETTINGS', emconOn ? 'emcon-off' : 'emcon-on'), changes: emconOn,
       ...(practice ? { help: t(emconOn ? 'practice-help.emcon-off' : 'practice-help.emcon-on') } : {}),
-      run: () => {
-        const off = emconOn && emconReleases();
-        askEmcon(off ? ask : askSilence, api, off, () => { void list.load(); void stepsRead.load(); }, state.training);
-      } },
+      run: () => askEmcon(ask, api, emconOn && emconReleases(), () => { void list.load(); void stepsRead.load(); }, state.training) },
     { ...keyed('radio-SETTINGS', 'find'), run: () => filterRef.current?.focus() },
     { ...keyed('radio-SETTINGS', 'schedule'), run: go('SCHEDULE') },
     { ...keyed('radio-SETTINGS', 'channels'), run: go('CHANNELS') },
