@@ -2800,12 +2800,16 @@ def draw_compose(a, m, w, h):
 #    queued as a WAV, not keyed, where it goes and in which service (form_goes);
 #  - a keymaster acceptance (keymaster_accept; card_check with any value that reads as yes,
 #    whatever its name), naming the one keymaster;
-#  - a template change (form_template_put, form_template_reset).
+#  - a template change (form_template_put, form_template_reset);
+#  - a bundle to load (bundle_load): it names the service, and warns when the message that carries the
+#    bundle is of another. A bundle is one service's, so bundle_make takes a service too; it asks no y
+#    and its result names the service.
 # Each is decided on the request the core will build from the resolved values (the core's
 # template reading and defaults, ported below), never on what was typed. Keys typed ahead
 # are dropped before each question, and the route is asked again after a yes.
 
 TRAFFIC_ACTIONS = ("bundle_send", "card_send", "parts_request", "parts_resend", "parts_queue_send")
+BUNDLE_ACTIONS = ("bundle_make", "bundle_load")  # transmit nothing; the core refuses them with no service
 FREE_KINDS = ("text", "textblock", "time", "pattern")  # typed, not picked from a list
 BLIND_NOTE = "Template unreadable: every typed field is hidden, as a secret."
 TEMPLATE_ACTIONS = ("form_template_put", "form_template_reset")
@@ -3443,6 +3447,51 @@ def form_goes(a, ask, act, rq):
     return {"lines": lines, "send": send, "pool": pool}, None
 
 
+def bundle_service(a, ask, rq):
+    """({"lines", "send"}, None) or (None, why): the service a bundle to make or load is of, as the page
+    settles it: the form's own Service field; else the one service that is on; else the operator's choice.
+    Never a guess. "send": what form_submit carries (None: the form's field or fixed value names it).
+    A message that carries the bundle names its own service: another choice is warned of, not changed."""
+    fields = form_fields(a)
+    own_field = next((f for f in fields if f["key"] == "service" or f.get("_as") == "service"), None)
+    fixed = next((x.get("value") for x in (a._frm["form"] or {}).get("fixed") or []
+                  if isinstance(x, dict) and x.get("key") == "service"), "")
+    chosen = core_trim(str(rq.get("service") or fixed or (own_field and form_resolved(a).get(own_field["key"]))
+                           or "")).lower()
+    send, how = None, "from the form"
+    if not chosen:
+        if own_field:
+            return None, "choose the service of the bundle in the Service field"
+        r = mm_call(a, "services_list")
+        if not r.get("ok"):
+            return None, "the services can't be read (" + mm_err(r) + ")"
+        on = [str(x.get("service") or "").strip().lower() for x in r.get("services") or []
+              if isinstance(x, dict) and x.get("worked") is True]
+        on = [x for x in on if x]
+        if not on:
+            return None, "a bundle is of one service, and the core lists no service that is on"
+        if len(on) == 1:
+            chosen, how = on[0], "the only service on"
+        else:
+            typed = ask(f"service of the bundle ({service_list(on)}): ", 32) if ask is not None else None
+            chosen, how = (typed or "").strip().lower(), "picked"
+            if not chosen:
+                return None, "pick the service of the bundle"
+            if chosen not in on:
+                return None, f"{printable(chosen)} is not a service that is on"
+        send = chosen
+    lines = [f"Service {printable(chosen)} ({how})."]
+    rid = str(rq.get("id") or "")
+    if rid:
+        of, why = asked_service(a, rid)
+        if why:
+            return None, f"the message {printable(rid)} can't be read, so the bundle is not there"
+        if of and of != chosen:
+            lines.append(f"Warning: the message with this bundle is of the {printable(of)} service. "
+                         f"You load it into the {printable(chosen)} service.")
+    return {"lines": lines, "send": send}, None
+
+
 def form_submit_start(a, ask=None):
     """s: check, then ask the one question this submit needs (if any), then submit."""
     fr = a._frm
@@ -3484,6 +3533,17 @@ def form_submit_start(a, ask=None):
         set_confirm(a, {"kind": "traffic", "title": "Queue traffic", "lines": lines, "question": "Queue it?",
                         "modem": modem, "send": goes["send"], "pool": goes["pool"]})
         return
+    if act in BUNDLE_ACTIONS:
+        of, why = bundle_service(a, ask, res if rq is None else rq)
+        if why:
+            forms_say(a, "not submitted: " + redact(a, why), True)
+            return
+        if act == "bundle_load":
+            set_confirm(a, {"kind": "bundle", "title": "Load a startup bundle", "send": of["send"],
+                            "lines": of["lines"] + confirm_values(a), "question": "Load it?"})
+        else:
+            form_submit_now(a, of["send"], of["lines"])
+        return
     # card_check with keymaster=Y accepts a keymaster. Fail closed: any value the request
     # carries that reads as yes, under any name, takes the question; so does a template
     # gale-term can't read as the core does.
@@ -3522,8 +3582,9 @@ def submit_refused(r):
     return failed, any(not x.get("error") and (x.get("ids") or x.get("id")) for x in rows)
 
 
-def form_submit_now(a, service=None):
-    """form_submit; the reply in a box, secrets dropped after it. service: the one the question named."""
+def form_submit_now(a, service=None, head=()):
+    """form_submit; the reply in a box, secrets dropped after it. service: the one the question named.
+    head: lines the box starts with (the service of a bundle, which asks no question)."""
     fr = a._frm
     values = form_values(a)
     if service:
@@ -3534,11 +3595,11 @@ def form_submit_now(a, service=None):
             fr["check"] = {"ok": True, "ready": False, "problems": r["problems"]}
             forms_say(a, "not done: " + redact(a, r.get("error", "some fields need a look")), True)
             return
-        lines = result_lines(a, r)
+        lines = list(head) + result_lines(a, r)
         forms_say(a, "not done: " + redact(a, r.get("error", "the call failed")), True)
         fr["box"] = {"title": f"{printable(form_id(a))}: not done", "lines": lines, "top": 0, "kind": "result"}
         return
-    lines = result_lines(a, r)
+    lines = list(head) + result_lines(a, r)
     failed, some = submit_refused(r)
     if failed:  # the call ran, and refused some or all of what it was to send: never under "done"
         word = "not all sent" if some else "not sent"
@@ -3842,6 +3903,8 @@ def confirm_yes(a):
                 forms_say(a, "not queued: " + (why or "the resend queue changed since the question: ask again"), True)
                 return
         form_submit_now(a, c.get("send"))
+    elif c["kind"] == "bundle":
+        form_submit_now(a, c["send"])
     elif c["kind"] in ("keymaster", "template"):
         form_submit_now(a)
     elif c["kind"] == "km_accept":

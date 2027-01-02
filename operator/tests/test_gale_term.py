@@ -2560,6 +2560,9 @@ class FakeFormsCore:
             if self.echo_secret_error:  # a reply that would repeat the frequency
                 return {"ok": False, "error": f"fake: {vals.get('frequency')} kHz refused"}
             return {"ok": True, "name": vals.get("name"), "result": "added", "frequency_changed": True}
+        # The core's words: a bundle is one service's (api_server.cpp bundle_cmd).
+        if cmd in ("bundle_make", "bundle_load", "bundle_send") and not vals.get("service"):
+            return {"ok": False, "error": "service: name the service the bundle is of"}
         if cmd == "bundle_make":
             return {"ok": True, "tag": "FAKE-TAG", "by": "FAKEA", "for": vals.get("for", ""), "parts": 2,
                     "frequencies": "sealed", "frequencies_sealed": 3, "need_frequency": ["P9"],
