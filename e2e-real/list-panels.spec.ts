@@ -1,7 +1,7 @@
 // Populate the disposable tables through the real core. No pre-existing rows
 // are replaced, and each successful addition is undone even after a UI failure.
 import { expect, test } from '@playwright/test';
-import { act, fkey, ME, open, PEER, screenKey, SERVICE } from './core';
+import { act, API, fkey, line, ME, open, PEER, screenKey, SERVICE } from './core';
 import { read } from './replies';
 
 test.skip(process.env.GALE_REAL_MODE !== 'pair', 'controller-free disposable pair only');
@@ -40,7 +40,10 @@ test('SETTINGS preserves the order and identities of multiple book, schedule and
       await page.keyboard.press(act('radio-SETTINGS', name));
       await expect(page.getByTestId('screen-id')).toHaveText(name.toUpperCase());
     };
+    const calls = await line(API, { cmd: 'ale_calls' });
+    expect(calls).toMatchObject({ ok: false, error: expect.stringContaining('no station controller') });
     await openList('book');
+    await expect(page.getByTestId('book-ale-why')).toContainText(String(calls.error));
     await expect(page.getByTestId('book-row-1')).toHaveAttribute('data-id', addresses[1].name);
     await page.keyboard.press(act('book', 'back'));
     await openList('schedule');

@@ -85,13 +85,13 @@ The comparison includes the deletions in `git diff --name-status 2f77f11...0a68c
 
 ## Element ledger
 
-[Audit 9](https://github.com/Alex-Pennington/mARScom-audit/issues/9) lists 485 IDs in two blocks against Web `f12f132`. **202 tested, 3 gone, 280 open.** The order below matches the issue. Cases run against the assembled appliance core in a browser. A positive lookup, direct interaction or checked child scoped by the ID counts. An absence-only assertion, an unchecked string, a keyboard shortcut without a button lookup and a red test do not count. The original 32 cases at `c791f29` covered 28 literal and 7 other IDs by this rule. The separate missing-store run is required for `nodata-why` and the closed local help endpoint for `guide-ask-not-reachable`.
+[Audit 9](https://github.com/Alex-Pennington/mARScom-audit/issues/9) lists 485 IDs in two blocks against Web `f12f132`. **203 tested, 3 gone, 279 open.** The order below matches the issue. Cases run against the assembled appliance core in a browser. A positive lookup, direct interaction or checked child scoped by the ID counts. An absence-only assertion, an unchecked string, a keyboard shortcut without a button lookup and a red test do not count. The original 32 cases at `c791f29` covered 28 literal and 7 other IDs by this rule. The separate missing-store run is required for `nodata-why` and the closed local help endpoint for `guide-ask-not-reachable`.
 
 The linked line identifies the lookup, and the case line identifies the Playwright test. The MAIN navigation helper clicks each named button and checks the destination. Guide entry checks use a loop over three explicit pages. Pending label checks observe the rendered element before a fast reply removes it. The PDF checks verify frame URLs only. No reference documents are installed. Reserved items stay in the count until verified in a passing test or shown to be gone.
 
 ### Literal IDs
 
-121 tested, 0 gone, **184 open**.
+122 tested, 0 gone, **183 open**.
 
 | ID | State | Evidence or reason |
 | --- | --- | --- |
@@ -108,7 +108,7 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `book-ale-call` | open | No station controller or active ALE session. Calls and station control are out of scope. |
 | `book-ale-control` | open | No station controller or active ALE session. Calls and station control are out of scope. |
 | `book-ale-pick` | open | No station controller or active ALE session. Calls and station control are out of scope. |
-| `book-ale-why` | open | No station controller or active ALE session. Calls and station control are out of scope. |
+| `book-ale-why` | tested | [list-panels L46](list-panels.spec.ts#L46), case L9 |
 | `book-auto` | tested | [selection-work L43](selection-work.spec.ts#L43), case L13 |
 | `book-auto-unavailable` | open | The real settings table contains the automatic addition setting. |
 | `book-edit` | tested | [record-work L38](record-work.spec.ts#L38), case L27 |
@@ -198,9 +198,9 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `health-clock` | tested | [detail-panels L38](detail-panels.spec.ts#L38), case L8 |
 | `health-engine` | tested | [detail-panels L40](detail-panels.spec.ts#L40), case L8 |
 | `health-gps` | open | No receiver counters or GPS source. Equipment inputs are assigned separately. |
-| `health-no-scanner` | open | Station details and health tables need their own checks against the real snapshot. |
-| `health-radio` | open | Station details and health tables need their own checks against the real snapshot. |
-| `health-radios` | tested | [detail-panels L47](detail-panels.spec.ts#L47), case L8 |
+| `health-no-scanner` | open | Health.tsx:157 needs scannerFit to return false. The pair has scanner null and no radio facts, so fit.ts:98 falls through to fitted. The health-scanner row is shown instead. |
+| `health-radio` | open | Health.tsx:158 draws this legacy line only without a radio_table object. This core provides a table even when its radios array is empty. |
+| `health-radios` | tested | [detail-panels L52](detail-panels.spec.ts#L52), case L8 |
 | `health-scanlog` | tested | [detail-panels L42](detail-panels.spec.ts#L42), case L8 |
 | `heard-source` | open | Separate controller history work. No corresponding call or heard station in the empty pair. |
 | `help-frame` | tested | [guide-panels L233](guide-panels.spec.ts#L233), case L223 |
@@ -423,14 +423,14 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `action-d` | open | The keys used by message view and pending walks do not verify their buttons. The inbox D chip has its own toggle-D tag. |
 | `action-e` | tested | [message-work L82](message-work.spec.ts#L82), case L45 |
 | `action-g` | tested | [frame-panels L67](frame-panels.spec.ts#L67), case L54 |
-| `action-h` | tested | [detail-panels L50](detail-panels.spec.ts#L50), case L8 |
+| `action-h` | tested | [detail-panels L55](detail-panels.spec.ts#L55), case L8 |
 | `action-l` | open | Shortcut on a separately owned equipment or status panel. No proven button lookup here. |
 | `action-m` | tested | [frame-panels L58](frame-panels.spec.ts#L58), case L54 |
-| `action-q` | tested | [detail-panels L67](detail-panels.spec.ts#L67), case L54 |
+| `action-q` | tested | [detail-panels L72](detail-panels.spec.ts#L72), case L59 |
 | `action-r` | tested | [frame-panels L65](frame-panels.spec.ts#L65), case L54 |
 | `action-s` | tested | [frame-panels L63](frame-panels.spec.ts#L63), case L54 |
 | `action-t` | tested | [frame-panels L68](frame-panels.spec.ts#L68), case L54 |
-| `action-u` | tested | [detail-panels L70](detail-panels.spec.ts#L70), case L54 |
+| `action-u` | tested | [detail-panels L75](detail-panels.spec.ts#L75), case L59 |
 | `action-v` | open | Shortcut on a separately owned equipment or status panel. No proven button lookup here. |
 | `action-w` | tested | [frame-panels L66](frame-panels.spec.ts#L66), case L54 |
 | `action-x` | tested | [frame-panels L69](frame-panels.spec.ts#L69), case L54 |
@@ -444,7 +444,7 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `bbs-val-purge_days` | tested | [retention L22](retention.spec.ts#L22), case L7 |
 | `bbs-val-zee_multi` | tested | [retention L19](retention.spec.ts#L19), case L7 |
 | `book-row-0` | tested | [record-work L60](record-work.spec.ts#L60), case L27 |
-| `book-row-1` | tested | [list-panels L44](list-panels.spec.ts#L44), case L9 |
+| `book-row-1` | tested | [list-panels L47](list-panels.spec.ts#L47), case L9 |
 | `calls-list-empty` | tested | [station-work L95](station-work.spec.ts#L95), case L78 |
 | `calls-list-row-0` | open | Separate controller history work. No corresponding call or heard station in the empty pair. |
 | `calls-list-row-1` | open | Separate controller history work. No corresponding call or heard station in the empty pair. |
@@ -453,9 +453,9 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `captures-list-row-1` | open | Reserved capture inputs and playback. No recorded source on the ordinary pair. |
 | `captures-list-row-3` | open | Reserved capture inputs and playback. No recorded source on the ordinary pair. |
 | `channels-row-0` | tested | [record-work L196](record-work.spec.ts#L196), case L157 |
-| `channels-row-2` | tested | [list-panels L51](list-panels.spec.ts#L51), case L9 |
-| `channels-row-3` | tested | [list-panels L52](list-panels.spec.ts#L52), case L9 |
-| `channels-row-4` | tested | [list-panels L53](list-panels.spec.ts#L53), case L9 |
+| `channels-row-2` | tested | [list-panels L54](list-panels.spec.ts#L54), case L9 |
+| `channels-row-3` | tested | [list-panels L55](list-panels.spec.ts#L55), case L9 |
+| `channels-row-4` | tested | [list-panels L56](list-panels.spec.ts#L56), case L9 |
 | `errors-row-0` | tested | [message-work L211](message-work.spec.ts#L211), case L188 |
 | `f-call` | tested | [record-work L36](record-work.spec.ts#L36), case L27 |
 | `f-minutes` | tested | [record-work L120](record-work.spec.ts#L120), case L89 |
@@ -469,10 +469,10 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `ff-fingerprint` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
 | `ff-passphrase` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
 | `ff-text` | open | Generated by a form field key in FormEdit.tsx. No matching field in the BOOK template walk. |
-| `fkey-F1` | tested | [detail-panels L64](detail-panels.spec.ts#L64), case L54 |
+| `fkey-F1` | tested | [detail-panels L69](detail-panels.spec.ts#L69), case L59 |
 | `fkey-F10` | tested | [frame-panels L50](frame-panels.spec.ts#L50), case L54 |
 | `fkey-F11` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
-| `fkey-F12` | tested | [detail-panels L60](detail-panels.spec.ts#L60), case L54 |
+| `fkey-F12` | tested | [detail-panels L65](detail-panels.spec.ts#L65), case L59 |
 | `fkey-F3` | tested | [frame-panels L59](frame-panels.spec.ts#L59), case L54 |
 | `fkey-F4` | open | Separate PENDING and OUTBOX walks. Keyboard navigation alone does not exercise the function row button. |
 | `fkey-F5` | open | Separate PENDING and OUTBOX walks. Keyboard navigation alone does not exercise the function row button. |
@@ -480,7 +480,7 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `fkey-F8` | tested | [frame-panels L41](frame-panels.spec.ts#L41), case L9 |
 | `fkey-F9` | open | Reserved for send, resend, silence, routing, key, startup or start-screen service work. |
 | `forms-list-row-0` | tested | [station-work L206](station-work.spec.ts#L206), case L192 |
-| `guard-row-1` | tested | [list-panels L72](list-panels.spec.ts#L72), case L63 |
+| `guard-row-1` | tested | [list-panels L75](list-panels.spec.ts#L75), case L66 |
 | `guide-ask-choice-1` | open | No answering help service on the pair. The two refusal paths cannot prove an answer or choices. |
 | `guide-ask-choice-3` | open | No answering help service on the pair. The two refusal paths cannot prove an answer or choices. |
 | `guide-entry-FORM-KEY_OPEN` | tested | [guide-panels L90](guide-panels.spec.ts#L90), case L27 |
@@ -557,7 +557,7 @@ The linked line identifies the lookup, and the case line identifies the Playwrig
 | `rxlog-list-row-1` | open | Reserved receive input work. No receiver has written a log on this pair. |
 | `rxlog-list-row-2` | open | Reserved receive input work. No receiver has written a log on this pair. |
 | `schedule-row-0` | tested | [record-work L112](record-work.spec.ts#L112), case L89 |
-| `schedule-row-1` | tested | [list-panels L47](list-panels.spec.ts#L47), case L9 |
+| `schedule-row-1` | tested | [list-panels L50](list-panels.spec.ts#L50), case L9 |
 | `screen-DEV-CONFIRM` | gone | No DEV-CONFIRM screen in src/screens.ts or src/screens/index.tsx. Placeholder renders only registered IDs. |
 | `search-empty` | tested | [lookup-work L39](lookup-work.spec.ts#L39), case L23 |
 | `search-row-2` | tested | [lookup-work L63](lookup-work.spec.ts#L63), case L23 |

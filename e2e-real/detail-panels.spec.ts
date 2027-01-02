@@ -42,8 +42,13 @@ test('DETAILS and HEALTH draw the same core snapshot, fixed settings and source 
   const scan = panel.getByTestId('health-scanlog');
   await expect(scan).toContainText(words('radio.not-available', { why: '' }).trim());
   await expect(scan).not.toContainText(part('scanner_log').why);
+  // A null scanner is not a declaration that no scanner is fitted.
+  expect(h.scanner).toBeNull();
+  await expect(panel.getByTestId('health-scanner')).toContainText(words('radio.scanner.none'));
+  await expect(panel.getByTestId('health-no-scanner')).toHaveCount(0);
   const radios = h.radio_table as { radios: unknown[]; radios_why: string };
   expect(radios.radios).toEqual([]);
+  await expect(panel.getByTestId('health-radio')).toHaveCount(0);
   await expect(panel.getByTestId('health-radios')).toContainText(radios.radios_why);
   await page.keyboard.press(fkey('main'));
   await expect(page.getByTestId('screen-id')).toHaveText('MAIN');
@@ -70,4 +75,7 @@ test('MAIN guide and theme buttons perform the actions shown on the function row
   await expect(page.getByTestId('action-u')).toHaveRole('button');
   expect((await read('list', { dir: 'in' })).messages).toEqual([]);
   await expect(page.getByTestId('inbox-empty')).toBeVisible();
+  await page.getByTestId('action-u').click();
+  await expect(page.getByTestId('help-line')).toHaveText(words('undo.nothing'));
+  expect((await read('list', { dir: 'in' })).messages).toEqual([]);
 });
