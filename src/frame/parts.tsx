@@ -344,8 +344,10 @@ export function StatusStrip() {
   // In training the strip shows the practice copy's radio silence, not the real station's (core/emcon.ts).
   const silent = emconOf(st) === true;
   const restarted = emconByRestart(st);
+  // The link looks open and the core does not answer, or there is no link: an old "on" is not proof of silence.
+  const deaf = down || state.noAnswer;
   return (
-    <div className={down ? `${css.strip} ${css.stale}` : css.strip} data-testid="status-strip">
+    <div className={deaf ? `${css.strip} ${css.stale}` : css.strip} data-testid="status-strip">
       {/* Waiting to go: queued, and written but not yet keyed by gale-key (written, 18d33ed). */}
       <Counter testid="st-queued" text={t('strip.waiting', { n: (st?.queued ?? 0) + (st?.written ?? 0) })} help={t('strip.waiting.help')} screen="MSG-OUTBOX" />
       <Counter testid="st-onair" text={st?.sending ? t('strip.on-air', { id: st.sending }) : t('strip.on-air-none')}
@@ -356,6 +358,8 @@ export function StatusStrip() {
       {state.emconSign
         // Asked and not yet told by the core: never a plain "off" or "on".
         ? <Counter testid="st-emcon" text={t(state.emconSign === 'practice' ? 'strip.emcon-asked-practice' : 'strip.emcon-asked')} cls={css.unconfirmed} help={t('strip.emcon.help-asked')} />
+        : deaf && silent
+        ? <Counter testid="st-emcon" text={t(training ? 'strip.emcon-unknown-practice' : 'strip.emcon-unknown')} cls={css.unconfirmed} help={t('strip.emcon.help-unknown')} />
         : <Counter testid="st-emcon" text={t(training ? (silent ? 'strip.emcon-on-practice' : 'strip.emcon-off-practice') : restarted ? 'strip.emcon-on-restart' : silent ? 'strip.emcon-on' : 'strip.emcon-off')} cls={silent ? css.failed : undefined}
           help={t(training ? 'strip.emcon.help-practice' : restarted ? 'strip.emcon.help-restart' : 'strip.emcon.help')} />}
       {keying && keying.state !== 'none' && viaGaleKey && <Counter testid="st-gale-key" text={keying.held ? t('strip.gale-key-held', { state: keying.state, held: keying.held }) : t('strip.gale-key', { state: keying.state })}
@@ -376,8 +380,8 @@ export function StatusStrip() {
       {st?.tuner && <Counter testid="st-tuner" text={tunerText(st.tuner)} cls={st.tuner.present === false ? css.failed : undefined}
         help={t('strip.tuner.help')} screen={state.layer === 'station' ? 'TUNER' : undefined} />}
       <span className={css.spacer} />
-      <Counter testid="st-core" text={down ? t(state.link === 'connecting' ? 'strip.core-connecting' : 'strip.core-down') : t('strip.core-up')}
-        cls={down ? css.failed : undefined} help={t('strip.core.help')} />
+      <Counter testid="st-core" text={t(down ? (state.link === 'connecting' ? 'strip.core-connecting' : 'strip.core-down') : state.noAnswer ? 'strip.core-no-answer' : 'strip.core-up')}
+        cls={deaf ? css.failed : undefined} help={t('strip.core.help')} />
     </div>
   );
 }

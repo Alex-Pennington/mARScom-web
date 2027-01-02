@@ -63,7 +63,7 @@
 
 import type { AleCallPrepare, Api, RetransmitFields } from '../core/api';
 import type { CoreReply, LinkState } from '../core/types';
-import { burstRoute, isControllerRoute, sendRoute } from './gate';
+import { burstRoute, isControllerRoute, noRadioLines, noRadioOf, notKeyedText, sendRoute } from './gate';
 import { sentFor, storeWords } from './store';
 import { autoServices, isAuto, modeOfWords, sendService, serviceName, serviceRefusal, shownService, standingLine, stationServices, type ServiceSpec } from '../core/services';
 import { namesIn, otherLines, otherNames, privateOthers } from './other-names';
@@ -81,7 +81,7 @@ export interface ConfirmSpec {
   /** One line naming the act, e.g. "Send to AAM492". */
   title: string;
   /** The act in words: what happens on this route (gate.ts keyingLine), recipient, key name. */
-  lines: string[] | ((modem: string | null) => string[]);
+  lines: string[] | ((modem: string | null, noRadio?: boolean) => string[]);
   /** The one question. */
   question: string;
   /** 'traffic': queues traffic for the air or turns an automatic sender on. */
@@ -189,6 +189,12 @@ export interface SilenceDone {
   unanswered?: boolean;
 }
 
+/** A help line that says EMCON on did not work, for station `of`; `rest` stays when the status later says it is on. */
+export interface EmconRefusal {
+  of: 'real' | 'practice';
+  rest: string;
+}
+
 /** What a burst send wrote: the note, and the messages now `written` for gale-key. */
 export interface WriteResult {
   text: string;
@@ -218,6 +224,8 @@ export interface OpenConfirm {
   emconId?: string;
   /** New for every question shown: the panel re-arms on it. */
   seq: number;
+  /** The core said that this station has no transmitter, when the question was asked. */
+  noRadio?: boolean;
 }
 
 export interface ConfirmDeps {
@@ -225,7 +233,7 @@ export interface ConfirmDeps {
   link: () => LinkState;
   show: (c: OpenConfirm | null) => void;
   /** A result on the help line; `detail` is core text for its hover (the core's note after a send). */
-  say: (text: string, error?: boolean, detail?: string) => void;
+  say: (text: string, error?: boolean, detail?: string, refusal?: EmconRefusal) => void;
   /** Where the operator is now (screen, layer and the screen's showing): an ask is dropped when it changes. */
   where: () => string;
   /** An ask or an act began or ended, so `busy` may have changed with no question shown or closed. */
@@ -669,10 +677,11 @@ export class Confirmer {
       if (spec.standingMayKey && grants.length) {
         keyLines.unshift(t(grants.length === 1 ? 'confirm.standing-may-key-is' : 'confirm.standing-may-key-are', { grants: standingText(keyingOf(st)) }));
       }
-      const lines = [...first, ...(typeof spec.lines === 'function' ? spec.lines(modem) : spec.lines), ...keyLines];
+      const noRadio = noRadioOf(st);
+      const lines = noRadioLines([...first, ...(typeof spec.lines === 'function' ? spec.lines(modem, noRadio) : spec.lines), ...keyLines], noRadio);
       // A step's question is its prepare's, and its typed check is the step's answer (bench's is the y itself).
       const shown: ConfirmSpec = stepAsk ? { ...spec, question: stepAsk.question, ...(stepAsk.answer !== 'y' ? { typed: stepAsk.answer } : {}) } : spec;
-      this.current = { spec: shown, lines, modem, training, prepareIds, written, writeText, preparedAt, conn: this.conn, seq: ++seq,
+      this.current = { spec: shown, lines, modem, training, prepareIds, written, writeText, preparedAt, conn: this.conn, seq: ++seq, noRadio,
         ...(stepAsk ? { answer: stepAsk.answer } : {}), ...(emconId ? { emconId } : {}) };
       this.d.show(this.current);
     } finally {
@@ -721,8 +730,9 @@ export class Confirmer {
     const open = this.current;
     if (!done.on) {
       if (open) this.failedUnder = { seq: open.seq, silence: s };
-      if (run && !inWork) return this.d.say(joined(done.text, run.result), true);
-      return this.d.say(done.text, done.error);
+      const of = s.practice ? 'practice' as const : 'real' as const;
+      if (run && !inWork) return this.d.say(joined(done.text, run.result), true, undefined, { of, rest: run.result });
+      return this.d.say(done.text, done.error, undefined, { of, rest: '' });
     }
     // Only the real station's EMCON, turned on, changes what can go on the air here.
     // An open question that sends is closed: the core has dropped its y.
@@ -759,7 +769,8 @@ export class Confirmer {
           s.off = true;
           const run = this.run?.silence === s ? this.run : null;
           if (this.current) this.failedUnder = { seq: this.current.seq, silence: s };
-          this.d.say(joined(failedText(s), run && !this.actRunning ? run.result : ''), true);
+          const rest = run && !this.actRunning ? run.result : '';
+          this.d.say(joined(failedText(s), rest), true, undefined, { of: s.practice ? 'practice' : 'real', rest });
         }
         return;
       }
@@ -774,7 +785,7 @@ export class Confirmer {
     if (!s) return this.d.say(text, error, detail);
     // A release with EMCON asked again says nothing of itself unless that request failed.
     if (!s.done || s.pending) return this.d.say(joined(askedText(s), run.release ? '' : text), true, detail);
-    if (!s.done.on) return this.d.say(joined(failedText(s), text), true, detail);
+    if (!s.done.on) return this.d.say(joined(failedText(s), text), true, detail, { of: s.practice ? 'practice' : 'real', rest: text });
     if (run.release) return this.d.say(s.done.text, s.done.error, detail);
     if (s.done.on === 'practice') return this.d.say(joined(s.done.text, text), true, detail);
     this.d.say(joined(t('confirm.silenced'), text), error, detail);
@@ -972,7 +983,7 @@ export class Confirmer {
           if (why) return { text: t('confirm.refused', { refused, why }), error: true };
           const { lines } = c.spec;
           next.again = { ...c, emconId: q.prepareId, seq: ++seq,
-            lines: [t('act.emcon.off.changed'), ...(typeof lines === 'function' ? lines(c.modem) : lines), ...q.lines] };
+            lines: [t('act.emcon.off.changed'), ...(typeof lines === 'function' ? lines(c.modem, c.noRadio) : lines), ...q.lines] };
           return null;
         }
         if (c.spec.roundtrip) {
@@ -1082,7 +1093,7 @@ export class Confirmer {
     // The messages the first y left unkeyed for another reason stay named in the last line.
     const others = kept.filter((x) => !ids.includes(x));
     return {
-      spec: c.spec, lines, modem: c.modem, training: c.training, prepareIds: moved.map((m) => m.prepareId), written: ids,
+      spec: c.spec, lines, modem: c.modem, training: c.training, noRadio: c.noRadio, prepareIds: moved.map((m) => m.prepareId), written: ids,
       writeText: `${head}${others.length ? `; ${idsWaiting(others)}` : ''}`.replace(/\. $/, ''), preparedAt: Date.now(), conn: this.conn, seq: ++seq,
     };
   }
@@ -1107,7 +1118,7 @@ export class Confirmer {
       if (msg && raw.startsWith(CLAIMED)) return { ok: false, lost: false, unsure: true, text: t('confirm.result-claimed', { id: msg }) };
       // The line says `not keyed` once, also when the core's words begin with it.
       const why = raw.startsWith(NOT_KEYED) ? coreText(raw.slice(NOT_KEYED.length)) : e;
-      return { ok: false, lost: CORE_DIALOG_GONE_ERRORS.some((g) => raw.startsWith(g)), text: t('confirm.not-keyed', { error: why }),
+      return { ok: false, lost: CORE_DIALOG_GONE_ERRORS.some((g) => raw.startsWith(g)), text: notKeyedText(why, !!c.noRadio),
         ...(raw === EMCON_SINCE || raw.startsWith('EMCON is on') ? { emcon: e } : {}) };
     }
     // `controller` is the station controller's reply; for one release the core gives the same object as `gale_key`.

@@ -58,7 +58,7 @@
         "label": "Back"
       },
       "doneProcessed": {
-        "help": "Mark it as dealt with, at once. It leaves this list. Press {key:msg-inbox.showDone} to show it again. Press u to put it back.",
+        "help": "Mark it as dealt with, at once. It leaves this list. Press {key:msg-inbox.showDone} to show it again. Press {key:msg-list.undo} to put it back.",
         "label": "Done (PROCESSED)"
       },
       "export": {
@@ -66,7 +66,7 @@
         "label": "Export"
       },
       "find": {
-        "help": "Show only the rows that hold what you type. Press Esc to leave the box. Keys with no button: {key:msg-inbox.mineOnly} mine only, {key:msg-inbox.hideDelivered} hide confirmed delivery, {key:msg-inbox.showDone} show done.",
+        "help": "Show only the rows that hold what you type. Press {key:box.leave} to leave the box. Keys with no button: {key:msg-inbox.mineOnly} mine only, {key:msg-inbox.hideDelivered} hide confirmed delivery, {key:msg-inbox.showDone} show done.",
         "label": "Find"
       },
       "gotItQsl": {
@@ -160,7 +160,7 @@
         "label": "Export"
       },
       "find": {
-        "help": "Show only the rows that hold what you type. Press Esc to leave the box.",
+        "help": "Show only the rows that hold what you type. Press {key:box.leave} to leave the box.",
         "label": "Find"
       },
       "hold": {
@@ -180,7 +180,7 @@
         "label": "Release"
       },
       "sendAgain": {
-        "help": "Send it again (REQUEUE). This puts a message back in Messages to send (OUTBOX). The message got no frame ACK, it failed, you cancelled it, it expired, or you hold it. It can also be ready and not on the air. It goes on the air, so the core asks first. Press {key:confirm.yes}.",
+        "help": "Send it again (REQUEUE). This puts a message back in Messages to send (OUTBOX). Use this for a message that got no frame ACK, failed, was cancelled, or expired. Also use it for a message that is held, or is ready and not on the air. It goes on the air, so the core asks first. Press {key:confirm.yes}.",
         "label": "Send again"
       }
     },
@@ -194,7 +194,7 @@
         "label": "Back"
       },
       "discard": {
-        "help": "Discard the selected format error, at once (u puts it back).",
+        "help": "Discard the selected format error, at once ({key:msg-list.undo} puts it back).",
         "label": "Discard"
       },
       "discardAll": {
@@ -202,7 +202,7 @@
         "label": "Discard all"
       },
       "done": {
-        "help": "Mark the selected message processed, at once (u puts it back).",
+        "help": "Mark the selected message processed, at once ({key:msg-list.undo} puts it back).",
         "label": "Done"
       },
       "otherList": {
@@ -230,7 +230,7 @@
         "label": "Period summary, as a draft (COMTRAFICSUM)"
       },
       "days": {
-        "help": "Put the cursor in the first day. Press Tab to go on. Press Esc to leave the fields.",
+        "help": "Put the cursor in the first day. Press {key:box.next} to go on. Press {key:box.leave} to leave the fields.",
         "label": "Days"
       },
       "export": {
@@ -255,7 +255,7 @@
         "label": "Back"
       },
       "fields": {
-        "help": "Put the cursor in the first field. Press Tab to go on. Press Esc to leave the fields.",
+        "help": "Put the cursor in the first field. Press {key:box.next} to go on. Press {key:box.leave} to leave the fields.",
         "label": "Fields"
       },
       "newSearch": {
@@ -267,7 +267,7 @@
         "label": "Read"
       },
       "search": {
-        "help": "Ask the core for the messages that match (Enter in a field does the same).",
+        "help": "Ask the core for the messages that match ({key:box.enter} in a field does the same).",
         "label": "Search"
       }
     },
@@ -297,11 +297,11 @@
         "label": "Correct"
       },
       "discard": {
-        "help": "Mark it discarded (DISCARD), at once (u puts it back).",
+        "help": "Mark it discarded (DISCARD), at once ({key:msg-list.undo} puts it back).",
         "label": "Discard"
       },
       "done": {
-        "help": "Mark it dealt with (PROCESSED), at once (u puts it back).",
+        "help": "Mark it dealt with (PROCESSED), at once ({key:msg-list.undo} puts it back).",
         "label": "Done"
       },
       "down": {
@@ -317,7 +317,7 @@
         "label": "Got it (QSL)"
       },
       "gotItReceipt": {
-        "help": "QSL, and queue the receipt to the sender: traffic, asks first (press y).",
+        "help": "QSL, and queue the receipt to the sender: traffic, asks first (press {key:confirm.yes}).",
         "label": "Got it + receipt"
       },
       "nextTab": {
@@ -341,19 +341,19 @@
         "label": "Reply"
       },
       "saveTheCopy": {
-        "help": "Save the corrected copy, at once. Press u to undo. The core keeps the message as received.",
+        "help": "Save the corrected copy, at once. Press {key:msg-list.undo} to undo. The core keeps the message as received.",
         "label": "Save the copy"
       },
       "sendAgain": {
-        "help": "Send it again (RETRANSMIT): pick the values, then one question (press y). Traffic.",
+        "help": "Send it again (RETRANSMIT): pick the values, then one question (press {key:confirm.yes}). Traffic.",
         "label": "Send again"
       },
       "sendItAgain": {
-        "help": "Queue it again with these values: traffic, asks first (press y).",
+        "help": "Queue it again with these values: traffic, asks first (press {key:confirm.yes}).",
         "label": "Send it again"
       },
       "setTheTag": {
-        "help": "Set the operator tag, at once (u puts the old one back). Enter in the box does the same.",
+        "help": "Set the operator tag, at once ({key:msg-list.undo} puts the old one back). {key:box.enter} in the box does the same.",
         "label": "Set the tag"
       },
       "tag": {
@@ -430,7 +430,7 @@
     "ask-qsl.queued": "QSL {id}: the core queued the receipt {out}. It is in Messages to send (OUTBOX)",
     "ask-qsl.queued-held": "QSL {id}: the core queued the receipt {out} (held: radio silence, EMCON). It is in Messages to send (OUTBOX)",
     "ask-release.done": "{id}: {state}. It is in Messages to send (OUTBOX)",
-    "ask-release.line": "{id} to {to} goes back in Messages to send (OUTBOX). The core sends it. Press n to hold it again.",
+    "ask-release.line": "{id} to {to} goes back in Messages to send (OUTBOX) to be sent. Press n to hold it again.",
     "ask-release.question": "Release it?",
     "ask-release.refused": "not released",
     "ask-release.state": "queued",
@@ -438,6 +438,8 @@
     "ask-requeue.done": "{id}: {state}. It is in Messages to send (OUTBOX)",
     "ask-requeue.line": "{id} to {to} is back in Messages to send (OUTBOX). Press y to send it. Press n to keep it in the list.",
     "ask-requeue.line-held": "{id} to {to} is back in Messages to send (OUTBOX). Press y to send it. Press n to hold it again.",
+    "ask-requeue.line-held-no-radio": "{id} to {to} is back in Messages to send (OUTBOX). This station has no transmitter. When you press {key:confirm.yes}, the station keys nothing. Press n to hold it again.",
+    "ask-requeue.line-no-radio": "{id} to {to} is back in Messages to send (OUTBOX). This station has no transmitter. When you press {key:confirm.yes}, the station keys nothing. Press n to keep it in the list.",
     "ask-requeue.question": "It is in the list now. Send it?",
     "ask-requeue.refused": "not requeued",
     "ask-requeue.state": "queued",
@@ -461,7 +463,7 @@
     "atab-app": "The core (APP)",
     "atab-io": "In and out (IN/OUT)",
     "atab-msg": "Message events (EVENTS)",
-    "atab.help": "{label}: click shows this tab (Left/Right)",
+    "atab.help": "{label}: click shows this tab ({key:msg-activity.lastTab}/{key:msg-activity.nextTab})",
     "delivery-delivered": "Delivered",
     "delivery-forward_queued": "Queued to forward",
     "delivery-next_hop_receipted": "Next hop receipted",
@@ -543,7 +545,7 @@
     "msg-list.decode-heard.live": "{waveform} · {channel} · {size}",
     "msg-list.decode-tag": "{source} · no content check",
     "msg-list.decode-tag.live": "{source}",
-    "msg-list.row-help": "{id}: click selects, double click opens (Enter)",
+    "msg-list.row-help": "{id}: click selects, double click opens ({key:box.enter})",
     "msg.asking": "ask the core...",
     "msg.chip-on": ": on",
     "msg.dash": "-",
@@ -574,9 +576,9 @@
     "out-state-help-held": "kept back: {key:msg-outbox.release} releases it, {key:msg-outbox.sendAgain} sends it again",
     "out-state-help-queued": "it waits for its turn to go",
     "out-state-help-sending": "on the air now",
-    "out-state-help-sent": "sent from this station. The core does not confirm delivery",
-    "out-state-help-unacked": "went out and no frame ACK came back: it stays here until you send it again (A)",
-    "out-state-help-written": "in Messages to send (OUTBOX). It waits for the y that keys it",
+    "out-state-help-sent": "sent from this station. Delivery is not confirmed",
+    "out-state-help-unacked": "went out and no frame ACK came back: it stays here until you send it again ({key:msg-outbox.sendAgain})",
+    "out-state-help-written": "in Messages to send (OUTBOX). It waits for the {key:confirm.yes} that keys it",
     "out-state-queued": "Queued",
     "out-state-sending": "On the air",
     "out-state-sent": "Sent",
@@ -650,7 +652,7 @@
     "report-title": "{title}   {span}   {pages} page(s)",
     "report-title.now": "as of now",
     "report-title.span": "{from} to {to}",
-    "reports-day-help": "{label}: YYYY-MM-DD. Up a day earlier, Down a day later, PgUp/PgDn a month, the wheel a day per notch.",
+    "reports-day-help": "{label}: YYYY-MM-DD. {key:box.up} a day earlier, {key:box.down} a day later, {key:msg-reports.pageUp}/{key:msg-reports.pageDown} a month, the wheel a day per notch.",
     "reports-help-comtrafstat": "{label}: status now (the days are not used).",
     "reports-help-comtrafsum": "{label}: opens in New message (COMPOSE) as a draft. The core sends nothing from here. {note}.",
     "reports-help-station_log": "{label} for the days picked.",
@@ -687,7 +689,7 @@
     "search-field-help": "{label}: {help}",
     "search-filter": "filter: {effective}{more}",
     "search-filter-aria": "Show {label}",
-    "search-filter-help": "{label}: press Space to tick it. If you tick no box, the search leaves out discarded messages.",
+    "search-filter-help": "{label}: tick the box. If you tick no box, the search leaves out discarded messages.",
     "search-filter.more": "   ({n} shown. More match: narrow the search)",
     "search-found": "{n} found: Up and Down pick one, Enter reads it",
     "search-found-more": "{n} found, and more: narrow the search: Up and Down pick one, Enter reads it",
@@ -704,13 +706,14 @@
     "tab-EVENTS": "What happened (EVENTS)",
     "tab-PROPS": "Details (PROPS)",
     "tab-TEXT": "As received (TEXT)",
-    "tab.help": "{label}: click shows this tab (Left/Right)",
+    "tab-TEXT.own": "As written (TEXT)",
+    "tab.help": "{label}: click shows this tab ({key:msg-view.previousTab}/{key:msg-view.nextTab})",
     "toggle-D": "Confirmed delivery hidden",
-    "toggle-D.help": "Hide messages confirmed received by the addressee (D).",
+    "toggle-D.help": "Hide messages confirmed received by the addressee ({key:msg-inbox.hideDelivered}).",
     "toggle-M": "Mine only",
-    "toggle-M.help": "Show only messages for this station (M).",
+    "toggle-M.help": "Show only messages for this station ({key:msg-inbox.mineOnly}).",
     "toggle-P": "Done shown",
-    "toggle-P.help": "Show messages already marked processed or discarded (P).",
+    "toggle-P.help": "Show messages already marked processed or discarded ({key:msg-inbox.showDone}).",
     "tx-published-key": "{key} is a published key. The message is not secret.",
     "undo.help": "Undo the last change: {label}.",
     "undo.nothing": "nothing to undo here",
@@ -782,6 +785,8 @@
     "view-receipt.none": "none yet",
     "view-receipt.row": " (its row {row})",
     "view-sends.corrected": "It sends the corrected copy (C), not the message as received.",
+    "view-sends.own": "It sends the message as written.",
+    "view-sends.own-corrected": "It sends the corrected copy (C), not the message as written.",
     "view-sends.received": "It sends the message as received.",
     "view-state.help": " - {help}",
     "view-title.from": "From {party}: {id}",

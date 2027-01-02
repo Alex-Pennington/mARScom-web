@@ -68,7 +68,7 @@
         "show": "Esc"
       },
       "doneProcessed": {
-        "help": "Mark it dealt with, at once: it leaves this list ({key:msg-inbox.showDone} shows it again; u puts it back).",
+        "help": "Mark it dealt with, at once: it leaves this list ({key:msg-inbox.showDone} shows it again; {key:msg-list.undo} puts it back).",
         "key": "x",
         "label": "Done (PROCESSED)"
       },
@@ -78,7 +78,7 @@
         "label": "Export"
       },
       "find": {
-        "help": "Show only the rows holding what you type. Esc leaves the box. Filters with no button: {key:msg-inbox.mineOnly} mine only, {key:msg-inbox.hideDelivered} hide confirmed delivery, {key:msg-inbox.showDone} show done.",
+        "help": "Show only the rows holding what you type. {key:box.leave} leaves the box. Filters with no button: {key:msg-inbox.mineOnly} mine only, {key:msg-inbox.hideDelivered} hide confirmed delivery, {key:msg-inbox.showDone} show done.",
         "key": "/",
         "label": "Find"
       },
@@ -198,7 +198,7 @@
         "label": "Export"
       },
       "find": {
-        "help": "Show only the rows holding what you type. Esc leaves the box.",
+        "help": "Show only the rows holding what you type. {key:box.leave} leaves the box.",
         "key": "/",
         "label": "Find"
       },
@@ -241,7 +241,7 @@
         "show": "Esc"
       },
       "discard": {
-        "help": "Discard the selected format error, at once (u puts it back).",
+        "help": "Discard the selected format error, at once ({key:msg-list.undo} puts it back).",
         "key": "d",
         "label": "Discard"
       },
@@ -251,7 +251,7 @@
         "label": "Discard all"
       },
       "done": {
-        "help": "Mark the selected message processed, at once (u puts it back).",
+        "help": "Mark the selected message processed, at once ({key:msg-list.undo} puts it back).",
         "key": "x",
         "label": "Done"
       },
@@ -287,7 +287,7 @@
         "label": "Period summary, as a draft (COMTRAFICSUM)"
       },
       "days": {
-        "help": "Put the cursor in the first day. Tab moves on; Esc leaves the fields.",
+        "help": "Put the cursor in the first day. {key:box.next} moves on; {key:box.leave} leaves the fields.",
         "key": "/",
         "label": "Days"
       },
@@ -319,7 +319,7 @@
         "show": "Esc"
       },
       "fields": {
-        "help": "Put the cursor in the first field. Tab moves on; Esc leaves the fields.",
+        "help": "Put the cursor in the first field. {key:box.next} moves on; {key:box.leave} leaves the fields.",
         "key": "/",
         "label": "Fields"
       },
@@ -334,7 +334,7 @@
         "label": "Read"
       },
       "search": {
-        "help": "Ask the core for the messages that match (Enter in a field does the same).",
+        "help": "Ask the core for the messages that match ({key:box.enter} in a field does the same).",
         "key": "Ctrl+Enter",
         "label": "Search"
       }
@@ -375,12 +375,12 @@
         "label": "Correct"
       },
       "discard": {
-        "help": "Mark it discarded (DISCARD), at once (u puts it back).",
+        "help": "Mark it discarded (DISCARD), at once ({key:msg-list.undo} puts it back).",
         "key": "d",
         "label": "Discard"
       },
       "done": {
-        "help": "Mark it dealt with (PROCESSED), at once (u puts it back).",
+        "help": "Mark it dealt with (PROCESSED), at once ({key:msg-list.undo} puts it back).",
         "key": "x",
         "label": "Done"
       },
@@ -400,14 +400,15 @@
         "label": "Got it (QSL)"
       },
       "gotItReceipt": {
-        "help": "QSL, and queue the receipt to the sender: traffic, asks first (press y).",
+        "help": "QSL, and queue the receipt to the sender: traffic, asks first (press {key:confirm.yes}).",
         "key": "K",
         "label": "Got it + receipt"
       },
       "nextTab": {
         "help": "Next tab.",
         "key": "ArrowRight",
-        "label": "Next tab"
+        "label": "Next tab",
+        "show": "Right"
       },
       "pageDown": {
         "help": "Scroll a page down.",
@@ -422,7 +423,8 @@
       "previousTab": {
         "help": "Previous tab.",
         "key": "ArrowLeft",
-        "label": "Previous tab"
+        "label": "Previous tab",
+        "show": "Left"
       },
       "reply": {
         "help": "A reply to its sender, in New message (COMPOSE): To, Subject and Urgency (PRECEDENCE) filled in for you.",
@@ -430,22 +432,22 @@
         "label": "Reply"
       },
       "saveTheCopy": {
-        "help": "Save the corrected copy, at once (u undoes it). The message as received is kept.",
+        "help": "Save the corrected copy, at once ({key:msg-list.undo} undoes it). The message as received is kept.",
         "key": "Ctrl+Enter",
         "label": "Save the copy"
       },
       "sendAgain": {
-        "help": "Send it again (RETRANSMIT): pick the values, then one question (press y). Traffic.",
+        "help": "Send it again (RETRANSMIT): pick the values, then one question (press {key:confirm.yes}). Traffic.",
         "key": "a",
         "label": "Send again"
       },
       "sendItAgain": {
-        "help": "Queue it again with these values: traffic, asks first (press y).",
+        "help": "Queue it again with these values: traffic, asks first (press {key:confirm.yes}).",
         "key": "Ctrl+Enter",
         "label": "Send it again"
       },
       "setTheTag": {
-        "help": "Set the operator tag, at once (u puts the old one back). Enter in the box does the same.",
+        "help": "Set the operator tag, at once ({key:msg-list.undo} puts the old one back). {key:box.enter} in the box does the same.",
         "key": "Ctrl+Enter",
         "label": "Set the tag"
       },

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Tests for tools/gale_msg.py and the message core in gale-term (Messages, Send).
+"""Tests for tools/gale_msg.py, the client of the message core.
 
   python3 -I tests/test_gale_msg.py
 
@@ -8,7 +8,7 @@ The client tests here run against no core, or against the real core (RealCore). 
 (A, B, FAKEB, FAKEA1, FAKEB1) and every message text are made up.
 
 RealCore runs two appliance-core processes joined by their loopback modem pair and
-sends a message from A's Send screen to B, then composes one through the guided form,
+sends a message from A to B, then composes one through the core's guided form,
 when PNA_CORE_BIN names the appliance-core binary; without it, it is skipped. The test
 writes its own service table, releases EMCON on both and puts the other station in the
 sender's Station book, in that service.
@@ -28,11 +28,12 @@ REPO = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(REPO, "tools"))
 
 import gale_msg  # noqa: E402
-import gale_term  # noqa: E402
 
 # Every fixture here is a MARS station unless its test says otherwise (v1.9: no world setting
 # and no local/net_plans is a first-boot amateur station, whose core traffic is refused).
 os.environ["GALE_WORLD"] = "mars"
+
+LEVEL_ORDER = {"error": 0, "warning": 1, "tip": 2}  # an issue's level, errors first
 
 
 def free_port():
@@ -147,37 +148,58 @@ class RealCore(unittest.TestCase):
                                     "service": "mars"})
         self.assertTrue(r.get("ok"), r)
 
+    def wait_pair(self, port, p, err):
+        for _ in range(200):  # up to 20 s: a loaded box starts the pair slowly
+            if gale_msg.status(port).get("ok") and gale_msg.status(port + 1).get("ok"):
+                return
+            time.sleep(0.1)
+        err.seek(0)
+        self.fail(f"appliance-core did not answer status on both ports within 20 s "
+                  f"(exit {p.poll()}): {err.read()[-400:]}")
+
+    def wait_acked(self, port, mid=None):
+        """True when the message (or the newest one) is acked, within 10 s."""
+        for _ in range(100):
+            if mid is None:
+                ms = gale_msg.listing(port, 1).get("messages") or []
+                m = ms[0] if ms else {}
+            else:
+                m = (gale_msg.request(port, {"cmd": "get", "id": mid}).get("messages") or [{}])[0]
+            if m.get("state") == "acked":
+                return True
+            time.sleep(0.1)
+        return False
+
+    def received(self, port, text):
+        """The messages on `port` whose text holds `text`, within 10 s."""
+        for _ in range(100):
+            ms = [m for m in (gale_msg.listing(port, 20).get("messages") or []) if isinstance(m, dict)
+                  and text in str(m.get("body", ""))]
+            if ms:
+                return ms
+            time.sleep(0.1)
+        return []
+
     def test_a_to_b_through_the_send_screen(self):
         tmp = tempfile.mkdtemp(prefix="gale_msg_core_")
         port = free_port_pair()
         err = open(os.path.join(tmp, "core.stderr"), "w+")
         p = self.start_pair(tmp, "FAKEA1,FAKEB1", port, err)  # the book takes no one-letter call
         try:
-            for _ in range(200):  # up to 20 s: a loaded box starts the pair slowly
-                if gale_msg.status(port).get("ok") and gale_msg.status(port + 1).get("ok"):
-                    break
-                time.sleep(0.1)
-            else:
-                err.seek(0)
-                self.fail(f"appliance-core did not answer status on both ports within 20 s "
-                          f"(exit {p.poll()}): {err.read()[-400:]}")
+            self.wait_pair(port, p, err)
             self.ready(port, "FAKEB1")
-            a = gale_term.parse_args(["--dir", tmp, "--once", "--core-port", str(port)])
-            a._send_route, a._core_prec = "core", "P"
-            gale_term.send_core(a, lambda: "FAKEB1", lambda: "FAKE OUT AND BACK", lambda q: "y")
-            self.assertIn("core queued", a._send_msg)
-            done = False
-            for _ in range(100):
-                ms = gale_msg.listing(port, 1).get("messages") or []
-                if ms and ms[0]["state"] == "acked":
-                    done = True
-                    break
-                time.sleep(0.1)
-            self.assertTrue(done)
-            b = gale_term.parse_args(["--dir", tmp, "--once", "--core-port", str(port + 1)])
-            text = gale_term.render(b, time.time(), 160, 30).text()
-            self.assertIn("core PRIORITY", text)
-            self.assertIn("FAKE OUT AND BACK", text)
+            # What the Send screen sends: the station, the precedence and the text, as parse_send reads them.
+            to, prec, body, why = gale_msg.parse_send("FAKEB1 P FAKE OUT AND BACK")
+            self.assertIsNone(why)
+            self.assertEqual((to, prec, body), ("FAKEB1", "P", "FAKE OUT AND BACK"))
+            r = gale_msg.send(port, to, prec, body)
+            self.assertTrue(r.get("ok"), r)  # queued on the core
+            self.assertTrue(r.get("id"), r)
+            self.assertTrue(self.wait_acked(port))
+            got = self.received(port + 1, "FAKE OUT AND BACK")
+            self.assertTrue(got)
+            self.assertEqual(gale_msg.PRECS.get(str(got[0].get("prec", ""))[:1]), "PRIORITY")
+            self.assertIn("FAKE OUT AND BACK", gale_msg.message_line(got[0], time.time()))
         finally:
             p.terminate()
             p.wait(5)
@@ -191,82 +213,70 @@ class RealCore(unittest.TestCase):
         err = open(os.path.join(tmp, "core.stderr"), "w+")
         p = self.start_pair(tmp, "FAKEA1,FAKEB1", port, err)
         try:
-            for _ in range(200):  # up to 20 s: a loaded box starts the pair slowly
-                if gale_msg.status(port).get("ok") and gale_msg.status(port + 1).get("ok"):
-                    break
-                time.sleep(0.1)
-            else:
-                err.seek(0)
-                self.fail(f"appliance-core did not answer status on both ports within 20 s "
-                          f"(exit {p.poll()}): {err.read()[-400:]}")
+            self.wait_pair(port, p, err)
             self.ready(port, "FAKEB1")
-            a = gale_term.parse_args(["--dir", tmp, "--once", "--core-port", str(port)])
-            gale_term.render(a, time.time(), 80, 25)
-            after = a._core["after"]
+            lg = gale_msg.log(port, 0)
+            self.assertTrue(lg.get("ok"), lg)
+            after = int(lg.get("last", 0))
             self.assertGreater(after, 0)  # the start-up line was read
-            for ch in "tn":  # Send opens on the core route with --core-port
-                gale_term.key(a, None, ord(ch))
-            ids = [t["id"] for t in a._cmp["templates"]]
+            r = gale_msg.compose_templates(port)
+            self.assertTrue(r.get("ok"), r)
+            ids = [t["id"] for t in (r.get("templates") or []) if isinstance(t, dict) and t.get("id")]
             self.assertEqual(ids, FORMS)
-            a._cmp["sel"] = ids.index("FREE_FORM")
-            ask = lambda answers: (lambda text, n, it=iter(answers): next(it, ""))  # noqa: E731
-            gale_term.compose_key(a, 10, ask([]))
-            self.assertEqual(a._cmp["stage"], "form")
-            self.assertFalse(gale_term.compose_ready(a))
-            keys = [f["key"] for f in gale_term.compose_fields(a)]
+            form = gale_msg.compose_form(port, "FREE_FORM")
+            self.assertTrue(form.get("ok"), form)
+            tpl = form.get("template", "FREE_FORM")
+            fields = [f for f in (form.get("fields") or []) if isinstance(f, dict) and f.get("key")]
+            keys = [f["key"] for f in fields]
+            vals = {f["key"]: str(f.get("default", "")) for f in fields}
+            check = lambda: gale_msg.compose_check(port, tpl, vals)  # noqa: E731
+            issues = lambda ck, key=None: sorted(  # noqa: E731
+                [i for i in (ck.get("issues") or []) if isinstance(i, dict)
+                 and (key is None or (i.get("field") or "") == key)],
+                key=lambda i: LEVEL_ORDER.get(i.get("level"), 3))
+            errors = lambda ck: [i for i in issues(ck) if i.get("level") == "error"]  # noqa: E731
+            ready = lambda ck: bool(ck.get("ok") and ck.get("ready") and not errors(ck))  # noqa: E731
+            self.assertFalse(ready(check()))
             self.assertIn("wrap", keys)
-            self.assertEqual(a._cmp["vals"]["wrap"], "N")  # off by default
-            typed = {"routing": ["fakeb1"], "to_station": ["FAKEB1"], "to": ["FAKEB1/FAKE STATION TWO", ""],
-                     "text": ["FAKE COMPOSE ROUND TRIP", ""]}
-            for k, answers in typed.items():
-                a._cmp["fsel"] = keys.index(k)
-                gale_term.compose_key(a, 10, ask(answers))
-            self.assertIn("routing", {i["field"] for i in gale_term.compose_errors(a)})  # lower case
-            a._cmp["fsel"] = keys.index("routing")
-            gale_term.compose_key(a, ord("a"), ask([]))
-            self.assertTrue(a._cmp["box"]["title"].startswith("Advice: "))
-            self.assertIn("(builtin)", a._cmp["box"]["title"])
-            gale_term.compose_key(a, ord(" "), ask([]))
+            self.assertEqual(vals["wrap"], "N")  # off by default
+            vals.update({"routing": "fakeb1", "to_station": "FAKEB1", "to": "FAKEB1/FAKE STATION TWO",
+                         "text": "FAKE COMPOSE ROUND TRIP"})
+            self.assertIn("routing", {i["field"] for i in errors(check())})  # lower case
+            adv = gale_msg.compose_advise(port, tpl, vals, "routing")
+            self.assertTrue(adv.get("ok"), adv)
+            self.assertEqual(adv.get("source", "builtin"), "builtin")
             for _ in range(len(keys)):  # whatever errors stand: the core's right value, as an operator would
-                errs = gale_term.compose_errors(a)
+                errs = errors(check())
                 if not errs:
                     break
-                a._cmp["fsel"] = keys.index(errs[0]["field"])
-                gale_term.compose_key(a, ord("f"), ask([]))
-            self.assertTrue(gale_term.compose_ready(a), gale_term.compose_issues(a))
-            self.assertEqual(a._cmp["vals"]["routing"], "FAKEB1")  # the core's right value, taken with f
-            a._cmp["fsel"] = keys.index("text")  # a word too long to break, with lines broken at 69
-            gale_term.compose_key(a, 10, ask(["FAKE " + "X" * 75, ""]))
-            gale_term.compose_key(a, ord("w"), ask([]))
-            self.assertIn("wrap", {i["field"] for i in gale_term.compose_errors(a)})
-            gale_term.compose_key(a, ord("w"), ask([]))
-            self.assertNotIn("wrap", {i["field"] for i in gale_term.compose_errors(a)})
-            gale_term.compose_key(a, 10, ask(["FAKE COMPOSE ROUND TRIP", ""]))
-            self.assertTrue(gale_term.compose_ready(a), gale_term.compose_issues(a))
-            gale_term.compose_key(a, ord("r"), ask([]))
-            self.assertIn("FAKE COMPOSE ROUND TRIP", "\n".join(a._cmp["box"]["lines"]))
-            gale_term.compose_key(a, 27, ask([]))
-            gale_term.compose_key(a, ord("s"), ask([]))
-            gale_term.compose_key(a, ord("y"), ask([]))  # the member's own y, on the loopback route
-            self.assertIn("core queued FAKEA1-", a._send_msg)
-            mid = a._send_msg.split()[2]
-            gale_term.compose_key(a, ord(" "), ask([]))
-            self.assertIsNone(a._cmp["stage"])
-            done = False
-            for _ in range(100):
-                m = (gale_msg.request(port, {"cmd": "get", "id": mid}).get("messages") or [{}])[0]
-                if m.get("state") == "acked":
-                    done = True
-                    break
-                time.sleep(0.1)
-            self.assertTrue(done)
-            a._view = "main"
-            text = gale_term.render(a, time.time(), 160, 30).text()
-            self.assertGreater(a._core["after"], after)  # only the new log lines were read
-            self.assertIn("core log", text)
-            b = gale_term.parse_args(["--dir", tmp, "--once", "--core-port", str(port + 1)])
-            text = gale_term.render(b, time.time(), 160, 30).text()
-            self.assertIn("FAKE COMPOSE ROUND TRIP", text)
+                key = errs[0]["field"]
+                for i in issues(check(), key):
+                    ex = i.get("example")
+                    if ex not in (None, "") and str(ex) != vals.get(key):
+                        vals[key] = str(ex)
+                        break
+            ck = check()
+            self.assertTrue(ready(ck), issues(ck))
+            self.assertEqual(vals["routing"], "FAKEB1")  # the core's right value
+            vals["text"] = "FAKE " + "X" * 75  # a word too long to break, with lines broken at 69
+            vals["wrap"] = "Y"
+            self.assertIn("wrap", {i["field"] for i in errors(check())})
+            vals["wrap"] = "N"
+            self.assertNotIn("wrap", {i["field"] for i in errors(check())})
+            vals["text"] = "FAKE COMPOSE ROUND TRIP"
+            ck = check()
+            self.assertTrue(ready(ck), issues(ck))
+            self.assertIn("FAKE COMPOSE ROUND TRIP", str(ck.get("preview", "")))
+            r = gale_msg.compose_send(port, tpl, vals)
+            self.assertTrue(r.get("ok"), r)
+            mid = str(r.get("id", ""))
+            self.assertTrue(mid.startswith("FAKEA1-"), r)
+            self.assertTrue(self.wait_acked(port, mid))
+            lg = gale_msg.log(port, after)
+            self.assertTrue(lg.get("ok"), lg)
+            self.assertTrue(lg.get("events"))  # only the new log lines are read
+            self.assertGreater(int(lg.get("last", after)), after)
+            self.assertTrue(self.received(port + 1, "FAKE COMPOSE ROUND TRIP"))
         finally:
             p.terminate()
             p.wait(5)

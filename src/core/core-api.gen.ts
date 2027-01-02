@@ -474,6 +474,16 @@ export interface Event {
   text: string;
 }
 
+/** One line of the core's event log, a row of log's events (api_server.cpp log; api_inbox.cpp log_stream; docs/api.md, log). seq: the line's event number, the store's row number, given once when the line is written and higher than every line written before it; no line is deleted or rewritten (store.cpp events), so a seq is never given to another line while the store is kept. seq can skip numbers; a skip is not a lost line. ts: unix seconds when the line was written. id: the message the line is about, empty for a line about no message. text: words for the operator, not a format: a reader takes identity and order from seq and id, never from text. dir (in or out) comes only with stream io, and route only on an out line of stream io: the modem route at the time of the read, not stored with the line. */
+export interface LogEvent {
+  seq: number;
+  ts: number;
+  id: string;
+  text: string;
+  dir?: string;
+  route?: string;
+}
+
 export interface Props {
   precedence: string;
   compress: boolean;

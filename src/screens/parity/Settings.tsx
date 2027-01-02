@@ -19,6 +19,7 @@
 // favourites), station_health (`sources`, the files it read) and captures_list. Paths are shown as the
 // core gives them; none carries a frequency.
 
+import { BOX_KEYS } from '../../keys';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { hidePaths } from '../../core/paths';
 import { useActions, useFrame, type Action } from '../../state/context';
@@ -269,6 +270,8 @@ export function Settings() {
   const followOnOffered = sv.known && autoServices(sv, 'ale_follow_on').length > 0;
   // Radio silence, from status (the status strip reads the same).
   const silent = emconOf(state.status) === true;
+  // The same doubt as the strip: an old "on" from a core that does not answer is not shown as silence.
+  const unknown = silent && (state.noAnswer || state.link !== 'up');
   // What e does is what F11 does: ask for a release, or turn EMCON on (App.tsx).
   const emconOn = emconReleases();
   // In Practice traffic that is the practice copy's; the real station's is state.realEmcon (App.tsx).
@@ -322,8 +325,9 @@ export function Settings() {
     ),
     emcon: (
       <Fragment key="emcon">
-        <p data-testid="settings-emcon">{t('settings-emcon.before')}<b {...tt(silent ? 'settings-emcon.on' : 'settings-emcon.off')} />{t(practice && silent ? 'practice-emcon.settings-after' : silent ? 'settings-emcon.after.off' : 'settings-emcon.after.on')}</p>
-        {emconByRestart(state.status) && <p data-testid="settings-emcon-restart" className={css.errorText} {...tt('settings-emcon-restart')} />}
+        {unknown ? <p data-testid="settings-emcon" className={css.errorText} {...tt('settings-emcon.unknown')} />
+          : <p data-testid="settings-emcon">{t('settings-emcon.before')}<b {...tt(silent ? 'settings-emcon.on' : 'settings-emcon.off')} />{t(practice && silent ? 'practice-emcon.settings-after' : silent ? 'settings-emcon.after.off' : 'settings-emcon.after.on')}</p>}
+        {!unknown && emconByRestart(state.status) && <p data-testid="settings-emcon-restart" className={css.errorText} {...tt('settings-emcon-restart')} />}
         {practice && state.realEmcon !== null && (
           <p data-testid="settings-emcon-real"><span data-testid="settings-emcon-real-label" {...tt('practice-emcon.settings-real')} /><b {...tt(state.realEmcon ? 'settings-emcon.on' : 'settings-emcon.off')} /></p>
         )}
@@ -335,7 +339,7 @@ export function Settings() {
         <label data-text-id="settings-find-label" data-testid="settings-find-label">
           <b>{keyed('radio-SETTINGS', 'find').key}</b> {t('settings-find-label')}{' '}
           <input ref={filterRef} className={css.filter} data-testid="settings-filter" aria-label={t('settings-filter.aria-label')} name="find" value={filter} spellCheck={false} autoComplete="off"
-            onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
+            onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === BOX_KEYS.enter.key && e.currentTarget.blur()} />
         </label>
       </p>
     ),

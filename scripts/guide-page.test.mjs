@@ -44,11 +44,34 @@ const additions = {
 // The practice count, own addresses with no file, the send title with no subject, a log line's whole check and the
 // count of a part check changed their words; no key entry changed.
 // Key helps and screen helps name keys by their {key:table.action} token (web#36); the shown words did not change.
+// The help of an unacked message names the real key of "Send again", and why a setting is locked says "this
+// screen", not "the kiosk". The controller's keying line and a y that keyed nothing say that a station has no
+// transmitter (web#67). The `box` key table holds the keys that a box, a field or the frame takes (web#36).
+// RESENDS names where a resend goes and why it refuses: five added entries; no key entry changed.
+// A request message that cannot be read has its own refusal: one added entry; no key entry changed.
+// RESENDS lists the requests whose signature can't be checked: added entries only; no key entry changed.
+// A request asked for again is a plain WAIT row: the entries for a flagged request left the language sheets.
+// Unchecked requests: the drop and the refusal say that the name is not proven, a count of the ones not
+// shown, and a bad signature no longer advises a new card; no key entry changed.
+// The bundle forms name and choose the service of the bundle: seven added entries; one RESENDS entry moved into order.
+// A form reply that leaves something open or refused no longer says done: its words are added, one old entry is gone.
+// A core that does not answer added its words
+// (web#78); no key entry changed.
+// Our own message has its own words for its text, not "as received" (web#79).
+// A form result names the OUTBOX and claims no y and no time. Twelve STE entries say what the English says;
+// no key label changed.
+// Help texts outside key and screen helps name their keys by token too (web#36). MSG-VIEW's tab keys show as
+// Left and Right, as MSG-ACTIVITY's do.
+// The help and hint texts name their keys by token too (web#36); the shown words did not change.
+// The day box help names its month keys, and the tick box help names no key (web#36).
+// The day box help says Up and Down again; a request that differs from the Station book and a bundle form with
+// no service have their own words.
+// The box table holds Up and Down for the day box, and its help names them by token (web#36).
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
-    'sheets/new': '219a9f634d7ffa3c8817ab8ff3883134c2823c5ffc7569fa5e0b25da6f2a979f',
-    'lang/en/new': '36fecc23b9c99523df9479d5506912a2c1585b3337a1661739080c111647a7d5',
-    'lang/ste/new': 'fd600d92855e14f37da72086621907d821ec3ac71a06932f8be986b3f0c39510',
+    'sheets/new': '9a313bdd104238658b2959735d7238d7f31566462b1fedbdc81ce594af064f0c',
+    'lang/en/new': '75d2c144e7a8050a837bc9bffd5c48acb5dd1ea05c59cab59ea3eff88e4226d5',
+    'lang/ste/new': '4f80c0ad6355b779536607f1378780ef50054e4e49aa688380689d315dc938e5',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {

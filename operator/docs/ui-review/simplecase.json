@@ -1,6 +1,6 @@
 {
  "audit": "4, simple case",
- "source_digest": "e26633cfbe25afc9",
+ "source_digest": "673426178e574a75",
  "core_ref": "84aa5dd3e3d3a89eb6201117f5a8654857bf80e2",
  "definitions": {
   "keys": "buttons that take a key: key-rail entries, action-bar keys, F-key bar keys, question buttons",
@@ -46,11 +46,11 @@
    "backed_by": [
     {
      "call": "list {dir:'in'}",
-     "basis": "apps/gale-web/src/screens/msg/Inbox.tsx:55"
+     "basis": "apps/gale-web/src/screens/msg/Inbox.tsx:56"
     },
     {
      "call": "get {id, read:true} (opening marks it read)",
-     "basis": "apps/gale-web/src/screens/msg/View.tsx:46"
+     "basis": "apps/gale-web/src/screens/msg/View.tsx:47"
     }
    ],
    "not_available_part": null,
@@ -59,14 +59,14 @@
     "keys": 90,
     "fields": 66,
     "rows": 41,
-    "words": 503,
+    "words": 502,
     "unknown_rows": 0
    },
    "total_needed": {
     "keys": 3,
     "fields": 7,
     "rows": 10,
-    "words": 35
+    "words": 34
    }
   },
   {
@@ -88,11 +88,11 @@
    "backed_by": [
     {
      "call": "compose_form / compose_check / compose_send",
-     "basis": "apps/gale-web/src/screens/Compose.tsx:551"
+     "basis": "apps/gale-web/src/screens/Compose.tsx:558"
     },
     {
      "call": "the send question's y, then the controller keys",
-     "basis": "apps/gale-web/src/confirm/gate.ts:65"
+     "basis": "apps/gale-web/src/confirm/gate.ts:84"
     }
    ],
    "not_available_part": null,
@@ -101,14 +101,14 @@
     "keys": 54,
     "fields": 56,
     "rows": 40,
-    "words": 496,
+    "words": 495,
     "unknown_rows": 0
    },
    "total_needed": {
     "keys": 3,
     "fields": 3,
     "rows": 5,
-    "words": 89
+    "words": 88
    }
   },
   {
@@ -136,14 +136,14 @@
     "keys": 55,
     "fields": 42,
     "rows": 34,
-    "words": 348,
+    "words": 347,
     "unknown_rows": 0
    },
    "total_needed": {
     "keys": 1,
     "fields": 4,
     "rows": 2,
-    "words": 27
+    "words": 26
    }
   },
   {
@@ -168,7 +168,7 @@
     "why": "MAIN says 'Answer and Decline: not available' (panels.ts). The core's command list has ale_call_prepare/confirm/cancel/release and no answer or decline command; answering is the standing 'ale' grant (SETTINGS a). ROADMAP.md names no Answer/Decline item as not built: NOT DETERMINABLE from the roadmap which stage owns them.",
     "basis": [
      "apps/gale-web/src/screens/main/panels.ts:167",
-     "apps/gale-web/src/core/core-api.json:40",
+     "apps/gale-web/src/core/core-api.json:41",
      "ROADMAP.md: \"The standing mode `ale` is ruled\""
     ]
    },
@@ -177,7 +177,7 @@
     "keys": 28,
     "fields": 18,
     "rows": 29,
-    "words": 197,
+    "words": 196,
     "unknown_rows": 0
    },
    "total_needed": {
@@ -203,7 +203,7 @@
     },
     {
      "call": "status.emcon (strip and SETTINGS line)",
-     "basis": "apps/gale-web/src/frame/parts.tsx:359"
+     "basis": "apps/gale-web/src/frame/parts.tsx:361"
     }
    ],
    "not_available_part": null,
@@ -212,7 +212,7 @@
     "keys": 28,
     "fields": 18,
     "rows": 29,
-    "words": 197,
+    "words": 196,
     "unknown_rows": 0
    },
    "total_needed": {
@@ -857,7 +857,7 @@
        "kind": "field",
        "n": 1,
        "text": "waiting 0",
-       "basis": "apps/gale-web/src/frame/parts.tsx:351",
+       "basis": "apps/gale-web/src/frame/parts.tsx:353",
        "needed": false,
        "why": "waiting count; opens OUTBOX",
        "std": "none found"
@@ -868,7 +868,7 @@
        "kind": "field",
        "n": 1,
        "text": "on air -",
-       "basis": "apps/gale-web/src/frame/parts.tsx:352",
+       "basis": "apps/gale-web/src/frame/parts.tsx:354",
        "needed": false,
        "why": "what is on the air now",
        "std": "none found"
@@ -879,7 +879,7 @@
        "kind": "field",
        "n": 1,
        "text": "FAILED 0",
-       "basis": "apps/gale-web/src/frame/parts.tsx:354",
+       "basis": "apps/gale-web/src/frame/parts.tsx:356",
        "needed": false,
        "why": "failed sends",
        "std": "none found"
@@ -890,7 +890,7 @@
        "kind": "field",
        "n": 1,
        "text": "no link",
-       "basis": "apps/gale-web/src/frame/parts.tsx:356",
+       "basis": "apps/gale-web/src/frame/parts.tsx:358",
        "needed": false,
        "why": "stations linked now, from ale_calls (the station controller's view)",
        "std": "none found"
@@ -901,7 +901,7 @@
        "kind": "field",
        "n": 1,
        "text": "EMCON off",
-       "basis": "apps/gale-web/src/frame/parts.tsx:359",
+       "basis": "apps/gale-web/src/frame/parts.tsx:361",
        "needed": false,
        "why": "radio silence state, from status.emcon",
        "std": "none found"
@@ -912,7 +912,7 @@
        "kind": "field",
        "n": 1,
        "text": "in 3  acked 0  no frame ACK 0",
-       "basis": "apps/gale-web/src/frame/parts.tsx:367",
+       "basis": "apps/gale-web/src/frame/parts.tsx:371",
        "needed": false,
        "why": "traffic counts",
        "std": "none found"
@@ -923,7 +923,7 @@
        "kind": "field",
        "n": 1,
        "text": "core up",
-       "basis": "apps/gale-web/src/frame/parts.tsx:380",
+       "basis": "apps/gale-web/src/frame/parts.tsx:384",
        "needed": false,
        "why": "the connection to the core",
        "std": "none found"
@@ -1133,7 +1133,7 @@
     "keys": 28,
     "fields": 18,
     "rows": 29,
-    "words": 197,
+    "words": 196,
     "unknown_rows": 0
    },
    "total_needed": {
@@ -1162,15 +1162,15 @@
    "backed_by": [
     {
      "call": "key_import {text}: tape, net, added, already, expired",
-     "basis": "apps/gale-web/src/core/core-api.json:113"
+     "basis": "apps/gale-web/src/core/core-api.json:114"
     },
     {
      "call": "rally_status.keys_now (current now)",
-     "basis": "apps/gale-web/src/core/core-api.json:152"
+     "basis": "apps/gale-web/src/core/core-api.json:153"
     },
     {
      "call": "keys_list (held, usable)",
-     "basis": "apps/gale-web/src/core/core-api.json:122"
+     "basis": "apps/gale-web/src/core/core-api.json:123"
     }
    ],
    "not_available_part": null,
@@ -1179,7 +1179,7 @@
     "keys": 213,
     "fields": 80,
     "rows": 73,
-    "words": 1211,
+    "words": 1210,
     "unknown_rows": 2
    },
    "total_needed": {
@@ -1207,7 +1207,7 @@
    "backed_by": [
     {
      "call": "settings_list rows: value, source, applies, pending_restart",
-     "basis": "apps/gale-web/src/screens/settings/rows.ts:143"
+     "basis": "apps/gale-web/src/screens/settings/rows.ts:144"
     },
     {
      "call": "settings_set reply: changed, applies, restart_needed",
@@ -1220,7 +1220,7 @@
     "keys": 160,
     "fields": 57,
     "rows": 123,
-    "words": 970,
+    "words": 969,
     "unknown_rows": 0
    },
    "total_needed": {
@@ -1240,8 +1240,8 @@
    "there_for": "B1: an arrival never moves the selection, so a key never acts on a message the operator did not pick (Inbox.tsx comment). Up/Down are declared bar:false in common.ts; the source gives no reason (NOT DETERMINABLE why).",
    "source": [
     "apps/gale-web/src/screens/msg/common.ts:34",
-    "apps/gale-web/src/screens/msg/Inbox.tsx:83",
-    "apps/gale-web/src/screens/msg/Inbox.tsx:94"
+    "apps/gale-web/src/screens/msg/Inbox.tsx:84",
+    "apps/gale-web/src/screens/msg/Inbox.tsx:95"
    ],
    "suggestion": "Keep B1. Show one bar item 'Up/Down Pick' on list screens; it adds a hint, not a control, and needs nothing from the core.",
    "standard_basis": "none found"
@@ -1253,8 +1253,8 @@
    "finding": "Three of the eight tasks (stations heard beyond MAIN's ten, keys, settings) are only on the Station setup layer. Their letters on Operate MAIN answer 'is under Station setup: press F8 first'. F11 turns on radio silence in either layer.",
    "there_for": "Core spec section 8 keeps Operate to inbox, read, compose, send, outbox and status, and puts everything else behind F8 so a member is not shown it.",
    "source": [
-    "apps/gale-web/src/App.tsx:428",
-    "apps/gale-web/src/frame/parts.tsx:359",
+    "apps/gale-web/src/App.tsx:455",
+    "apps/gale-web/src/frame/parts.tsx:361",
     "apps/gale-web/src/screens.ts:86"
    ],
    "suggestion": "No layout change proposed here (the layer split is the spec's). Keep F11 available in both layers.",
@@ -1268,7 +1268,7 @@
    "there_for": "Each is a different layer's fact the core reports (frame ACK, 5066 ARQ confirm, ACP receipt). ROADMAP RC-06/RC-07: 'Delivered' shows for queued forwarding and for a next-hop receipt; fix the wording and the state (core).",
    "source": [
     "apps/gale-web/src/screens/msg/rows.ts:144",
-    "apps/gale-web/src/screens/msg/Outbox.tsx:96",
+    "apps/gale-web/src/screens/msg/Outbox.tsx:97",
     "ROADMAP.md: \"*Core, RC-06 and RC-07:*\""
    ],
    "suggestion": "Not a removal: all three are core facts. Candidate: order the row so 'Station receipt (QSL)' reads first, and put the help line's state meaning on the row (outStateHelp exists).",
@@ -1281,7 +1281,7 @@
    "finding": "To send, the member fills 3 fields; the screen also shows 4 pickers and a 'Filled in for you' table of 17 rows. 9 of them are elements the standards make part of the message and are not reduction candidates (Addressees (heading line), To (TO lines), Precedence, Your call sign (after DE), From (FM line), Your name in the message ID, Classification, Date-time group, Serial); 8 are not (Info copies (INFO lines), Channel letters, Station to send to over the air, Break lines at 69 characters, Exercise name, Route, Service, Key).",
    "there_for": "Section 8: everything not asked is shown, so the member sees what the core will send.",
    "source": [
-    "apps/gale-web/src/screens/Compose.tsx:1046",
+    "apps/gale-web/src/screens/Compose.tsx:1060",
     "phoenix_nest_mars:src/appliance-core/src/compose.cpp: \"std::vector<Field> envelope(\""
    ],
    "suggestion": "Keep the 9 standard rows shown. The other 8 could fold under one line ('8 more, filled in') in a mockup, opened by a key; no core change. Annex I's own note that full plaindress is no longer needed supports showing less of the envelope.",
@@ -1294,8 +1294,8 @@
    "finding": "F11 turns on radio silence directly. Press F11 again and confirm with y to turn it off. SETTINGS e also works both ways. SETTINGS shows a services table, a settings table with 4 columns, notes, and a read-only table of what the box runs with: about 60 rows before the EMCON line's neighbours are read.",
    "there_for": "SETTINGS is the station's one settings screen, built from settings_list so a new setting needs no gale-web release; the read-only table is gale-term's settings view.",
    "source": [
-    "apps/gale-web/src/screens/parity/Settings.tsx:325",
-    "apps/gale-web/src/screens/parity/Settings.tsx:388"
+    "apps/gale-web/src/screens/parity/Settings.tsx:329",
+    "apps/gale-web/src/screens/parity/Settings.tsx:392"
    ],
    "suggestion": "Candidate for a mockup: the EMCON line first on SETTINGS (it is already first after Services). The read-only table belongs with DETAILS or HEALTH; the vocabulary/read-only audits decide.",
    "standard_basis": "ACP 167(I), Emission Control (EMCON), p. 2-65"
@@ -1307,7 +1307,7 @@
    "finding": "The result of a change ('in force now', 'RESTART NEEDED', 'loaded: n key(s) added') is a note on the help line and goes at the next key. For settings the screen keeps it (Value column, detail line for the picked row); for a key tape KEYS keeps 'Keys now' and 'Keys held' but not which tape was just loaded.",
    "there_for": "The help line carries act results as notes, cleared on the next key (App.tsx); the reason for clearing is not stated in the source (inference: so an old result is not read as new).",
    "source": [
-    "apps/gale-web/src/App.tsx:493",
+    "apps/gale-web/src/App.tsx:520",
     "apps/gale-web/src/screens/settings/acts.ts:353"
    ],
    "suggestion": "No change to the note. KEYS could mark the keys of the tape just loaded in 'Keys held' (keys_list has tape and from); no core change.",

@@ -61,7 +61,7 @@
         "label": "Alias map"
       },
       "save": {
-        "help": "Asks one question first (keyboard {key:confirm.yes}). Enter in a box does the same.",
+        "help": "Asks one question first (keyboard {key:confirm.yes}). {key:box.enter} in a box does the same.",
         "key": "Ctrl+Enter",
         "label": "Save"
       }
@@ -95,7 +95,7 @@
         "show": "Esc"
       },
       "down": {
-        "help": "Move the selected rule down one place, at once: tried later. u moves it back. Nothing is sent.",
+        "help": "Move the selected rule down one place, at once: tried later. {key:msg-list.undo} moves it back. Nothing is sent.",
         "key": "+",
         "label": "Down"
       },
@@ -126,17 +126,17 @@
         "label": "Routing ON"
       },
       "save-rule": {
-        "help": "Asks one question first (keyboard {key:confirm.yes}). Enter in a box does the same.",
+        "help": "Asks one question first (keyboard {key:confirm.yes}). {key:box.enter} in a box does the same.",
         "key": "Ctrl+Enter",
         "label": "Save the rule"
       },
       "set-it": {
-        "help": "Asks one question first (keyboard {key:confirm.yes}). Enter in a box does the same.",
+        "help": "Asks one question first (keyboard {key:confirm.yes}). {key:box.enter} in a box does the same.",
         "key": "Ctrl+Enter",
         "label": "Set it"
       },
       "up": {
-        "help": "Move the selected rule up one place, at once: tried earlier. u moves it back. Nothing is sent.",
+        "help": "Move the selected rule up one place, at once: tried earlier. {key:msg-list.undo} moves it back. Nothing is sent.",
         "key": "-",
         "label": "Up"
       }
@@ -154,7 +154,7 @@
         "show": "Esc"
       },
       "change": {
-        "help": "Change the field you are on (on the screen only; {key:bbs-setup.save} saves). Space flips a yes/no or moves a choice on.",
+        "help": "Change the field you are on (on the screen only; {key:bbs-setup.save} saves). {key:bbs-setup.flip} flips a yes/no or moves a choice on.",
         "key": "Enter",
         "label": "Change"
       },
@@ -165,7 +165,7 @@
         "show": "Esc"
       },
       "count-ask": {
-        "help": "The dry run counts what would go; then one question, keyboard {key:confirm.yes} only. Enter in the box does the same.",
+        "help": "The dry run counts what would go; then one question, keyboard {key:confirm.yes} only. {key:box.enter} in the box does the same.",
         "key": "Ctrl+Enter",
         "label": "Count, then ask"
       },
@@ -186,14 +186,14 @@
         "label": "Save"
       },
       "set-it": {
-        "help": "Set the field on the screen ({key:bbs-setup.save} saves it). Enter in the box does the same.",
+        "help": "Set the field on the screen ({key:bbs-setup.save} saves it). {key:box.enter} in the box does the same.",
         "key": "Ctrl+Enter",
         "label": "Set it"
       }
     },
     "form-edit": {
       "back": {
-        "help": "The first Esc checks the form (form_check) and leaves the field; the second goes back to the forms.",
+        "help": "The first {key:box.leave} checks the form (form_check) and leaves the field; the second goes back to the forms.",
         "key": "Escape",
         "label": "Back",
         "show": "Esc"
@@ -392,7 +392,7 @@
       },
       "training": {
         "bar": false,
-        "help": "Unavailable here. In Station setup, press t on MAIN to open Practice traffic.",
+        "help": "Unavailable here. In Station setup, press {key:screens.TRAINING} on MAIN to open Practice traffic.",
         "key": "t",
         "label": "Practice traffic"
       },
@@ -530,12 +530,12 @@
         "label": "Send all"
       },
       "when-net": {
-        "help": "Send now, or hold the sends for the next net slot (Tab to the net box names one).",
+        "help": "Send now, or hold the sends for the next net slot ({key:box.next} to the net box names one).",
         "key": "w",
         "label": "When: net slot"
       },
       "when-now": {
-        "help": "Send now, or hold the sends for the next net slot (Tab to the net box names one).",
+        "help": "Send now, or hold the sends for the next net slot ({key:box.next} to the net box names one).",
         "key": "w",
         "label": "When: now"
       }

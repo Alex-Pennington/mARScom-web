@@ -21,7 +21,7 @@ import { hideFreqs } from '../../core/paths';
 import { checkLine, liveCheckOf, NO_HEADER } from '../check';
 import { useActions, useFrame, type Action, type Keypress } from '../../state/context';
 import css from '../../frame/frame.module.css';
-import { askQslReceipt, askRetransmit, sendsText, type RetransmitValues } from './acts';
+import { askQslReceipt, askRetransmit, retransmitFrom, sendsText, type RetransmitValues } from './acts';
 import { undoAction } from './common';
 import { inStore } from '../../confirm/store';
 import { doCorrect, doExport, doMark, doQsl, doTag, type Undo } from './direct';
@@ -30,12 +30,13 @@ import { t, textIdOf, tt } from '../../sheet';
 import { publishedKeys, type PublishedKey } from '../../core/published';
 import { dash, errText, unknown } from './text';
 import { openReply } from './reply';
+import { BOX_KEYS } from '../../keys';
 import {
   ackMark, decodedBytes, decodeLines, deliveryMark, precText, receiptByText, dtgText, groupLines, inStateText, isUnverified, messageLines, noHeader, outStateHelp, outStateText, PAGE_ROWS, propValue, propKeys, receptionLines, unverifiedNote, whenText, whenTimeText, type MsgRow,
 } from './rows';
 
-/** A tab's words, the sheet's (tab-<TAB>). */
-const tabWord = (x: (typeof VIEW_TABS)[number]): string => t(`tab-${x}`);
+/** A tab's words, the sheet's (tab-<TAB>). Our own message was not received: its text has its own words. */
+const tabWord = (x: (typeof VIEW_TABS)[number], own: boolean): string => t(own && x === 'TEXT' ? 'tab-TEXT.own' : `tab-${x}`);
 
 /**
  * The one place a message is marked read: opening it (`get` with read Y). calls.ts UNASKED
@@ -282,7 +283,7 @@ export function View() {
     // Our own message goes again to the recipient of its row (one station or ALL), never to its
     // sender, which is this station. With no recipient in the row the operator types it.
     const to = inbound ? m.from : m.to === unknown() ? '' : m.to;
-    setTx({ to, de: String(state.status?.station ?? ''), ale: '', key: '', compress: false, lines: '' });
+    setTx({ to, de: retransmitFrom(services.list, m, String(state.status?.station ?? ''), state.training), ale: '', key: '', compress: false, lines: '' });
     setPanel('transmit');
     const r = await api.keys_list();
     // The nets of the keys held (keys_list's KeyRow has no name: its net is what a send names).
@@ -305,7 +306,7 @@ export function View() {
     ];
   } else if (panel === 'transmit') {
     actions = [
-      { ...VIEW_KEYS.sendItAgain, run: need((x) => { askRetransmit(ask, api, x, tx, after, Boolean(m?.corrected)); closePanel(); }) },
+      { ...VIEW_KEYS.sendItAgain, run: need((x) => { askRetransmit(ask, api, x, tx, after, Boolean(m?.corrected), !inbound); closePanel(); }) },
       { ...VIEW_KEYS.close3, run: closePanel },
     ];
   } else {
@@ -425,7 +426,7 @@ export function View() {
             onChange={(e) => setTagText(e.target.value)}
             onKeyDown={(e) => {
               // Enter goes through the frame's checks, as the action's own key does (review N5).
-              if (e.key === 'Enter' && !e.ctrlKey) {
+              if (e.key === BOX_KEYS.enter.key && !e.ctrlKey) {
                 e.preventDefault();
                 runKey(VIEW_KEYS.setTheTag.key);
               }
@@ -442,7 +443,7 @@ export function View() {
       {panel === 'transmit' && m && (
         <div className={css.panel} data-testid="panel-transmit">
           <div data-testid="panel-transmit-title" className={css.panelTitle} {...tt('panel-transmit-title')} />
-          <div data-testid="tx-sends">{sendsText(Boolean(m.corrected))}</div>
+          <div data-testid="tx-sends">{sendsText(Boolean(m.corrected), !inbound)}</div>
           <div data-testid="panel-transmit-to-bar" className={css.bar}>
             {field(t('f-tx-to'), tx.to, (v) => setTx({ ...tx, to: v.toUpperCase() }), 'f-tx-to', true, '16ch')}
             {field(t('f-tx-de'), tx.de, (v) => setTx({ ...tx, de: v.toUpperCase() }), 'f-tx-de', false, '12ch')}
@@ -472,9 +473,9 @@ export function View() {
         {VIEW_TABS.map((x, i) => (
           <button type="button" role="tab" key={x} aria-selected={i === tab} className={i === tab ? `${css.tab} ${css.tabOn}` : css.tab}
             data-testid={`tab-${x}`} onClick={() => setTab(i)}
-            onMouseEnter={() => dispatch({ type: 'hover', help: t('tab.help', { label: tabWord(x) }) })}
+            onMouseEnter={() => dispatch({ type: 'hover', help: t('tab.help', { label: tabWord(x, !inbound) }) })}
             onMouseLeave={() => dispatch({ type: 'hover', help: null })}>
-            {tabWord(x)}
+            {tabWord(x, !inbound)}
           </button>
         ))}
       </div>

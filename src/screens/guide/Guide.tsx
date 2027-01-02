@@ -24,6 +24,7 @@
 // Station layer only: E edits the page shown and R puts it back as built (acts.ts, one question
 // each). Form and message-type pages are made from their template and can't be edited.
 
+import { BOX_KEYS } from '../../keys';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useActions, useFrame, type Action } from '../../state/context';
 import { coreScreenId, inLayer, screenDef, screenForCore } from '../../screens';
@@ -31,7 +32,7 @@ import { FIRST_RUN } from '../../state/frame';
 import { TEMPLATE as COMPOSE_TEMPLATE } from '../Compose';
 import type { CoreReply } from '../../core/types';
 import { clearMarks, marksOf, setMarks } from '../../frame/help-marks';
-import { rememberedScreen } from '../../frame/screen-snapshot';
+import { rememberedScreen, withLayer } from '../../frame/screen-snapshot';
 import css from '../../frame/frame.module.css';
 import { askPagePut, askPageReset, madePage } from './acts';
 import { keyDef } from '../bbs/keydef';
@@ -232,7 +233,7 @@ export function Guide() {
     const mine = convo.current;
     // A choice only goes with the thread it was picked in; with no thread it is asked as the plain question.
     const follow = thread.current ? { thread: thread.current, ...(choice ? { choice } : {}) } : undefined;
-    const r = await api.help_ask(q, JSON.stringify(rememberedScreen(from, core)), follow);
+    const r = await api.help_ask(q, JSON.stringify(withLayer(rememberedScreen(from, core), state.layer)), follow);
     if (!live.current || convo.current !== mine) return;
     setTurns((ts) => ts.map((x, i) => (i === ts.length - 1 ? { ...x, r } : x)));
     if (r.ok && r.status === 'answered') {
@@ -467,7 +468,7 @@ export function Guide() {
                 spellCheck={false} autoComplete="off" disabled={waiting}
                 onChange={(e) => setQuestion(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter') return e.preventDefault(), void send(question);
+                  if (e.key === BOX_KEYS.enter.key) return e.preventDefault(), void send(question);
                   // An empty box lets 1 to 9 pick a choice, as outside the box.
                   const pick = !e.ctrlKey && !e.altKey && !e.metaKey && question === '' ? choices.find((c) => String(c.n) === e.key) : undefined;
                   if (pick) return e.preventDefault(), void send(pick.label, pick.n);

@@ -7,7 +7,7 @@
 // `practice_emcon` is the practice station's own, which is what F11 and the screens act on then.
 
 import type { CoreReply } from './types';
-import { modeWords } from './services';
+import { modeWords, shownService } from './services';
 import { safeText } from '../screens/rxlog/rx';
 import { t } from '../sheet';
 
@@ -36,7 +36,7 @@ function modeText(m: unknown): string {
   const { mode, source, service } = (m && typeof m === 'object' ? m : {}) as Record<string, unknown>;
   const id = String(mode ?? '');
   const words = Object.hasOwn(OTHER_MODES, id) ? t(OTHER_MODES[id]) : modeWords(id);
-  return source === 'grant' && service ? t('keying.grant', { mode: words, service: safeText(service) }) : words;
+  return source === 'grant' && service ? t('keying.grant', { mode: words, service: shownService(safeText(service)) }) : words;
 }
 
 /** The question in an `emcon on=N` reply; null when the reply holds none, or one with a count missing. */

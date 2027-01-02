@@ -7,6 +7,30 @@
         "label": "Start"
       }
     },
+    "box": {
+      "down": {
+        "key": "ArrowDown",
+        "show": "Down"
+      },
+      "enter": {
+        "key": "Enter"
+      },
+      "keys": {
+        "key": "F1",
+        "show": "Shift+F1"
+      },
+      "leave": {
+        "key": "Escape",
+        "show": "Esc"
+      },
+      "next": {
+        "key": "Tab"
+      },
+      "up": {
+        "key": "ArrowUp",
+        "show": "Up"
+      }
+    },
     "confirm": {
       "no": {
         "key": "N",

@@ -162,7 +162,7 @@ export async function send(port: number, fields: Record<string, string>): Promis
 }
 
 /** The operator's y for message `id` at the station on `port`, until its controller has keyed it. */
-async function operatorY(port: number, id: string): Promise<void> {
+export async function operatorY(port: number, id: string): Promise<void> {
   const state = async () => String(((await line(port, { cmd: 'get', id })).messages as { state?: string }[] | undefined)?.[0]?.state);
   await expect.poll(state, { timeout: AIR_MS }).toBe('written');
   await held(port, async (ask) => {
@@ -222,6 +222,15 @@ export async function compose(page: Page): Promise<void> {
   await page.keyboard.press(fkey('compose'));
   await expect(page.getByTestId('shown')).toHaveAttribute('data-compose-ready', 'ready');
 }
+
+/** A message from the station on `port` that the station on `to` holds: its id. */
+export async function delivered(port: number, to: number, fields: Record<string, string>): Promise<string> {
+  const id = await send(port, { service: SERVICE, template: 'GENADMIN_SIMPLE', ...fields });
+  await expect.poll(async () => (await ids(to, 'in')).includes(id), { timeout: AIR_MS }).toBe(true);
+  return id;
+}
+
+export const letters = (): string => Array.from({ length: 3 }, () => String.fromCharCode(65 + randomInt(26))).join('');
 
 export async function yes(page: Page, text?: string | RegExp): Promise<void> {
   const q = page.getByTestId('confirm');
@@ -314,14 +323,6 @@ export async function expectGuide(page: Page, card: unknown): Promise<void> {
   expect(await shown.textContent()).not.toMatch(/^(KEY|HELP) /m);
 }
 
-/** A message from the station on `port` that the station on `to` holds: its id. */
-export async function delivered(port: number, to: number, fields: Record<string, string>): Promise<string> {
-  const id = await send(port, { service: SERVICE, template: 'GENADMIN_SIMPLE', ...fields });
-  await expect.poll(async () => (await ids(to, 'in')).includes(id), { timeout: AIR_MS }).toBe(true);
-  return id;
-}
-
-export const letters = (): string => Array.from({ length: 3 }, () => String.fromCharCode(65 + randomInt(26))).join('');
 const when = (ms: number): string => `${new Date(ms).toISOString().replace(/\D/g, '').slice(0, 12)}Z`;
 
 /** A key tape as core src/keys.cpp reads it, made at run time, with one key that is current now. */

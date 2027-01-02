@@ -43,6 +43,12 @@ describe('frameReducer', () => {
     expect(s.screen).toBe('guide');
     expect(s.guideFor).toBe('MSG-COMPOSE');
   });
+  it('a written reply leaves no draft, and the screen stays the same showing', () => {
+    const open = frameReducer(initialFrame, { type: 'open', screen: 'MSG-COMPOSE', draft: { to: 'AAM492', replyTo: 'M1', template: 'GENADMIN' } });
+    const s = frameReducer(open, { type: 'draftClear' });
+    expect(s.draft).toBeNull();
+    expect([s.screen, s.inst]).toEqual(['MSG-COMPOSE', open.inst]);
+  });
 });
 
 describe('B2: leaving the Station layer leaves the Station screen', () => {

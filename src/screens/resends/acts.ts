@@ -16,10 +16,13 @@
 // Training: the traffic gate
 // refuses the sends.
 // Services (greybeard-ale roadmap #18, stage 1; the core's docs/api.md, "Services"): the parts
-// calls take `service`, and a pooled send to ALL is refused without one. A resend goes in the
-// service of the station that asked, as the screen settles it (ServiceOf: its address book
-// entry's, else the operator's pick). The question names it and parts_queue_send carries it; a
-// station with none known is refused before any question, and none is ever assumed.
+// calls take `service`, and a pooled send to ALL is refused without one. The core sends to ALL a
+// part that several stations asked for, and checks no crossing for ALL: so the service is settled
+// here for EVERY station a send answers (settle). Each one's is the service of its request message,
+// which its address book entry may not contradict, else that entry's, else the operator's pick
+// (ServiceOf). One send is one service. The question names it and the destination; a station with
+// none known is refused before any question, and none is ever assumed. The queue is read again
+// before each write, and nothing is sent when it changed.
 
 import type { Api } from '../../core/api';
 import type { ConfirmSpec } from '../../confirm/controller';
@@ -27,6 +30,9 @@ import { sendNote, unknownSend } from '../../confirm/controller';
 import { keyingLine } from '../../confirm/gate';
 import type { CoreReply } from '../../core/types';
 import { t } from '../../sheet';
+import { serviceName, shownService } from '../../core/services';
+import { choiceText, serviceChoice } from '../compose/service';
+import { listsRead, type ServiceLists } from '../compose/lists';
 
 export type Ask = (spec: ConfirmSpec) => void;
 
@@ -42,13 +48,16 @@ export interface ResendRow {
   asked?: string;
   age_s?: number;
   state?: string;
+  /** True on a dropped row whose station no signature proves (parts_queue). */
+  name_unproven?: boolean;
 }
 
 /**
  * The service a resend to `station` goes in, as the screen settled it: the service and how it
- * shows (its name, and where it came from), or why none is known.
+ * shows (its name, and where it came from), or why none is known. `came`: the service of the
+ * station's request message, when it names one.
  */
-export type ServiceOf = (station: string) => { service: string; text: string } | { why: string };
+export type ServiceOf = (station: string, came?: string) => { service: string; text: string } | { why: string };
 
 /** One pooled send waiting in the queue (parts_queue items). */
 export interface ResendItem {
@@ -67,8 +76,8 @@ export interface When {
 
 /** Rows A sends: they have a part waiting in the queue (the core's send-all sends those). */
 export const ELIGIBLE = ['WAIT', 'HELD-EMCON'] as const;
-/** Rows with something left to drop: a part waiting or flagged. */
-export const DROPPABLE = ['WAIT', 'HELD-EMCON', 'FLAGGED'] as const;
+/** Rows with something left to drop: a part waiting. */
+export const DROPPABLE = ['WAIT', 'HELD-EMCON'] as const;
 /** The most rows one read of the queue holds (the core's limit; A names them all). */
 export const QUEUE_READ = 1000;
 
@@ -94,6 +103,11 @@ export function sendResult(r: CoreReply, what: string): string {
   return parts.join('; ');
 }
 
+/** What a parts_queue_send that was taken (ok) did not send: one line for each of its `failed`, with the core's reason. */
+export function failedSends(r: CoreReply, request: string): string[] {
+  return Array.isArray(r.failed) ? r.failed.map((why) => t('resends-acts.failed-item', { request, why: String(why) })) : [];
+}
+
 /** Pooled sends (queue items) that answer any of these rows: what A sends, counted once each. */
 export function sendsFor(rows: readonly ResendRow[], items: readonly ResendItem[]): ResendItem[] {
   return items.filter((it) => rows.some((r) =>
@@ -106,32 +120,107 @@ function rowsOf(q: CoreReply): ResendRow[] {
   return Array.isArray(q.rows) ? (q.rows as ResendRow[]).filter((x) => x && typeof x.request === 'string' && x.request) : [];
 }
 
-/** Rows s may send: a part waiting or flagged. */
-export const SENDABLE = ['WAIT', 'HELD-EMCON', 'FLAGGED'] as const;
+const itemsOf = (q: CoreReply): ResendItem[] => (Array.isArray(q.items) ? (q.items as ResendItem[]) : []);
+const itemText = (it: ResendItem): string => JSON.stringify([it.kind, it.tag, it.part, it.to, [...(it.asked_by ?? [])].sort()]);
+
+/** The waiting requests that the sends for `rows` answer, those rows among them. */
+function behindOf(rows: readonly ResendRow[], q: CoreReply): ResendRow[] {
+  const pool = sendsFor(rows, itemsOf(q));
+  const others = rowsOf(q).filter((x) => (ELIGIBLE as readonly string[]).includes(String(x.state)) && sendsFor([x], pool).length > 0 && !rows.some((r) => r.request === x.request));
+  return [...rows, ...others];
+}
+
+/** What a question said of the queue: the sends and the requests behind them. */
+export const snapshot = (rows: readonly ResendRow[], q: CoreReply) => ({ sends: sendsFor(rows, itemsOf(q)).map(itemText), requests: behindOf(rows, q).map((x) => x.request) });
+
+/** Whether the sends for `rows` now hold nothing the question did not. */
+export function within(rows: readonly ResendRow[], q: CoreReply, asked: ReturnType<typeof snapshot>): boolean {
+  const now = snapshot(rows, q);
+  return now.sends.every((x) => asked.sends.includes(x)) && now.requests.every((x) => asked.requests.includes(x));
+}
+
+/** Where the sends go, as lines of the question: ALL, with who asked, and the single stations. */
+export function goesTo(items: readonly ResendItem[]): string[] {
+  const all = [...new Set(items.filter((i) => i.to === 'ALL').map((i) => [...(i.asked_by ?? [])].sort().join(', ')))];
+  const one = [...new Set(items.filter((i) => i.to && i.to !== 'ALL').map((i) => String(i.to)))].sort();
+  return [
+    ...all.map((stations) => t('resends-acts.goes-all', { stations })),
+    ...(one.length ? [t('resends-acts.goes-one', { stations: one.join(', ') })] : []),
+  ];
+}
+
+/** The service of the message a request came in ('' when it names none), or why that message can't be read. */
+export type CameIn = { service: string } | { why: string };
+
+/** What a reply to get says of the request's message. A read that failed is not "names none". */
+export function cameInOf(r: CoreReply, request: string): CameIn {
+  const m = r.ok && Array.isArray(r.messages) ? (r.messages[0] as { service?: unknown } | undefined) : undefined;
+  if (!m) return { why: t('resends-acts.request-unread', { request, why: err(r) }) };
+  return { service: typeof m.service === 'string' ? m.service.toLowerCase() : '' };
+}
+
+// The service a resend to a station goes in: its request message's, which its address book entry
+// may not contradict; else that entry's, else the pick, else the one service this station sends in.
+// Never assumed.
+export function serviceOfStation(lists: ServiceLists, picked: string): ServiceOf {
+  return (station, came) => {
+    if (!listsRead(lists)) return { why: t('resends.loading') };
+    const c = serviceChoice(station, came || picked, lists.book, lists.services);
+    const notHeld = lists.book === null ? t('resends.book-unread') : t('resends.not-held', { station: station || t('resends.unknown') });
+    if (c.kind === 'mixed') return { why: t('resends.mixed', { station, services: c.services.map(shownService).join(', ') }) };
+    if (c.kind === 'none') return { why: t(c.canPick ? 'resends.none-pick' : 'resends.none-no-service', { notHeld }) };
+    if (!came) return { service: c.service, text: choiceText(c, lists.services, notHeld) };
+    // Here c.kind is 'book': with `came` set, every other kind that reaches this line holds `came` itself.
+    if (c.service !== came) return { why: t('resends-acts.book-differs', { station, asked: shownService(came), book: shownService(c.service) }) };
+    return { service: came, text: t('resends-acts.service-of-message', { name: serviceName(lists.services, came) }) };
+  };
+}
+
+type Settled = { service: string; text: string } | { why: string; request: string };
 
 /**
- * Where a request's parts stand in one fresh read of the queue (W2 review N6): `waiting` are in a
- * pooled send (items asked_by the station, same kind and tag), `flagged` were asked for again
- * after two resends (the queue's flagged list names the request), and `done` is the rest (sent,
- * held for a net slot, or dropped). `known` is false when the core gives no flagged list: then
- * the parts not waiting can't be told apart.
+ * The one service of the sends for `rows`, settled for every station they answer, and how it shows
+ * (the first row's station's words); or why not, with that station's request. came: what get said
+ * of each request's message (cameInOf).
  */
-export function partsOf(row: ResendRow, q: CoreReply): { waiting: number[]; flagged: number[]; done: number[]; known: boolean } {
-  const all = String(row.parts ?? '').split(/\s+/).filter(Boolean).map(Number).filter(Number.isInteger);
-  const items = Array.isArray(q.items) ? (q.items as ResendItem[]) : [];
-  const same = (it: { kind?: string; tag?: string }) => String(it.tag) === String(row.tag) && String(it.kind ?? '').toLowerCase() === String(row.kind ?? '').toLowerCase();
-  const waiting = all.filter((n) => items.some((it) => same(it) && Number(it.part) === n && (it.asked_by ?? []).includes(String(row.station))));
-  const known = Array.isArray(q.flagged);
-  const flaggedList = known ? (q.flagged as { request?: string | number; part?: unknown }[]) : [];
-  const flagged = all.filter((n) => !waiting.includes(n) && flaggedList.some((f) => String(f?.request ?? '') === row.request && Number(f?.part) === n));
-  const done = all.filter((n) => !waiting.includes(n) && !flagged.includes(n));
-  return { waiting, flagged, done, known };
+export function settleStations(rows: readonly ResendRow[], q: CoreReply, cameOf: ReadonlyMap<string, CameIn>, serviceOf: ServiceOf): Settled {
+  const behind = behindOf(rows, q);
+  const stations = [...new Set([...rows.map((x) => String(x.station ?? '')), ...sendsFor(rows, itemsOf(q)).flatMap((i) => i.asked_by ?? [])])];
+  const found: { service: string; text: string }[] = [];
+  for (const station of stations) {
+    const mine = behind.filter((x) => String(x.station ?? '') === station);
+    const request = mine[0]?.request ?? rows[0].request;
+    const came = new Set<string>();
+    for (const x of mine) {
+      const c = cameOf.get(x.request);
+      if (!c) continue;
+      if ('why' in c) return { why: c.why, request: x.request };
+      if (c.service) came.add(c.service);
+    }
+    if (came.size > 1) return { why: t('resends-acts.two-services', { stations: station, services: [...came].map(shownService).join(', ') }), request };
+    const sv = serviceOf(station, [...came][0]);
+    if ('why' in sv) return { why: sv.why, request };
+    found.push(sv);
+  }
+  const services = [...new Set(found.map((x) => x.service))];
+  if (services.length > 1) return { why: t('resends-acts.two-services', { stations: stations.join(', '), services: services.map(shownService).join(', ') }), request: rows[0].request };
+  return found[0];
 }
+
+/** settleStations, with each request's message read by get. */
+async function settle(api: Api, rows: readonly ResendRow[], q: CoreReply, serviceOf: ServiceOf): Promise<Settled> {
+  const came = new Map<string, CameIn>();
+  for (const x of behindOf(rows, q)) came.set(x.request, cameInOf(await api.get({ id: x.request }), x.request));
+  return settleStations(rows, q, came, serviceOf);
+}
+
+/** Rows s may send: a part waiting. */
+export const SENDABLE = ['WAIT', 'HELD-EMCON'] as const;
 
 const partWord = (ns: number[]) => t('resends-acts.part-word', { word: t(ns.length === 1 ? 'resends-acts.part' : 'resends-acts.parts'), list: ns.join(' ') });
 
 /**
- * s: send one row's parts (its flagged ones too: the operator chose to). Traffic. The question
+ * s: send one row's parts. Traffic. The question
  * reads the queue inside its own check (W2 review N3), so what it says (the row's state, its
  * parts, EMCON) is the queue as it is when the question opens, not as the
  * screen last read it.
@@ -140,6 +229,8 @@ export function askResend(ask: Ask, api: Api, row: ResendRow, w: When, after: ()
   let cur: ResendRow = row;
   let service = '';
   let serviceText = '';
+  let items: ResendItem[] = [];
+  let asked: ReturnType<typeof snapshot> = { sends: [], requests: [] };
   ask({
     title: t('resends-acts.send-title', { row: rowText(row) }),
     gate: 'traffic',
@@ -155,10 +246,12 @@ export function askResend(ask: Ask, api: Api, row: ResendRow, w: When, after: ()
       if (!(SENDABLE as readonly string[]).includes(String(now.state))) return { ok: false, text: t('resends-acts.nothing-left', { request: row.request, state: String(now.state ?? '?') }) };
       if (w.when === 'NOW' && r.emcon === true) return { ok: false, text: t('resends-acts.not-sent', { why: emconNow(r.training === true) }) };
       // The service, before any question: a send carries its own, and none is ever assumed.
-      const sv = serviceOf(String(now.station ?? ''));
+      const sv = await settle(api, [now], r, serviceOf);
       if ('why' in sv) return { ok: false, text: t('resends-acts.not-sent', { why: sv.why }) };
       service = sv.service;
       serviceText = sv.text;
+      items = sendsFor([now], itemsOf(r));
+      asked = snapshot([now], r);
       cur = now;
       return { ok: true };
     },
@@ -166,8 +259,8 @@ export function askResend(ask: Ask, api: Api, row: ResendRow, w: When, after: ()
       keyingLine(modem ?? ''),
       t('resends-acts.send-resend', { row: rowText(cur), request: cur.request }),
       t('resends-acts.send-pooled'),
+      ...goesTo(items),
       t('resends-acts.send-service', { service: serviceText }),
-      ...(cur.state === 'FLAGGED' ? [t('resends-acts.send-flagged')] : []),
       whenText(w),
       t('resends-acts.send-route', { modem: String(modem) }),
     ],
@@ -175,6 +268,12 @@ export function askResend(ask: Ask, api: Api, row: ResendRow, w: When, after: ()
     refused: t('resends-acts.send-refused'),
     // A burst send (gale-key): it writes the parts; the question keys them (confirm/controller.ts).
     write: async () => {
+      const again = await api.parts_queue(QUEUE_READ);
+      const now = again.ok ? rowsOf(again).find((x) => x.request === row.request) : undefined;
+      if (!now || !within([now], again, asked)) {
+        after();
+        return { text: again.ok ? t('resends-acts.changed', { request: row.request }) : t('resends-acts.not-sent', { why: err(again) }), error: true, ids: [] };
+      }
       const r = await api.parts_queue_send({ request: row.request, when: w.when, net: w.net || undefined, service });
       after();
       return r.ok ? { text: sendResult(r, t('resends-acts.what-request', { request: row.request })), ids: resendIds(r, w) } : { ...sendNote(r, ''), ids: [] };
@@ -183,9 +282,9 @@ export function askResend(ask: Ask, api: Api, row: ResendRow, w: When, after: ()
 }
 
 /** The states parts_queue_drop drops (api_server.cpp parts_queue_drop): the rest are not touched. */
-export const DROPPED_STATES = ['waiting', 'flagged', 'unchecked', 'not_ours'] as const;
+export const DROPPED_STATES = ['waiting', 'unchecked', 'not_ours'] as const;
 /** A part's state in words (resends-acts.state.<state>); a state the sheet has no words for shows as the core gave it. */
-const STATE_WORDS = ['waiting', 'flagged', 'unchecked', 'not_ours', 'held', 'sent', 'dropped'];
+const STATE_WORDS = ['waiting', 'unchecked', 'not_ours', 'held', 'sent', 'dropped'];
 const stateWord = (s: string): string => (STATE_WORDS.includes(s) ? t(`resends-acts.state.${s}`) : s);
 
 /** One request's parts with each one's own state, from parts_list (coordinator ruling on W3, point 3). */
@@ -198,7 +297,7 @@ export function requestParts(list: CoreReply, request: string): { part: number; 
 }
 
 /**
- * d: drop one row: its parts still waiting or flagged are not resent. Asked; sends nothing. The
+ * d: drop one row: its parts still waiting are not resent. Asked; sends nothing. The
  * question reads parts_list in its own check, each part's own state, and names exactly the parts
  * the core drops (W2 review N6; coordinator ruling on W3, point 3): sent, held and dropped parts
  * are named as not touched.
@@ -221,6 +320,7 @@ export function askDrop(ask: Ask, api: Api, row: ResendRow, after: () => void): 
     },
     lines: () => [
       t('resends-acts.drop-line', { parts: partWord(drop.map((p) => p.part)), what: row.title || `${row.kind ?? ''} ${row.tag ?? ''}`.trim(), station: row.station ?? '?', request: row.request, words: words(drop), verb: t(drop.length === 1 ? 'resends-acts.it-is' : 'resends-acts.they-are') }),
+      ...(drop.some((p) => p.state === 'unchecked') ? [t('resends-acts.drop-unproven', { station: row.station ?? '?' })] : []),
       ...(keep.length ? [t('resends-acts.drop-kept', { words: words(keep) })] : []),
       t('resends-acts.drop-nothing-sent'),
     ],
@@ -237,25 +337,6 @@ export function askDrop(ask: Ask, api: Api, row: ResendRow, after: () => void): 
 }
 
 /**
- * A leaves a request with a flagged part for the operator, but a named row's pooled send still
- * answers that request's waiting part for the same tape part (W2 review N6). So it names, per
- * request left, the parts that wait for the operator and the parts that go anyway.
- */
-function leftWords(l: ResendRow, named: readonly ResendRow[], q: CoreReply): string {
-  const p = partsOf(l, q);
-  const goes = p.waiting.filter((n) => named.some((r) => {
-    const rp = partsOf(r, q);
-    return String(r.tag) === String(l.tag) && String(r.kind ?? '').toLowerCase() === String(l.kind ?? '').toLowerCase() && rp.waiting.includes(n);
-  }));
-  const stays = p.waiting.filter((n) => !goes.includes(n));
-  const verb = (ns: number[], one: string, many: string) => t('resends-acts.verb', { parts: partWord(ns), verb: t(ns.length === 1 ? one : many) });
-  const bits = [t('resends-acts.left-head', { request: l.request, what: p.flagged.length ? verb(p.flagged, 'resends-acts.waits-for-you', 'resends-acts.wait-for-you') : t('resends-acts.flagged-waits') })];
-  if (goes.length) bits.push(t('resends-acts.left-goes', { what: verb(goes, 'resends-acts.goes', 'resends-acts.go'), requests: named.filter((r) => partsOf(r, q).waiting.some((n) => goes.includes(n))).map((r) => r.request).join(', ') }));
-  if (stays.length) bits.push(t('resends-acts.left-stays', { what: verb(stays, 'resends-acts.stays', 'resends-acts.stay') }));
-  return bits.join(', ');
-}
-
-/**
  * A: send every eligible row, protected. The question reads the queue first and names the rows,
  * the sends; the act sends each named row by its request id, reading the
  * queue again before each so a row an earlier pooled send already answered is not sent twice.
@@ -263,9 +344,9 @@ function leftWords(l: ResendRow, named: readonly ResendRow[], q: CoreReply): str
 export function askResendAll(ask: Ask, api: Api, w: When, after: () => void, serviceOf: ServiceOf): void {
   /** Each named request's service, as settled in the check. */
   const services = new Map<string, { service: string; text: string }>();
+  let items: ResendItem[] = [];
+  let asked: ReturnType<typeof snapshot> = { sends: [], requests: [] };
   let rows: ResendRow[] = [];
-  let left: ResendRow[] = [];
-  let q: CoreReply | null = null;
   let sends = 0;
   ask({
     title: t('resends-acts.all-title'),
@@ -279,22 +360,17 @@ export function askResendAll(ask: Ask, api: Api, w: When, after: () => void, ser
       if (!r.ok) return { ok: false, text: t('resends-acts.not-sent', { why: err(r) }) };
       if (w.when === 'NOW' && r.emcon === true) return { ok: false, text: t('resends-acts.not-sent', { why: emconNow(r.training === true) }) };
       const all = Array.isArray(r.rows) ? (r.rows as ResendRow[]).filter((x) => x && typeof x.request === 'string' && x.request) : [];
-      const flagged = new Set(Array.isArray(r.flagged) ? (r.flagged as { request?: string | number }[]).map((f) => String(f?.request ?? '')) : []);
-      const open = all.filter((x) => (ELIGIBLE as readonly string[]).includes(String(x.state)));
-      // A request with a part asked for again after two resends is the operator's call (spec):
-      // A leaves it, since sending it by id would send that part too. s sends it.
-      rows = open.filter((x) => !flagged.has(x.request));
-      left = all.filter((x) => flagged.has(x.request) && (x.state === 'FLAGGED' || (ELIGIBLE as readonly string[]).includes(String(x.state))));
-      if (rows.length === 0) return { ok: false, text: left.length ? t('resends-acts.all-flagged', { list: left.map((x) => x.request).join(', ') }) : t('resends-acts.all-none'), error: !!left.length };
+      rows = all.filter((x) => (ELIGIBLE as readonly string[]).includes(String(x.state)));
+      if (rows.length === 0) return { ok: false, text: t('resends-acts.all-none') };
       // The service of each, before any question: a send carries its own, and none is ever assumed.
       services.clear();
-      for (const x of rows) {
-        const sv = serviceOf(String(x.station ?? ''));
-        if ('why' in sv) return { ok: false, text: t('resends-acts.all-no-service', { request: x.request, why: sv.why }) };
-        services.set(x.request, sv);
-      }
-      q = r;
-      sends = sendsFor(rows, Array.isArray(r.items) ? (r.items as ResendItem[]) : []).length;
+      // Every station a send answers, not only the named rows'.
+      const sv = await settle(api, rows, r, serviceOf);
+      if ('why' in sv) return { ok: false, text: t('resends-acts.all-no-service', { request: sv.request, why: sv.why }) };
+      for (const x of rows) services.set(x.request, sv);
+      items = sendsFor(rows, itemsOf(r));
+      asked = snapshot(rows, r);
+      sends = items.length;
       return { ok: true };
     },
     lines: (modem) => {
@@ -308,7 +384,7 @@ export function askResendAll(ask: Ask, api: Api, w: When, after: () => void, ser
         head,
         t('resends-acts.send-service', { service: [...new Set(rows.map((x) => services.get(x.request)?.text ?? t('resends.unknown')))].join('; ') }),
         t('resends-acts.all-pooled'),
-        ...(left.length ? [t('resends-acts.all-left', { list: left.map((x) => leftWords(x, rows, q!)).join('; ') })] : []),
+        ...goesTo(items),
         t('resends-acts.all-when-route', { when: whenText(w), modem: String(modem) }),
       ];
     },
@@ -320,8 +396,7 @@ export function askResendAll(ask: Ask, api: Api, w: When, after: () => void, ser
       let answered = 0;
       const failed: string[] = [];
       for (const row of rows) {
-        // Read the queue again: a pooled send may already have answered this row, and a row
-        // that has gained a flagged part is left for the operator (s).
+        // Read the queue again: a pooled send may already have answered this row.
         const now = await api.parts_queue(QUEUE_READ);
         if (!now.ok) {
           failed.push(t('resends-acts.failed-item', { request: row.request, why: err(now) }));
@@ -329,10 +404,13 @@ export function askResendAll(ask: Ask, api: Api, w: When, after: () => void, ser
           continue;
         }
         const cur = (Array.isArray(now.rows) ? (now.rows as ResendRow[]) : []).find((x) => x.request === row.request);
-        const flaggedNow = Array.isArray(now.flagged) && (now.flagged as { request?: string | number }[]).some((f) => String(f?.request ?? '') === row.request);
-        if (!cur || !(ELIGIBLE as readonly string[]).includes(String(cur.state)) || flaggedNow) {
+        if (!cur || !(ELIGIBLE as readonly string[]).includes(String(cur.state))) {
           answered++;
           continue;
+        }
+        if (!within([cur], now, asked)) {
+          failed.push(t('resends-acts.changed', { request: row.request }));
+          break;
         }
         const sv = services.get(row.request);
         if (!sv) {
@@ -349,6 +427,7 @@ export function askResendAll(ask: Ask, api: Api, w: When, after: () => void, ser
           continue;
         }
         sent += Number(r.sends ?? 0);
+        failed.push(...failedSends(r, row.request));
         ids.push(...resendIds(r, w));
       }
       after();

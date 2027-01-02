@@ -20,6 +20,7 @@ test('COMPOSE: a filled form shows its service, the other service\'s log and the
   await page.getByTestId('f-text').fill(remarks);
   await page.keyboard.press('Tab'); // leaving a field asks the core's check
   await expect(page.getByTestId('shown-service-value')).toHaveText(words('compose-service-book', { name: mine.display_name || SERVICE }));
+  await expect(page.getByTestId('shown-service')).toContainText(words('compose-service-book', { name: mine.display_name || SERVICE }));
   await expect(page.getByTestId('preview')).toContainText(subj);
   await expect(page.getByTestId('preview')).toContainText(remarks);
   expect(services.filter((s) => s.worked && s.service !== SERVICE).length, 'the core works a second service').toBeGreaterThan(0);
@@ -28,6 +29,7 @@ test('COMPOSE: a filled form shows its service, the other service\'s log and the
   const rows = page.getByTestId('shown').locator('tbody tr');
   const folded = await rows.count();
   const label = await page.getByTestId('shown-more-label').innerText();
+  await expect(page.getByTestId('shown-more')).toContainText(label);
   await page.keyboard.press(act('compose', 'more'));
   await expect.poll(() => rows.count()).toBeGreaterThan(folded);
   expect(label).toBe(words('shown-more-label', { n: (await rows.count()) - folded }));

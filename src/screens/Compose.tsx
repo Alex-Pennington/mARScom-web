@@ -107,9 +107,11 @@ export function memberMap(fields: readonly FormField[]): MemberMap {
 
 /**
  * The template's keys as the member's fields fill them, over the starting values a draft brings
- * (reply_draft `values`, 80f5721), over the template's defaults.
+ * (reply_draft `values`, 80f5721), over the template's defaults. The draft's `to_station` goes with the draft's own
+ * To (`draftTo`): with another address in To, a form whose To does not fill `to_station` leaves it out, and the core
+ * takes the first addressee.
  */
-export function buildRequest(template: string, fields: readonly FormField[], vals: Record<Asked, string>, prec?: string, base: Record<string, string> = {}, more: Record<string, string> = {}): Record<string, string> & { template: string } {
+export function buildRequest(template: string, fields: readonly FormField[], vals: Record<Asked, string>, prec?: string, base: Record<string, string> = {}, more: Record<string, string> = {}, draftTo = ''): Record<string, string> & { template: string } {
   const map = memberMap(fields);
   const req: Record<string, string> & { template: string } = { template };
   for (const f of fields) req[f.key] = String(f.default ?? '');
@@ -118,6 +120,7 @@ export function buildRequest(template: string, fields: readonly FormField[], val
   for (const f of askedFields(fields, map)) if (f.key in more) req[f.key] = more[f.key];
   if (prec && fields.some((f) => f.key === 'prec')) req.prec = prec;
   const to = vals.to_station.trim();
+  if (base.to_station !== undefined && to.toUpperCase() !== draftTo.trim().toUpperCase()) delete req.to_station;
   for (const k of map.to) req[k] = to;
   let text = vals.text;
   if (map.subject) req[map.subject] = vals.subject.trim();
@@ -279,9 +282,11 @@ export function Compose() {
   const [voiceFile, setVoiceFile] = useState<{ service: string; profile: string; file: File }>();
   const [voicePick, setVoicePick] = useState("");
   const [modePick, setModePick] = useState<{ service: string; mode: string }>();
-  const [vals, setVals] = useState<Record<Asked, string>>({
+  const [afterWrite, setAfterWrite] = useState(false);
+  const initialVals = afterWrite ? EMPTY : {
     to_station: (draft?.to ?? '').toUpperCase(), subject: draft?.subject ?? '', text: draft?.text ?? '',
-  });
+  };
+  const [vals, setVals] = useState(initialVals);
   /** What is typed in the asked fields (askedFields), by template key; started afresh with each form. */
   const [more, setMore] = useState<Record<string, string>>({});
   const [moreOpen, setMoreOpen] = useState(false);
@@ -326,6 +331,8 @@ export function Compose() {
   }, []);
 
   const all = fields ?? [];
+  const initialMore = (f: FormField) => draft?.values?.[f.key] ?? String(f.default ?? '');
+  const nextMore = (f: FormField) => fieldSecret(f, all) ? '' : initialMore(f);
   const map = memberMap(all);
   // The template could not be read: every typed field is hidden, as gale-term does.
   const blind = loadError !== null;
@@ -407,7 +414,7 @@ export function Compose() {
         const got = (r.fields as FormField[]) ?? [];
         // The asked fields start from a draft's values (reply_draft), else the core's default (empty
         // but for the classification): never a made-up one. For another service alone, what is typed stays.
-        setMore((was) => Object.fromEntries(askedFields(got).map((f) => [f.key, (!fresh ? was[f.key] : undefined) ?? draft?.values?.[f.key] ?? String(f.default ?? '')])));
+        setMore((was) => Object.fromEntries(askedFields(got).map((f) => [f.key, (!fresh ? was[f.key] : undefined) ?? initialMore(f)])));
         setLoadError(null);
         setFields(got);
         setFormFor(formService);
@@ -478,7 +485,7 @@ export function Compose() {
   // The procedure goes in the request only when one is picked (or a reply names one): left out, the
   // core uses the template's usual one, which is what COMPOSE shows.
   const fieldsToSend = (form: readonly FormField[] = all) => {
-    const req = buildRequest(template, form, vals, draft?.prec, draft?.values, more);
+    const req = buildRequest(template, form, vals, draft?.prec, draft?.values, more, draft?.to);
     if (draft?.procedure) req.procedure = draft.procedure;
     if (payloadMode) {
       req.service = service;
@@ -591,8 +598,13 @@ export function Compose() {
             return next;
           });
         } else if (r.ok && live.current) {
+          // A reply is forgotten whole: the screen is then a plain new message.
+          // Else Back compares the next blank message with the same starting
+          // values the form shows. Never restore a submitted secret.
+          if (draft?.replyTo) dispatch({ type: 'draftClear' });
+          else setAfterWrite(true);
           setVals(EMPTY);
-          setMore(Object.fromEntries(asked.map((f) => [f.key, ''])));
+          setMore(Object.fromEntries(asked.map((f) => [f.key, draft?.replyTo ? (fieldSecret(f, all) ? '' : String(f.default ?? '')) : nextMore(f)])));
           setPicked('');
           setTransport('');
           setModePick(undefined);
@@ -704,8 +716,10 @@ export function Compose() {
   const [leaving, setLeaving] = useState(false);
   // The labels of what is typed beyond what the draft started with: the member's fields, then the asked ones.
   const typedFields = (): string[] => [
-    ...(Object.keys(vals) as Asked[]).filter((k) => vals[k].trim() !== (k === 'to_station' ? (draft?.to ?? '').toUpperCase() : (k === 'subject' ? draft?.subject : draft?.text) ?? '').trim()).map((k) => labelOf(k)),
-    ...asked.filter((f) => (more[f.key] ?? '').trim() !== (draft?.values?.[f.key] ?? '').trim()).map((f) => f.label),
+    ...(Object.keys(vals) as Asked[]).filter((k) => vals[k].trim() !== initialVals[k].trim()).map((k) => labelOf(k)),
+    // Asked fields start from the draft or the core's default, as in setMore above.
+    // Clearing a nonempty default is an edit too.
+    ...asked.filter((f) => (more[f.key] ?? '').trim() !== (afterWrite ? nextMore(f) : initialMore(f)).trim()).map((f) => f.label),
   ];
   const leave = () => {
     if (!typedFields().length) return dispatch({ type: 'back' });
