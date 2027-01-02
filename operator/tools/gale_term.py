@@ -2328,15 +2328,49 @@ def compose_advise(a, whole=False):
     compose_box(a, f"Advice: {what} ({printable(r.get('source', 'builtin'))})", lines)
 
 
+def compose_service(a, ask):
+    """message_service of the draft: (service, words) or (None, why). ask None: no choice is asked."""
+    cm = a._cmp
+    # The addresses the core routes by, in its order (api_server.cpp draft_service).
+    addresses = next((cm["vals"][n] for n in ("to_station", "routing", "calls", "call") if cm["vals"].get(n)),
+                     (cm["check"] or {}).get("to_station"))
+    picked = cm["vals"].get("service")
+    of_message = not picked and cm["reply"] is not None
+    if of_message:
+        picked = item_service(cm["reply"])
+    return message_service(a, ask, addresses, str(picked or "").strip().lower(), of_message=of_message)
+
+
 def compose_preview(a):
-    """r: the whole message as it will go, once the check is clean."""
+    """r: the whole message as it will go, once the check is clean. Its From and DE are those of the
+    service it goes in, when that is settled with no question; else the box says that s asks. The form
+    on the screen stays as it was."""
+    cm = a._cmp
     if not compose_ready(a):
         compose_say(a, f"no preview yet: {len(compose_errors(a))} error(s) to fix first", True)
         return
-    ck = a._cmp["check"]
+    ck = cm["check"]
+    service, words = compose_service(a, None)
+    note = []
+    if service is None:
+        note = [f"No service yet: {words}.", "From and DE can change."]
+    else:
+        held = {k: cm.get(k) for k in ("form", "proc", "service", "vals", "touched", "check", "fsel",
+                                       "stage", "box", "pick")}
+        loaded = compose_load(a, compose_template(a), cm["proc"], service)
+        ck, ready = cm["check"], loaded and compose_ready(a)
+        errors = len(compose_errors(a)) if loaded else 0
+        cm.update(held)
+        if not loaded:
+            return
+        if not ready:
+            compose_say(a, f"no preview: {errors} error(s) to fix for the {printable(service)} service" if errors
+                        else "no preview: the draft is not checked", True)
+            return
+        note = [words[0].upper() + words[1:] + "."]
     compose_box(a, f"Preview to {printable(ck.get('to_station', '?'))} "
                    f"({gale_msg.PRECS.get(str(ck.get('prec', '')), ck.get('prec', '?'))})",
-                [compose_redact(a, ln) for ln in message_lines(ck.get("preview", ""))], "preview")
+                note + [compose_redact(a, ln) for ln in message_lines(ck.get("preview", ""))], "preview")
 
 
 def compose_confirm_values(a):
@@ -2369,15 +2403,7 @@ def compose_send(a, ask=None):
     if not ok:
         compose_say(a, "not sent: " + modem, True)
         return
-    ck = cm["check"]
-    # The addresses the core routes by, in its order (api_server.cpp draft_service).
-    addresses = next((cm["vals"][n] for n in ("to_station", "routing", "calls", "call") if cm["vals"].get(n)),
-                     ck.get("to_station"))
-    picked = cm["vals"].get("service")
-    of_message = not picked and cm["reply"] is not None
-    if of_message:
-        picked = item_service(cm["reply"])
-    service, words = message_service(a, ask, addresses, str(picked or "").strip().lower(), of_message=of_message)
+    service, words = compose_service(a, ask)
     if service is None:
         compose_say(a, "not sent: " + words, True)
         return

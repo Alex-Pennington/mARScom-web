@@ -5949,6 +5949,18 @@ class RealCoreMessageService(RealCore):
         self.assertIn("DE FAKEB9", body)
         self.assertNotIn("AAM499", body)
 
+    def test_the_preview_shows_the_call_of_the_service(self):
+        a = self.start(peers=[], second_call="FAKEB9")
+        r = self.gm.request(self.port, {"cmd": "book_put", "name": "AAM777", "kind": "station", "call": "AAM777",
+                                        "service": "test-b"})
+        self.assertTrue(r.get("ok"), r)
+        self.compose_to(a, "AAM777")
+        gale_term.compose_key(a, ord("r"), lambda t, n: "")
+        shown = "\n".join(a._cmp["box"]["lines"])
+        self.assertIn("DE FAKEB9", shown)
+        self.assertNotIn("AAM499", shown)
+        self.assertIsNone(a._cmp["confirm"])
+
     def test_two_services_the_operator_chooses_or_nothing_goes(self):
         a = self.start(peers=[], second=True)
         seen = []
