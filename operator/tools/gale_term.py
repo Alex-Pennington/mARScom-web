@@ -6080,6 +6080,7 @@ MM_SELECT.update({"BBS-SETUP": lambda a, n: a._mm["bbs"].update(fsel=n), "BBS-GU
 # it pooled. Send all (A) is protected and shows the send count first.
 
 RESEND_COLS = " MESSAGE              STATION      PARTS        AGE    STATE"
+RESEND_ROWS = 1000  # the rows read before a send (the screen shows 100; open requests come first)
 
 
 def resends_state():
@@ -6126,6 +6127,85 @@ def resends_when(a, ask):
     return "NET", net or None
 
 
+def resend_covers(row, send):
+    """Whether a pooled send (resend_pool) answers this row of the queue."""
+    kind, tag, part, _, asked_by = send
+    return (str(row.get("kind") or "").lower(), str(row.get("tag"))) == (kind, tag) and \
+        str(part) in str(row.get("parts") or "").split() and str(row.get("station")) in asked_by
+
+
+def resend_pool(a, row=None):
+    """What a parts_queue_send would send now, from a fresh read of the queue: (sends, requests, None), or
+    (None, None, why). row: only what answers this request (parts_queue_send with request=). sends: one
+    (kind, tag, part, to, asked_by) each, from the queue's items, which are all of them; requests: the
+    waiting rows they answer (the row itself when nothing of it waits: the core then says so)."""
+    r = mm_call(a, "parts_queue", limit=RESEND_ROWS)
+    if not r.get("ok"):
+        return None, None, "the resend queue can't be read: " + mm_err(r)
+    rows = [x for x in (r.get("rows") or []) if isinstance(x, dict) and x.get("request")]
+    sends = sorted((str(i.get("kind") or "").lower(), str(i.get("tag")), int(i.get("part") or 0), str(i.get("to")),
+                    tuple(sorted(str(x) for x in i.get("asked_by") or [])))
+                   for i in (r.get("items") or []) if isinstance(i, dict))
+    waiting = [x for x in rows if x.get("state") in ("WAIT", "HELD-EMCON")]
+    if not row:
+        return sends, [x for x in waiting if not sends or any(resend_covers(x, s) for s in sends)], None
+    mine = next((x for x in rows if x["request"] == row["request"]), None)
+    if mine is None:
+        return None, None, f"request {printable(row['request'])} is not in the resend queue any more"
+    sends = [s for s in sends if resend_covers(mine, s)]
+    return sends, [x for x in waiting if any(resend_covers(x, s) for s in sends)] or [mine], None
+
+
+def resend_goes_to(sends):
+    """Where the sends go, as lines for the question. The core sends to ALL a part that several stations
+    asked for."""
+    lines = ["Goes to ALL (asked by " + ", ".join(printable(x) for x in asked) + ")."
+             for asked in sorted({s[4] for s in sends if s[3] == "ALL"})]
+    one = sorted({s[3] for s in sends if s[3] != "ALL"})
+    if one:
+        lines.append("Goes to " + ", ".join(printable(x) for x in one) + ".")
+    return lines
+
+
+def asked_service(a, request):
+    """The service a request came in (its message, by get), or None when it names none."""
+    r = mm_call(a, "get", id=request)
+    got = (r.get("messages") or [None])[0] if r.get("ok") else None
+    return item_service(got)
+
+
+def resend_service(a, ask, sends, requests):
+    """(service, words for the question) or (None, why): the one service of a parts_queue_send, settled for
+    EVERY station it answers. A request's own service is the one its message came in, and the Station book
+    may not say another; else as for any send (message_service). The core checks no crossing for ALL, so
+    this is the only check there. (None, None): no station, so the core answers that nothing waits."""
+    stations = sorted({str(x.get("station")) for x in requests} | {st for s in sends for st in s[4]})
+    settled, picked = {}, ""
+    for station in stations:
+        ids = [x["request"] for x in requests if str(x.get("station")) == station]
+        who = (f"request {', '.join(printable(i) for i in ids)} of " if ids else "") + printable(station)
+        came = sorted({s for s in (asked_service(a, i) for i in ids) if s})
+        if len(came) > 1:
+            return None, f"{who}: asked in two services ({', '.join(map(printable, came))})"
+        if came:
+            svc, kind, found, _, _ = settle_service(a, None, station, came[0])
+            if svc != came[0]:
+                return None, (f"{who}: asked in the {printable(came[0])} service, the Station book says "
+                              f"{', '.join(map(printable, found))}: two services")
+            words = f"service {printable(svc)} (of the message)"
+        else:
+            svc, words = message_service(a, ask, station, picked)
+            if svc is None:
+                return None, f"{who}: {words}"
+            if words.endswith("(picked)"):
+                picked = svc
+        settled[svc] = words
+    if len(settled) > 1:
+        return None, (f"{', '.join(printable(x) for x in stations)} asked in two services "
+                      f"({', '.join(sorted(map(printable, settled)))}): one send is one service")
+    return next(iter(settled.items()), (None, None))
+
+
 def resends_send(a, ask, all_=False):
     rs = a._mm["resends"]
     row = rs["rows"][rs["sel"]] if rs["rows"] and not all_ else None
@@ -6145,37 +6225,35 @@ def resends_send(a, ask, all_=False):
                  "Each send is pooled: it answers every station that asked for that part."]
         args = {"when": when, "net": net}
         question, what = "Send them all?", "send all"
-        going = [x for x in rs["rows"] if x.get("state") in ("WAIT", "HELD-EMCON")]
     else:
         lines = [f"Resend {printable(row.get('title') or row.get('tag'))} parts {printable(row.get('parts'))} "
                  f"asked by {printable(row.get('station'))}.",
                  "Pooled: it answers every station that asked for the same part."]
         args = {"request": row["request"], "when": when, "net": net}
         question, what = "Send it?", f"request {printable(row['request'])}"
-        going = [row]
-    # The service, before the question: a resend carries its own (the core's rows name none).
-    # One parts_queue_send is one service, so rows of two services refuse them all.
-    settled, picked = {}, ""
-    for x in going:
-        svc, words = message_service(a, ask, x.get("station"), picked)
-        if svc is None:
-            mm_say(a, f"not sent: request {printable(x['request'])} of {printable(x.get('station', '?'))}: {words}",
-                   True)
-            return
-        settled[svc] = words
-        if words.endswith("(picked)"):
-            picked = svc
-    if len(settled) > 1:
-        mm_say(a, f"not sent: the requests are of two services ({', '.join(sorted(map(printable, settled)))}): "
-                  "send each with s", True)
+    sends, requests, why = resend_pool(a, row)
+    if why:
+        mm_say(a, "not sent: " + why, True)
         return
+    # The destinations and the one service, before the question (the core's rows name neither).
+    service, words = resend_service(a, ask, sends, requests)
+    if service is None and words:
+        mm_say(a, "not sent: " + words, True)
+        return
+    lines += resend_goes_to(sends)
     item = None
-    for svc, words in settled.items():  # none when nothing waits: the core says so
-        args["service"], item = svc, {"service": svc}
+    if service:
+        args["service"], item = service, {"service": service}
         lines.append(words[0].upper() + words[1:] + ".")
     lines.append("When: now." if when == "NOW" else f"When: the net slot ({printable(net or 'the next to sit')}).")
+    asked = (sends, sorted(x["request"] for x in requests))
 
     def go():
+        now_sends, now_requests, why = resend_pool(a, row)  # a station may have asked since the question
+        if why or (now_sends, sorted(x["request"] for x in now_requests)) != asked:
+            mm_say(a, "not sent: " + (why or "the resend queue changed since the question: ask again"), True)
+            resends_fetch(a)
+            return
         r = mm_call(a, "parts_queue_send", **args)
         text, err = resend_result(r, what)
         mm_say(a, text, err)

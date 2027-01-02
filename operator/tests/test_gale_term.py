@@ -3484,8 +3484,9 @@ GALE_TX_STANDIN = "#!/bin/sh\n# a stand-in named gale-tx: makes no WAV, keys not
 
 def core_services(tmp, second=False, second_call=None):
     """The made-up mars table (test_gale_msg.REAL_SERVICE) in tmp/services: (the core's options, the terminal's).
-    second: a second service on, test-b, which takes the PLAIN form alone. second_call: test-b takes every
-    form and has its own address, this call (without one a service's address is the station's call)."""
+    second: a second service on, test-b, which takes the PLAIN form alone, or with "all" every form.
+    second_call: test-b takes every form and has its own address, this call (without one a service's
+    address is the station's call)."""
     from test_gale_msg import REAL_SERVICE
     d = os.path.join(tmp, "services")
     os.mkdir(d)
@@ -3498,8 +3499,9 @@ def core_services(tmp, second=False, second_call=None):
         tables.append(dict(REAL_SERVICE, service="test-b", display_name="Second (made up)",
                            keying=dict(REAL_SERVICE["keying"], identity_file=own)))
     elif second:
+        formats = REAL_SERVICE["messages"]["formats"] if second == "all" else ["PLAIN"]
         tables.append(dict(REAL_SERVICE, service="test-b", display_name="Second (made up)",
-                           messages=dict(REAL_SERVICE["messages"], formats=["PLAIN"])))
+                           messages=dict(REAL_SERVICE["messages"], formats=formats)))
     for one in tables:
         table = os.path.join(d, one["service"] + ".json")
         with open(table, "w") as fh:
@@ -6019,7 +6021,7 @@ class RealCoreResendService(unittest.TestCase):
             a._mm["resends"]["sel"] = [r["request"] for r in a._mm["resends"]["rows"]].index(rows[0]["request"])
             gale_term.mm_key(a, ord(pressed), lambda t, n: "")
             self.assertIsNotNone(a._mm["confirm"], a._mm["msg"])
-            self.assertIn("Service mars (from the Station book).", a._mm["confirm"]["lines"])  # two are on
+            self.assertIn("Service mars (of the message).", a._mm["confirm"]["lines"])  # two are on
             gale_term.key(a, None, ord("y"))
             self.assertIn("1 send(s)", a._mm["msg"])
 
@@ -6039,6 +6041,128 @@ class RealCoreResendService(unittest.TestCase):
         self.assertIn("Any key closes", gale_term.render(a, time.time(), 80, 25).text())
         gale_term.key(a, None, ord(" "))
         self.assertIsNone(a._mm["confirm"])
+
+
+@unittest.skipUnless(os.environ.get("PNA_CORE_BIN") and os.access(os.environ.get("PNA_CORE_BIN", ""), os.X_OK),
+                     "PNA_CORE_BIN (an appliance-core binary) not given")
+class RealCoreResendPool(unittest.TestCase):
+    """One part asked for by two stations, so the core sends it to ALL. A sends a bundle to B and C and
+    each asks for part 1 again. The loopback pair holds two stations, so A's core is started again with
+    each peer over the same store; --rx-service is the service A hears that peer's request in."""
+    free_pair = RealCoreMessages.free_pair
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp(prefix="gale_pool_real_")
+        self.addCleanup(shutil.rmtree, self.d)
+        self.core_opts, self.term_opts = core_services(self.d, second="all")
+        self.gm = gale_term.gale_msg
+        self.core = None
+        self.addCleanup(self.stop)
+
+    def stop(self):
+        if self.core:
+            self.core.terminate()
+            try:
+                self.core.wait(10)
+            except subprocess.TimeoutExpired:
+                self.core.kill()
+            self.core = None
+
+    def pair(self, peer, rx="mars", book=False):
+        """(A's port, the peer's): A's core and `peer`'s on a loopback pair, out of EMCON."""
+        self.stop()
+        port = self.free_pair()
+        with open(os.path.join(self.d, "core.stderr"), "a") as err:
+            self.core = subprocess.Popen(
+                [os.environ["PNA_CORE_BIN"], "--loopback-pair", "FAKEA1," + peer, "--db-dir", self.d,
+                 "--api-port", str(port), *self.core_opts, "--rx-service", rx], stdout=subprocess.DEVNULL, stderr=err)
+        for _ in range(200):
+            if self.gm.status(port).get("ok") and self.gm.status(port + 1).get("ok"):
+                break
+            time.sleep(0.1)
+        core_ready(port, [peer] if book else [])
+        core_ready(port + 1, ["FAKEA1"] if book else [])
+        return port, port + 1
+
+    def call(self, where, **req):
+        r = self.gm.request(where, req)
+        self.assertTrue(r.get("ok"), (req["cmd"], r))
+        return r
+
+    def until(self, what, f):
+        for _ in range(150):
+            got = f()
+            if got:
+                return got
+            time.sleep(0.1)
+        self.fail(what)
+
+    def arrived(self, where, mid):
+        self.until(f"{mid} never arrived", lambda: self.gm.request(where, {"cmd": "get", "id": mid}).get("ok"))
+
+    def cards(self, side_a, side_b, peer):
+        for sender, receiver, to in ((side_a, side_b, peer), (side_b, side_a, "FAKEA1")):
+            mid = self.call(sender, cmd="card_send", to=to, service="mars")["id"]
+            self.arrived(receiver, mid)
+            card = self.call(receiver, cmd="card_import", id=mid)
+            self.call(receiver, cmd="card_check", station=card["station"], fingerprint=card["fingerprint"])
+
+    def waiting(self, port):
+        rows = self.gm.request(port, {"cmd": "parts_queue", "limit": 100}).get("rows") or []
+        return [r for r in rows if r.get("state") == "WAIT"]
+
+    def ask_again(self, port_a, peer_port, tag, count):
+        body = f"PNA PARTS REQUEST BUNDLE {tag}\nMISSING 1\nEND REQUEST\n"
+        self.call(peer_port, cmd="compose_send", template="FREE_FORM", procedure="ACP127_PLAINDRESS", service="mars",
+                  prec="R", routing="FAKEA1", to="FAKEA1", to_station="FAKEA1", text=body)
+        self.until("the request never reached the resend queue", lambda: len(self.waiting(port_a)) >= count)
+
+    def two_ask(self, c_rx):
+        """A's terminal with B's and C's requests for the same part waiting; c_rx: the service of C's."""
+        side_a, side_c = self.pair("FAKEC1", book=True)
+        self.cards(side_a, side_c, "FAKEC1")
+        side_a, side_b = self.pair("FAKEB1", book=True)
+        self.cards(side_a, side_b, "FAKEB1")
+        text = self.call(side_a, cmd="bundle_make", service="mars")["text"]
+        sent = self.call(side_a, cmd="bundle_send", to="FAKEB1 FAKEC1", service="mars", text=text)
+        self.assertEqual(sent["failed"], [])
+        tag = sent["sent"][0]["tag"]
+        self.arrived(side_b, sent["sent"][0]["ids"][0])
+        side_a, side_c = self.pair("FAKEC1", rx=c_rx)
+        self.ask_again(side_a, side_c, tag, 1)
+        side_a, side_b = self.pair("FAKEB1")
+        self.ask_again(side_a, side_b, tag, 2)
+        a = gale_term.parse_args(["--dir", os.path.join(self.d, "ta"), "--once", "--core-port", str(side_a),
+                                  *self.term_opts])
+        a._view = "main"
+        gale_term.key(a, None, ord("e"))
+        return a, side_a, side_b, tag
+
+    def press(self, a, pressed):
+        a._mm["resends"]["sel"] = [r["station"] for r in a._mm["resends"]["rows"]].index("FAKEB1")
+        gale_term.mm_key(a, ord(pressed), lambda t, n: "")
+
+    def test_one_row_says_all_and_stops_when_the_queue_changes(self):
+        a, side_a, side_b, tag = self.two_ask("mars")
+        self.press(a, "s")
+        self.assertIsNotNone(a._mm["confirm"], a._mm["msg"])
+        self.assertIn("Goes to ALL (asked by FAKEB1, FAKEC1).", a._mm["confirm"]["lines"])
+        self.ask_again(side_a, side_b, tag, 3)  # between the question and the y
+        gale_term.key(a, None, ord("y"))
+        self.assertIn("changed since the question", a._mm["msg"])
+        self.assertEqual(len(self.waiting(side_a)), 3)
+        self.press(a, "s")
+        gale_term.key(a, None, ord("y"))
+        self.assertIn("1 send(s) to 2 station(s)", a._mm["msg"])
+
+    def test_requests_of_two_services_are_refused_by_s_and_by_send_all(self):
+        a, side_a, _, _ = self.two_ask("test-b")
+        self.call(side_a, cmd="book_remove", name="FAKEC1")  # only C's own request names its service
+        for pressed in ("s", "A"):
+            self.press(a, pressed)
+            self.assertIsNone(a._mm["confirm"], a._mm["msg"])
+            self.assertIn("two services", a._mm["msg"])
+        self.assertEqual(len(self.waiting(side_a)), 2)
 
 
 # ---- TUNER (l): the LDG AT-200PC, through the core, against the real simulator ---------------
