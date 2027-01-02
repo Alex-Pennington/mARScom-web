@@ -1,7 +1,7 @@
 import { PowerLine } from './frame/PowerLine';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { makeApi } from './core/api';
-import { loadedFor, loadOnce, MINE, newBuild } from './core/build';
+import { changeInWork, makeApi } from './core/api';
+import { BUILD_LOOK_MS, loadedFor, loadOnce, MINE, newBuild } from './core/build';
 import { emconOf } from './core/emcon';
 import { TrainingWatch } from './core/training';
 import type { Power, Transport } from './core/types';
@@ -137,7 +137,8 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
     return off;
   }, [transport]);
   // After an update the browser can still run the old page (web#69): looked at each time the connection comes up,
-  // the first time too. It loads itself only where nothing can be lost; nothing is keyed or sent by a load.
+  // the first time too, and, while it stays up, in steps of BUILD_LOOK_MS and when the page comes to the front. It
+  // loads itself only where nothing can be lost; nothing is keyed or sent by a load.
   const typed = useRef(false);
   useEffect(() => {
     const on = () => { typed.current = true; };
@@ -147,17 +148,36 @@ export function App({ transport, initial }: { transport: Transport; initial?: Pa
   useEffect(() => {
     if (state.link !== 'up' || !MINE || !transport.servedBuild) return;
     let live = true;
-    void transport.servedBuild().then((served) => {
+    // `open`: a look of a page that stayed open. A page-only update can come at any time, so such a look loads only
+    // in EMCON: a loading page takes no key, and F11 must never be dead while the station can transmit.
+    const look = async (open: boolean) => {
+      const served = await transport.servedBuild!();
       if (!live) return;
+      let hold = false;
+      if (open && served && served !== MINE) {
+        const st = await api.status();
+        if (!live) return;
+        // `emcon` is the real station's, emconOf the practice one's in training: both must be on.
+        hold = !(st.ok && st.emcon === true && emconOf(st) === true) || changeInWork();
+      }
+      // Read after the last wait: what was typed or asked meanwhile counts.
       const s = stateRef.current;
-      const busy = typed.current || confirmer.busy || confirmer.acting || s.working || s.releasing || s.emconSign !== null
+      const busy = hold || typed.current || confirmer.busy || confirmer.acting || s.working || s.releasing || s.emconSign !== null
         || confirmer.onBehindRelease || !!transport.releaseUnanswered?.();
       const what = newBuild({ mine: MINE, served, busy, loadedFor: loadedFor() });
       if (what === 'none' || (what === 'load' && loadOnce(served))) return;
       say(t('note.new-build'), true);
-    });
-    return () => { live = false; };
-  }, [transport, confirmer, say, state.link]);
+    };
+    const front = () => { if (document.visibilityState === 'visible') void look(true); };
+    void look(false);
+    const step = setInterval(() => void look(true), BUILD_LOOK_MS);
+    document.addEventListener('visibilitychange', front);
+    return () => {
+      live = false;
+      clearInterval(step);
+      document.removeEventListener('visibilitychange', front);
+    };
+  }, [api, transport, confirmer, say, state.link]);
   useEffect(() => {
     let live = true;
     const poll = async () => {
