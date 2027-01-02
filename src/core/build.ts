@@ -15,6 +15,9 @@ export function buildOf(page: ParentNode): string {
 
 export const buildOfHtml = (html: string): string => buildOf(new DOMParser().parseFromString(html, 'text/html'));
 
+/** An open page looks for a new build this often: a page-only update restarts nothing that it would notice. */
+export const BUILD_LOOK_MS = 3 * 60_000;
+
 /** This page's build, read as the app starts, before a later part of it adds files to the page. */
 export const MINE = typeof document === 'undefined' ? '' : buildOf(document);
 

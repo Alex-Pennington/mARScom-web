@@ -258,12 +258,23 @@ export function isWrite(req: CoreRequest): boolean {
 /** How long a call the core said it lacks is not asked again (as rxlog/poll.ts RX_BACKOFF_MS). */
 export const MISSING_MS = 60_000;
 
+let changesOut = 0;
+/** A request that changes something is sent and has no reply yet. */
+export const changeInWork = (): boolean => changesOut > 0;
+
 export function makeApi(t: Transport) {
   const send = (req: CoreRequest, timeoutMs?: number): Promise<CoreReply> => {
     const refused = sendGate(req);
     if (refused) return Promise.resolve(refused);
     const s = stamped(req);
-    return isRequest(s) ? t.request(s, timeoutMs) : Promise.resolve(s);
+    if (!isRequest(s)) return Promise.resolve(s);
+    const sent = t.request(s, timeoutMs);
+    if (changes(s)) {
+      changesOut++;
+      const done = () => { changesOut--; };
+      void sent.then(done, done);
+    }
+    return sent;
   };
   const call = (cmd: CoreCall, fields?: Fields, timeoutMs?: number): Promise<CoreReply> =>
     send(encode(cmd, fields), timeoutMs ?? (cmd === 'emcon' ? EMCON_TIMEOUT_MS : undefined));
