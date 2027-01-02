@@ -1,7 +1,11 @@
 // After an update of the station, a page that stayed open gets the new build (web#69, item 1): it loads itself
-// one time where nothing is typed, and says so where something is typed.
+// one time where nothing is typed, and says so where something is typed. This holds for an update that restarts
+// the core, and for an update of the page only, where the core keeps running.
 //
-// Two real page builds and one real core. Nothing on the page's side is routed or mocked.
+// Two real page builds and one real core. Nothing on the page's side is routed or mocked: the test only watches
+// its requests and sockets.
+//
+// An open page must look for a new build at a long step of minutes (LOOK_WAIT_MS) and when it comes to the front.
 //
 // Needs, and fails without (it never skips):
 //  - GALE_OLD_DIST and GALE_NEW_DIST: the dist/ folders of two builds with different script names.
@@ -9,19 +13,24 @@
 //  - the station tree (MARSCOM_STATION, or this tree assembled as apps/gale-web): tools/gale_rx.py and
 //    its made-up test tables.
 //  - port 4101 free. The other ports and all folders are the test's own, the folders under TMPDIR.
+//  - GALE_CHROME or Playwright's Chromium. GALE_HEADED=1 shows the browser of the tests that change tabs.
 //
 // The station controller has radio = none: it opens no port and no sound card, and nothing keys. The core
 // stays in EMCON.
 //
-// The update is in the order of the station's installer (mARScom-station scripts/install.sh, stages 5 and 6):
-// remove the web folder, copy the new dist/ to it, restart the core.
+// The update is in the order of the station's installer (mARScom-station scripts/install.sh): stage 5 removes the
+// web folder and copies the new dist/ to it; stage 6 restarts the core only when something else needs it.
 import { spawn, type ChildProcess } from 'node:child_process';
 import { accessSync, chmodSync, constants, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import net from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { expect, test, type Page } from '@playwright/test';
+import { chromium, expect, test, type Browser, type Page } from '@playwright/test';
+import { releaseEmcon } from '../e2e-roundtrip/emcon';
 import { fkey, line, words } from '../e2e-real/core';
+
+/** The longest wait for the page's own look while it stays in front. Its long step must be shorter than this. */
+const LOOK_WAIT_MS = 6 * 60_000;
 
 const ME = 'QQ9AAA1';
 const PEER = 'QQ9BBB2';
@@ -34,6 +43,7 @@ const STATION = process.env.MARSCOM_STATION ?? resolve(REPO, '../..');
 interface Program { p: ChildProcess; said: () => string; ended: Promise<unknown> }
 
 const running: Program[] = [];
+const browsers: Browser[] = [];
 let dir = '';
 let api = 0;
 let core: Program;
@@ -190,51 +200,109 @@ test.beforeEach(async () => {
 });
 
 test.afterEach(async () => {
+  for (const browser of browsers.splice(0)) await browser.close().catch(() => undefined);
   for (const program of running.splice(0).reverse()) await stop(program);
-  if (dir) rmSync(dir, { recursive: true, force: true });
+  if (dir) rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
   dir = '';
 });
 
-/** Opens the page of the old build. The count is of the loads of the page since then, the first one too. */
-async function openOld(page: Page): Promise<() => number> {
-  let loads = 0;
-  page.on('load', () => loads++);
-  await page.goto('/');
-  await expect(page.getByTestId('st-core')).toHaveText(words('strip.core-up'));
-  expect(await scriptsRun(page), 'the open page runs the old build').toEqual(oldBuild.scripts);
-  return () => loads;
+/** What the test saw the open page do. */
+interface Seen {
+  /** Loads of the page, the first one too. */
+  loads: number;
+  /** Requests for a new document, the first one too. */
+  navigations: number;
+  /** Sockets that the page opened. */
+  sockets: number;
+  /** Sockets that closed while the first document was still the page: the page lost the core. */
+  dropped: number;
+  /** Requests for index.html by the page itself: its looks at the station's build. */
+  looks: number;
 }
 
-/** The update, with the page open: the new build in the served folder, then a restart of the core. */
-async function update(page: Page): Promise<void> {
-  put(newBuild);
-  await stop(core);
-  await expect(page.getByTestId('st-core'), 'the page sees that the core stopped').not.toHaveText(words('strip.core-up'));
-  core = await startCore();
+/** Opens the page of the old build, and watches it from its first request. */
+async function openOld(page: Page): Promise<Seen> {
+  const seen: Seen = { loads: 0, navigations: 0, sockets: 0, dropped: 0, looks: 0 };
+  page.on('load', () => seen.loads++);
+  page.on('request', (r) => {
+    if (r.isNavigationRequest() && r.frame() === page.mainFrame()) seen.navigations++;
+    else if (new URL(r.url()).pathname === '/index.html') seen.looks++;
+  });
+  page.on('websocket', (ws) => {
+    seen.sockets++;
+    ws.on('close', () => { if (seen.navigations === 1) seen.dropped++; });
+  });
+  await page.goto(`http://127.0.0.1:${WEB_PORT}/`);
+  await expect(page.getByTestId('st-core')).toHaveText(words('strip.core-up'));
+  expect(await scriptsRun(page), 'the open page runs the old build').toEqual(oldBuild.scripts);
+  expect(seen.sockets, 'the test sees the page\'s sockets').toBeGreaterThan(0);
+  return seen;
+}
+
+async function servesNew(): Promise<void> {
   const served = await (await fetch(`http://127.0.0.1:${WEB_PORT}/index.html`)).text();
   expect(scriptsOf(served), 'the core serves the new build').toEqual(newBuild.scripts);
 }
 
-test('an open page with nothing typed loads itself one time and runs the new build', async ({ page }) => {
-  const loads = await openOld(page);
-  expect(loads()).toBe(1);
+/** An update of the page only: stage 5 of the installer. The core is not restarted. */
+async function updatePageOnly(): Promise<void> {
+  put(newBuild);
+  await servesNew();
+}
 
-  await update(page);
-  await expect.poll(() => scriptsRun(page), { message: 'the open page runs the new build (the scripts in its document)', timeout: 30_000 })
-    .toEqual(newBuild.scripts);
-  await expect(page.getByTestId('st-core')).toHaveText(words('strip.core-up'));
-  // Time for the new page to look at the station's build, and to load again if it did so wrongly.
-  await page.waitForTimeout(5000);
-  expect(loads(), 'the first load and one load by the page itself').toBe(2);
-  await expect(page.getByTestId('help-line')).not.toContainText(words('note.new-build'));
-});
+/** The core is the process `pid` still, and the page never lost it. */
+function sameCore(pid: number | undefined, seen: Seen): void {
+  expect([core.p.pid, core.p.exitCode, core.p.signalCode], 'the same core process still runs').toEqual([pid, null, null]);
+  expect(seen.dropped, 'the connection of the page never dropped').toBe(0);
+}
 
-test('an open page with typed text does not load itself: it says so and keeps the text', async ({ page }) => {
-  // An address that the book holds in a service, so that COMPOSE shows the whole form.
-  const known = await line(api, { cmd: 'book_put', name: PEER, kind: 'station', call: PEER, service: SERVICE });
-  expect(known.ok, String(known.error)).toBe(true);
-  const loads = await openOld(page);
+/**
+ * A page in a Chromium that the test starts itself and that Playwright joins with noDefaults: Playwright then does
+ * not emulate focus, so another tab in front hides the page as it does for an operator.
+ */
+async function tabPage(): Promise<Page> {
+  const bin = process.env.GALE_CHROME ?? chromium.executablePath();
+  if (!existsSync(bin)) throw new Error(`no Chromium at ${bin}: set GALE_CHROME`);
+  const profile = join(dir, 'chrome');
+  const program = start(bin, [
+    '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check',
+    '--no-sandbox', '--password-store=basic', '--use-mock-keychain', '--window-size=1280,720',
+    ...(process.env.GALE_HEADED ? [] : ['--headless=new']), 'about:blank',
+  ], {});
+  const portFile = join(profile, 'DevToolsActivePort');
+  await expect.poll(() => {
+    if (program.p.exitCode !== null) throw new Error(`Chromium stopped: ${program.said()}`);
+    return existsSync(portFile) ? readFileSync(portFile, 'utf8').split('\n').length : 0;
+  }, { message: 'Chromium opens its debugging port', timeout: 30_000 }).toBeGreaterThan(1);
+  const port = readFileSync(portFile, 'utf8').split('\n')[0];
+  const browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`, { noDefaults: true });
+  browsers.push(browser);
+  const context = browser.contexts()[0];
+  return context.pages()[0] ?? context.newPage();
+}
 
+const visibility = (page: Page) => page.evaluate(() => document.visibilityState);
+
+/** Puts another tab in front of the page. The function it gives brings the page to the front again. */
+async function otherTab(page: Page): Promise<() => Promise<void>> {
+  const other = await page.context().newPage();
+  await other.bringToFront();
+  await expect.poll(() => visibility(page), { message: 'another tab in front hides the page' }).toBe('hidden');
+  return async () => {
+    await page.bringToFront();
+    await expect.poll(() => visibility(page), { message: 'the page is in front again' }).toBe('visible');
+    await other.close();
+  };
+}
+
+/** What the core says of radio silence and of its transmitter. */
+async function coreState(): Promise<Record<string, unknown>> {
+  const { emcon, emcon_cause: cause } = await line(api, { cmd: 'status' });
+  return { emcon, cause, tx: (await line(api, { cmd: 'tx_state' })).state };
+}
+
+/** Writes a message in COMPOSE and does not send it. The function it gives asserts that the text is there. */
+async function writeText(page: Page): Promise<() => Promise<void>> {
   await page.keyboard.press(fkey('compose'));
   await expect(page.getByTestId('f-to_station')).toBeFocused();
   await expect(page.getByTestId('shown-routing')).toBeVisible();
@@ -249,12 +317,117 @@ test('an open page with typed text does not load itself: it says so and keeps th
     await expect(page.getByTestId('f-text')).toHaveValue('THIS TEXT MUST STAY');
   };
   await typed();
+  return typed;
+}
+
+/** An address that the book holds in a service, so that COMPOSE shows the whole form. */
+async function knowPeer(): Promise<void> {
+  const known = await line(api, { cmd: 'book_put', name: PEER, kind: 'station', call: PEER, service: SERVICE });
+  expect(known.ok, String(known.error)).toBe(true);
+}
+
+/** An update that restarts the core: the new build in the served folder, then the restart. */
+async function update(page: Page): Promise<void> {
+  put(newBuild);
+  await stop(core);
+  await expect(page.getByTestId('st-core'), 'the page sees that the core stopped').not.toHaveText(words('strip.core-up'));
+  core = await startCore();
+  await servesNew();
+}
+
+test('an open page with nothing typed loads itself one time and runs the new build', async ({ page }) => {
+  const seen = await openOld(page);
+  expect(seen.loads).toBe(1);
+
+  await update(page);
+  await expect.poll(() => scriptsRun(page), { message: 'the open page runs the new build (the scripts in its document)', timeout: 30_000 })
+    .toEqual(newBuild.scripts);
+  await expect(page.getByTestId('st-core')).toHaveText(words('strip.core-up'));
+  // Time for the new page to look at the station's build, and to load again if it did so wrongly.
+  await page.waitForTimeout(5000);
+  expect(seen.loads, 'the first load and one load by the page itself').toBe(2);
+  await expect(page.getByTestId('help-line')).not.toContainText(words('note.new-build'));
+});
+
+test('an open page with typed text does not load itself: it says so and keeps the text', async ({ page }) => {
+  await knowPeer();
+  const seen = await openOld(page);
+  const typed = await writeText(page);
 
   await update(page);
   await expect(page.getByTestId('st-core')).toHaveText(words('strip.core-up'));
   await expect(page.getByTestId('help-line'), 'the old page says that it is old').toHaveText(words('note.new-build'), { timeout: 20_000 });
   await page.waitForTimeout(5000);
-  expect(loads(), 'the first load only').toBe(1);
+  expect(seen.loads, 'the first load only').toBe(1);
   expect(await scriptsRun(page), 'the page still runs the old build').toEqual(oldBuild.scripts);
   await typed();
+});
+
+test('page-only update, nothing typed, the page stays in front: it loads itself one time', async ({ page }) => {
+  test.setTimeout(LOOK_WAIT_MS + 150_000);
+  // EMCON off before the page opens, so that F11 after the load has something to turn on. Nothing waits to go.
+  await releaseEmcon((f) => line(api, { cmd: 'emcon', ...f }));
+  const seen = await openOld(page);
+  await expect(page.getByTestId('st-emcon')).toHaveText(words('strip.emcon-off'));
+  const { pid } = core.p;
+
+  await updatePageOnly();
+  await expect.poll(() => scriptsRun(page), { message: 'the open page runs the new build', timeout: LOOK_WAIT_MS, intervals: [5000] })
+    .toEqual(newBuild.scripts);
+  await expect(page.getByTestId('st-core')).toHaveText(words('strip.core-up'));
+
+  // F11 right after the load turns EMCON on. A key press clears the line, so the line is read before it and after.
+  const help = page.getByTestId('help-line');
+  await expect(help).not.toContainText(words('note.new-build'));
+  expect((await coreState()).emcon).toBe(false);
+  await page.keyboard.press(fkey('emcon'));
+  await expect.poll(async () => (await coreState()).emcon, { message: 'F11 right after the load turns EMCON on' }).toBe(true);
+
+  await page.waitForTimeout(5000);
+  expect(seen.loads, 'the first load and one load by the page itself').toBe(2);
+  await expect(help).not.toContainText(words('note.new-build'));
+  sameCore(pid, seen);
+});
+
+test('page-only update, typed text, the page comes to the front: no load, it says so and keeps the text', async () => {
+  await knowPeer();
+  const page = await tabPage();
+  const seen = await openOld(page);
+  const typed = await writeText(page);
+  const { pid } = core.p;
+
+  const toFront = await otherTab(page);
+  await updatePageOnly();
+  await toFront();
+  await expect(page.getByTestId('help-line'), 'the old page says that it is old').toHaveText(words('note.new-build'), { timeout: 20_000 });
+  await page.waitForTimeout(5000);
+  expect(seen.loads, 'the first load only').toBe(1);
+  expect(await scriptsRun(page), 'the page still runs the old build').toEqual(oldBuild.scripts);
+  await typed();
+  sameCore(pid, seen);
+});
+
+test('page-only update under an open question, the page comes to the front: no load, nothing changes', async () => {
+  const page = await tabPage();
+  const seen = await openOld(page);
+  // F11 in EMCON asks before it releases. Nothing is typed, so only the question holds the load back.
+  await expect(page.getByTestId('st-emcon')).toHaveText(words('strip.emcon-on-restart'));
+  await page.keyboard.press(fkey('emcon'));
+  await expect(page.getByTestId('confirm')).toBeVisible();
+  const before = await coreState();
+  expect(before.emcon).toBe(true);
+  const { pid } = core.p;
+  const looks = seen.looks;
+
+  const toFront = await otherTab(page);
+  await updatePageOnly();
+  await toFront();
+  // Without a look, "no load" would prove nothing.
+  await expect.poll(() => seen.looks, { message: 'the open page looked at the station\'s build', timeout: 20_000 }).toBeGreaterThan(looks);
+  await page.waitForTimeout(5000);
+  expect(seen.loads, 'no load under the question').toBe(1);
+  expect(await scriptsRun(page), 'the page still runs the old build').toEqual(oldBuild.scripts);
+  await expect(page.getByTestId('confirm')).toBeVisible();
+  expect(await coreState(), 'the core\'s state is unchanged').toEqual(before);
+  sameCore(pid, seen);
 });
