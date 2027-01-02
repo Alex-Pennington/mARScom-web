@@ -1,5 +1,5 @@
-// The day box help of REPORTS. Its Up and Down tokens are the list keys' (the box's own keys stand in Reports.tsx,
-// in no key table), so the finished line is pinned here.
+// The day box help of REPORTS. The box reads its own Up and Down in Reports.tsx (they stand in no key table), so the
+// words are typed in the text and the finished line is pinned here.
 import { describe, expect, it } from 'vitest';
 import { applyScreenRow, t } from '../../sheet';
 

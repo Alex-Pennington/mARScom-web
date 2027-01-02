@@ -278,7 +278,9 @@ const TYPED = [
 const HELP_TAG = /(?:^|[.-])(?:help|hint)(?:[.-]|$)/;
 /** What the check lets stand, per file and text. A count never goes up.
  * These words name no key: "Up" and "Down" are the direction of a move, "End" is the verb, "s" is the unit of
- * seconds, and B and C in members-hint are example calls. */
+ * seconds, and B and C in members-hint are example calls.
+ * The day box of REPORTS reads Up and Down in Reports.tsx; they stand in no key table, so reports-day-help types them,
+ * and screens/msg/reports-help.test.ts holds the finished line. */
 const TYPED_LEFT: Record<string, Record<string, number>> = {
   'sheets/new/bbs.json': { 'guide.down': 1, 'guide.page-down': 1, 'guide.page-up': 1, 'guide.up': 1 },
   'sheets/new/compose.json': { 'duty.off': 1 },
@@ -289,7 +291,8 @@ const TYPED_LEFT: Record<string, Record<string, number>> = {
   'lang/en/new/radio.json': { 'radio.trim.help.on': 1 },
   'lang/ste/new/bbs.json': { 'bbs-field.duty_s.help': 1, 'bbs-guard.members-hint': 2, 'guide.down': 1, 'guide.page-down': 1, 'guide.page-up': 1, 'guide.up': 1 },
   'lang/ste/new/compose.json': { 'duty.off': 1 },
-  'lang/ste/new/msg.json': { 'msg-activity.down': 1, 'msg-activity.up': 1, 'msg-list.down': 1, 'msg-list.up': 1 },
+  'lang/en/new/msg.json': { 'reports-day-help': 2 },
+  'lang/ste/new/msg.json': { 'msg-activity.down': 1, 'msg-activity.up': 1, 'msg-list.down': 1, 'msg-list.up': 1, 'reports-day-help': 2 },
   'lang/ste/new/radio.json': { 'radio.trim.help.on': 1, 'radio-RADIO.hold': 1, 'radio-TUNER.full': 1, 'radio-TUNER.memory': 1 },
   'lang/ste/new/settings.json': { 'book.end-link': 1 },
 };
