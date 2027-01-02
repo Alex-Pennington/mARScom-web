@@ -55,7 +55,7 @@ describe('testids', () => {
   }, 60_000); // a TypeScript-program check: more than 5 s while other runs load the host
   it('every testid a test asks for is one the app draws', () => {
     const all = asked();
-    expect(all.length).toBeGreaterThan(300); // was 500: the tests that asked the other ids ran on the deleted stub core
+    expect(all.length).toBeGreaterThanOrEqual(399); // was 500: floor = the count after the fake-core tests left, on Alex's ruling (2027-01-02)
     const unknown = all.filter((a) => !isTestId(a.id) && !GONE_ON_PURPOSE.has(a.id)).map((a) => `${a.at}: ${a.id}`);
     expect(unknown).toEqual([]);
   });
