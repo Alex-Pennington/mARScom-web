@@ -1,13 +1,15 @@
 // RETRANSMIT proposes this station's address in the message's service as From, and our own message is not said to
 // be "as received" (web#79).
 import { expect, test } from '@playwright/test';
-import { API, PEER, act, line, open, screenKey, words } from './core';
+import { API, act, line, open, screenKey, words } from './core';
 
 test.skip(process.env.GALE_REAL_MODE !== 'pair', 'writes a service identity on the disposable pair');
 
 /** A service with an identity of its own, and an address for it. */
 const SERVICE = 'amateur';
 const OWN = 'TESTZ';
+/** The station it goes to, in no book: the other station of the pair is booked in another service, and the core refuses that crossing. */
+const TO = 'TESTY';
 
 test("RETRANSMIT of our message proposes our address in its service as From", async ({ page }) => {
   const before = await line(API, { cmd: 'identity_get', service: SERVICE });
@@ -17,7 +19,7 @@ test("RETRANSMIT of our message proposes our address in its service as From", as
   let id = '';
   try {
     const sent = await line(API, { cmd: 'compose_send', hold: 'Y', service: SERVICE, template: 'FREE_FORM', procedure: 'ACP127_PLAINDRESS',
-      routing: PEER, to: PEER, to_station: PEER, text: 'OWN MESSAGE' });
+      routing: TO, to: TO, to_station: TO, text: 'OWN MESSAGE' });
     expect(sent.ok, String(sent.error)).toBe(true);
     id = (sent.ids as string[] | undefined)?.[0] ?? String(sent.id);
     await open(page);

@@ -8,6 +8,7 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { shownName } from '../src/core/services';
 import { act, AIR_MS, API, CONTROLLER, fkey, line, ME, needsController, open, PEER, PEER_API, releaseEmcon, screenKey, SERVICE, STAND, words, yes, knowPeer } from './core';
 
 test.skip(process.env.GALE_REAL_MODE === 'fresh', 'runs against a pair of stations');
@@ -29,8 +30,12 @@ async function cards(check: boolean): Promise<void> {
   }
 }
 
+/** The Station book entries of this file: they go from both books at its end, so the next files do not see them. */
+const entered: string[] = [];
+
 /** A Station book entry of the station on `port`, so a bundle holds something only that station had. */
 async function entry(port: number, name: string): Promise<void> {
+  entered.push(name);
   const r = await line(port, { cmd: 'book_put', name, kind: 'station', call: name, service: SERVICE });
   expect(r.ok, String(r.error)).toBe(true);
 }
@@ -69,6 +74,12 @@ test.beforeAll(async () => {
   await cards(false);
   on = ((await line(API, { cmd: 'services_list' })).services as Row[]).filter((s) => s.worked);
   expect(on.map((s) => s.service)).toContain(SERVICE);
+});
+
+test.afterAll(async () => {
+  for (const port of [API, PEER_API]) {
+    for (const name of entered) if (await booked(port, name)) expect((await line(port, { cmd: 'book_remove', name })).ok).toBe(true);
+  }
 });
 
 // First in the file: it needs the other station's card not yet checked here.
@@ -151,7 +162,9 @@ test('BUNDLE_LOAD on the page loads a bundle that came in, and warns of another 
   await cards(true);
   const name = `LM${RUN}`;
   await entry(PEER_API, name);
-  const sent = await line(PEER_API, { cmd: 'bundle_send', to: ME, service: SERVICE });
+  // The pair holds no private frequency plan, and without one the core makes no member copy in an enciphered service.
+  // directory_only asks for the copy without frequencies (core docs/api.md, Startup bundles).
+  const sent = await line(PEER_API, { cmd: 'bundle_send', to: ME, service: SERVICE, directory_only: 'Y' });
   expect(sent.ok, String(sent.error)).toBe(true);
   expect(sent.failed).toEqual([]);
   const first = (sent.sent as { station: string; ids: string[] }[])[0].ids[0];
@@ -160,7 +173,9 @@ test('BUNDLE_LOAD on the page loads a bundle that came in, and warns of another 
   await form(page, 'BUNDLE_LOAD');
   await page.getByTestId('ff-id').selectOption(first);
   const other = on.find((s) => s.service !== SERVICE);
-  const warning = (into: string) => words('forms-gates.bundle-other', { of: nameOf(SERVICE), into: nameOf(into) });
+  // The warning names each service as shownName does: a display_name that differs from the id only in capitals is the id.
+  const shown = (s: string) => shownName(s, nameOf(s));
+  const warning = (into: string) => words('forms-gates.bundle-other', { of: shown(SERVICE), into: shown(into) });
   if (other) {
     await service(page, other.service);
     await submit(page);
@@ -194,15 +209,23 @@ test('BUNDLE_SEND on the page sends a bundle after a y, and the other station lo
   await yes(page, nameOf(SERVICE));
   await done(page, 'bundle_send');
   await expect(page.getByTestId('form-result')).toContainText(words('form-edit.result-items', { k: 'failed', n: '0' }));
-  let id = '';
+  // The message from this station, received. The other station also keeps the decoder's raw copy of the same burst
+  // (from UNKNOWN, core_state unverified), which is not the message and which bundle_load refuses. `state` is the
+  // operator's word for the row (NEW, READ), core_state is what the core holds.
+  let ids: string[] = [];
   await expect.poll(async () => {
     const list = await line(PEER_API, { cmd: 'list', dir: 'in', include_processed: 'Y', limit: '50' });
-    for (const m of list.messages as { id: string }[]) {
+    const found: string[] = [];
+    for (const m of list.messages as { id: string; from: string; core_state: string }[]) {
+      if (m.from !== ME || m.core_state !== 'received') continue;
       const got = (await line(PEER_API, { cmd: 'get', id: m.id })).messages as { body?: string }[] | undefined;
-      if (got?.[0]?.body?.includes(`BOOK ${name}`)) id = m.id;
+      if (got?.[0]?.body?.includes(`BOOK ${name}`)) found.push(m.id);
     }
-    return id;
-  }, { timeout: AIR_MS }).not.toBe('');
+    ids = found;
+    return ids.length;
+  }, { timeout: AIR_MS }).toBeGreaterThan(0);
+  expect(ids, 'more than one received message holds the bundle').toHaveLength(1);
+  const [id] = ids;
   const r = await line(PEER_API, { cmd: 'bundle_load', id, service: SERVICE });
   expect(r.ok, String(r.error)).toBe(true);
   expect(await booked(PEER_API, name)).toBe(true);
