@@ -10,7 +10,10 @@ const get = async (id: string) => (await line(API, { cmd: 'get', id })) as unkno
 
 async function view(page: Page, list: 'inbox' | 'outbox', id: string): Promise<void> {
   await page.keyboard.press(fkey(list));
-  await page.locator(`[data-testid^="${list}-row-"][data-id="${id}"]`).dblclick();
+  const row = page.locator(`[data-testid^="${list}-row-"][data-id="${id}"]`);
+  await row.click();
+  await expect(row).toHaveAttribute('data-selected', 'true');
+  await page.keyboard.press(act(`msg-${list}`, 'read'));
   await expect(page.getByTestId('view-title')).toContainText(id);
 }
 

@@ -19,8 +19,6 @@ test('COMPOSE: a filled form shows its service, the other service\'s log and the
   await page.getByTestId('f-subject').fill(subj);
   await page.getByTestId('f-text').fill(remarks);
   await page.keyboard.press('Tab'); // leaving a field asks the core's check
-  await expect(page.getByTestId('shown-service-value')).toHaveText(words('compose-service-book', { name: mine.display_name || SERVICE }));
-  await expect(page.getByTestId('shown-service')).toContainText(words('compose-service-book', { name: mine.display_name || SERVICE }));
   await expect(page.getByTestId('preview')).toContainText(subj);
   await expect(page.getByTestId('preview')).toContainText(remarks);
   expect(services.filter((s) => s.worked && s.service !== SERVICE).length, 'the core works a second service').toBeGreaterThan(0);
@@ -32,6 +30,9 @@ test('COMPOSE: a filled form shows its service, the other service\'s log and the
   await expect(page.getByTestId('shown-more')).toContainText(label);
   await page.keyboard.press(act('compose', 'more'));
   await expect.poll(() => rows.count()).toBeGreaterThan(folded);
+  // The service row stands under the fold.
+  await expect(page.getByTestId('shown-service-value')).toHaveText(words('compose-service-book', { name: mine.display_name || SERVICE }));
+  await expect(page.getByTestId('shown-service')).toContainText(words('compose-service-book', { name: mine.display_name || SERVICE }));
   expect(label).toBe(words('shown-more-label', { n: (await rows.count()) - folded }));
   expect(await ids(API, 'out')).toEqual(held);
 });
@@ -70,7 +71,8 @@ test('two messages from one form: MSG-VIEW shows the classification the core sto
     test.info().annotations.push({ type: 'class of the second', description: (await body(second)).includes(other) ? 'as the first' : 'not as the first' });
     for (const id of [first, second]) {
       await page.keyboard.press(fkey('outbox'));
-      await page.locator(`[data-testid^="outbox-row-"][data-id="${id}"]`).dblclick();
+      await page.locator(`[data-testid^="outbox-row-"][data-id="${id}"]`).click();
+      await page.keyboard.press(act('msg-outbox', 'read'));
       await expect(page.getByTestId('view-title')).toContainText(id);
       for (const text of (await body(id)).split(/\r*\n/).map((l) => l.trim()).filter(Boolean)) {
         await expect(page.getByTestId('view-pane')).toContainText(text);
