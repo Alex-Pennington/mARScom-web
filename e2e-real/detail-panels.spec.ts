@@ -40,8 +40,9 @@ test('DETAILS and HEALTH draw the same core snapshot, fixed settings and source 
   await expect(panel.getByTestId('health-engine')).toContainText(part('engine').why);
   expect(part('scanner_log').available).toBe(false);
   const scan = panel.getByTestId('health-scanlog');
-  await expect(scan).toContainText(words('radio.not-available', { why: '' }).trim());
-  await expect(scan).not.toContainText(part('scanner_log').why);
+  // The core's reason names its log file. HEALTH shows the reason, and never a path in it.
+  const why = part('scanner_log').why.replace(/\S*\/\S*/g, words('core.path-not-shown'));
+  await expect(scan).toContainText(words('radio.not-available', { why }));
   // A null scanner is not a declaration that no scanner is fitted.
   expect(h.scanner).toBeNull();
   await expect(panel.getByTestId('health-scanner')).toContainText(words('radio.scanner.none'));
