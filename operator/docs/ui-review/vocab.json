@@ -1,10 +1,10 @@
 {
  "core_fields": {
   "error": [
-   "apps/gale-web/src/confirm/controller.ts:1187",
-   "apps/gale-web/src/confirm/controller.ts:1403",
-   "apps/gale-web/src/confirm/controller.ts:405",
-   "apps/gale-web/src/confirm/controller.ts:905",
+   "apps/gale-web/src/confirm/controller.ts:1199",
+   "apps/gale-web/src/confirm/controller.ts:1415",
+   "apps/gale-web/src/confirm/controller.ts:415",
+   "apps/gale-web/src/confirm/controller.ts:917",
    "apps/gale-web/src/confirm/gate.ts:28",
    "apps/gale-web/src/confirm/store.ts:48",
    "apps/gale-web/src/confirm/store.ts:64",
@@ -58,7 +58,7 @@
    "apps/gale-web/src/screens/msg/View.tsx:266"
   ],
   "reason": [
-   "apps/gale-web/src/confirm/controller.ts:1118"
+   "apps/gale-web/src/confirm/controller.ts:1130"
   ],
   "source": [
    "apps/gale-web/src/frame/radio-state.ts:154",
@@ -67,17 +67,17 @@
    "apps/gale-web/src/screens/radio/Health.tsx:61"
   ],
   "via coreText()": [
-   "apps/gale-web/src/confirm/controller.ts:1104",
-   "apps/gale-web/src/confirm/controller.ts:1118",
-   "apps/gale-web/src/confirm/controller.ts:1187",
-   "apps/gale-web/src/confirm/controller.ts:1355",
-   "apps/gale-web/src/confirm/controller.ts:1403",
-   "apps/gale-web/src/confirm/controller.ts:263",
-   "apps/gale-web/src/confirm/controller.ts:275",
-   "apps/gale-web/src/confirm/controller.ts:405",
-   "apps/gale-web/src/confirm/controller.ts:568",
-   "apps/gale-web/src/confirm/controller.ts:803",
-   "apps/gale-web/src/confirm/controller.ts:905",
+   "apps/gale-web/src/confirm/controller.ts:1116",
+   "apps/gale-web/src/confirm/controller.ts:1130",
+   "apps/gale-web/src/confirm/controller.ts:1199",
+   "apps/gale-web/src/confirm/controller.ts:1367",
+   "apps/gale-web/src/confirm/controller.ts:1415",
+   "apps/gale-web/src/confirm/controller.ts:265",
+   "apps/gale-web/src/confirm/controller.ts:277",
+   "apps/gale-web/src/confirm/controller.ts:415",
+   "apps/gale-web/src/confirm/controller.ts:578",
+   "apps/gale-web/src/confirm/controller.ts:815",
+   "apps/gale-web/src/confirm/controller.ts:917",
    "apps/gale-web/src/screens/compose/reference.ts:43",
    "apps/gale-web/src/screens/compose/reference.ts:44",
    "apps/gale-web/src/screens/radio/trim.ts:24"
@@ -164,11 +164,11 @@
    "apps/gale-web/src/screens/settings/acts.ts:61"
   ],
   "why": [
-   "apps/gale-web/src/confirm/controller.ts:1016",
-   "apps/gale-web/src/confirm/controller.ts:1098",
-   "apps/gale-web/src/confirm/controller.ts:1139",
-   "apps/gale-web/src/confirm/controller.ts:1142",
-   "apps/gale-web/src/confirm/controller.ts:1144",
+   "apps/gale-web/src/confirm/controller.ts:1028",
+   "apps/gale-web/src/confirm/controller.ts:1110",
+   "apps/gale-web/src/confirm/controller.ts:1151",
+   "apps/gale-web/src/confirm/controller.ts:1154",
+   "apps/gale-web/src/confirm/controller.ts:1156",
    "apps/gale-web/src/core/steps.ts:290",
    "apps/gale-web/src/core/steps.ts:292",
    "apps/gale-web/src/core/steps.ts:293",
@@ -899,11 +899,11 @@
    "layer": "both"
   }
  },
- "source_digest": "1ca5d9928656d49b0fcf9b5e15c678cf12edb18e84fc0ba897780dccb3cc9169",
+ "source_digest": "a8f2bda40af4161977b51982dfc4f3841884db8db19ec66f1ba663141cfb228c",
  "standard_terms": [
   {
    "first_uses": [
-    "apps/gale-web/src/confirm/controller.ts:1352",
+    "apps/gale-web/src/confirm/controller.ts:1364",
     "apps/gale-web/src/screens/msg/Outbox.tsx:96",
     "apps/gale-web/src/screens/msg/View.tsx:399",
     "apps/gale-web/src/screens/msg/View.tsx:401",
@@ -947,11 +947,11 @@
   },
   {
    "first_uses": [
-    "apps/gale-web/src/App.tsx:562",
+    "apps/gale-web/src/App.tsx:568",
     "apps/gale-web/src/confirm/answers.ts:27",
     "apps/gale-web/src/confirm/answers.ts:27",
-    "apps/gale-web/src/confirm/controller.ts:717",
-    "apps/gale-web/src/confirm/controller.ts:725"
+    "apps/gale-web/src/confirm/controller.ts:729",
+    "apps/gale-web/src/confirm/controller.ts:737"
    ],
    "id": "emcon",
    "note": "ACP 167 defines EMCON as selective control of emissions and 'Radio Silence' (PDF p.170) as all or certain radio equipment kept inoperative; the status strip says both, 'radio silence ON (EMCON)'.",
@@ -962,11 +962,11 @@
   },
   {
    "first_uses": [
-    "apps/gale-web/src/App.tsx:562",
+    "apps/gale-web/src/App.tsx:568",
     "apps/gale-web/src/confirm/answers.ts:27",
-    "apps/gale-web/src/confirm/controller.ts:717",
-    "apps/gale-web/src/confirm/controller.ts:725",
-    "apps/gale-web/src/confirm/controller.ts:725"
+    "apps/gale-web/src/confirm/controller.ts:729",
+    "apps/gale-web/src/confirm/controller.ts:737",
+    "apps/gale-web/src/confirm/controller.ts:737"
    ],
    "id": "radio-silence",
    "note": "",
@@ -1033,7 +1033,7 @@
     "apps/gale-web/src/screens/settings/Book.tsx:210",
     "apps/gale-web/src/screens/settings/Book.tsx:212",
     "apps/gale-web/src/screens/settings/Book.tsx:219",
-    "apps/gale-web/src/confirm/controller.ts:604"
+    "apps/gale-web/src/confirm/controller.ts:614"
    ],
    "id": "lqa",
    "note": "",
