@@ -10,8 +10,7 @@ import { makeApi } from './core/api';
 import type { Transport } from './core/types';
 
 // The screens' profile and language are the core's screen-profile row (ui-review PLAN.md, Task 4.1; #166):
-// read once before the first paint, and again by App. The row is never a URL parameter; the stub core's own
-// row is set from its URL (core/connect.ts). A core that does not answer in time, or has no such row, leaves
+// read once before the first paint, and again by App. The row is never a URL parameter. A core that does not answer in time, or has no such row, leaves
 // the defaults.
 const ROW_WAIT_MS = 1000;
 
@@ -40,11 +39,9 @@ void connectCore().then(async (transport) => {
   if (import.meta.env.DEV) await (await import('./test-lang')).registerTestLanguages();
   await readScreenRow(transport);
   applyLook(initialFrame.theme);
-  // Dev only: ?screen=ID opens a screen at start (the walk uses DEV-CONFIRM).
-  const screen = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('screen') : null;
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <App transport={transport} initial={screen ? { screen } : undefined} />
+      <App transport={transport} />
     </StrictMode>,
   );
 });

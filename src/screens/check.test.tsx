@@ -1,29 +1,17 @@
-// Alex, 2026-11-26: "unverified in this context is ambuguious and it takes up a lot of screen space".
-// No list row anywhere says UNVERIFIED; a list shows ✓ or ✗ only when a content check exists, and
-// the reason for no check lives in the detail view. The wording is check.ts's alone.
 import { setLang, t as expectedSheetText } from '../sheet';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { App } from '../App';
-import { StubCore, StubTransport } from '../core/stub';
-import type { FrameState } from '../state/frame';
 import { forgetRemembered } from './msg/MsgList';
 import { checkLegend, checkLine, CHECK_MARK, CHECK_WORDS, checkDetail, noCheckLine, NO_CHECK_WHY, NO_HEADER, resultMark, resultWord } from './check';
 import { noHeader } from './msg/rows';
 import { burstWhy } from './rxlog/RxLog';
 import { lineText, listWhy, type RxRow } from './rxlog/rx';
 
+
 afterEach(() => {
   cleanup();
   forgetRemembered();
 });
-
-function setup(initial: Partial<FrameState>, core = new StubCore()) {
-  render(<App transport={new StubTransport(core, 0)} initial={{ screen: 'MAIN', ...initial }} />);
-  return core;
-}
-const rowsOf = (testid: string) => screen.queryAllByTestId(new RegExp(`^${testid}-row-\\d+$`));
-
 describe('the wording map', () => {
   it('marks are one character; ✓ says its limit; no check names its reason', () => {
     expect(CHECK_MARK.whole).toHaveLength(1);
@@ -61,39 +49,8 @@ describe('the wording map', () => {
     expect(listWhy({ ...r, result: 'no decode', why: 'no preamble lock' })).toBe('no preamble lock');
   });
 });
-
-describe('no list row says UNVERIFIED', () => {
-  it('RX LOG, the in box, MAIN (Received, the receiver strip, the status strip) and CAPTURES', async () => {
-    const core = new StubCore();
-    core.practiceDecodes();
-    setup({ layer: 'station', screen: 'RX-LOG' }, core);
-    await waitFor(() => expect(rowsOf('rxlog-list').length).toBeGreaterThan(0));
-    // The stub's log holds UNVERIFIED lines: they show as "decoded", no mark, no reason.
-    expect(core.rx.lines.some((l) => l.line.result === 'UNVERIFIED')).toBe(true);
-    for (const row of rowsOf('rxlog-list')) expect(row.textContent).not.toMatch(/unverified/i);
-    expect(screen.getByTestId('screen-RX-LOG').textContent).not.toMatch(/unverified/i);
-    const marks = within(screen.getByTestId('rxlog-list')).getAllByTestId('rxlog-mark').map((m) => m.textContent);
-    expect(marks.every((m) => m === '' || m === '✓' || m === '✗')).toBe(true);
-    expect(marks).toContain('✓');
-    expect(marks).toContain('');
-    expect(screen.getByTestId('status-strip').textContent).not.toMatch(/unverified/i);
-    fireEvent.keyDown(window, { key: 'q' });
-    await screen.findByTestId('main-received');
-    await waitFor(() => expect(screen.getByTestId('main-received').textContent).toMatch(/110A.*no content check/));
-    expect(document.body.textContent).not.toMatch(/unverified/i);
-    cleanup();
-    forgetRemembered();
-    setup({ screen: 'MSG-INBOX' }, core);
-    await waitFor(() => expect(rowsOf('inbox').length).toBeGreaterThan(0));
-    for (const row of rowsOf('inbox')) expect(row.textContent).not.toMatch(/unverified/i);
-    cleanup();
-    setup({ layer: 'station', screen: 'CAPTURES' }, core);
-    await waitFor(() => expect(rowsOf('captures-list').length).toBeGreaterThan(0));
-    expect(screen.getByTestId('screen-CAPTURES').textContent).not.toMatch(/unverified/i);
-  });
-});
-
 describe('a decode with no header: a dim mark in a list, never UNKNOWN; the detail says why', () => {
+
   it('the wording', () => {
     expect(NO_HEADER.mark).toBe('—');
     expect(NO_HEADER.detail).toBe(expectedSheetText('check.header-detail'));
@@ -101,34 +58,7 @@ describe('a decode with no header: a dim mark in a list, never UNKNOWN; the deta
     expect(noHeader({ unverified: true }, 'AAM493')).toBe(false);
     expect(noHeader({ core_state: 'received' }, 'UNKNOWN')).toBe(false);
   });
-  it('the in box, MSG-VIEW and MAIN\'s Received', async () => {
-    const core = new StubCore();
-    core.practiceDecodes();
-    setup({ screen: 'MSG-INBOX' }, core);
-    const row = await screen.findByTestId('inbox-row-0');
-    expect(row.textContent).toMatch(/DEC-0a1b2c3d4e5f/);
-    expect(row.textContent).not.toMatch(/UNKNOWN/);
-    const marks = within(row).getAllByTestId('no-header');
-    expect(marks.map((m) => m.textContent)).toEqual(['—', '—']);
-    expect(marks[0].className).toMatch(/dim/);
-    // A decode stays told apart in the list: a compact dim tag beside its id, with the waveform, channel label and size.
-    expect(within(row).getByTestId('decode-tag').textContent).toBe(expectedSheetText('msg-list.decode-heard', { waveform: '110A', channel: 'PRAC-A', size: expectedSheetText('decode-size.other', { n: 50 }) }));
-    expect(within(row).getByTestId('decode-tag').className).toMatch(/dim/);
-    cleanup();
-    forgetRemembered();
-    setup({ screen: 'MSG-VIEW', msg: 'DEC-0a1b2c3d4e5f' }, core);
-    await waitFor(() => expect(screen.getByTestId('view-from').textContent).toBe(expectedSheetText('view-party.no-header', { mark: expectedSheetText('check.header-mark'), detail: expectedSheetText('check.header-detail') })));
-    expect(screen.getByTestId('view-to').textContent).toBe(expectedSheetText('view-party.no-header', { mark: expectedSheetText('check.header-mark'), detail: expectedSheetText('check.header-detail') }));
-    expect(screen.getByTestId('screen-MSG-VIEW').textContent).not.toMatch(/UNKNOWN/);
-    cleanup();
-    forgetRemembered();
-    setup({}, core);
-    await waitFor(() => expect(screen.getByTestId('main-received').textContent).toMatch(/110A/));
-    // The new profile's line names the decode, so it carries no sender mark and never UNKNOWN.
-    expect(screen.getByTestId('main-received').textContent).not.toMatch(/UNKNOWN/);
-  });
 });
-
 describe('the count of a part check carries the limit of the check (Alex-Pennington/mARScom-modem#100)', () => {
   it.each(['en', 'ste'])('%s', (l) => {
     setLang(l);
@@ -140,7 +70,6 @@ describe('the count of a part check carries the limit of the check (Alex-Penning
     }
   });
 });
-
 // Alex-Pennington/mARScom-modem#99: gale-rx adds an end to the phrase (tools/gale_rx.py, an audio overrun), and
 // the result stays "real". A list and MAIN have one line each at 1280x720, so each shows the part that fits.
 describe('the phrase of a whole check, with or without an end, is never shown', () => {

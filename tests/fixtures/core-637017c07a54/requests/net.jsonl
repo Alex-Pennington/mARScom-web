@@ -1,0 +1,43 @@
+{"cmd":"status"}
+{"cmd":"word_feed","limit":50}
+{"cmd":"heard_stations","limit":200}
+{"cmd":"list","dir":"in","limit":8}
+{"cmd":"log","after":0,"limit":500}
+{"cmd":"rx_log","limit":100}
+{"cmd":"ale_calls"}
+{"cmd":"settings_list"}
+{"cmd":"tx_state"}
+{"cmd":"setup_status"}
+{"cmd":"services_list"}
+{"cmd":"scanner_status"}
+{"cmd":"station_health"}
+{"cmd":"receivers_status"}
+{"cmd":"tuner_status"}
+{"cmd":"net_list","limit":20}
+{"cmd":"channel_put","name":"CH01","service":"amateur"}
+{"cmd":"net_open","name":"PRACTICE NET","channel":"CH01","roster":"STA-B,STA-C,STA-D","ncs":"NCS-A","note":"PRACTICE"}
+{"cmd":"net_status","net":"NET-1"}
+{"cmd":"net_list","limit":20}
+{"cmd":"net_checkin","net":"NET-1","station":"STA-C","traffic":1,"remark":"READY"}
+{"cmd":"net_status","net":"NET-1"}
+{"cmd":"net_checkin","net":"NET-1","station":"STA-Z","traffic":0,"remark":""}
+{"cmd":"net_status","net":"NET-1"}
+{"cmd":"net_list","limit":20}
+{"cmd":"net_callup","net":"NET-1","who":"missing","channel":"CH01","service":"amateur"}
+{"cmd":"channel_put","name":"ABC","service":"amateur"}
+{"cmd":"net_callup","net":"NET-1","who":"missing","channel":"ABC","service":"amateur"}
+{"cmd":"net_callup","net":"NET-1","who":"missing","service":"amateur"}
+{"cmd":"key_prepare","msg_id":"NCS-A-2"}
+{"cmd":"net_checkout","net":"NET-1","station":"STA-C"}
+{"cmd":"net_status","net":"NET-1"}
+{"cmd":"net_close","net":"NET-1"}
+{"cmd":"net_list","limit":20}
+{"cmd":"net_status","net":"NET-1"}
+{"cmd":"net_status","net":"NET-999"}
+{"cmd":"net_checkin","net":"NET-1","station":"STA-D"}
+{"cmd":"sched_put","name":"SCHEDULED NET","roster":"STA-B,STA-C","channel":"CH01","days":"DAILY","time":"1103"}
+{"cmd":"sched_list"}
+{"cmd":"sched_open","name":"SCHEDULED NET"}
+{"cmd":"net_status","net":"NET-2"}
+{"cmd":"net_list","limit":20}
+{"cmd":"net_close","net":"NET-2"}

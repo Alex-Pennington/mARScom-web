@@ -265,11 +265,18 @@ test('BBS-ROUTES on the real core: routing ON is protected and forwards by itsel
     await expect(page.getByTestId('routes-routing')).toHaveText(words('bbs-value.on'));
     expect((await bbs()).routing).toBe(true);
     // A message for the third call is forwarded with no further question, and the other station receives it.
-    await send(PEER_API, { service: SERVICE, template: 'FREE_FORM', routing: ME, to: third, text: 'PRACTICE FORWARD W3' });
+    const asked = await send(PEER_API, { service: SERVICE, template: 'FREE_FORM', routing: ME, to: third, text: 'PRACTICE FORWARD W3' });
     const rows = (port: number, dir: string) => line(port, { cmd: 'list', dir, include_processed: 'Y', limit: '500' }).then((r) => r.messages as { id: string; to?: string }[]);
-    const forwarded = async () => (await rows(API, 'out')).find((m) => m.to === third)?.id ?? '';
+    // The out row names the next station. The routed list ties that row to this message, and its text names the third call.
+    const forwarded = async () => {
+      const routed = (await line(API, { cmd: 'route_list' })).routed as { msg_id: string; out_id: string }[];
+      const out = routed.find((r) => r.msg_id === asked)?.out_id;
+      return (await rows(API, 'out')).find((m) => m.id === out && m.to === PEER)?.id ?? '';
+    };
     await expect.poll(forwarded, { timeout: AIR_MS }).not.toBe('');
     const id = await forwarded();
+    const [row] = (await line(API, { cmd: 'get', id })).messages as { body: string }[];
+    expect(row.body).toContain(third);
     await expect.poll(async () => (await rows(PEER_API, 'in')).some((m) => m.id === id), { timeout: 2 * AIR_MS }).toBe(true);
     // Routing OFF: at once, no question.
     await page.keyboard.press(act('bbs-routes', 'routing-off'));

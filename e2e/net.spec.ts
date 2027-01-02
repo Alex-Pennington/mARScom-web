@@ -5,7 +5,7 @@ import { expectEntry, expectEntryLike, shows } from './sheet';
 import { matchingReplies, recording } from '../tests/net-replay';
 import type { CoreRequest } from '../src/core/types';
 
-const pairs = recording(readFileSync(new URL('../tests/fixtures/core-fdf8b9b4db77/net.jsonl', import.meta.url), 'utf8'));
+const pairs = recording(readFileSync(new URL('../tests/fixtures/core-637017c07a54/net.jsonl', import.meta.url), 'utf8'));
 
 type Stage = 'empty' | 'open' | 'oneIn' | 'bothIn' | 'checkedOut' | 'closed' | 'scheduled';
 const snapshots: Record<Stage, { list: number; status: number }> = {
@@ -25,10 +25,6 @@ async function openNetScreen(page: Page, initial: Stage = 'empty') {
   await page.routeWebSocket('ws://127.0.0.1:4101/ws', (socket) => {
     socket.onMessage((message) => {
       const { rid, expect_store, ...request } = JSON.parse(String(message));
-      // The screen-profile row is read by the app, not by this recording: the core has none to give (#166).
-      if (request.cmd === 'settings_list') return void socket.send(JSON.stringify({ ok: false, error: 'not in this recording', rid }));
-      // The TX indicator's read (tx_state) is the app's too, on every screen: not in this recording.
-      if (request.cmd === 'tx_state') return void socket.send(JSON.stringify({ ok: true, state: 'off', rid }));
       calls.push(request);
       const { list, status } = snapshots[stage];
       const index = request.cmd === 'net_list' ? list : request.cmd === 'net_status' && request.net === 'NET-1' ? status : 0;
@@ -82,7 +78,7 @@ test('open by hand, check stations in and out, then close the net', async ({ pag
   await page.keyboard.press('Enter');
   await yes(page, { id: 'net-checkin.question', slots: { station: 'STA-Z' } });
   await expect(shows(page.getByTestId('net-checkins'), 'net-checkins-cell.off-roster')).toBeVisible();
-  // Pinned core fdf8b9b4db77, tests/test_ops.cpp:163, checks via:"radio".
+  // The core's own tests check via:"radio" (tests/test_ops.cpp).
   // The recording has manual check-ins only.
   await expect(shows(page.getByTestId('net-checkins'), 'net-checkins-cell.radio')).toHaveCount(0);
 

@@ -19,8 +19,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "tools"))
 import tutorial_check as tc  # noqa: E402
 
-COPY = ["tutorial/lessons", "tutorial/captures", tc.WALK_TASKS, tc.SCREENS_TS, tc.SHOTS_TS, tc.GUIDE_DIR, "apps/gale-web/e2e/walk.spec.ts",
-        "apps/gale-web/e2e/w4-guide.spec.ts", "apps/gale-web/e2e/w4-training.spec.ts", "apps/gale-web/e2e/guide-ask.spec.ts"]
+COPY = ["tutorial/lessons", tc.WALK_TASKS, tc.SCREENS_TS, tc.GUIDE_DIR]
 
 
 def slurp(*parts):
@@ -41,10 +40,9 @@ class RepoLessons(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         self.assertEqual(len([l for l in out.split("\n") if l.startswith("T") and ": ok" in l]), 11, out)
 
-    def test_coverage_is_named(self):
+    def test_the_unchecked_criteria_are_named(self):
         _, out = run(REPO)
-        self.assertIn('T03-read-a-message: ok  covered by: walk.spec.ts "a. read a received message"', out)
-        self.assertIn("T11-ask-for-help: ok  covered by: guide-ask.spec.ts", out)
+        self.assertIn("not checked until real-core lesson pictures and walks exist (tutorials#1, #2)", out)
 
     def test_t09_cites_its_block(self):
         text = slurp(REPO, "tutorial/lessons/T09-load-a-key.md")
@@ -106,27 +104,6 @@ class Drift(unittest.TestCase):
     def test_unknown_page_step(self):
         self.edit("T01-first-start.md", "7. Send your first message.", "7. Dance.")
         self.fails("step '7. Dance.' is not a line of")
-
-    def test_unmarked_capture(self):
-        self.edit("T03-read-a-message.md", "  - 02-inbox.png", "  - 99-nope.png")
-        self.fails("capture '99-nope.png' is not a shot")
-
-    def test_pending_capture_fails(self):
-        self.edit("T03-read-a-message.md", "11-msg-view.png", "to add: MSG-VIEW")
-        self.fails("is not a shot")
-
-    def test_missing_capture(self):
-        os.remove(os.path.join(self.root, "tutorial/captures/16-ask.png"))
-        self.fails("missing capture 16-ask.png")
-
-    def test_empty_capture(self):
-        with open(os.path.join(self.root, "tutorial/captures/12-keys.png"), "wb"):
-            pass
-        self.fails("invalid PNG 12-keys.png")
-
-    def test_capture_screen_must_be_a_lesson_screen(self):
-        self.edit("T06-station-linked.md", "01-main.png", "10-settings.png")
-        self.fails("shows SETTINGS, not one of the lesson's screens")
 
     def test_block_line_must_hold_text(self):
         self.edit("T09-load-a-key.md", "walk-tasks.new.md:133:", "walk-tasks.new.md:134:")

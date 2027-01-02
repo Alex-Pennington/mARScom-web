@@ -1,0 +1,19 @@
+{"cmd":"status"}
+{"cmd":"setup_status"}
+{"cmd":"services_list"}
+{"cmd":"scanner_status"}
+{"cmd":"station_health"}
+{"cmd":"receivers_status"}
+{"cmd":"tuner_status"}
+{"cmd":"settings_list"}
+{"cmd":"tx_state"}
+{"cmd":"word_feed","limit":50}
+{"cmd":"heard_stations","limit":200}
+{"cmd":"list","dir":"in","limit":8}
+{"cmd":"log","after":0,"limit":500}
+{"cmd":"rx_log","limit":100}
+{"cmd":"ale_calls"}
+{"cmd":"log_add","kind":"comspot","text":"PRACTICE COMSPOT"}
+{"cmd":"report_monthly"}
+{"cmd":"report_monthly","month":"2026-11"}
+{"cmd":"report_monthly","month":"2026-13"}

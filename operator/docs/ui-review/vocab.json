@@ -274,8 +274,8 @@
   },
   "FRAME": {
    "internal": 4,
-   "operator": 140,
-   "standard": 11
+   "operator": 128,
+   "standard": 9
   },
   "HEALTH": {
    "internal": 10,
@@ -298,8 +298,8 @@
    "standard": 0
   },
   "KEY-RAIL": {
-   "internal": 9,
-   "operator": 64,
+   "internal": 8,
+   "operator": 63,
    "standard": 16
   },
   "KEYS": {
@@ -446,14 +446,14 @@
  "internal_terms_ranked": [
   {
    "category": "core internal",
-   "hits": 173,
+   "hits": 172,
    "in_guide": 0,
-   "on_every_screen": 11,
+   "on_every_screen": 10,
    "on_operate": 90,
    "proposal": "Say 'station program' (or 'the station') in Operate text; keep 'core' in Station setup and the guide.",
    "purpose": "The word for the station program that holds messages and talks to the radio; used so a fault can be told apart from the screen's own.",
    "rule": "core-word",
-   "score": 520,
+   "score": 512,
    "standard_basis": "none found",
    "station_only": 72
   },
@@ -899,7 +899,7 @@
    "layer": "both"
   }
  },
- "source_digest": "6b27846109f73a6c844426f5b2c217df298f413263988112c8402545111a0b0c",
+ "source_digest": "190ffbfb98f18afaafba112dcdbe98e32feb96897dc26f96d99e1d434b961109",
  "standard_terms": [
   {
    "first_uses": [
@@ -1180,7 +1180,7 @@
     "apps/gale-web/src/confirm/answers.ts:27",
     "apps/gale-web/src/core/services.ts:212",
     "apps/gale-web/src/frame/parts.tsx:391",
-    "apps/gale-web/src/screens.ts:159",
+    "apps/gale-web/src/screens.ts:151",
     "apps/gale-web/src/frame/guards.ts:56"
    ],
    "id": "machine-mode",
@@ -1207,18 +1207,18 @@
   },
   {
    "first_uses": [
-    "apps/gale-web/lang/en/new/frame.json:255",
-    "apps/gale-web/sheets/new/frame.json:26",
     "apps/gale-web/src/screens/msg/Reports.tsx:26",
     "apps/gale-web/src/screens/msg/Reports.tsx:27",
-    "apps/gale-web/src/screens/msg/Reports.tsx:28"
+    "apps/gale-web/src/screens/msg/Reports.tsx:28",
+    "apps/gale-web/src/screens/radio/direct.ts:29",
+    "apps/gale-web/src/screens/tuner/Tuner.tsx:119"
    ],
    "id": "pending",
    "note": "",
    "predecessor_context": "Message Machine Operator Instruction Manual (GRSS, 2020), predecessor context only: 'pending action queue', PDF p.6",
    "standard_basis": "none found",
    "term": "pending (action queue)",
-   "uses": 7
+   "uses": 5
   },
   {
    "first_uses": [
@@ -1359,5 +1359,5 @@
    "word": "Idle"
   }
  ],
- "strings": 4190
+ "strings": 4174
 }

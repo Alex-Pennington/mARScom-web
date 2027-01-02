@@ -46,9 +46,9 @@ const additions = {
 // Key helps and screen helps name keys by their {key:table.action} token (web#36); the shown words did not change.
 test('only the eight off-bar references differ from the pinned working sheets', () => {
   for (const [dir, digest] of Object.entries({
-    'sheets/new': 'c104aebc3ab84a377efcf9cb12979106324caddb363539fefb2ec767bf1e3601',
-    'lang/en/new': '8dff74a8a3af0b60bf336f326d2c4dc72f9f0d2c276ecf736a429d64d3d48058',
-    'lang/ste/new': 'ddf2f50f999b9ed6c4fad5e257f9bdde9b8319a69ad87fc8263734495dfde0c6',
+    'sheets/new': '219a9f634d7ffa3c8817ab8ff3883134c2823c5ffc7569fa5e0b25da6f2a979f',
+    'lang/en/new': '36fecc23b9c99523df9479d5506912a2c1585b3337a1661739080c111647a7d5',
+    'lang/ste/new': 'fd600d92855e14f37da72086621907d821ec3ac71a06932f8be986b3f0c39510',
   })) {
     const hash = createHash('sha256');
     for (const source of files(dir)) {

@@ -1,24 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { QUESTION_SETTLE_MS } from '../src/keys';
 import { layoutOf } from '../src/sheet';
-import { key, pinnedQuery, words } from './sheet';
-
-/**
- * Open gale-web on the stub core (dev server, ?stub=1). The stub starts as a station does, in EMCON, so most tests
- * need it released first: `emcon: 'released'` (the default) does it as the operator does. 'as-started' leaves it on.
- */
-export async function openStub(page: Page, extra = '', emcon: 'released' | 'as-started' = 'released'): Promise<void> {
-  await page.goto(`/?stub=1${extra}${extra.includes('profile=') ? '' : pinnedQuery()}`);
-  await expect(page.getByTestId('frame')).toBeVisible();
-  await expect(page.getByTestId('station')).toHaveText('AAM491');
-  if (emcon !== 'released') return;
-  await releaseEmcon(page);
-  // A test counts its own calls only, not the release's.
-  await page.evaluate(() => {
-    const { core } = (window as unknown as { __galeStub: { core: { calls: unknown[]; expected: unknown[] } } }).__galeStub;
-    core.calls.length = core.expected.length = 0;
-  });
-}
+import { key, words } from './sheet';
 
 /** Release EMCON on the screens: F11, then a keyboard y to the question. */
 export async function releaseEmcon(page: Page): Promise<void> {
@@ -41,14 +24,6 @@ export async function openByRail(page: Page, id: string): Promise<void> {
     await expect(page.getByTestId('rail')).toBeVisible();
   }
   await page.getByTestId(`rail-${id}`).click();
-}
-
-/** Calls the stub core answered, by name. */
-export async function stubCalls(page: Page, cmd: string): Promise<number> {
-  return page.evaluate((c) => {
-    const s = (window as unknown as { __galeStub: { core: { calls: { cmd: string }[] } } }).__galeStub;
-    return s.core.calls.filter((x) => x.cmd === c).length;
-  }, cmd);
 }
 
 export const BANDS = ['title-bar', 'rail', 'status-strip', 'fkey-bar'] as const;

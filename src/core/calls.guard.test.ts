@@ -6,8 +6,6 @@ import { setImmediate } from 'node:timers/promises';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CHANGING, CORE_CALLS, DIRECT, PROTECTED, PROTECTED_WHEN, READ_ONLY, READ_ONLY_UNLESS, RADIO_CHANGES, RADIO_READS, READ_WHEN_TRUE, SETTINGS_CHANGES, SETTINGS_READS, TRAFFIC_UNLESS_SAID, TRAFFIC, TRAFFIC_UNLESS_TRUE, TRAFFIC_WHEN, UNASKED, W2_READS, W3_CHANGES, W3_READS, W4_CHANGES, W4_READS } from './calls';
 import { checkSource, checkSourceFile, guardProgram } from './calls.guard';
-import { makeApi } from './api';
-import { StubTransport } from './stub';
 import { SCREENS } from '../screens';
 
 const SRC = join(import.meta.dirname, '..');
@@ -140,13 +138,6 @@ describe('the call lists (src/core/calls.ts)', () => {
     // nothing else (Book.tsx pickRows: safeText and freqLike on the label).
     expect(users.sort()).toEqual(['screens/channels/Channels.tsx', 'screens/settings/Book.tsx']);
   });
-  it('every function api.ts offers is a listed core call', () => {
-    const api = makeApi(new StubTransport());
-    for (const k of Object.keys(api)) {
-      if (k === 'transport' || k === 'call') continue;
-      expect(CORE_CALLS as readonly string[], k).toContain(k);
-    }
-  });
 });
 
 describe('screens and the frame make changes only through ask()', () => {
@@ -154,7 +145,7 @@ describe('screens and the frame make changes only through ask()', () => {
   const files = [...GUARDED.flatMap((d) => sources(join(SRC, d))), join(SRC, 'App.tsx')];
 
   it('finds the files it guards', () => {
-    expect(files.map((f) => relative(SRC, f))).toEqual(expect.arrayContaining(['screens/Compose.tsx', 'screens/DevConfirm.tsx', 'frame/parts.tsx', 'App.tsx']));
+    expect(files.map((f) => relative(SRC, f))).toEqual(expect.arrayContaining(['screens/Compose.tsx', 'frame/parts.tsx', 'App.tsx']));
   });
 
   // One program over every guarded file, so the checker resolves the calls between them.
