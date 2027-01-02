@@ -69,6 +69,7 @@ class RoadmapEdits(unittest.TestCase):
         shutil.copy2(SCRIPT, self.tmp / "tools" / "ui_audit" / "simplecase.py")
         shutil.copy2(SCRIPT.parent / "untag.py", self.tmp / "tools" / "ui_audit" / "untag.py")
         shutil.copy2(SCRIPT.parent / "sheet.py", self.tmp / "tools" / "ui_audit" / "sheet.py")
+        shutil.copy2(SCRIPT.parent / "coreref.py", self.tmp / "tools" / "ui_audit" / "coreref.py")
         shutil.copytree(ROOT / "apps" / "gale-web" / "sheets", self.tmp / "apps" / "gale-web" / "sheets")
         shutil.copytree(ROOT / "apps" / "gale-web" / "lang", self.tmp / "apps" / "gale-web" / "lang")
         (self.tmp / "docs" / "ui-review").mkdir(parents=True)

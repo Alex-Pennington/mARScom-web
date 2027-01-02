@@ -5,8 +5,7 @@
 // the way the relay refuses it on the station.
 //
 // A capture from the kiosk (RelayUI.capture) is its text and DOM. A picture is Page.captureScreenshot,
-// which the relay allows since the kiosk screenshots (screenshots.spec.ts); a station's relay allows it
-// once the kiosk has restarted on the new relay.
+// which a station's relay allows once the kiosk has restarted on the new relay.
 import { readFileSync } from 'node:fs';
 import net from 'node:net';
 import { dirname, join } from 'node:path';
@@ -126,7 +125,7 @@ export class RelayUI implements StationUI {
     if (failed) throw (failed as { e: unknown }).e;
   }
   capture(dir: string, name: string): Promise<string[]> {
-    return writeSeen(this, dir, name, 'kiosk relay: the screen as text and DOM (a picture is Page.captureScreenshot, e2e-roundtrip/screenshots.ts).');
+    return writeSeen(this, dir, name, 'kiosk relay: the screen as text and DOM (a picture is Page.captureScreenshot).');
   }
 }
 

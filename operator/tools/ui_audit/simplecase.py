@@ -49,11 +49,14 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parent))
 from untag import untag  # noqa: E402  (the shared normalisation: matching ignores data-testid)
 import sheet as sheetmod  # noqa: E402  (the screen style sheet, put back where the code reads it)
+import coreref  # noqa: E402  (the core, pinned to one commit and read with git show)
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "apps" / "gale-web" / "src"
 OUT = ROOT / "docs" / "ui-review"
 ROADMAP = ROOT / "ROADMAP.md"
+CORE = None  # coreref.Core: the real core the routine case reads its tables from; set by main()
+CORE_PREFIX = "core:"  # a file name "core:src/x.cpp" is appliance-core's src/x.cpp at the pinned commit
 
 # --------------------------------------------------------------------------------------------
 # Standards cited. Pages are the page labels printed on the page, read from the PDFs in
@@ -124,6 +127,15 @@ class Source:
         self.used: dict[str, set[int]] = {}
 
     def lines(self, rel: str) -> list[str]:
+        if rel.startswith(CORE_PREFIX) and rel not in self.files:
+            if CORE is None:
+                raise SystemExit("simplecase: the core is not open; cannot read " + rel)
+            got = CORE.lines(rel[len(CORE_PREFIX):])
+            if got is None:
+                raise SystemExit(f"simplecase: {rel} is not in the core at {CORE.sha[:8]}")
+            self.files[rel] = got
+            self.read.add(rel)
+            self.cited_only.add(rel)  # the digest covers the cited lines of the pinned core, not the whole file
         if rel not in self.files:
             p = self.root / rel
             text = p.read_text(encoding="utf-8") if p.exists() else None
@@ -152,6 +164,8 @@ class Source:
     def cite(self, rel: str, anchor: str, after: str | None = None, who: str = "") -> str:
         n = self.find(rel, anchor, after)
         short = f"apps/gale-web/src/{rel}" if not rel.startswith(("ROADMAP", "docs/", "tools/")) else rel
+        if rel.startswith(CORE_PREFIX):
+            short = f"phoenix_nest_mars:src/appliance-core/{rel[len(CORE_PREFIX):]}"
         if n is None:
             self.stale.append({"file": short, "anchor": anchor, "element": who})
             return f"{short}:STALE"
@@ -352,35 +366,32 @@ def el(src: Source, rel: str, anchor: str, eid: str, kind: str, n: int | None, t
             "basis": src.cite(rel, anchor, after, who=eid), "needed": needed, "why": why, "std": std}
 
 
+# The routine-case fixture: what the real core holds on a station at rest. The counts come from the core's own
+# tables at the pinned commit (settings.cpp's operator table, its service tables); the in box is run-time data, so the
+# routine case declares its three messages here.
 # --------------------------------------------------------------------------------------------
-# Data drawn from the stub core (the routine-case fixture). Counted from the stub's source.
-# --------------------------------------------------------------------------------------------
-def stub_counts(src: Source) -> dict:
-    ls = src.lines("core/stub.ts")
-    start = next((i for i, x in enumerate(ls) if "inbox: Row[] = [" in x), None)
-    inbox = 0
-    if start is not None:
-        for x in ls[start + 1:]:
-            if x.strip().startswith("];"):
-                break
-            inbox += x.count("inRow(")
-    opt = src.lines("core/stub-optable.ts")
-    settings = sum(1 for x in opt if re.match(r"^\s+(op|num|pick|locked)\(", x))
-    svc_path = SRC / "core" / "stub-services.json"
-    tables = json.loads(svc_path.read_text())["services"] if svc_path.exists() else []
-    services = len(tables)
-    # The services the stub works at start: the first table it can turn on (core/stub-radio.ts, `worked`).
-    worked = [t.get("display_name") or t["service"] for t in tables if t.get("can_turn_on")][:1]
-    src.read.add("core/stub-services.json")
-    src.files.setdefault("core/stub-services.json", svc_path.read_text().splitlines() if svc_path.exists() else [])
+ROUTINE_INBOX_ROWS = 3
+
+
+def core_counts(src: Source) -> dict:
+    ls = src.lines("core:src/settings.cpp")
+    text = " ".join(ls)
+    settings = len(re.findall(r"\b(?:op|num|pick)\(\"[a-z0-9-]+\",\s*\"[^\"]+\",\s*\"[^\"]+\"", text))
+    tables = []
+    for name in ("mars", "amateur"):
+        t = CORE.text(f"tests/fixtures/services/{name}.json")
+        if t is None:
+            raise SystemExit(f"simplecase: the core has no tests/fixtures/services/{name}.json at {CORE.sha[:8]}")
+        tables.append(json.loads(t))
+    worked = [t["service"].upper() for t in tables if t.get("worked") and t.get("transmit")][:1]
     return {
-        "inbox_rows": inbox,
-        "inbox_basis": src.cite("core/stub.ts", "inbox: Row[] = ["),
+        "inbox_rows": ROUTINE_INBOX_ROWS,
+        "inbox_basis": "the routine case's three messages in (this audit's fixture: the in box is run-time data)",
         "settings_rows": settings,
-        "settings_basis": src.cite("core/stub-optable.ts", "op('calling'"),
-        "services": services,
+        "settings_basis": src.cite("core:src/settings.cpp", 'op("tx-mode"'),
+        "services": len(tables),
         "worked_names": worked,
-        "services_basis": "apps/gale-web/src/core/stub-services.json",
+        "services_basis": f"phoenix_nest_mars:src/appliance-core/tests/fixtures/services/ ({len(tables)} tables, {CORE.sha[:8]})",
     }
 
 
@@ -407,7 +418,7 @@ def main_screen(src: Source, layer: str, screens: list[dict], need: set[str]) ->
     """MAIN (screens/Main.tsx) in the routine state: scanner up, no call in, three messages in."""
     R = "screens/Main.tsx"
     P = "screens/main/panels.ts"
-    sc = stub_counts(src)
+    sc = core_counts(src)
     # MAIN's heading, as the profile's sheet words it.
     sheet_words = src.sheet_src.sheet.text if src.sheet_src.sheet else {}
     heading = sheet_words.get("main-title.operate" if layer == "operate" else "main-title.station",
@@ -436,7 +447,7 @@ def main_screen(src: Source, layer: str, screens: list[dict], need: set[str]) ->
            "the Incoming panel: title, scanner state, window, own addresses", STD["none"]),
         el(src, R, "nothing yet, from the word log (AMD) or the in box", "received panel", "row", 2 + min(sc["inbox_rows"], 8),
            "Received (3) core log", "received" in need,
-           f"title, one row per message (stub: {sc['inbox_rows']} in, {sc['inbox_basis']}; at most 8), core log line",
+           f"title, one row per message ({sc['inbox_rows']} in, the routine fixture; at most 8), core log line",
            STD["none"]),
         el(src, R, "Contacts{hd?.source ?", "contacts panel", "row", 11, "Contacts (lqa) · SINAD/141B",
            11 if "contacts" in need else False,
@@ -469,7 +480,7 @@ def main_screen(src: Source, layer: str, screens: list[dict], need: set[str]) ->
 
 def inbox_screen(src: Source) -> list[dict]:
     R = "screens/msg/Inbox.tsx"
-    sc = stub_counts(src)
+    sc = core_counts(src)
     cols = [("#", False, "the store's record number", "none"),
             ("DTG", True, "identifies the message with its originator", "acp127_dtg"),
             ("Urgency (PREC)", True, "precedence orders handling", "acp127_prec"),
@@ -558,20 +569,19 @@ def compose_screen(src: Source) -> list[dict]:
         el(src, R, "Filled in for you (shown, not asked)", "shown caption", "row", 1, "Filled in for you (shown, not asked): General admin message",
            False, "the table's caption", STD["none"]),
     ]
-    # The shown table: GENADMIN_SIMPLE's fields not asked (the stub's formFields, which mirrors the
-    # real core's keys), the two addressee keys To fills, and the frame's own rows.
+    # The shown table: GENADMIN_SIMPLE's fields not asked (the core's compose fields (compose.cpp)), the two addressee keys To fills, and the frame's own rows.
     shown = [
-        ("Addressees (heading line)", "core/stub.ts", "{ key: 'routing', label: 'Addressees (heading line)'", "the called stations (format line 2)", "acp127_lines", True),
-        ("To (TO lines)", "core/stub.ts", "{ key: 'to', label: 'To (TO lines)'", "action addressees (format line 7)", "am6_j_lines", True),
-        ("Precedence", "core/stub.ts", "{ key: 'prec', label: 'Precedence'", "format line 5", "am6_j_lines", True),
-        ("Your call sign (after DE)", "core/stub.ts", "{ key: 'originator', label: 'Your call sign (after DE)'", "format line 3, DE", "acp127_lines", True),
-        ("From (FM line)", "core/stub.ts", "{ key: 'from', label: 'From (FM line)'", "format line 6", "am6_j_lines", True),
-        ("Info copies (INFO lines)", "core/stub.ts", "{ key: 'info', label: 'Info copies (INFO lines)'", "format line 8, only when there are INFO addressees", "acp127_info", False),
-        ("Channel letters", "core/stub.ts", "{ key: 'channel', label: 'Channel letters'", "letters after VZCZC; 16L leaves them empty", "acp127_ti", False),
-        ("Station to send to over the air", "core/stub.ts", "{ key: 'to_station', label: 'Station to send to over the air'", "the link-level addressee; empty means the first addressee", "none", False),
-        ("Break lines at 69 characters", "core/stub.ts", "{ key: 'wrap', label: 'Break lines at 69 characters'", "line breaking, N by default", "none", False),
-        ("Exercise name", "core/stub.ts", "{ key: 'exer', label: 'Exercise name'", "an EXER line, optional, empty by default", "am6_i_genadmin", False),
-        ("Originator in the MSGID line", "core/stub.ts", "{ key: 'msgid_from', label: 'Originator in the MSGID line'", "the MSGID set's originator", "am6_i_genadmin", True),
+        ("Addressees (heading line)", "core:src/compose.cpp", 'F("routing", "Addressees (heading line)"', "the called stations (format line 2)", "acp127_lines", True),
+        ("To (TO lines)", "core:src/compose.cpp", 'F("to", "To (TO lines)"', "action addressees (format line 7)", "am6_j_lines", True),
+        ("Precedence", "core:src/compose.cpp", 'F("prec", "Precedence"', "format line 5", "am6_j_lines", True),
+        ("Your call sign (after DE)", "core:src/compose.cpp", 'F("originator", pi.ri ? "Your routing indicator (after DE)" : "Your call sign (after DE)"', "format line 3, DE", "acp127_lines", True),
+        ("From (FM line)", "core:src/compose.cpp", 'F("from", "From (FM line)"', "format line 6", "am6_j_lines", True),
+        ("Info copies (INFO lines)", "core:src/compose.cpp", 'F("info", "Info copies (INFO lines)"', "format line 8, only when there are INFO addressees", "acp127_info", False),
+        ("Channel letters", "core:src/compose.cpp", 'F("channel", "Channel letters"', "letters after VZCZC; 16L leaves them empty", "acp127_ti", False),
+        ("Station to send to over the air", "core:src/compose.cpp", 'F("to_station", "Station to send to over the air"', "the link-level addressee; empty means the first addressee", "none", False),
+        ("Break lines at 69 characters", "core:src/compose.cpp", 'F("wrap", "Break lines at 69 characters"', "line breaking, N by default", "none", False),
+        ("Exercise name", "core:src/compose.cpp", 'F("exer", "Exercise name"', "an EXER line, optional, empty by default", "am6_i_genadmin", False),
+        ("Your name in the message ID", "core:src/compose.cpp", 'F("msgid_from", "Your name in the message ID"', "the MSGID set's originator", "am6_i_genadmin", True),
         ("Classification", R, 'data-testid="shown-class"><th>Classification</th>', "the security warning, first element of the text (format line 12)", "am6_i_genadmin", True),
         ("Date-time group", R, 'data-testid="shown-dtg"><th>Date-time group</th>', "format line 5", "am6_j_lines", True),
         ("Serial", R, 'data-testid="shown-serial"><th>Serial</th>', "station serial number (format line 3)", "acp127_lines", True),
@@ -636,7 +646,7 @@ def outbox_screen(src: Source) -> list[dict]:
                       STD[std] if (need or std != "none") else STD["none"]))
     els.append({"id": "message rows", "part": "body", "kind": "row", "n": 1, "text": "",
                 "basis": src.cite(R, "empty={filter ? 'no message holds that"), "needed": 1,
-                "why": "the routine case: the one message sent (the stub's outbox starts empty)", "std": STD["none"]})
+                "why": "the routine case: the one message sent (the outbox starts empty)", "std": STD["none"]})
     keys = keys_from(src, "screens/msg/keys.ts", "OUTBOX_KEYS", ["read", "hold", "release", "cancel", "sendAgain", "export", "new", "find", "back"], set())
     bar = []
     for shown, label, anchor, need, why in keys:
@@ -646,7 +656,7 @@ def outbox_screen(src: Source) -> list[dict]:
 
 def settings_screen(src: Source, need: set[str]) -> list[dict]:
     R = "screens/parity/Settings.tsx"
-    sc = stub_counts(src)
+    sc = core_counts(src)
     nbox = box_rows(src)
     setting = "setting" in need
     els = [
@@ -666,7 +676,7 @@ def settings_screen(src: Source, need: set[str]) -> list[dict]:
            "Setting Value May be Class, gate", 2 if setting else False,
            "Setting and Value are read to change a setting; May be and Class, gate say what it takes", STD["none"]),
         {"id": "settings rows", "part": "body", "kind": "row", "n": sc["settings_rows"], "text": "", "basis": sc["settings_basis"],
-         "needed": 1 if setting else False, "why": f"one row per operator setting (stub: {sc['settings_rows']}); the task needs the one it changes",
+         "needed": 1 if setting else False, "why": f"one row per operator setting (core table: {sc['settings_rows']}); the task needs the one it changes",
          "std": STD["none"]},
         el(src, R, "Every setting is yours to change: some at once, some at the next start.", "settings note", "row", 1,
            "Every setting is yours to change: some at once, some at the next start. A row marked locked is one this box refuses: Enter says why. r drops your value.",
@@ -800,7 +810,7 @@ def heard_screen(src: Source) -> list[dict]:
     els.append(el(src, R, "* a favourite. The favourites come with the box", "favourites note", "row", 1,
                   "* a favourite. The favourites come with the box (favourites.txt) and are not changed here.", False, "explains the star", STD["none"]))
     els.append({"id": "station rows", "part": "body", "kind": "row", "n": None, "text": "",
-                "basis": src.cite("core/stub-radio.ts", "case 'heard_stations'"), "needed": 1,
+                "basis": src.cite("core:src/station_view.cpp", "std::string heard_stations("), "needed": 1,
                 "why": "one row per station heard: data-dependent, NOT DETERMINABLE from source", "std": STD["none"]})
     items = [("Enter", "Its calls", "{ key: 'Enter', label: 'Its calls'", False, ""),
              ("f", "Favourites only", "{ key: 'f', label: favOnly", False, ""),
@@ -1003,7 +1013,7 @@ def findings(src: Source) -> list[dict]:
         {"rank": 6, "task": "b", "screen": "MSG-COMPOSE",
          "finding": f"To send, the member fills 3 fields; the screen also shows 4 pickers and a 'Filled in for you' table of {len(shown)} rows. {len(req)} of them are elements the standards make part of the message and are not reduction candidates ({', '.join(req)}); {len(opt)} are not ({', '.join(opt)}).",
          "there_for": "Section 8: everything not asked is shown, so the member sees what the core will send.",
-         "source": [S("screens/Compose.tsx", "Filled in for you (shown, not asked)"), S("core/stub.ts", "formFields() {")],
+         "source": [S("screens/Compose.tsx", "Filled in for you (shown, not asked)"), S("core:src/compose.cpp", "std::vector<Field> envelope(")],
          "suggestion": f"Keep the {len(req)} standard rows shown. The other {len(opt)} could fold under one line ('{len(opt)} more, filled in') in a mockup, opened by a key; no core change. Annex I's own note that full plaindress is no longer needed supports showing less of the envelope.",
          "standard_basis": STD["am6_i_genadmin"] + "; " + STD["am6_j_lines"] + "; " + STD["acp127_lines"] + "; " + STD["am6_i_plaindress"] + "; " + STD["spec8"]},
         {"rank": 7, "task": "e, h", "screen": "SETTINGS",
@@ -1033,7 +1043,7 @@ def findings(src: Source) -> list[dict]:
 # --------------------------------------------------------------------------------------------
 def build(profile: str | None = None) -> tuple[dict, Source]:
     src = Source(SRC, profile)
-    # ROADMAP.md and the stub are read through the same reader, rooted at the repo for ROADMAP.
+    # ROADMAP.md is read through the same reader, rooted at the repo for ROADMAP.
     src.files["ROADMAP.md"] = ROADMAP.read_text(encoding="utf-8").splitlines() if ROADMAP.exists() else []
     src.read.add("ROADMAP.md")
     src.cited_only.add("ROADMAP.md")
@@ -1068,13 +1078,14 @@ def build(profile: str | None = None) -> tuple[dict, Source]:
     data = {
         "audit": "4, simple case",
         "source_digest": None,
+        "core_ref": CORE.sha if CORE else None,
         "definitions": {
             "keys": "buttons that take a key: key-rail entries, action-bar keys, F-key bar keys, question buttons",
             "fields": "labelled values and boxes: inputs, pickers, label-value pairs, table columns, status-strip counters, title-bar items",
             "rows": "lines of the screen body: list or table data rows, and each line of fixed text",
             "words": "whitespace-separated words of the visible text, keys and labels included; data values (calls, DTGs, message text) are not counted",
             "needed": "what the routine case reads or presses to finish the task; each element says why, and its standard basis",
-            "routine fixture": "the stub core's seed data (apps/gale-web/src/core/stub*.ts): 3 messages in, the one message sent out, scanner up, no call, EMCON off; status-strip values representative, not measured",
+            "routine fixture": "the routine case's fixture: 3 messages in (its own, the in box being run-time data), the core's own settings and service tables (phoenix_nest_mars, see core_ref), the one message sent out, scanner up, no call, EMCON off; status-strip values representative, not measured",
             "not counted": "status-strip items drawn only when fitted (" + ", ".join(STRIP_SOMETIMES) + "); the TUNER rail entry; COMPOSE's payload-mode and voice pickers (shown only when the service's table offers them)",
         },
         "standards_read": sorted(set(v for k, v in STD.items() if k not in ("none",))),
@@ -1199,9 +1210,17 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--stdout", action="store_true", help="print the JSON; write nothing")
     ap.add_argument("--check", action="store_true", help="exit 1 when docs/ui-review differs from a fresh run")
     ap.add_argument("--out-dir", type=Path, default=OUT)
+    ap.add_argument("--core-repo", default=coreref.DEFAULT_REPO, help="phoenix_nest_mars checkout the routine case reads its tables from")
+    ap.add_argument("--core-ref", default=None, help="core commit (default: the one the committed simplecase.json records, else coreref.PINNED)")
     ap.add_argument("--full-out", default=None, help="where simplecase.full.json (every step and element, untracked) goes")
     a = ap.parse_args(argv)
     a.out_dir = a.out_dir.resolve()
+    global CORE
+    ref = a.core_ref or coreref.default_ref(str(a.out_dir / "simplecase.json"), str(OUT / "simplecase.json"))
+    CORE = coreref.open_core(a.core_repo, ref)
+    if CORE is None:
+        print(f"simplecase: no core repository at {a.core_repo}; the routine case cannot be read", file=sys.stderr)
+        return 1
     names = sheetmod.profiles(str(SRC))
     results = {}
     for p in names:

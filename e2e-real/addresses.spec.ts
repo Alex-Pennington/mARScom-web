@@ -1,5 +1,5 @@
-// The addresses of src/core/address-cases.json asked of a real core: the answers the stub core is held to
-// (src/core/stub-addresses.test.ts). compose_check only reads; the book entries are removed at the end. Nothing is
+// The addresses of src/core/address-cases.json asked of a real core: the answers the core gives.
+// compose_check only reads; the book entries are removed at the end. Nothing is
 // sent.
 import { expect, test } from '@playwright/test';
 import { answer, BOOK, CASES, checkRequest } from '../src/core/address-cases';
@@ -20,7 +20,7 @@ test.afterAll(async () => {
   for (const name of added) await line(API, { cmd: 'book_remove', name });
 });
 
-test('the real core answers each address as the stub core does', async () => {
+test('the real core answers each address as address-cases.json says', async () => {
   const got = [];
   for (const c of CASES) got.push({ ...c, ...answer(await line(API, checkRequest(c))) });
   expect(got).toEqual(CASES);

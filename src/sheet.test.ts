@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { applyScreenRow, clearFallback, coreText, DEFAULT_LANG, DEFAULT_PROFILE, fallbackDrawn, fill, fmt, joinSheet, keysOf, keyWords, lang, languages, layoutOf, look, PROFILES, profile, screenRow, setLang, setProfile, SHEETS, stubScreenRow, t, textIdOf, tt } from './sheet';
+import { applyScreenRow, clearFallback, coreText, DEFAULT_LANG, DEFAULT_PROFILE, fallbackDrawn, fill, fmt, joinSheet, keysOf, keyWords, lang, languages, layoutOf, look, PROFILES, profile, screenRow, setLang, setProfile, SHEETS, t, textIdOf, tt } from './sheet';
 import { fkeyBar, screenDef, SCREENS } from './screens';
 
 const DIR = join(__dirname, '..', 'sheets');
@@ -52,12 +52,6 @@ describe('the sheets', () => {
     expect(SCREENS.filter((s) => s.rail).map((s) => s.id)).toEqual(layoutOf('rail'));
     expect(fkeyBar('operate').map((f) => f.fkey)).toEqual(['F1', 'F2', 'F3', 'F5', 'F8', 'F10', 'F11', 'F12']);
     expect(fkeyBar('station').find((f) => f.fkey === 'F8')?.label).toBe('Back to operate');
-  });
-  it("the stub's ?profile= and ?lang= name the stub core's screen-profile row, beside the stub's own head", () => {
-    expect(stubScreenRow('?stub=1&profile=head,new')).toBe('new:en');
-    expect(stubScreenRow('?stub=1&profile=head')).toBeNull();
-    expect(stubScreenRow('?stub=1&lang=zz')).toBe('new:zz');
-    expect(stubScreenRow('?profile=new')).toBeNull(); // outside the stub it does nothing
   });
 });
 
@@ -116,10 +110,6 @@ describe('the screen-profile row selects the profile and the language (#166)', (
     expect(applyScreenRow('new:zz')).toBe(false);
     expect(applyScreenRow(undefined)).toBe(true);
     expect([profile(), lang()]).toEqual(['new', 'en']);
-  });
-  it('the test language is not an operator choice: the stub row offers new:en and new:ste only', async () => {
-    const { opTable } = await import('./core/stub-optable');
-    expect(opTable().find((r) => r.key === 'screen-profile')).toMatchObject({ group: 'Display', class: 'operator', type: 'choice', choices: ['new:en', 'new:ste'], def: 'new:en' });
   });
 });
 

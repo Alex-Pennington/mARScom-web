@@ -45,13 +45,6 @@ export const ALLOWED = new Set([
   'http://www.w3.org/2000/xmlns/',
 ]);
 
-/**
- * The stub core never ships (review N11): its station constant (src/core/stub.ts STUB_STATION),
- * its practice tone and its capture_audio marker (src/core/stub-radio.ts STUB_AUDIO_MARK). Any of
- * them in dist/ means the stub was built in, and the build fails.
- */
-export const STUB_MARKERS = ['AAM491', 'practice tone', 'gale-web stub capture_audio'];
-
 /** Keyed by the path relative to dist/, with '/' separators. */
 export const ALLOWED_IN_FILE = { 'OFL.txt': new Set(['http://scripts.sil.org/OFL']) };
 
@@ -192,7 +185,6 @@ export function scanBytes(bytes, file = '') {
   // as many of the same label as its raw text did, as real tokens.
   const labels = new Map();
   for (const { text, escaped, pair } of texts(bytes)) {
-    for (const m of STUB_MARKERS) if (text.includes(m)) hit(m, 'the stub core is in the build');
     // N4: the switch-label exception is weighed only against JavaScript's own tokens, in the
     // bytes as a parser reads them. Undoing escapes can close a string early ("\u0022"), so a
     // label an escaped text gains that its raw text did not have is a hit.

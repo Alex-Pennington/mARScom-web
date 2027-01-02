@@ -18,20 +18,6 @@
         "label": "Yes: keyboard only"
       }
     },
-    "dev-confirm": {
-      "back": {
-        "help": "Back one screen.",
-        "label": "Back"
-      },
-      "mark": {
-        "help": "Mark every pending message as processed (protected).",
-        "label": "Mark all done"
-      },
-      "transmit": {
-        "help": "Send a received message on again (protected, pinned route only).",
-        "label": "Transmit"
-      }
-    },
     "fkeys": {
       "activity": {
         "help": "What happened (ACTIVITY).",
@@ -346,21 +332,6 @@
     "core.path-not-shown": "(path not shown)",
     "decode-size.one": "{n} byte",
     "decode-size.other": "{n} bytes",
-    "dev-confirm.keys": "X: protected mark-all. T: protected transmit on the pinned route.",
-    "dev-confirm.mark-line": "This marks every message in Needs action (PENDING) as processed.",
-    "dev-confirm.mark-question": "Mark them all?",
-    "dev-confirm.mark-refused": "not marked",
-    "dev-confirm.mark-title": "Mark all pending messages as processed",
-    "dev-confirm.marked": "marked {n} processed",
-    "dev-confirm.not-marked": "not marked: {error}",
-    "dev-confirm.queued": "queued {id}",
-    "dev-confirm.title": "Confirm test (DEV)",
-    "dev-confirm.tx-key": "Key: none",
-    "dev-confirm.tx-question": "Transmit it?",
-    "dev-confirm.tx-refused": "not sent",
-    "dev-confirm.tx-route": "Route: {route}",
-    "dev-confirm.tx-title": "Transmit AAM493-7 to AAM492",
-    "dev-confirm.tx-to": "To: AAM492",
     "fit.keying-no-key": "This station does not key through the keying service. The station program reports none for it, and its radio table names no other way to key.",
     "fit.keying-no-key-ptt": "This station does not key through the keying service. The radio table of the station says that {ptt} keys {who}. You set no PTT line or CAT key here.",
     "fit.keying-no-key-why": "This station does not key through the keying service: {why}.",
@@ -501,8 +472,6 @@
     "screen-CHAT.help": "Read chat. You can send a plain line to another station.",
     "screen-DETAILS": "Details (DETAILS)",
     "screen-DETAILS.help": "The scanner at a glance: the clock, GPS and health, the newest calls, the stations heard best, and what this box runs with.",
-    "screen-DEV-CONFIRM": "Confirm test (DEV)",
-    "screen-DEV-CONFIRM.help": "Dev build only: protected confirms against the stub core.",
     "screen-DUTY": "Duty and station log (DUTY)",
     "screen-DUTY.help": "On this screen you can take duty, leave a turnover or write in the station log.",
     "screen-FORM-EDIT": "Fill in a form (FORM)",

@@ -64,7 +64,6 @@ UNIT = "etc/systemd/system/appliance-core.service"
 WANTS = "etc/systemd/system/multi-user.target.wants/appliance-core.service"
 IMAGE_CORE_LAUNCH = os.path.join(REPO, "image", "mkosi.extra", "opt", "greybeard-ale", "libexec",
                                  "appliance-core-launch")
-IMAGE_CORE_CONF = os.path.join(REPO, "image", "mkosi.extra", "opt", "greybeard-ale", "share", "appliance.conf")
 # Keys both core launchers refuse in the member-editable appliance.conf, with a value for
 # each: the programs the core starts, and the transmit route (the core sends only by
 # gale-tx's burst WAV).
@@ -1005,129 +1004,12 @@ def make_core_repo(cpp, extra_cmake=""):
     return d
 
 
-FAKE_CORE = """#!/bin/bash
-# Stands in for appliance-core: --check passes; a start stays up until stopped.
-for a in "$@"; do [ "$a" = --check ] && { echo "appliance-core settings"; exit 0; }; done
-exec sleep 60
-"""
 
 
 class ImageCoreLaunch(Reaped):
-    """The image's libexec/appliance-core-launch, run here with its two paths (G and L)
-    moved under .tmp/ and a fake appliance-core: what it refuses before it starts the core.
-    The real image runs it in scripts/test_image_qemu.sh."""
-
-    def setUp(self):
-        super().setUp()
-        os.makedirs(TMP, exist_ok=True)
-        self.base = reap_under(tempfile.mkdtemp(prefix="image_core_launch.", dir=TMP))
-        self.g = os.path.join(self.base, "opt")
-        self.l = os.path.join(self.base, "local")
-        for d in ("bin", "share"):
-            os.makedirs(os.path.join(self.g, d))
-        os.makedirs(self.l)
-        core = os.path.join(self.g, "bin", "appliance-core")
-        with open(core, "w") as fh:
-            fh.write(FAKE_CORE)
-        os.chmod(core, 0o755)
-        with open(IMAGE_CORE_CONF) as src, open(os.path.join(self.g, "share", "appliance.conf"), "w") as dst:
-            dst.write(src.read())
-        with open(os.path.join(self.l, "own_address.txt"), "w") as fh:
-            fh.write("K9TEST\n")
-        with open(IMAGE_CORE_LAUNCH) as fh:
-            text = fh.read()
-        for old, new in (("\nG=/opt/greybeard-ale\n", f"\nG={self.g}\n"),
-                         ("\nL=/var/lib/gale/local\n", f"\nL={self.l}\n")):
-            self.assertEqual(text.count(old), 1, old)
-            text = text.replace(old, new)
-        self.launcher = os.path.join(self.base, "appliance-core-launch")
-        with open(self.launcher, "w") as fh:
-            fh.write(text)
-        os.chmod(self.launcher, 0o755)
-        self.procs = []
-
-    def tearDown(self):
-        for p in self.procs:
-            stop_popen(p)
-
-    def launch(self):
-        env = {k: v for k, v in os.environ.items() if k != "NOTIFY_SOCKET"}
-        # Its own process group: the launcher execs the stand-in core (sleep), whose program and
-        # arguments name nothing under self.base, so it is stopped by its group (stop_popen).
-        p = subprocess.Popen([self.launcher], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env,
-                             start_new_session=True)
-        self.procs.append(p)
-        return p.stdout.readline().strip()
-
-    def write_conf(self, extra):
-        with open(IMAGE_CORE_CONF) as fh:
-            conf = fh.read()
-        with open(os.path.join(self.l, "appliance.conf"), "w") as fh:
-            fh.write(conf + extra)
-
-    def test_shipped_settings_start(self):
-        line = self.launch()
-        self.assertTrue(line.startswith("appliance-core starting: "), line)
-        self.assertNotIn("--link ", line + " ")
-        self.assertIn("--tx-cmd " + os.path.join(self.g, "bin", "gale-tx"), line)
-
-    def test_refuses_programs_and_route_in_file(self):
-        for key, value in REFUSED_KEYS:
-            for spelling in (f"{key} = {value}\n", f"  {key}={value}  # a note\n"):
-                with self.subTest(line=spelling):
-                    self.write_conf(spelling)
-                    cj = os.path.join(self.l, "core.json")
-                    if os.path.exists(cj):
-                        os.remove(cj)
-                    line = self.launch()
-                    self.assertEqual(line, f"appliance-core not started; bad settings: {key} is set in "
-                                           "local/appliance.conf; the image fixes it: remove that line")
-                    for _ in range(50):  # written just after that line
-                        if os.path.exists(cj):
-                            break
-                        time.sleep(0.1)
-                    with open(cj) as fh:
-                        self.assertIn('"core": "bad settings"', fh.read())
-
-    def set_core_check(self, lines):
-        """The stand-in core's --check prints LINES (one per line) and exits 0."""
-        core = os.path.join(self.g, "bin", "appliance-core")
-        body = "".join(f"echo {line!r}\n" for line in lines)
-        with open(core, "w") as fh:
-            fh.write("#!/bin/bash\nfor a in \"$@\"; do [ \"$a\" = --check ] && { " + body.replace("\n", "; ")
-                     + "exit 0; }; done\nexec sleep 60\n")
-
-    def test_check_with_an_error_first_is_refused_with_that_error(self):
-        """#22: an error said before the settings line is refused, and shown."""
-        self.set_core_check(["appliance-core: cannot read /nowhere/x.conf", "appliance-core settings"])
-        line = self.launch()
-        self.assertEqual(line, "appliance-core not started; bad settings: appliance-core: cannot read /nowhere/x.conf")
-        cj = os.path.join(self.l, "core.json")
-        for _ in range(50):  # written just after that line
-            if os.path.exists(cj):
-                break
-            time.sleep(0.1)
-        with open(cj) as fh:
-            self.assertIn('"core": "bad settings"', fh.read())
-
-    def test_check_with_service_lines_before_the_settings_line_starts(self):
-        """The core's services: lines come first since core faca6e2; they are skipped."""
-        self.set_core_check(["services: amateur (table ok)", "services: mars (table ok)", "appliance-core settings"])
-        self.assertTrue(self.launch().startswith("appliance-core starting: "))
-
-    def test_check_with_service_lines_and_then_an_error_is_refused(self):
-        self.set_core_check(["services: amateur (table ok)", "appliance-core: no such table", "appliance-core settings"])
-        self.assertEqual(self.launch(), "appliance-core not started; bad settings: appliance-core: no such table")
-
-    def test_link_keys_not_refused(self):
-        """Settings whose names start like a refused key, and a note naming one: none is
-        refused."""
-        for extra in ("link-gate = no\n", "link-wait = 30\n", "link-poll-ms = 2000\n",
-                      "link-socket = /nowhere\n", "# link = s5066\n", "tx-mode = 600S\n"):
-            with self.subTest(extra=extra):
-                self.write_conf(extra)
-                line = self.launch()
-                self.assertTrue(line.startswith("appliance-core starting: "), line)
+    """The image's libexec/appliance-core-launch against the installers' launcher. The launcher's runs against a
+    stand-in core went with it (no test answers in place of the core); the real image runs the launcher in
+    scripts/test_image_qemu.sh."""
 
     def test_both_launchers_refuse_the_same_keys(self):
         # The installers' launcher is written by scripts/install_core.sh, which
