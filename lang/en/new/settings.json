@@ -245,6 +245,7 @@
     "ale.follow-on.voice": "Voice follow-on",
     "book-ale-call.ask": "Place an ALE call to {to}?",
     "book-ale-call.line": "A 2G ALE call (MIL-STD-188-141B) to {name} at {to}, in the {service} service{channel}. It keys the radio: the call, then the acknowledgment when it answers.",
+    "book-ale-call.line-no-radio": "A 2G ALE call (MIL-STD-188-141B) to {name} at {to}, in the {service} service{channel}. This station has no transmitter: nothing is keyed.",
     "book-ale-call.no-service": "ALE call to {to}: not placed: {name} has no service; pick one (Enter)",
     "book-ale-call.not-placed": "ALE call to {to}: not placed",
     "book-ale-call.on-channel": ", on {channel}, the channel you picked",

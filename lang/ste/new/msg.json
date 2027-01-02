@@ -438,6 +438,8 @@
     "ask-requeue.done": "{id}: {state}. It is in Messages to send (OUTBOX)",
     "ask-requeue.line": "{id} to {to} is back in Messages to send (OUTBOX). Press y to send it. Press n to keep it in the list.",
     "ask-requeue.line-held": "{id} to {to} is back in Messages to send (OUTBOX). Press y to send it. Press n to hold it again.",
+    "ask-requeue.line-held-no-radio": "{id} to {to} is back in Messages to send (OUTBOX). This station has no transmitter. When you press {key:confirm.yes}, the station keys nothing. Press n to hold it again.",
+    "ask-requeue.line-no-radio": "{id} to {to} is back in Messages to send (OUTBOX). This station has no transmitter. When you press {key:confirm.yes}, the station keys nothing. Press n to keep it in the list.",
     "ask-requeue.question": "It is in the list now. Send it?",
     "ask-requeue.refused": "not requeued",
     "ask-requeue.state": "queued",

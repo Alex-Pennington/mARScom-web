@@ -135,6 +135,7 @@
     "ale.call-where": " on {channel} ({service})",
     "ale.collective": "{name} is a collective, so a call to it is a group call: {note}",
     "ale.collective-line": "{kind} to {to} in {service}{channel}. This keys the radio.",
+    "ale.collective-line-no-radio": "{kind} to {to} in {service}{channel}. This station has no transmitter. The station keys nothing.",
     "ale.confirm-line": "On channel {channel} ({service}), keyed by gale-key under your control ({control}), never under ALE answers.",
     "ale.confirm-lqa-default": "No eligible link quality measurements. Using the configured send channel.",
     "ale.confirm-poll": "Measure link quality and end the exchange.",

@@ -77,6 +77,8 @@
     "ask-requeue.done": "{id}: {state}: it is in Waiting to send (OUTBOX)",
     "ask-requeue.line": "{id} to {to} is back in Waiting to send (OUTBOX). Your y sends it. n leaves it there.",
     "ask-requeue.line-held": "{id} to {to} is back in Waiting to send (OUTBOX). Your y sends it. n holds it again.",
+    "ask-requeue.line-held-no-radio": "{id} to {to} is back in Waiting to send (OUTBOX). This station has no transmitter: your {key:confirm.yes} keys nothing. n holds it again.",
+    "ask-requeue.line-no-radio": "{id} to {to} is back in Waiting to send (OUTBOX). This station has no transmitter: your {key:confirm.yes} keys nothing. n leaves it there.",
     "ask-requeue.question": "It is in the list now. Send it?",
     "ask-requeue.refused": "not requeued",
     "ask-requeue.state": "queued",

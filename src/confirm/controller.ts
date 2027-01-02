@@ -81,7 +81,7 @@ export interface ConfirmSpec {
   /** One line naming the act, e.g. "Send to AAM492". */
   title: string;
   /** The act in words: what happens on this route (gate.ts keyingLine), recipient, key name. */
-  lines: string[] | ((modem: string | null) => string[]);
+  lines: string[] | ((modem: string | null, noRadio?: boolean) => string[]);
   /** The one question. */
   question: string;
   /** 'traffic': queues traffic for the air or turns an automatic sender on. */
@@ -672,7 +672,7 @@ export class Confirmer {
         keyLines.unshift(t(grants.length === 1 ? 'confirm.standing-may-key-is' : 'confirm.standing-may-key-are', { grants: standingText(keyingOf(st)) }));
       }
       const noRadio = noRadioOf(st);
-      const lines = noRadioLines([...first, ...(typeof spec.lines === 'function' ? spec.lines(modem) : spec.lines), ...keyLines], noRadio);
+      const lines = noRadioLines([...first, ...(typeof spec.lines === 'function' ? spec.lines(modem, noRadio) : spec.lines), ...keyLines], noRadio);
       // A step's question is its prepare's, and its typed check is the step's answer (bench's is the y itself).
       const shown: ConfirmSpec = stepAsk ? { ...spec, question: stepAsk.question, ...(stepAsk.answer !== 'y' ? { typed: stepAsk.answer } : {}) } : spec;
       this.current = { spec: shown, lines, modem, training, prepareIds, written, writeText, preparedAt, conn: this.conn, seq: ++seq, noRadio,
@@ -975,7 +975,7 @@ export class Confirmer {
           if (why) return { text: t('confirm.refused', { refused, why }), error: true };
           const { lines } = c.spec;
           next.again = { ...c, emconId: q.prepareId, seq: ++seq,
-            lines: [t('act.emcon.off.changed'), ...(typeof lines === 'function' ? lines(c.modem) : lines), ...q.lines] };
+            lines: [t('act.emcon.off.changed'), ...(typeof lines === 'function' ? lines(c.modem, c.noRadio) : lines), ...q.lines] };
           return null;
         }
         if (c.spec.roundtrip) {

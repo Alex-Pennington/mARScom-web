@@ -1,5 +1,9 @@
 import { t } from '../sheet';
 import { describe, expect, it } from 'vitest';
+import type { Api } from '../core/api';
+import { askRequeue } from '../screens/msg/acts';
+import { aleCallSpec } from '../screens/settings/Book';
+import type { ConfirmSpec } from './controller';
 import { burstRoute, controllerKeys, CONTROLLER_ROUTE, controllerSendsOnly, keyingLine, loopbackPractice, noRadioLines, noRadioOf, notKeyedText, sendRoute, trainingRefused, wavQueued } from './gate';
 
 describe('burstRoute: the pinned gale-tx WAV route or loopback, never in training', () => {
@@ -103,5 +107,27 @@ describe('a station with no transmitter (status.keying.no_radio, web#67)', () =>
     expect(notKeyedText('fake reason', true)).toContain('no transmitter');
     expect(notKeyedText('fake reason', true)).toContain('fake reason');
     expect(notKeyedText('fake reason', false)).toBe(t('confirm.not-keyed', { error: 'fake reason' }));
+  });
+});
+
+describe('the other lines of a question on a station with no transmitter (web#67)', () => {
+  const linesOf = (spec: ConfirmSpec, noRadio: boolean) => (typeof spec.lines === 'function' ? spec.lines(CONTROLLER_ROUTE, noRadio) : spec.lines);
+  it('a requeue does not say that the y sends it', () => {
+    for (const [state, tag] of [['failed', 'ask-requeue.line'], ['held', 'ask-requeue.line-held']]) {
+      let asked: ConfirmSpec | undefined;
+      askRequeue((s) => { asked = s; }, {} as Api, { id: 'M1', to: 'STAB1', service: 'amateur', core_state: state }, () => {});
+      expect(linesOf(asked!, false)).toContain(t(tag, { id: 'M1', to: 'STAB1' }));
+      expect(linesOf(asked!, true)).toContain(t(`${tag}-no-radio`, { id: 'M1', to: 'STAB1' }));
+      expect(linesOf(asked!, true)).not.toContain(t(tag, { id: 'M1', to: 'STAB1' }));
+    }
+  });
+  it('an ALE call does not say that it keys the radio', () => {
+    const entry = { name: 'PEER STATION', kind: 'station', call: 'STAB1', ri: '', ale: '', members: '', note: '', service: 'amateur' };
+    for (const e of [entry, { ...entry, ale: 'NET@' }]) {
+      const spec = aleCallSpec(e, String, () => {}) as ConfirmSpec;
+      expect(linesOf(spec, false)[0]).toContain('keys the radio');
+      expect(linesOf(spec, true)[0]).toContain('no transmitter');
+      expect(linesOf(spec, true)[0]).not.toContain('keys the radio');
+    }
   });
 });

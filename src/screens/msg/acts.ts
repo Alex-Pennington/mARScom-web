@@ -235,9 +235,10 @@ export function askRequeue(ask: Ask, api: Api, m: Msg, after: () => void): void 
     title: t('ask-requeue.title', { id: m.id }),
     gate: 'traffic',
     service: { items: [m], what: `${m.id}` },
-    lines: (modem) => [keyingLine(modem ?? ''),
+    lines: (modem, noRadio) => [keyingLine(modem ?? ''),
       ...(String(m.core_state ?? m.state ?? '').toLowerCase() === 'unacked' && !m.receipted ? [t('ask-requeue.unacked', { id: m.id })] : []),
-      t(String(m.core_state ?? m.state ?? '').toLowerCase() === 'held' ? 'ask-requeue.line-held' : 'ask-requeue.line', { id: m.id, to: m.to ?? unknown() }), t('ask-route', { modem: String(modem) })],
+      t(String(m.core_state ?? m.state ?? '').toLowerCase() === 'held' ? (noRadio ? 'ask-requeue.line-held-no-radio' : 'ask-requeue.line-held')
+        : (noRadio ? 'ask-requeue.line-no-radio' : 'ask-requeue.line'), { id: m.id, to: m.to ?? unknown() }), t('ask-route', { modem: String(modem) })],
     question: t('ask-requeue.question'),
     refused: t('ask-requeue.refused'),
     // n: the core holds it again when it was held (e582a25); from any other state it stays written.

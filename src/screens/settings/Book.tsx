@@ -151,9 +151,9 @@ export function aleCallSpec(e: Entry, name: (service: string) => string, done: (
   if (!e.service) return t('book-ale-call.no-service', { to: a.to, name: e.name });
   return {
     title: t('book-ale-call.title', { to: a.to }),
-    lines: [kind !== 'individual'
-      ? t('ale.collective-line', { kind: kind === 'group' ? t('ale.group') : kind === 'allcall' ? t('ale.allcall') : t('ale.anycall'), to: a.to, service: name(e.service), channel: where })
-      : t('book-ale-call.line', { name: e.name, to: a.to, service: name(e.service), channel: where })],
+    lines: (_modem, noRadio) => [kind !== 'individual'
+      ? t(noRadio ? 'ale.collective-line-no-radio' : 'ale.collective-line', { kind: kind === 'group' ? t('ale.group') : kind === 'allcall' ? t('ale.allcall') : t('ale.anycall'), to: a.to, service: name(e.service), channel: where })
+      : t(noRadio ? 'book-ale-call.line-no-radio' : 'book-ale-call.line', { name: e.name, to: a.to, service: name(e.service), channel: where })],
     question: t('book-ale-call.ask', { to: a.to }),
     refused: t('book-ale-call.not-placed', { to: a.to }),
     ale: { to: a.to, service: e.service, ...(channel ? { channel } : {}), ...(lqa.followOn ? { followOn: lqa.followOn } : {}), ...(lqa.lqaPoll ? { lqa_poll: true } : {}), ...(lqa.lqaSelect ? { lqa_select: true } : {}), done },
