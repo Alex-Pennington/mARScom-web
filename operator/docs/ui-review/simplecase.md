@@ -2,7 +2,7 @@
 
 Sheet profiles read: new; each gives these findings.
 
-Written by `tools/ui_audit/simplecase.py` from the gale-web source. Do not edit by hand: change the script's data and run it again. Source digest `e26633cfbe25afc9`.
+Written by `tools/ui_audit/simplecase.py` from the gale-web source. Do not edit by hand: change the script's data and run it again. Source digest `0e53cd7c1b1bae14`.
 
 For each routine task: the route a new operator takes, and on each screen of it what is visible before the operator can act, beside what the routine case needs. Every element in the JSON carries its file:line, why it is needed or not, and its standard basis.
 
@@ -15,6 +15,14 @@ For each routine task: the route a new operator takes, and on each screen of it 
 - **needed**: what the routine case reads or presses to finish the task; each element says why, and its standard basis.
 - **routine fixture**: the routine case's fixture: 3 messages in (its own, the in box being run-time data), the core's own settings and service tables (phoenix_nest_mars, see core_ref), the one message sent out, scanner up, no call, EMCON off; status-strip values representative, not measured.
 - **not counted**: status-strip items drawn only when fitted (st-gale-key, st-services, st-net, st-scanner, st-<radio strip part>, st-tuner); the TUNER rail entry; COMPOSE's payload-mode and voice pickers (shown only when the service's table offers them).
+
+## STALE anchors
+
+These anchors are no longer in the source; their elements are counted as written in the script.
+
+- `apps/gale-web/src/screens/Main.tsx`: `To send a message, press <b>c</b>` (operate hint)
+- `apps/gale-web/src/core/core-api.json`: `"ale_call_prepare": {"class": "change"}` ()
+- `apps/gale-web/src/screens/parity/Settings.tsx`: `s turns a service off or on. A service off has its channels out` (services note)
 
 ## Per task
 
@@ -37,8 +45,8 @@ Keys: `m Down Enter`. Nothing is picked when INBOX opens (Inbox.tsx B1): Enter a
 
 What the core backs:
 
-- `list {dir:'in'}` (apps/gale-web/src/screens/msg/Inbox.tsx:55)
-- `get {id, read:true} (opening marks it read)` (apps/gale-web/src/screens/msg/View.tsx:46)
+- `list {dir:'in'}` (apps/gale-web/src/screens/msg/Inbox.tsx:56)
+- `get {id, read:true} (opening marks it read)` (apps/gale-web/src/screens/msg/View.tsx:47)
 
 | Step | Layer | Press | Keys | Fields | Rows | Words |
 |---|---|---|---|---|---|---|
@@ -48,20 +56,20 @@ What the core backs:
 
 Needed on this route, with standard basis:
 
-- MAIN / body / operate hint: tells the new operator the key for reading, sending and the outbox. `apps/gale-web/src/screens/Main.tsx:272`. Standard: none found
+- MAIN / body / operate hint: tells the new operator the key for reading, sending and the outbox. `apps/gale-web/src/screens/Main.tsx:STALE`. Standard: none found
 - MAIN / body / received panel: title, one row per message (3 in, the routine fixture; at most 8), core log line. `apps/gale-web/src/screens/Main.tsx:214`. Standard: none found
 - MAIN / action bar / action:m: the key the route takes. `apps/gale-web/src/screens.ts:48`. Standard: none found
-- MSG-INBOX / body / column DTG: identifies the message with its originator. `apps/gale-web/src/screens/msg/Inbox.tsx:29`. Standard: ACP 127(G) para 113, Date-Time Group, p. 1-4
-- MSG-INBOX / body / column Urgency (PREC): precedence orders handling. `apps/gale-web/src/screens/msg/Inbox.tsx:30`. Standard: ACP 127(G) paras 150-151, Section VII Precedence, p. 1-17: precedence designations indicate the relative order in which messages are handled (FLASH, IMMEDIATE, PRIORITY, ROUTINE)
-- MSG-INBOX / body / column From: the originator. `apps/gale-web/src/screens/msg/Inbox.tsx:31`. Standard: ACP 127(G) Annex B, schematic diagram of message format, pp. B-1 to B-4: format line 3 (DE, station serial number, filing time), 5 (precedence, date-time group), 6 (FM, originator), 7 (TO, action addressees), 12 (text, classification first)
-- MSG-INBOX / body / column State: New, Read, Got it: which ones still need reading. `apps/gale-web/src/screens/msg/Inbox.tsx:34`. Standard: none found
+- MSG-INBOX / body / column DTG: identifies the message with its originator. `apps/gale-web/src/screens/msg/Inbox.tsx:30`. Standard: ACP 127(G) para 113, Date-Time Group, p. 1-4
+- MSG-INBOX / body / column Urgency (PREC): precedence orders handling. `apps/gale-web/src/screens/msg/Inbox.tsx:31`. Standard: ACP 127(G) paras 150-151, Section VII Precedence, p. 1-17: precedence designations indicate the relative order in which messages are handled (FLASH, IMMEDIATE, PRIORITY, ROUTINE)
+- MSG-INBOX / body / column From: the originator. `apps/gale-web/src/screens/msg/Inbox.tsx:32`. Standard: ACP 127(G) Annex B, schematic diagram of message format, pp. B-1 to B-4: format line 3 (DE, station serial number, filing time), 5 (precedence, date-time group), 6 (FM, originator), 7 (TO, action addressees), 12 (text, classification first)
+- MSG-INBOX / body / column State: New, Read, Got it: which ones still need reading. `apps/gale-web/src/screens/msg/Inbox.tsx:35`. Standard: none found
 - MSG-INBOX / body / message rows: one row per message received; the operator picks one. `the routine case's three messages in (this audit's fixture: the in box is run-time data)`. Standard: none found
 - MSG-INBOX / action bar / action:Enter: opens the picked message. `apps/gale-web/sheets/new/msg.json:110`. Standard: none found
-- MSG-VIEW / body / head DTG: the date-time group. `apps/gale-web/src/screens/msg/View.tsx:393`. Standard: ACP 127(G) para 113, Date-Time Group, p. 1-4
-- MSG-VIEW / body / head From: the originator. `apps/gale-web/src/screens/msg/View.tsx:394`. Standard: ACP 127(G) Annex B, schematic diagram of message format, pp. B-1 to B-4: format line 3 (DE, station serial number, filing time), 5 (precedence, date-time group), 6 (FM, originator), 7 (TO, action addressees), 12 (text, classification first)
-- MSG-VIEW / body / head To: the action addressee. `apps/gale-web/src/screens/msg/View.tsx:395`. Standard: ACP 127(G) Annex B, schematic diagram of message format, pp. B-1 to B-4: format line 3 (DE, station serial number, filing time), 5 (precedence, date-time group), 6 (FM, originator), 7 (TO, action addressees), 12 (text, classification first)
-- MSG-VIEW / body / tabs: four tabs; the routine case reads the first, open by default. `apps/gale-web/src/screens/msg/View.tsx:471`. Standard: none found
-- MSG-VIEW / body / message text: the message as received (data rows: its lines); classification is its first element. `apps/gale-web/src/screens/msg/View.tsx:481`. Standard: ACP 127(G) Annex B, schematic diagram of message format, pp. B-1 to B-4: format line 3 (DE, station serial number, filing time), 5 (precedence, date-time group), 6 (FM, originator), 7 (TO, action addressees), 12 (text, classification first)
+- MSG-VIEW / body / head DTG: the date-time group. `apps/gale-web/src/screens/msg/View.tsx:394`. Standard: ACP 127(G) para 113, Date-Time Group, p. 1-4
+- MSG-VIEW / body / head From: the originator. `apps/gale-web/src/screens/msg/View.tsx:395`. Standard: ACP 127(G) Annex B, schematic diagram of message format, pp. B-1 to B-4: format line 3 (DE, station serial number, filing time), 5 (precedence, date-time group), 6 (FM, originator), 7 (TO, action addressees), 12 (text, classification first)
+- MSG-VIEW / body / head To: the action addressee. `apps/gale-web/src/screens/msg/View.tsx:396`. Standard: ACP 127(G) Annex B, schematic diagram of message format, pp. B-1 to B-4: format line 3 (DE, station serial number, filing time), 5 (precedence, date-time group), 6 (FM, originator), 7 (TO, action addressees), 12 (text, classification first)
+- MSG-VIEW / body / tabs: four tabs; the routine case reads the first, open by default. `apps/gale-web/src/screens/msg/View.tsx:472`. Standard: none found
+- MSG-VIEW / body / message text: the message as received (data rows: its lines); classification is its first element. `apps/gale-web/src/screens/msg/View.tsx:482`. Standard: ACP 127(G) Annex B, schematic diagram of message format, pp. B-1 to B-4: format line 3 (DE, station serial number, filing time), 5 (precedence, date-time group), 6 (FM, originator), 7 (TO, action addressees), 12 (text, classification first)
 
 ### b. send a routine message to one station
 
@@ -70,7 +78,7 @@ Keys: `c (type To) Tab (type Subject) Tab (type Text) Ctrl+Enter y`. Five keys b
 What the core backs:
 
 - `compose_form / compose_check / compose_send` (apps/gale-web/src/screens/Compose.tsx:551)
-- `the send question's y, then the controller keys` (apps/gale-web/src/confirm/gate.ts:65)
+- `the send question's y, then the controller keys` (apps/gale-web/src/confirm/gate.ts:84)
 
 | Step | Layer | Press | Keys | Fields | Rows | Words |
 |---|---|---|---|---|---|---|
@@ -80,14 +88,14 @@ What the core backs:
 
 Needed on this route, with standard basis:
 
-- MAIN / body / operate hint: tells the new operator the key for reading, sending and the outbox. `apps/gale-web/src/screens/Main.tsx:272`. Standard: none found
+- MAIN / body / operate hint: tells the new operator the key for reading, sending and the outbox. `apps/gale-web/src/screens/Main.tsx:STALE`. Standard: none found
 - MAIN / action bar / action:c: the key the route takes. `apps/gale-web/src/screens.ts:50`. Standard: none found
 - MSG-COMPOSE / body / input To (call sign): asked of the member (spec section 8). `apps/gale-web/src/screens/Compose.tsx:768`. Standard: ACP 127(G) Annex B, schematic diagram of message format: format line 5 'Precedence; Date-Time Group', line 6 'Prosign FM; originator's designation', line 7 'Prosign TO'; para 142b: 'All format lines do not necessarily appear in every message.'; locator only (FOUO): AM 6 Net Plan Annex J, Message Procedures (MAR 2016), Table J-1, Contrast of ACP-125, ACP-126 and ACP-127 Schematic Diagrams, p. J-5; J.1.3 The ACP Schematic, p. J-3; core spec gale-web-screens.md section 8 (phoenix_nest_mars saga/feat/appliance-core): a member sends by filling only To, Subject and Text; the rest is filled in and shown, not asked
 - MSG-COMPOSE / body / input Subject: asked of the member (spec section 8). `apps/gale-web/src/screens/Compose.tsx:796`. Standard: AM 6 Net Plan Annex I, Text Message Formats and Reports (SEP 2019, Distribution A), Table 1 GENADMIN Schematic, p. I-3: Security Warning (Mandatory), MSGID (Mandatory; names the originator's PLA or RI), SUBJ (Mandatory for GENADMIN), GENTEXT (Mandatory); EXER or OPER, REF, POC and AKNLDG optional; core spec gale-web-screens.md section 8 (phoenix_nest_mars saga/feat/appliance-core): a member sends by filling only To, Subject and Text; the rest is filled in and shown, not asked
 - MSG-COMPOSE / body / input Text: asked of the member (spec section 8). `apps/gale-web/src/screens/Compose.tsx:804`. Standard: AM 6 Net Plan Annex I, Text Message Formats and Reports (SEP 2019, Distribution A), Table 1 GENADMIN Schematic, p. I-3: Security Warning (Mandatory), MSGID (Mandatory; names the originator's PLA or RI), SUBJ (Mandatory for GENADMIN), GENTEXT (Mandatory); EXER or OPER, REF, POC and AKNLDG optional; core spec gale-web-screens.md section 8 (phoenix_nest_mars saga/feat/appliance-core): a member sends by filling only To, Subject and Text; the rest is filled in and shown, not asked
 - MSG-COMPOSE / action bar / action:Ctrl+Enter: sends; one question with y. `apps/gale-web/sheets/new/compose.json:57`. Standard: none found
 - send question / body / question title: names subject and addressee. `apps/gale-web/src/screens/msg/text.ts:14`. Standard: ACP 127(G) Annex B, schematic diagram of message format, pp. B-1 to B-4: format line 3 (DE, station serial number, filing time), 5 (precedence, date-time group), 6 (FM, originator), 7 (TO, action addressees), 12 (text, classification first)
-- send question / body / keying line: says the y keys the radio (core spec section 4). `apps/gale-web/src/confirm/gate.ts:69`. Standard: none found
+- send question / body / keying line: says the y keys the radio (core spec section 4). `apps/gale-web/src/confirm/gate.ts:88`. Standard: none found
 - send question / body / to and urgency line: addressee and precedence checked before the y. `apps/gale-web/src/screens/Compose.tsx:568`. Standard: ACP 127(G) Annex B, schematic diagram of message format, pp. B-1 to B-4: format line 3 (DE, station serial number, filing time), 5 (precedence, date-time group), 6 (FM, originator), 7 (TO, action addressees), 12 (text, classification first)
 - send question / body / question: the question. `apps/gale-web/src/screens/msg/text.ts:7`. Standard: none found
 - send question / body / yes button: the answer the task gives. `apps/gale-web/src/confirm/ConfirmPanel.tsx:127`. Standard: none found
@@ -108,13 +116,13 @@ What the core backs:
 
 Needed on this route, with standard basis:
 
-- MAIN / body / operate hint: tells the new operator the key for reading, sending and the outbox. `apps/gale-web/src/screens/Main.tsx:272`. Standard: none found
+- MAIN / body / operate hint: tells the new operator the key for reading, sending and the outbox. `apps/gale-web/src/screens/Main.tsx:STALE`. Standard: none found
 - MAIN / action bar / action:o: the key the route takes. `apps/gale-web/src/screens.ts:55`. Standard: none found
-- MSG-OUTBOX / body / column DTG: identifies the message with its originator. `apps/gale-web/src/screens/msg/Outbox.tsx:86`. Standard: ACP 126(C) para 201.bb(4), p. 2-19: 'A call followed by R and identification data means, I have received the message(s) indicated' (identification: originator and DTG, or NR)
-- MSG-OUTBOX / body / column To: who it was sent to. `apps/gale-web/src/screens/msg/Outbox.tsx:88`. Standard: ACP 126(C) para 201.bb(4), p. 2-19: 'A call followed by R and identification data means, I have received the message(s) indicated' (identification: originator and DTG, or NR)
-- MSG-OUTBOX / body / column State: the link's state: sent, frame ACK, delivered by 5066 ARQ. `apps/gale-web/src/screens/msg/Outbox.tsx:92`. Standard: ACP 126(C) para 401.b, p. 4-1: a station receiving a message is responsible for it until a receipt is obtained or delivery is accomplished
-- MSG-OUTBOX / body / column Station receipt (QSL): the far station's receipt, who and when. `apps/gale-web/src/screens/msg/Outbox.tsx:96`. Standard: ACP 126(C) para 201.bb(4), p. 2-19: 'A call followed by R and identification data means, I have received the message(s) indicated' (identification: originator and DTG, or NR)
-- MSG-OUTBOX / body / message rows: the routine case: the one message sent (the outbox starts empty). `apps/gale-web/src/screens/msg/Outbox.tsx:152`. Standard: none found
+- MSG-OUTBOX / body / column DTG: identifies the message with its originator. `apps/gale-web/src/screens/msg/Outbox.tsx:87`. Standard: ACP 126(C) para 201.bb(4), p. 2-19: 'A call followed by R and identification data means, I have received the message(s) indicated' (identification: originator and DTG, or NR)
+- MSG-OUTBOX / body / column To: who it was sent to. `apps/gale-web/src/screens/msg/Outbox.tsx:89`. Standard: ACP 126(C) para 201.bb(4), p. 2-19: 'A call followed by R and identification data means, I have received the message(s) indicated' (identification: originator and DTG, or NR)
+- MSG-OUTBOX / body / column State: the link's state: sent, frame ACK, delivered by 5066 ARQ. `apps/gale-web/src/screens/msg/Outbox.tsx:93`. Standard: ACP 126(C) para 401.b, p. 4-1: a station receiving a message is responsible for it until a receipt is obtained or delivery is accomplished
+- MSG-OUTBOX / body / column Station receipt (QSL): the far station's receipt, who and when. `apps/gale-web/src/screens/msg/Outbox.tsx:97`. Standard: ACP 126(C) para 201.bb(4), p. 2-19: 'A call followed by R and identification data means, I have received the message(s) indicated' (identification: originator and DTG, or NR)
+- MSG-OUTBOX / body / message rows: the routine case: the one message sent (the outbox starts empty). `apps/gale-web/src/screens/msg/Outbox.tsx:153`. Standard: none found
 
 ### d. see whether the station is linked
 
@@ -124,7 +132,7 @@ What the core backs:
 
 - `ale_calls.linked (MAIN's link line)` (apps/gale-web/src/screens/main/link.ts:42)
 - `ale_calls.linked (status strip)` (apps/gale-web/src/frame/parts.tsx:325)
-- **Not available:** Answer and Decline on an incoming call. MAIN says 'Answer and Decline: not available' (panels.ts). The core's command list has ale_call_prepare/confirm/cancel/release and no answer or decline command; answering is the standing 'ale' grant (SETTINGS a). ROADMAP.md names no Answer/Decline item as not built: NOT DETERMINABLE from the roadmap which stage owns them. (apps/gale-web/src/screens/main/panels.ts:167, apps/gale-web/src/core/core-api.json:40, ROADMAP.md: "The standing mode `ale` is ruled")
+- **Not available:** Answer and Decline on an incoming call. MAIN says 'Answer and Decline: not available' (panels.ts). The core's command list has ale_call_prepare/confirm/cancel/release and no answer or decline command; answering is the standing 'ale' grant (SETTINGS a). ROADMAP.md names no Answer/Decline item as not built: NOT DETERMINABLE from the roadmap which stage owns them. (apps/gale-web/src/screens/main/panels.ts:167, apps/gale-web/src/core/core-api.json:STALE, ROADMAP.md: "The standing mode `ale` is ruled")
 
 | Step | Layer | Press | Keys | Fields | Rows | Words |
 |---|---|---|---|---|---|---|
@@ -132,7 +140,7 @@ What the core backs:
 
 Needed on this route, with standard basis:
 
-- MAIN / status strip / strip:st-link: stations linked now, from ale_calls (the station controller's view); the task reads it. `apps/gale-web/src/frame/parts.tsx:356`. Standard: MIL-STD-188-141B A.5.5.3.4, p. 130: the calling station's ALE controller 'shall alert its operator that a correct response has been received' and enter the linked state
+- MAIN / status strip / strip:st-link: stations linked now, from ale_calls (the station controller's view); the task reads it. `apps/gale-web/src/frame/parts.tsx:358`. Standard: MIL-STD-188-141B A.5.5.3.4, p. 130: the calling station's ALE controller 'shall alert its operator that a correct response has been received' and enter the linked state
 - MAIN / body / call panel: ALE call line: the ALE call line from ale_calls: link up, calling or the last call. `apps/gale-web/src/screens/main/link.ts:76`. Standard: MIL-STD-188-141B A.5.5.3.4, p. 130: the calling station's ALE controller 'shall alert its operator that a correct response has been received' and enter the linked state
 
 ### e. turn radio silence (EMCON) on
@@ -142,7 +150,7 @@ Keys: `F11`. F11 turns on radio silence in either layer. The status strip shows 
 What the core backs:
 
 - `emcon {on}` (apps/gale-web/src/core/api.ts:302)
-- `status.emcon (strip and SETTINGS line)` (apps/gale-web/src/frame/parts.tsx:359)
+- `status.emcon (strip and SETTINGS line)` (apps/gale-web/src/frame/parts.tsx:361)
 
 | Step | Layer | Press | Keys | Fields | Rows | Words |
 |---|---|---|---|---|---|---|
@@ -151,7 +159,7 @@ What the core backs:
 Needed on this route, with standard basis:
 
 - MAIN / F-key bar / fkey:F11: the key the route takes. `apps/gale-web/src/screens.ts:154`. Standard: none found
-- MAIN / status strip / strip:st-emcon: radio silence state, from status.emcon; the task reads it. `apps/gale-web/src/frame/parts.tsx:359`. Standard: ACP 167(I), Emission Control (EMCON), p. 2-65
+- MAIN / status strip / strip:st-emcon: radio silence state, from status.emcon; the task reads it. `apps/gale-web/src/frame/parts.tsx:361`. Standard: ACP 167(I), Emission Control (EMCON), p. 2-65
 
 ### f. find a station heard today
 
@@ -176,9 +184,9 @@ Keys: `F8 j L (paste) Ctrl+Enter LOAD Enter y`. The result line 'loaded: tape T 
 
 What the core backs:
 
-- `key_import {text}: tape, net, added, already, expired` (apps/gale-web/src/core/core-api.json:113)
-- `rally_status.keys_now (current now)` (apps/gale-web/src/core/core-api.json:152)
-- `keys_list (held, usable)` (apps/gale-web/src/core/core-api.json:122)
+- `key_import {text}: tape, net, added, already, expired` (apps/gale-web/src/core/core-api.json:114)
+- `rally_status.keys_now (current now)` (apps/gale-web/src/core/core-api.json:153)
+- `keys_list (held, usable)` (apps/gale-web/src/core/core-api.json:123)
 
 | Step | Layer | Press | Keys | Fields | Rows | Words |
 |---|---|---|---|---|---|---|
@@ -193,17 +201,17 @@ Needed on this route, with standard basis:
 - MAIN / key rail / rail-head:F8: station setup: says how to reach Station setup. `apps/gale-web/src/frame/parts.tsx:153`. Standard: none found
 - MAIN / F-key bar / fkey:F8: the key the route takes. `apps/gale-web/src/screens.ts:151`. Standard: none found
 - MAIN / action bar / action:j: the key the route takes. `apps/gale-web/src/screens.ts:98`. Standard: none found
-- KEYS / action bar / action:L: opens the paste box. `apps/gale-web/src/screens/keys/Keys.tsx:150`. Standard: none found
-- KEYS load box and question / body / paste box title: says what to do. `apps/gale-web/src/screens/keys/Keys.tsx:190`. Standard: none found
-- KEYS load box and question / body / paste box: the tape's text, masked. `apps/gale-web/src/screens/keys/Keys.tsx:196`. Standard: none found
-- KEYS load box and question / action bar / action:Ctrl+Enter: asks. `apps/gale-web/src/screens/keys/Keys.tsx:141`. Standard: none found
+- KEYS / action bar / action:L: opens the paste box. `apps/gale-web/src/screens/keys/Keys.tsx:151`. Standard: none found
+- KEYS load box and question / body / paste box title: says what to do. `apps/gale-web/src/screens/keys/Keys.tsx:191`. Standard: none found
+- KEYS load box and question / body / paste box: the tape's text, masked. `apps/gale-web/src/screens/keys/Keys.tsx:197`. Standard: none found
+- KEYS load box and question / action bar / action:Ctrl+Enter: asks. `apps/gale-web/src/screens/keys/Keys.tsx:142`. Standard: none found
 - KEYS load box and question / question / question title: the question's title. `apps/gale-web/src/screens/settings/acts.ts:345`. Standard: none found
 - KEYS load box and question / question / question lines: what is loaded, and that its keys go into use. `apps/gale-web/src/screens/settings/acts.ts:347`. Standard: none found
 - KEYS load box and question / question / typed line: the typed word. `apps/gale-web/src/confirm/ConfirmPanel.tsx:119`. Standard: none found
 - KEYS load box and question / question / question: the question. `apps/gale-web/src/screens/settings/acts.ts:348`. Standard: none found
 - KEYS load box and question / question / yes button: the answer. `apps/gale-web/src/confirm/ConfirmPanel.tsx:127`. Standard: none found
-- KEYS after / body / keys now line: the keys current now (rally_status keys_now): what confirms the loaded key is in use. `apps/gale-web/src/screens/keys/Keys.tsx:179`. Standard: none found
-- KEYS after / body / keys held and cipher slot: keys held (keys_list) shows the tape loaded; the cipher slot is not needed to load a tape. `apps/gale-web/src/screens/keys/Keys.tsx:181`. Standard: none found
+- KEYS after / body / keys now line: the keys current now (rally_status keys_now): what confirms the loaded key is in use. `apps/gale-web/src/screens/keys/Keys.tsx:180`. Standard: none found
+- KEYS after / body / keys held and cipher slot: keys held (keys_list) shows the tape loaded; the cipher slot is not needed to load a tape. `apps/gale-web/src/screens/keys/Keys.tsx:182`. Standard: none found
 
 ### h. change a setting, and confirm on screen that it was saved and when it takes effect
 
@@ -211,7 +219,7 @@ Keys: `F8 x Down x n Enter (type) Enter y`. Nothing is picked when SETTINGS open
 
 What the core backs:
 
-- `settings_list rows: value, source, applies, pending_restart` (apps/gale-web/src/screens/settings/rows.ts:143)
+- `settings_list rows: value, source, applies, pending_restart` (apps/gale-web/src/screens/settings/rows.ts:144)
 - `settings_set reply: changed, applies, restart_needed` (apps/gale-web/src/screens/settings/acts.ts:66)
 
 | Step | Layer | Press | Keys | Fields | Rows | Words |
@@ -227,29 +235,29 @@ Needed on this route, with standard basis:
 - MAIN / key rail / rail-head:F8: station setup: says how to reach Station setup. `apps/gale-web/src/frame/parts.tsx:153`. Standard: none found
 - MAIN / F-key bar / fkey:F8: the key the route takes. `apps/gale-web/src/screens.ts:151`. Standard: none found
 - MAIN / action bar / action:x: the key the route takes. `apps/gale-web/src/screens.ts:86`. Standard: none found
-- SETTINGS / body / settings columns: Setting and Value are read to change a setting; May be and Class, gate say what it takes. `apps/gale-web/src/screens/settings/parts.tsx:22`. Standard: none found
+- SETTINGS / body / settings columns: Setting and Value are read to change a setting; May be and Class, gate say what it takes. `apps/gale-web/src/screens/settings/parts.tsx:23`. Standard: none found
 - SETTINGS / body / settings rows: one row per operator setting (core table: 21); the task needs the one it changes. `phoenix_nest_mars:src/appliance-core/src/settings.cpp: "op("tx-mode""`. Standard: none found
-- SETTINGS / action bar / action:Enter: opens the picked setting's box. `apps/gale-web/src/screens/parity/Settings.tsx:288`. Standard: none found
-- SETTINGS editor and question / body / editor title: the setting and its value now. `apps/gale-web/src/screens/settings/parts.tsx:71`. Standard: none found
-- SETTINGS editor and question / body / new value box: the value typed. `apps/gale-web/src/screens/settings/parts.tsx:72`. Standard: none found
+- SETTINGS / action bar / action:Enter: opens the picked setting's box. `apps/gale-web/src/screens/parity/Settings.tsx:291`. Standard: none found
+- SETTINGS editor and question / body / editor title: the setting and its value now. `apps/gale-web/src/screens/settings/parts.tsx:72`. Standard: none found
+- SETTINGS editor and question / body / new value box: the value typed. `apps/gale-web/src/screens/settings/parts.tsx:73`. Standard: none found
 - SETTINGS editor and question / question / question title: names the setting. `apps/gale-web/src/screens/settings/acts.ts:82`. Standard: none found
 - SETTINGS editor and question / question / question lines: the change and when it takes effect (applies); the gate line is not needed. `apps/gale-web/src/screens/settings/acts.ts:45`. Standard: none found
 - SETTINGS editor and question / question / question: the question. `apps/gale-web/src/screens/settings/acts.ts:99`. Standard: none found
 - SETTINGS editor and question / question / yes button: the answer. `apps/gale-web/src/confirm/ConfirmPanel.tsx:127`. Standard: none found
 - SETTINGS after / help line / result note: settings_set's reply on the help line: saved, and in force now or at the next start. It goes at the next key (App.tsx clearNote). `apps/gale-web/src/screens/settings/acts.ts:66`. Standard: none found
-- SETTINGS after / body / value column: the row's value as settings_list reads it again; '(next start)' while pending_restart. `apps/gale-web/src/screens/settings/parts.tsx:23`. Standard: none found
-- SETTINGS after / body / detail line: for the picked row: where the value came from (operator = saved) and when it applies. `apps/gale-web/src/screens/settings/parts.tsx:53`. Standard: none found
+- SETTINGS after / body / value column: the row's value as settings_list reads it again; '(next start)' while pending_restart. `apps/gale-web/src/screens/settings/parts.tsx:24`. Standard: none found
+- SETTINGS after / body / detail line: for the picked row: where the value came from (operator = saved) and when it applies. `apps/gale-web/src/screens/settings/parts.tsx:54`. Standard: none found
 
 ## Findings, ranked by how badly they block a new operator
 
 | # | Task | Screen | Finding | What it is there for | Suggestion | Source | Standard basis |
 |---|---|---|---|---|---|---|---|
-| 1 | a, c, h | MSG-INBOX, MSG-OUTBOX, SETTINGS (every list) | A list opens with nothing picked, and the keys that pick (Up, Down) are not on the action bar. Enter, the bar's first key, answers 'pick a message first'. A new operator reading the bar has no visible way to pick a row by keyboard. | B1: an arrival never moves the selection, so a key never acts on a message the operator did not pick (Inbox.tsx comment). Up/Down are declared bar:false in common.ts; the source gives no reason (NOT DETERMINABLE why). | Keep B1. Show one bar item 'Up/Down Pick' on list screens; it adds a hint, not a control, and needs nothing from the core. | `apps/gale-web/src/screens/msg/common.ts:34`<br>`apps/gale-web/src/screens/msg/Inbox.tsx:83`<br>`apps/gale-web/src/screens/msg/Inbox.tsx:94` | none found |
-| 2 | f, g, h | MAIN (Operate) -> Station setup | Three of the eight tasks (stations heard beyond MAIN's ten, keys, settings) are only on the Station setup layer. Their letters on Operate MAIN answer 'is under Station setup: press F8 first'. F11 turns on radio silence in either layer. | Core spec section 8 keeps Operate to inbox, read, compose, send, outbox and status, and puts everything else behind F8 so a member is not shown it. | No layout change proposed here (the layer split is the spec's). Keep F11 available in both layers. | `apps/gale-web/src/App.tsx:428`<br>`apps/gale-web/src/frame/parts.tsx:359`<br>`apps/gale-web/src/screens.ts:86` | ACP 167(I), Emission Control (EMCON), p. 2-65; ACP 121(I) paras 379-380, p. 2-1: an acknowledgement says the message was received and understood; electronic silence is not broken to send it (EMCON is an operating condition the operator must be able to set and see; neither says where) |
-| 5 | c | MSG-OUTBOX and MSG-VIEW (out) | Arrival is shown in three terms in one row: the link's state ('Frame ACK received (ACKED)', 'Delivered by 5066 ARQ'), a delivery state ('Delivered', 'Next hop receipted', 'Queued for forwarding') and the 'Station receipt (QSL)' mark. Only the last is the far station's receipt. A new operator has to know which one answers 'did it arrive'. | Each is a different layer's fact the core reports (frame ACK, 5066 ARQ confirm, ACP receipt). ROADMAP RC-06/RC-07: 'Delivered' shows for queued forwarding and for a next-hop receipt; fix the wording and the state (core). | Not a removal: all three are core facts. Candidate: order the row so 'Station receipt (QSL)' reads first, and put the help line's state meaning on the row (outStateHelp exists). | `apps/gale-web/src/screens/msg/rows.ts:144`<br>`apps/gale-web/src/screens/msg/Outbox.tsx:96`<br>`ROADMAP.md: "*Core, RC-06 and RC-07:*"` | ACP 126(C) para 201.bb(4), p. 2-19: 'A call followed by R and identification data means, I have received the message(s) indicated' (identification: originator and DTG, or NR); ACP 126(C) para 401.b, p. 4-1: a station receiving a message is responsible for it until a receipt is obtained or delivery is accomplished; ACP 131(F), Q-code QSL, p. 2-25: 'I am acknowledging receipt' |
+| 1 | a, c, h | MSG-INBOX, MSG-OUTBOX, SETTINGS (every list) | A list opens with nothing picked, and the keys that pick (Up, Down) are not on the action bar. Enter, the bar's first key, answers 'pick a message first'. A new operator reading the bar has no visible way to pick a row by keyboard. | B1: an arrival never moves the selection, so a key never acts on a message the operator did not pick (Inbox.tsx comment). Up/Down are declared bar:false in common.ts; the source gives no reason (NOT DETERMINABLE why). | Keep B1. Show one bar item 'Up/Down Pick' on list screens; it adds a hint, not a control, and needs nothing from the core. | `apps/gale-web/src/screens/msg/common.ts:34`<br>`apps/gale-web/src/screens/msg/Inbox.tsx:84`<br>`apps/gale-web/src/screens/msg/Inbox.tsx:95` | none found |
+| 2 | f, g, h | MAIN (Operate) -> Station setup | Three of the eight tasks (stations heard beyond MAIN's ten, keys, settings) are only on the Station setup layer. Their letters on Operate MAIN answer 'is under Station setup: press F8 first'. F11 turns on radio silence in either layer. | Core spec section 8 keeps Operate to inbox, read, compose, send, outbox and status, and puts everything else behind F8 so a member is not shown it. | No layout change proposed here (the layer split is the spec's). Keep F11 available in both layers. | `apps/gale-web/src/App.tsx:455`<br>`apps/gale-web/src/frame/parts.tsx:361`<br>`apps/gale-web/src/screens.ts:86` | ACP 167(I), Emission Control (EMCON), p. 2-65; ACP 121(I) paras 379-380, p. 2-1: an acknowledgement says the message was received and understood; electronic silence is not broken to send it (EMCON is an operating condition the operator must be able to set and see; neither says where) |
+| 5 | c | MSG-OUTBOX and MSG-VIEW (out) | Arrival is shown in three terms in one row: the link's state ('Frame ACK received (ACKED)', 'Delivered by 5066 ARQ'), a delivery state ('Delivered', 'Next hop receipted', 'Queued for forwarding') and the 'Station receipt (QSL)' mark. Only the last is the far station's receipt. A new operator has to know which one answers 'did it arrive'. | Each is a different layer's fact the core reports (frame ACK, 5066 ARQ confirm, ACP receipt). ROADMAP RC-06/RC-07: 'Delivered' shows for queued forwarding and for a next-hop receipt; fix the wording and the state (core). | Not a removal: all three are core facts. Candidate: order the row so 'Station receipt (QSL)' reads first, and put the help line's state meaning on the row (outStateHelp exists). | `apps/gale-web/src/screens/msg/rows.ts:144`<br>`apps/gale-web/src/screens/msg/Outbox.tsx:97`<br>`ROADMAP.md: "*Core, RC-06 and RC-07:*"` | ACP 126(C) para 201.bb(4), p. 2-19: 'A call followed by R and identification data means, I have received the message(s) indicated' (identification: originator and DTG, or NR); ACP 126(C) para 401.b, p. 4-1: a station receiving a message is responsible for it until a receipt is obtained or delivery is accomplished; ACP 131(F), Q-code QSL, p. 2-25: 'I am acknowledging receipt' |
 | 6 | b | MSG-COMPOSE | To send, the member fills 3 fields; the screen also shows 4 pickers and a 'Filled in for you' table of 17 rows. 9 of them are elements the standards make part of the message and are not reduction candidates (Addressees (heading line), To (TO lines), Precedence, Your call sign (after DE), From (FM line), Your name in the message ID, Classification, Date-time group, Serial); 8 are not (Info copies (INFO lines), Channel letters, Station to send to over the air, Break lines at 69 characters, Exercise name, Route, Service, Key). | Section 8: everything not asked is shown, so the member sees what the core will send. | Keep the 9 standard rows shown. The other 8 could fold under one line ('8 more, filled in') in a mockup, opened by a key; no core change. Annex I's own note that full plaindress is no longer needed supports showing less of the envelope. | `apps/gale-web/src/screens/Compose.tsx:1046`<br>`phoenix_nest_mars:src/appliance-core/src/compose.cpp: "std::vector<Field> envelope("` | AM 6 Net Plan Annex I, Text Message Formats and Reports (SEP 2019, Distribution A), Table 1 GENADMIN Schematic, p. I-3: Security Warning (Mandatory), MSGID (Mandatory; names the originator's PLA or RI), SUBJ (Mandatory for GENADMIN), GENTEXT (Mandatory); EXER or OPER, REF, POC and AKNLDG optional; ACP 127(G) Annex B, schematic diagram of message format: format line 5 'Precedence; Date-Time Group', line 6 'Prosign FM; originator's designation', line 7 'Prosign TO'; para 142b: 'All format lines do not necessarily appear in every message.'; locator only (FOUO): AM 6 Net Plan Annex J, Message Procedures (MAR 2016), Table J-1, Contrast of ACP-125, ACP-126 and ACP-127 Schematic Diagrams, p. J-5; J.1.3 The ACP Schematic, p. J-3; ACP 127(G) Annex B, schematic diagram of message format, pp. B-1 to B-4: format line 3 (DE, station serial number, filing time), 5 (precedence, date-time group), 6 (FM, originator), 7 (TO, action addressees), 12 (text, classification first); AM 6 Net Plan Annex I, Text Message Formats and Reports (SEP 2019), p. I-2: full 16-line plaindress 'no longer necessary or desirable in the modern environment'; core spec gale-web-screens.md section 8 (phoenix_nest_mars saga/feat/appliance-core): a member sends by filling only To, Subject and Text; the rest is filled in and shown, not asked |
-| 7 | e, h | SETTINGS | F11 turns on radio silence directly. Press F11 again and confirm with y to turn it off. SETTINGS e also works both ways. SETTINGS shows a services table, a settings table with 4 columns, notes, and a read-only table of what the box runs with: about 60 rows before the EMCON line's neighbours are read. | SETTINGS is the station's one settings screen, built from settings_list so a new setting needs no gale-web release; the read-only table is gale-term's settings view. | Candidate for a mockup: the EMCON line first on SETTINGS (it is already first after Services). The read-only table belongs with DETAILS or HEALTH; the vocabulary/read-only audits decide. | `apps/gale-web/src/screens/parity/Settings.tsx:325`<br>`apps/gale-web/src/screens/parity/Settings.tsx:388` | ACP 167(I), Emission Control (EMCON), p. 2-65 |
-| 9 | h, g | help line | The result of a change ('in force now', 'RESTART NEEDED', 'loaded: n key(s) added') is a note on the help line and goes at the next key. For settings the screen keeps it (Value column, detail line for the picked row); for a key tape KEYS keeps 'Keys now' and 'Keys held' but not which tape was just loaded. | The help line carries act results as notes, cleared on the next key (App.tsx); the reason for clearing is not stated in the source (inference: so an old result is not read as new). | No change to the note. KEYS could mark the keys of the tape just loaded in 'Keys held' (keys_list has tape and from); no core change. | `apps/gale-web/src/App.tsx:493`<br>`apps/gale-web/src/screens/settings/acts.ts:353` | none found |
+| 7 | e, h | SETTINGS | F11 turns on radio silence directly. Press F11 again and confirm with y to turn it off. SETTINGS e also works both ways. SETTINGS shows a services table, a settings table with 4 columns, notes, and a read-only table of what the box runs with: about 60 rows before the EMCON line's neighbours are read. | SETTINGS is the station's one settings screen, built from settings_list so a new setting needs no gale-web release; the read-only table is gale-term's settings view. | Candidate for a mockup: the EMCON line first on SETTINGS (it is already first after Services). The read-only table belongs with DETAILS or HEALTH; the vocabulary/read-only audits decide. | `apps/gale-web/src/screens/parity/Settings.tsx:329`<br>`apps/gale-web/src/screens/parity/Settings.tsx:392` | ACP 167(I), Emission Control (EMCON), p. 2-65 |
+| 9 | h, g | help line | The result of a change ('in force now', 'RESTART NEEDED', 'loaded: n key(s) added') is a note on the help line and goes at the next key. For settings the screen keeps it (Value column, detail line for the picked row); for a key tape KEYS keeps 'Keys now' and 'Keys held' but not which tape was just loaded. | The help line carries act results as notes, cleared on the next key (App.tsx); the reason for clearing is not stated in the source (inference: so an old result is not read as new). | No change to the note. KEYS could mark the keys of the tape just loaded in 'Keys held' (keys_list has tape and from); no core change. | `apps/gale-web/src/App.tsx:520`<br>`apps/gale-web/src/screens/settings/acts.ts:353` | none found |
 | 10 | f | MAIN Contacts, HEARD | 'Heard today' is not shown as a date: last heard is 'N h ago' up to 36 h, then days. HEARD's 'Last day' column counts the last 24 h, not the UTC day. HEARD's source comment calls it 'An Operate screen' while screens.ts puts it on Station setup. | Ago text reads fast for recent stations (gale-term's Contacts). | Show last heard as HH:MMZ for today and DD HH:MMZ before (heard_stations gives Unix seconds). Fix the comment or the layer; the naming audit decides which. | `apps/gale-web/src/screens/radio/common.ts:19`<br>`apps/gale-web/src/screens/radio/Heard.tsx:2`<br>`apps/gale-web/src/screens.ts:73` | none found |
 
 ## Standards read

@@ -432,8 +432,8 @@ def main_screen(src: Source, layer: str, screens: list[dict], need: set[str]) ->
            "the services this station works (services_list); no task here acts on it", STD["none"]),
     ]
     if layer == "operate":
-        els.append(el(src, R, "To send a message, press <b>c</b>", "operate hint", "row", 1,
-                      "To send a message, press c or F2. Received messages: m. Waiting to send: o. Details: n.",
+        els.append(el(src, R, "To send a message, press <b>", "operate hint", "row", 1,
+                      "To send a message, press c or F2. Received: m. Waiting to send: o. Details: n.",
                       "hint" in need, "tells the new operator the key for reading, sending and the outbox", STD["none"]))
     else:
         els.append(el(src, R, "Station setup. These change how the station runs.", "station hint", "row", 1,
@@ -664,7 +664,7 @@ def settings_screen(src: Source, need: set[str]) -> list[dict]:
         el(src, R, "<h2 className={css.panelTitle}>Services</h2>", "services heading", "row", 1, "Services", False, "heading", STD["none"]),
         {"id": "services table", "part": "body", "kind": "row", "n": sc["services"], "text": "", "basis": sc["services_basis"],
          "needed": False, "why": "one row per service the core lists, with its state", "std": STD["none"]},
-        el(src, R, "s turns a service off or on. A service off has its channels out", "services note", "row", 1,
+        el(src, R, " turns a service off or on. A service off has its channels out", "services note", "row", 1,
            "s turns a service off or on. A service off has its channels out of the scan and every send of it refused; its records stay.",
            False, "how to turn a service off or on", STD["none"]),
         el(src, R, 'data-testid="settings-emcon">Radio silence (EMCON):', "EMCON line", "field", 1,
@@ -882,7 +882,7 @@ def tasks(src: Source, screens: list[dict]) -> list[dict]:
             "what": "Answer and Decline on an incoming call",
             "why": "MAIN says 'Answer and Decline: not available' (panels.ts). The core's command list has ale_call_prepare/confirm/cancel/release and no answer or decline command; answering is the standing 'ale' grant (SETTINGS a). ROADMAP.md names no Answer/Decline item as not built: NOT DETERMINABLE from the roadmap which stage owns them.",
             "basis": [src.cite("screens/main/panels.ts", "'Answer and Decline: not available"),
-                      src.cite("core/core-api.json", '"ale_call_prepare": {"class": "change"}'),
+                      src.cite("core/core-api.json", '"ale_call_prepare": {"class": "change"'),
                       src.cite("ROADMAP.md", "The standing mode `ale` is ruled")],
         },
         "steps": [

@@ -14,7 +14,7 @@ Rule (from the review brief): function keys are global; letter keys belong to th
 
 - F-keys open a screen 'from any screen' (`apps/gale-web/src/screens.ts:14`)
 - Core spec section 3: 'F-keys as in section 2'; letters 'from the main screen'; 'Letters go to the focused text field when one has focus' (`gale-web-screens.md:53-54`)
-- Letters open screens on MAIN only (c.screen === 'MAIN' && e.key.length === 1) (`apps/gale-web/src/keys.ts:124`)
+- Letters open screens on MAIN only (c.screen === 'MAIN' && e.key.length === 1) (`apps/gale-web/src/keys.ts:131`)
 - HELP lists the frame's keys 'On every screen' (FRAME_KEYS) (`apps/gale-web/src/screens/parity/Help.tsx:20`)
 - Ctrl+K command line (core spec section 3): NOT in the source (keys.ts has no Ctrl+K); the spec promises it (gale-web-screens.md:58).
 
@@ -32,12 +32,12 @@ Predecessor context only (Message Machine Operator Instruction Manual, GRSS 2020
 |---|---|---|---|---|---|---|
 | K8 | medium | One command shown in more than one place, under different keys | MAIN, MSG-INBOX, MSG-OUTBOX ; see json: duplicates | 41 screen and layer pairs show a command on the action bar and again on the rail or F-key bar; 14 of them under different keys. Examples: MSG-INBOX (operate): MSG-COMPOSE = F-key bar F2, action bar n; MSG-INBOX (station): MSG-COMPOSE = F-key bar F2, action bar n; MAIN (operate): MSG-COMPOSE = rail c, F-key bar F2, action bar c. On MAIN every letter is drawn twice, on the rail and on the action bar, and five are drawn a third time in the sentence under the title. | The rail and F-key bar are the frame (gale-web-screens.md:36-46 section 2 items 2 and 6); the action bar is the screen's own. | none found |
 | K6 | medium | Start-screen letters with no mnemonic | MAIN (and the rail) ; apps/gale-web/src/screens/Main.tsx:128 | 14 of MAIN's 28 letters pass no mnemonic test: m (Received), z (Run a net), 0 (Duty and station log), 1 (Monthly station report), 2 (Plain chat), b (Answer by itself), l (Antenna tuner), k (Calls heard), w (Stations heard), v (Recordings), y (Modem receive log), n (Details), x (Settings), j (Keymasters and cards). Weak: i (This station), u (Pass traffic on), e (Parts asked for again), d (The scanner). | screens.ts comments say several are free letters picked for gale-term parity (v recordings, x settings, f forms, n details); the core spec lists only m p o c s a r b g u e for the start screen (gale-web-screens.md:53-54). | none found; the start-screen letters m p o c s a r b g u e come from the core spec (gale-term-mm-bbs-screens.md section 2), not a standard |
-| K5 | high | Two actions differ only in letter case, and the pair is unrelated | guide ; apps/gale-web/src/screens/guide/Guide.tsx:366 | guide: n 'Next step' / N 'New conversation'. With Caps Lock on, one does the other's job. screens.ts says no two start-screen keys differ only in case; MAIN has t (TRAINING) and T (trim the scan). | guide n: <dynamic: `The next first-start step: ${nextTitle}.`> \| guide N: Start a new conversation: forget the answers so far and ask a fresh question. | none found |
+| K5 | high | Two actions differ only in letter case, and the pair is unrelated | guide ; apps/gale-web/src/screens/guide/Guide.tsx:367 | guide: n 'Next step' / N 'New conversation'. With Caps Lock on, one does the other's job. screens.ts says no two start-screen keys differ only in case; MAIN has t (TRAINING) and T (trim the scan). | guide n: <dynamic: `The next first-start step: ${nextTitle}.`> \| guide N: Start a new conversation: forget the answers so far and ask a fresh question. | none found |
 | K3 | medium | 4 F-keys require Station setup | all screens ; apps/gale-web/src/screens.ts:146, apps/gale-web/src/screens.ts:148, apps/gale-web/src/screens.ts:149, apps/gale-web/src/screens.ts:152 | F-keys F4, F6, F7, F9 are drawn only in the Station layer. Pressed in Operate each says 'is under Station setup: press F8 first' (frame/guards.ts fkeyCommand; screens.ts fkeyBar). HELP lists 'On every screen' F-keys by the layer in view. F8 changes its own label by layer, F1 is the guide and Shift+F1 is HELP. | The layers keep Operate to inbox, read, compose, send, outbox and status (screens.ts header; gale-web-screens.md section 8). | none found |
-| K10 | medium | Keys that work but are not drawn on the action bar | BBS-SETUP, MSG-INBOX ; apps/gale-web/src/screens/bbs/BbsSetup.tsx:124, apps/gale-web/src/screens/msg/Inbox.tsx:113, apps/gale-web/src/screens/msg/Inbox.tsx:114, apps/gale-web/src/screens/msg/Inbox.tsx:115 | BBS-SETUP   'Flip'; MSG-INBOX M 'Mine only'; MSG-INBOX D 'Hide confirmed delivery'; MSG-INBOX P 'Show done' | Filters and toggles kept off the bar to keep it short (screens/msg/keys.ts: bar false); the help line shows them on hover only. | none found |
-| K7 | low | Action keys on other screens with no mnemonic | see list ; apps/gale-web/src/screens/Compose.tsx:732, apps/gale-web/src/screens/Compose.tsx:733, apps/gale-web/src/screens/Compose.tsx:737, apps/gale-web/src/screens/bbs/BbsRoutes.tsx:191 | MSG-COMPOSE y 'Leave, drop it'; MSG-COMPOSE n 'Stay'; MSG-COMPOSE Ctrl+V 'Paste copied'; BBS-ROUTES - 'Up'; DUTY o 'On duty'; FORMS R 'Put back'; FORMS j 'Keymasters'; guide R 'Put back as built'; KEYS x 'Refuse'; MSG-INBOX k 'Got it (QSL)'; MSG-INBOX x 'Done (PROCESSED)'; MSG-INBOX P 'Show done'; MONTHLY g 'Read report'; MSG-OUTBOX x 'Cancel'; MSG-PENDING x 'Done'; MSG-VIEW k 'Got it (QSL)'; MSG-VIEW x 'Done'; NET i 'Check in'; NET x 'Close net'; NET j 'Pick station'; DETAILS k 'Calls'; DETAILS w 'Stations'; SETTINGS n 'Schedule'; CALLS x 'All stations'; RADIO a 'Pick a level'; RADIO ] 'Level up'; RADIO [ 'Level down'; BOOK t 'Address'; BOOK r 'End link'; BOOK t 'Add heard' | Each is an action of its screen; the label says what. | none found for the keys; terms: QSL (ACP 131(F) PDF p.35), Cancel (ACP 127(G) para 424 PDF p.74) |
+| K10 | medium | Keys that work but are not drawn on the action bar | BBS-SETUP, MSG-INBOX ; apps/gale-web/src/screens/bbs/BbsSetup.tsx:125, apps/gale-web/src/screens/msg/Inbox.tsx:114, apps/gale-web/src/screens/msg/Inbox.tsx:115, apps/gale-web/src/screens/msg/Inbox.tsx:116 | BBS-SETUP   'Flip'; MSG-INBOX M 'Mine only'; MSG-INBOX D 'Hide confirmed delivery'; MSG-INBOX P 'Show done' | Filters and toggles kept off the bar to keep it short (screens/msg/keys.ts: bar false); the help line shows them on hover only. | none found |
+| K7 | low | Action keys on other screens with no mnemonic | see list ; apps/gale-web/src/screens/Compose.tsx:732, apps/gale-web/src/screens/Compose.tsx:733, apps/gale-web/src/screens/Compose.tsx:737, apps/gale-web/src/screens/bbs/BbsRoutes.tsx:192 | MSG-COMPOSE y 'Leave, drop it'; MSG-COMPOSE n 'Stay'; MSG-COMPOSE Ctrl+V 'Paste copied'; BBS-ROUTES - 'Up'; DUTY o 'On duty'; FORMS R 'Put back'; FORMS j 'Keymasters'; guide R 'Put back as built'; KEYS x 'Refuse'; MSG-INBOX k 'Got it (QSL)'; MSG-INBOX x 'Done (PROCESSED)'; MSG-INBOX P 'Show done'; MONTHLY g 'Read report'; MSG-OUTBOX x 'Cancel'; MSG-PENDING x 'Done'; MSG-VIEW k 'Got it (QSL)'; MSG-VIEW x 'Done'; NET i 'Check in'; NET x 'Close net'; NET j 'Pick station'; DETAILS k 'Calls'; DETAILS w 'Stations'; SETTINGS n 'Schedule'; CALLS x 'All stations'; RADIO a 'Pick a level'; RADIO ] 'Level up'; RADIO [ 'Level down'; BOOK t 'Address'; BOOK r 'End link'; BOOK t 'Add heard' | Each is an action of its screen; the label says what. | none found for the keys; terms: QSL (ACP 131(F) PDF p.35), Cancel (ACP 127(G) para 424 PDF p.74) |
 | K9 | low | Esc means Back, Close, Stay or Close, not saved depending on the screen | many | 'back' on 29 screens; 'close' on 11 screens; 'close \| back' on 9 screens | A box closes first, then the screen goes back (gale-web-screens.md:57; keys.ts escClosesBox). | none found |
-| K4 | low | Two letter keys are global, which the rule gives to the screen: q and ? | all screens ; apps/gale-web/src/keys.ts:122, apps/gale-web/src/keys.ts:121 | keys.ts takes q (start screen) and ? (guide) on every screen when the screen's own action list does not bind them. Also y is the only yes in a question (confirm/protected.ts), and it is RX LOG's key on MAIN and 'Copy groups' on MSG-VIEW and 'Leave, drop it' on COMPOSE; keys.ts QUESTION_SETTLE_MS exists because of that clash. | q and ? are the escape routes a new operator needs; y is the keyboard-only yes of the safety rule (gale-web-screens.md section 4). | none found |
+| K4 | low | Two letter keys are global, which the rule gives to the screen: q and ? | all screens ; apps/gale-web/src/keys.ts:129, apps/gale-web/src/keys.ts:128 | keys.ts takes q (start screen) and ? (guide) on every screen when the screen's own action list does not bind them. Also y is the only yes in a question (confirm/protected.ts), and it is RX LOG's key on MAIN and 'Copy groups' on MSG-VIEW and 'Leave, drop it' on COMPOSE; keys.ts QUESTION_SETTLE_MS exists because of that clash. | q and ? are the escape routes a new operator needs; y is the keyboard-only yes of the safety rule (gale-web-screens.md section 4). | none found |
 | K11 | low | The same action has different keys on different screens | many | import: Ctrl+Enter on BOOK, I on BOOK; pick station: j on NET, k on NET; schedule: n on SETTINGS, s on NET; send: Ctrl+Enter on MSG-COMPOSE, s on RESENDS | Each screen's keys were chosen with its own gale-term view (gale-term-mm-bbs-screens.md). | none found |
 
 ### 3.1 Rail letters against screen actions that change state (K1: only where a screen besides MAIN draws the rail)
@@ -49,13 +49,13 @@ Predecessor context only (Message Machine Operator Instruction Manual, GRSS 2020
 
 | Screen | Key | Lower | Upper | Related | file:line |
 |---|---|---|---|---|---|
-| MSG-INBOX | k | Got it (QSL) | Got it + receipt | yes | apps/gale-web/src/screens/msg/Inbox.tsx:106 |
+| MSG-INBOX | k | Got it (QSL) | Got it + receipt | yes | apps/gale-web/src/screens/msg/Inbox.tsx:107 |
 | MSG-PENDING | d | Discard | Discard all | yes | apps/gale-web/src/screens/msg/Pending.tsx:99 |
 | MSG-PENDING | x | Done | All done | yes | apps/gale-web/src/screens/msg/Pending.tsx:96 |
-| MSG-VIEW | k | Got it (QSL) | Got it + receipt | yes | apps/gale-web/src/screens/msg/View.tsx:316 |
+| MSG-VIEW | k | Got it (QSL) | Got it + receipt | yes | apps/gale-web/src/screens/msg/View.tsx:317 |
 | NET | c | Call missing | Call full roster | yes | apps/gale-web/src/screens/net/Net.tsx:215 |
-| RADIO | h | Hold | Hold a window | yes | apps/gale-web/src/screens/radio/Radio.tsx:164 |
-| guide | n | Next step | New conversation | NO | apps/gale-web/src/screens/guide/Guide.tsx:366 |
+| RADIO | h | Hold | Hold a window | yes | apps/gale-web/src/screens/radio/Radio.tsx:165 |
+| guide | n | Next step | New conversation | NO | apps/gale-web/src/screens/guide/Guide.tsx:367 |
 
 ### 3.3 One command, several places (K8)
 
@@ -165,33 +165,33 @@ Rule: pass: a conventional key name (Enter, Esc, Delete, Tab, arrows, Page keys,
 | MSG-COMPOSE | y | Leave, drop it | none | no word of the label starts with or holds 'y' | apps/gale-web/src/screens/Compose.tsx:732 |
 | MSG-COMPOSE | n | Stay | none | no word of the label starts with or holds 'n' | apps/gale-web/src/screens/Compose.tsx:733 |
 | MSG-COMPOSE | Ctrl+Shift+V | Paste copied | none | no word of the label starts with or holds 'V' | apps/gale-web/src/screens/Compose.tsx:737 |
-| BBS-ROUTES | - | Up | none | no word of the label starts with or holds '-' | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:191 |
+| BBS-ROUTES | - | Up | none | no word of the label starts with or holds '-' | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:192 |
 | DUTY | o | On duty | none | no word of the label starts with or holds 'o' | apps/gale-web/src/screens/duty/Duty.tsx:102 |
 | FORMS | R | Put back | none | no word of the label starts with or holds 'R' | apps/gale-web/src/screens/forms/Forms.tsx:97 |
 | FORMS | j | Keymasters | none | no word of the label starts with or holds 'j' | apps/gale-web/src/screens/forms/Forms.tsx:98 |
-| guide | R | Put back as built | none | no word of the label starts with or holds 'R' | apps/gale-web/src/screens/guide/Guide.tsx:373 |
-| KEYS | x | Refuse | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/keys/Keys.tsx:148 |
-| MSG-INBOX | k | Got it (QSL) | none | no word of the label starts with or holds 'k' | apps/gale-web/src/screens/msg/Inbox.tsx:103 |
-| MSG-INBOX | x | Done (PROCESSED) | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/msg/Inbox.tsx:107 |
-| MSG-INBOX | P | Show done | none | no word of the label starts with or holds 'P' | apps/gale-web/src/screens/msg/Inbox.tsx:115 |
-| MONTHLY | g | Read report | none | no word of the label starts with or holds 'g' | apps/gale-web/src/screens/msg/MonthlyReport.tsx:44 |
-| MSG-OUTBOX | x | Cancel | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/msg/Outbox.tsx:124 |
+| guide | R | Put back as built | none | no word of the label starts with or holds 'R' | apps/gale-web/src/screens/guide/Guide.tsx:374 |
+| KEYS | x | Refuse | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/keys/Keys.tsx:149 |
+| MSG-INBOX | k | Got it (QSL) | none | no word of the label starts with or holds 'k' | apps/gale-web/src/screens/msg/Inbox.tsx:104 |
+| MSG-INBOX | x | Done (PROCESSED) | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/msg/Inbox.tsx:108 |
+| MSG-INBOX | P | Show done | none | no word of the label starts with or holds 'P' | apps/gale-web/src/screens/msg/Inbox.tsx:116 |
+| MONTHLY | g | Read report | none | no word of the label starts with or holds 'g' | apps/gale-web/src/screens/msg/MonthlyReport.tsx:45 |
+| MSG-OUTBOX | x | Cancel | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/msg/Outbox.tsx:125 |
 | MSG-PENDING | x | Done | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/msg/Pending.tsx:95 |
-| MSG-VIEW | k | Got it (QSL) | none | no word of the label starts with or holds 'k' | apps/gale-web/src/screens/msg/View.tsx:314 |
-| MSG-VIEW | x | Done | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/msg/View.tsx:317 |
+| MSG-VIEW | k | Got it (QSL) | none | no word of the label starts with or holds 'k' | apps/gale-web/src/screens/msg/View.tsx:315 |
+| MSG-VIEW | x | Done | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/msg/View.tsx:318 |
 | NET | i | Check in | none | no word of the label starts with or holds 'i' | apps/gale-web/src/screens/net/Net.tsx:210 |
 | NET | x | Close net | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/net/Net.tsx:216 |
 | NET | j/k | Pick station | none | no word of the label starts with or holds 'j' | apps/gale-web/src/screens/net/Net.tsx:222 |
 | DETAILS | k | Calls | none | no word of the label starts with or holds 'k' | apps/gale-web/src/screens/parity/Details.tsx:41 |
 | DETAILS | w | Stations | none | no word of the label starts with or holds 'w' | apps/gale-web/src/screens/parity/Details.tsx:42 |
-| SETTINGS | n | Schedule | none | no word of the label starts with or holds 'n' | apps/gale-web/src/screens/parity/Settings.tsx:301 |
-| CALLS | x | All stations | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/radio/Calls.tsx:85 |
-| RADIO | a | Pick a level | none | no word of the label starts with or holds 'a' | apps/gale-web/src/screens/radio/Radio.tsx:111 |
-| RADIO | ] | Level up | none | no word of the label starts with or holds ']' | apps/gale-web/src/screens/radio/Radio.tsx:112 |
-| RADIO | [ | Level down | none | no word of the label starts with or holds '[' | apps/gale-web/src/screens/radio/Radio.tsx:113 |
-| BOOK | t | Address | none | no word of the label starts with or holds 't' | apps/gale-web/src/screens/settings/Book.tsx:331 |
-| BOOK | r | End link | none | no word of the label starts with or holds 'r' | apps/gale-web/src/screens/settings/Book.tsx:348 |
-| BOOK | t | Add heard | none | no word of the label starts with or holds 't' | apps/gale-web/src/screens/settings/Book.tsx:349 |
+| SETTINGS | n | Schedule | none | no word of the label starts with or holds 'n' | apps/gale-web/src/screens/parity/Settings.tsx:304 |
+| CALLS | x | All stations | none | no word of the label starts with or holds 'x' | apps/gale-web/src/screens/radio/Calls.tsx:86 |
+| RADIO | a | Pick a level | none | no word of the label starts with or holds 'a' | apps/gale-web/src/screens/radio/Radio.tsx:112 |
+| RADIO | ] | Level up | none | no word of the label starts with or holds ']' | apps/gale-web/src/screens/radio/Radio.tsx:113 |
+| RADIO | [ | Level down | none | no word of the label starts with or holds '[' | apps/gale-web/src/screens/radio/Radio.tsx:114 |
+| BOOK | t | Address | none | no word of the label starts with or holds 't' | apps/gale-web/src/screens/settings/Book.tsx:332 |
+| BOOK | r | End link | none | no word of the label starts with or holds 'r' | apps/gale-web/src/screens/settings/Book.tsx:349 |
+| BOOK | t | Add heard | none | no word of the label starts with or holds 't' | apps/gale-web/src/screens/settings/Book.tsx:350 |
 | MAIN | i | This station | weak | 'i' is inside 'station' | apps/gale-web/src/screens/Main.tsx:128 |
 | MAIN | u | Pass traffic on | weak | 'u' is inside 'ROUTING' | apps/gale-web/src/screens/Main.tsx:128 |
 | MAIN | e | Parts asked for again | weak | 'e' is inside 'asked' | apps/gale-web/src/screens/Main.tsx:128 |
@@ -200,43 +200,43 @@ Rule: pass: a conventional key name (Enter, Esc, Delete, Tab, arrows, Page keys,
 | (unrouted: Placeholder) | q | Start | weak | q is the usual quit key; the label says Start | apps/gale-web/src/screens/Placeholder.tsx:13 |
 | STATION | a | Service call | weak | 'a' is inside 'call' | apps/gale-web/src/screens/Station.tsx:138 |
 | STATION | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/Station.tsx:139 |
-| BBS-GUARD | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/bbs/BbsGuard.tsx:117 |
-| BBS-GUARD | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/bbs/BbsGuard.tsx:128 |
-| BBS-ROUTES | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:201 |
-| BBS-SETUP | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/bbs/BbsSetup.tsx:127 |
-| CHANNELS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/channels/Channels.tsx:198 |
+| BBS-GUARD | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/bbs/BbsGuard.tsx:118 |
+| BBS-GUARD | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/bbs/BbsGuard.tsx:129 |
+| BBS-ROUTES | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:202 |
+| BBS-SETUP | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/bbs/BbsSetup.tsx:128 |
+| CHANNELS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/channels/Channels.tsx:199 |
 | CHAT | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/chat/Chat.tsx:66 |
 | DUTY | f | Off duty | weak | 'f' is inside 'Off' | apps/gale-web/src/screens/duty/Duty.tsx:105 |
 | DUTY | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/duty/Duty.tsx:107 |
 | FORMS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/forms/Forms.tsx:99 |
-| guide | f | NIFOG 2.02 | weak | 'f' is inside 'NIFOG' | apps/gale-web/src/screens/guide/Guide.tsx:360 |
-| guide | q | Start | weak | q is the usual quit key; the label says Start | apps/gale-web/src/screens/guide/Guide.tsx:379 |
-| KEYS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/keys/Keys.tsx:156 |
+| guide | f | NIFOG 2.02 | weak | 'f' is inside 'NIFOG' | apps/gale-web/src/screens/guide/Guide.tsx:361 |
+| guide | q | Start | weak | q is the usual quit key; the label says Start | apps/gale-web/src/screens/guide/Guide.tsx:380 |
+| KEYS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/keys/Keys.tsx:157 |
 | MSG-PENDING | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/msg/Pending.tsx:103 |
-| MSG-VIEW | y | Copy groups | weak | 'y' is inside 'Copy' | apps/gale-web/src/screens/msg/View.tsx:322 |
+| MSG-VIEW | y | Copy groups | weak | 'y' is inside 'Copy' | apps/gale-web/src/screens/msg/View.tsx:323 |
 | NET | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/net/Net.tsx:204 |
 | NET | a | Open by hand | weak | 'a' is inside 'hand' | apps/gale-web/src/screens/net/Net.tsx:208 |
 | NET | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/net/Net.tsx:217 |
 | NET | k | Pick station | weak | 'k' is inside 'Pick' | apps/gale-web/src/screens/net/Net.tsx:221 |
 | DETAILS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/parity/Details.tsx:44 |
-| SETTINGS | e | Radio silence OFF \| Radio silence ON | weak | 'e' is inside 'silence' | apps/gale-web/src/screens/parity/Settings.tsx:297 |
-| SETTINGS | p | Steps | weak | 'p' is inside 'Steps' | apps/gale-web/src/screens/parity/Settings.tsx:304 |
-| SETTINGS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/parity/Settings.tsx:305 |
-| CALLS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/radio/Calls.tsx:86 |
+| SETTINGS | e | Radio silence OFF \| Radio silence ON | weak | 'e' is inside 'silence' | apps/gale-web/src/screens/parity/Settings.tsx:300 |
+| SETTINGS | p | Steps | weak | 'p' is inside 'Steps' | apps/gale-web/src/screens/parity/Settings.tsx:307 |
+| SETTINGS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/parity/Settings.tsx:308 |
+| CALLS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/radio/Calls.tsx:87 |
 | CAPTURES | A | Play | weak | 'A' is inside 'Play' | apps/gale-web/src/screens/radio/Captures.tsx:221 |
 | CAPTURES | t | Stop | weak | 't' is inside 'Stop' | apps/gale-web/src/screens/radio/Captures.tsx:222 |
 | CAPTURES | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/radio/Captures.tsx:223 |
 | HEALTH | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/radio/Health.tsx:74 |
 | HEARD | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/radio/Heard.tsx:73 |
-| RADIO | c | Record | weak | 'c' is inside 'Record' | apps/gale-web/src/screens/radio/Radio.tsx:166 |
-| RADIO | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/radio/Radio.tsx:169 |
-| RADIO | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/radio/Radio.tsx:172 |
+| RADIO | c | Record | weak | 'c' is inside 'Record' | apps/gale-web/src/screens/radio/Radio.tsx:167 |
+| RADIO | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/radio/Radio.tsx:170 |
+| RADIO | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/radio/Radio.tsx:173 |
 | RESENDS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/resends/Resends.tsx:170 |
 | RX-LOG | A | Play | weak | 'A' is inside 'Play' | apps/gale-web/src/screens/rxlog/RxLog.tsx:213 |
 | RX-LOG | t | Stop | weak | 't' is inside 'Stop' | apps/gale-web/src/screens/rxlog/RxLog.tsx:214 |
 | RX-LOG | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/rxlog/RxLog.tsx:222 |
-| BOOK | l | ALE call | weak | 'l' is inside 'ALE' | apps/gale-web/src/screens/settings/Book.tsx:347 |
-| BOOK | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/settings/Book.tsx:350 |
+| BOOK | l | ALE call | weak | 'l' is inside 'ALE' | apps/gale-web/src/screens/settings/Book.tsx:348 |
+| BOOK | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/settings/Book.tsx:351 |
 | SCHEDULE | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/settings/Schedule.tsx:147 |
 | STEPS | v | Service | weak | 'v' is inside 'Service' | apps/gale-web/src/screens/steps/Steps.tsx:205 |
 | STEPS | g | Read again | weak | 'g' is inside 'again' | apps/gale-web/src/screens/steps/Steps.tsx:207 |
@@ -248,16 +248,16 @@ Rule: pass: a conventional key name (Enter, Esc, Delete, Tab, arrows, Page keys,
 
 | Key | What it does | file:line |
 |---|---|---|
-| Ctrl+= / Ctrl++ | text bigger | apps/gale-web/src/keys.ts:61 |
-| Ctrl+- | text smaller | apps/gale-web/src/keys.ts:62 |
-| Ctrl+0 | text size as it was | apps/gale-web/src/keys.ts:63 |
-| Shift+F1 | Keys and states (HELP) | apps/gale-web/src/keys.ts:102 |
-| F1..F12 | frame F-key (the screen's own F-key, see the F-key bar) | apps/gale-web/src/keys.ts:103 |
-| Ctrl+R/W/L/P/S/F | swallowed (browser keys), unless the screen binds it | apps/gale-web/src/keys.ts:106 |
-| Esc | back one screen (in a field: leave the field; with a box open: close it) | apps/gale-web/src/keys.ts:120 |
-| ? | the guide page for this screen | apps/gale-web/src/keys.ts:121 |
-| q | the start screen (MAIN) | apps/gale-web/src/keys.ts:122 |
-| screen letters (MAIN only) | open the screen the letter names | apps/gale-web/src/keys.ts:124 |
+| Ctrl+= / Ctrl++ | text bigger | apps/gale-web/src/keys.ts:68 |
+| Ctrl+- | text smaller | apps/gale-web/src/keys.ts:69 |
+| Ctrl+0 | text size as it was | apps/gale-web/src/keys.ts:70 |
+| Shift+F1 | Keys and states (HELP) | apps/gale-web/src/keys.ts:109 |
+| F1..F12 | frame F-key (the screen's own F-key, see the F-key bar) | apps/gale-web/src/keys.ts:110 |
+| Ctrl+R/W/L/P/S/F | swallowed (browser keys), unless the screen binds it | apps/gale-web/src/keys.ts:113 |
+| Esc | back one screen (in a field: leave the field; with a box open: close it) | apps/gale-web/src/keys.ts:127 |
+| ? | the guide page for this screen | apps/gale-web/src/keys.ts:128 |
+| q | the start screen (MAIN) | apps/gale-web/src/keys.ts:129 |
+| screen letters (MAIN only) | open the screen the letter names | apps/gale-web/src/keys.ts:131 |
 
 ### F-key bar, operate layer
 
@@ -357,7 +357,7 @@ Layer: both. File: apps/gale-web/src/screens/Main.tsx.
 | 2 | Plain chat [op+st] |  | action bar: 2 Plain chat | none (a digit with no digit in the label) | no | none found | apps/gale-web/src/screens/Main.tsx:128 |
 | a | What happened [st] |  | action bar: a What happened | ok (first letter of 'ACTIVITY') | yes | none found | apps/gale-web/src/screens/Main.tsx:128 |
 | b | Answer by itself [st] |  | action bar: b Answer by itself | none (only the first letter of 'BBS' in the internal screen id BBS-SETUP, which the operator does not see) | yes | none found | apps/gale-web/src/screens/Main.tsx:128 |
-| c | New message [op+st] |  | action bar: c New message; body text apps/gale-web/src/screens/Main.tsx:272 | ok (first letter of 'COMPOSE') | yes | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| c | New message [op+st] |  | action bar: c New message | ok (first letter of 'COMPOSE') | yes | none found | apps/gale-web/src/screens/Main.tsx:128 |
 | d | The scanner [st] |  | action bar: d The scanner | weak ('d' is inside 'RADIO') | no | none found | apps/gale-web/src/screens/Main.tsx:128 |
 | e | Parts asked for again [st] |  | action bar: e Parts asked for again | weak ('e' is inside 'asked') | yes | none found | apps/gale-web/src/screens/Main.tsx:128 |
 | f | Forms [st] |  | action bar: f Forms | strong (first letter of 'Forms') | no | none found | apps/gale-web/src/screens/Main.tsx:128 |
@@ -367,9 +367,9 @@ Layer: both. File: apps/gale-web/src/screens/Main.tsx.
 | j | Keymasters and cards [st] |  | action bar: j Keymasters and cards | none (no word of the label starts with or holds 'j') | no | none found | apps/gale-web/src/screens/Main.tsx:128 |
 | k | Calls heard [st] |  | action bar: k Calls heard | none (no word of the label starts with or holds 'k') | no | none found | apps/gale-web/src/screens/Main.tsx:128 |
 | l | Antenna tuner [st] |  | action bar: l Antenna tuner | none (no word of the label starts with or holds 'l') | no | none found | apps/gale-web/src/screens/Main.tsx:128 |
-| m | Received [op+st] |  | action bar: m Received; body text apps/gale-web/src/screens/Main.tsx:272 | none (only the first letter of 'MSG' in the internal screen id MSG-INBOX, which the operator does not see) | yes | none found | apps/gale-web/src/screens/Main.tsx:128 |
-| n | Details [op+st] |  | action bar: n Details; body text apps/gale-web/src/screens/Main.tsx:272 | none (no word of the label starts with or holds 'n') | no | none found | apps/gale-web/src/screens/Main.tsx:128 |
-| o | Waiting to send [op+st] |  | action bar: o Waiting to send; body text apps/gale-web/src/screens/Main.tsx:272 | ok (first letter of 'OUTBOX') | yes | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| m | Received [op+st] |  | action bar: m Received | none (only the first letter of 'MSG' in the internal screen id MSG-INBOX, which the operator does not see) | yes | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| n | Details [op+st] |  | action bar: n Details | none (no word of the label starts with or holds 'n') | no | none found | apps/gale-web/src/screens/Main.tsx:128 |
+| o | Waiting to send [op+st] |  | action bar: o Waiting to send | ok (first letter of 'OUTBOX') | yes | none found | apps/gale-web/src/screens/Main.tsx:128 |
 | p | Needs action [st] |  | action bar: p Needs action | ok (first letter of 'PENDING') | yes | none found | apps/gale-web/src/screens/Main.tsx:128 |
 | r | Reports [st] |  | action bar: r Reports | strong (first letter of 'Reports') | yes | none found | apps/gale-web/src/screens/Main.tsx:128 |
 | s | Find a message [st] |  | action bar: s Find a message | ok (first letter of 'SEARCH') | yes | none found | apps/gale-web/src/screens/Main.tsx:128 |
@@ -402,30 +402,30 @@ Layer: station. File: apps/gale-web/src/screens/bbs/BbsGuard.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Esc | Close \| Back |  | action bar: Esc Close \| Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:106 |
-| Ctrl+Enter | Save | yes | action bar: Ctrl+Enter Save | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:109 |
-| a | Add | yes | action bar: a Add; body text apps/gale-web/src/screens/bbs/BbsGuard.tsx:5 | strong (first letter of 'Add') | no | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:113 |
-| Enter | Edit | yes | action bar: Enter Edit | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:114 |
-| Del | Remove | yes | action bar: Del Remove | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:115 |
-| Tab | Alias map |  | action bar: Tab Alias map | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:116 |
-| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:117 |
-| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:119 |
-| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:119 |
-| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:119 |
-| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:119 |
-| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:119 |
-| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:119 |
-| a | Add | yes | action bar: a Add; body text apps/gale-web/src/screens/bbs/BbsGuard.tsx:5 | strong (first letter of 'Add') | no | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:124 |
-| Enter | Edit | yes | action bar: Enter Edit | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:125 |
-| Del | Remove | yes | action bar: Del Remove | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:126 |
-| Tab | Guard list |  | action bar: Tab Guard list | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:127 |
-| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:128 |
-| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:130 |
-| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:130 |
-| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:130 |
-| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:130 |
-| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:130 |
-| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:130 |
+| Esc | Close \| Back |  | action bar: Esc Close \| Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:107 |
+| Ctrl+Enter | Save | yes | action bar: Ctrl+Enter Save | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:110 |
+| a | Add | yes | action bar: a Add; body text apps/gale-web/src/screens/bbs/BbsGuard.tsx:5 | strong (first letter of 'Add') | no | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:114 |
+| Enter | Edit | yes | action bar: Enter Edit | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:115 |
+| Del | Remove | yes | action bar: Del Remove | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:116 |
+| Tab | Alias map |  | action bar: Tab Alias map | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:117 |
+| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:118 |
+| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:120 |
+| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:120 |
+| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:120 |
+| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:120 |
+| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:120 |
+| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:120 |
+| a | Add | yes | action bar: a Add; body text apps/gale-web/src/screens/bbs/BbsGuard.tsx:5 | strong (first letter of 'Add') | no | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:125 |
+| Enter | Edit | yes | action bar: Enter Edit | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:126 |
+| Del | Remove | yes | action bar: Del Remove | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:127 |
+| Tab | Guard list |  | action bar: Tab Guard list | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:128 |
+| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:129 |
+| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:131 |
+| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:131 |
+| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:131 |
+| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:131 |
+| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:131 |
+| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsGuard.tsx:131 |
 
 ### BBS-ROUTES (Pass traffic on (ROUTING))
 
@@ -433,24 +433,24 @@ Layer: station. File: apps/gale-web/src/screens/bbs/BbsRoutes.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Esc | Close \| Back |  | action bar: Esc Close \| Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:183 |
-| Ctrl+Enter | Save the rule \| Set it | yes | action bar: Ctrl+Enter Save the rule \| Set it | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:185 |
-| a | Add | yes | action bar: a Add | strong (first letter of 'Add') | no | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:188 |
-| Enter | Edit | yes | action bar: Enter Edit; body text apps/gale-web/src/screens/bbs/BbsRoutes.tsx:175 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:189 |
-| Del | Remove | yes | action bar: Del Remove | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:190 |
-| - | Up | yes | action bar: - Up | none (no word of the label starts with or holds '-') | no | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:191 |
-| + | Down | yes | action bar: + Down | pass (named key) | no | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:193 |
-| u | Undo | yes | action bar: u Undo; named in help strings apps/gale-web/src/screens/msg/keys.ts:39,45,78 | strong (first letter of 'Undo') | no | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:195 |
-| R | Re-run | yes | action bar, greyed with its reason | strong (first letter of 'Re') | yes | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:197 |
-| o | Routing OFF \| Routing ON | yes | action bar: o Routing OFF \| Routing ON | ok (first letter of 'OFF') | no | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:198 |
-| B | Broadcast RI | yes | action bar: B Broadcast RI | strong (first letter of 'Broadcast') | no | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:200 |
-| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:201 |
-| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:203 |
-| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:203 |
-| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:203 |
-| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:203 |
-| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:203 |
-| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:203 |
+| Esc | Close \| Back |  | action bar: Esc Close \| Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:184 |
+| Ctrl+Enter | Save the rule \| Set it | yes | action bar: Ctrl+Enter Save the rule \| Set it | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:186 |
+| a | Add | yes | action bar: a Add | strong (first letter of 'Add') | no | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:189 |
+| Enter | Edit | yes | action bar: Enter Edit; body text apps/gale-web/src/screens/bbs/BbsRoutes.tsx:176 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:190 |
+| Del | Remove | yes | action bar: Del Remove | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:191 |
+| - | Up | yes | action bar: - Up | none (no word of the label starts with or holds '-') | no | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:192 |
+| + | Down | yes | action bar: + Down | pass (named key) | no | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:194 |
+| u | Undo | yes | action bar: u Undo | strong (first letter of 'Undo') | no | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:196 |
+| R | Re-run | yes | action bar, greyed with its reason | strong (first letter of 'Re') | yes | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:198 |
+| o | Routing OFF \| Routing ON | yes | action bar: o Routing OFF \| Routing ON | ok (first letter of 'OFF') | no | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:199 |
+| B | Broadcast RI | yes | action bar: B Broadcast RI | strong (first letter of 'Broadcast') | no | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:201 |
+| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:202 |
+| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:204 |
+| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:204 |
+| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:204 |
+| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:204 |
+| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:204 |
+| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:204 |
 
 ### BBS-SETUP (Answer by itself (MACHINE MODE))
 
@@ -458,20 +458,20 @@ Layer: station. File: apps/gale-web/src/screens/bbs/BbsSetup.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Esc | Close \| Back |  | action bar: Esc Close \| Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsSetup.tsx:117 |
-| Ctrl+Enter | Set it |  | action bar: Ctrl+Enter Set it | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsSetup.tsx:119 |
-| Ctrl+Enter | Count, then ask | yes | action bar: Ctrl+Enter Count, then ask | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsSetup.tsx:121 |
-| Enter | Change |  | action bar: Enter Change | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsSetup.tsx:123 |
-| Space | Flip |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsSetup.tsx:124 |
-| s | Save | yes | action bar: s Save | strong (first letter of 'Save') | yes | none found | apps/gale-web/src/screens/bbs/BbsSetup.tsx:125 |
-| P | Purge | yes | action bar: P Purge | strong (first letter of 'Purge') | no | none found | apps/gale-web/src/screens/bbs/BbsSetup.tsx:126 |
-| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/bbs/BbsSetup.tsx:127 |
-| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsSetup.tsx:129 |
-| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsSetup.tsx:129 |
-| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsSetup.tsx:129 |
-| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsSetup.tsx:129 |
-| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsSetup.tsx:129 |
-| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsSetup.tsx:129 |
+| Esc | Close \| Back |  | action bar: Esc Close \| Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsSetup.tsx:118 |
+| Ctrl+Enter | Set it |  | action bar: Ctrl+Enter Set it | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsSetup.tsx:120 |
+| Ctrl+Enter | Count, then ask | yes | action bar: Ctrl+Enter Count, then ask | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsSetup.tsx:122 |
+| Enter | Change |  | action bar: Enter Change | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsSetup.tsx:124 |
+| Space | Flip |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsSetup.tsx:125 |
+| s | Save | yes | action bar: s Save | strong (first letter of 'Save') | yes | none found | apps/gale-web/src/screens/bbs/BbsSetup.tsx:126 |
+| P | Purge | yes | action bar: P Purge | strong (first letter of 'Purge') | no | none found | apps/gale-web/src/screens/bbs/BbsSetup.tsx:127 |
+| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/bbs/BbsSetup.tsx:128 |
+| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsSetup.tsx:130 |
+| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsSetup.tsx:130 |
+| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsSetup.tsx:130 |
+| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsSetup.tsx:130 |
+| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsSetup.tsx:130 |
+| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/bbs/BbsSetup.tsx:130 |
 
 ### BOOK (Station book (BOOK))
 
@@ -479,33 +479,33 @@ Layer: station. File: apps/gale-web/src/screens/settings/Book.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Esc | Close \| Back |  | action bar: Esc Close \| Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:329 |
-| t | Address |  | action bar: t Address | none (no word of the label starts with or holds 't') | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:331 |
-| Enter | Call on it | yes | action bar: Enter Call on it | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:332 |
-| Esc | Close |  | action bar: Esc Close | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:333 |
-| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:334 |
-| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:334 |
-| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:334 |
-| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:334 |
-| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:334 |
-| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:334 |
-| Ctrl+Enter | Import (conditional) | yes | action bar: Ctrl+Enter Import | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:336 |
-| Ctrl+Enter | Save | yes | action bar: Ctrl+Enter Save | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:339 |
-| a | Add | yes | action bar: a Add; body text apps/gale-web/src/screens/settings/Book.tsx:1 | strong (first letter of 'Add') | no | none found | apps/gale-web/src/screens/settings/Book.tsx:342 |
-| Enter | Edit | yes | action bar: Enter Edit | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:343 |
-| Del | Remove | yes | action bar: Del Remove | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:344 |
-| e | Export |  | action bar: e Export | strong (first letter of 'Export') | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:345 |
-| I | Import | yes | action bar: I Import | strong (first letter of 'Import') | no | none found | apps/gale-web/src/screens/settings/Book.tsx:346 |
-| l | ALE call | yes | action bar: l ALE call | weak ('l' is inside 'ALE') | no | none found | apps/gale-web/src/screens/settings/Book.tsx:347 |
-| r | End link | yes | action bar: r End link | none (no word of the label starts with or holds 'r') | no | none found | apps/gale-web/src/screens/settings/Book.tsx:348 |
-| t | Add heard | yes | action bar: t Add heard | none (no word of the label starts with or holds 't') | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:349 |
-| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/settings/Book.tsx:350 |
-| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:352 |
-| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:352 |
-| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:352 |
-| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:352 |
-| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:352 |
-| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:352 |
+| Esc | Close \| Back |  | action bar: Esc Close \| Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:330 |
+| t | Address |  | action bar: t Address | none (no word of the label starts with or holds 't') | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:332 |
+| Enter | Call on it | yes | action bar: Enter Call on it | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:333 |
+| Esc | Close |  | action bar: Esc Close | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:334 |
+| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:335 |
+| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:335 |
+| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:335 |
+| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:335 |
+| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:335 |
+| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:335 |
+| Ctrl+Enter | Import (conditional) | yes | action bar: Ctrl+Enter Import | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:337 |
+| Ctrl+Enter | Save | yes | action bar: Ctrl+Enter Save | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:340 |
+| a | Add | yes | action bar: a Add; body text apps/gale-web/src/screens/settings/Book.tsx:1 | strong (first letter of 'Add') | no | none found | apps/gale-web/src/screens/settings/Book.tsx:343 |
+| Enter | Edit | yes | action bar: Enter Edit | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:344 |
+| Del | Remove | yes | action bar: Del Remove | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:345 |
+| e | Export |  | action bar: e Export | strong (first letter of 'Export') | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:346 |
+| I | Import | yes | action bar: I Import | strong (first letter of 'Import') | no | none found | apps/gale-web/src/screens/settings/Book.tsx:347 |
+| l | ALE call | yes | action bar: l ALE call | weak ('l' is inside 'ALE') | no | none found | apps/gale-web/src/screens/settings/Book.tsx:348 |
+| r | End link | yes | action bar: r End link | none (no word of the label starts with or holds 'r') | no | none found | apps/gale-web/src/screens/settings/Book.tsx:349 |
+| t | Add heard | yes | action bar: t Add heard | none (no word of the label starts with or holds 't') | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:350 |
+| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/settings/Book.tsx:351 |
+| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:353 |
+| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:353 |
+| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:353 |
+| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:353 |
+| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:353 |
+| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/settings/Book.tsx:353 |
 
 ### CALLS (Calls heard (CALLS))
 
@@ -513,19 +513,19 @@ Layer: station. File: apps/gale-web/src/screens/radio/Calls.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Esc | Close |  | action bar: Esc Close | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/radio/Calls.tsx:80 |
-| Enter | Details |  | action bar: Enter Details | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/radio/Calls.tsx:82 |
-| s | Stations heard |  | action bar: s Stations heard; body text apps/gale-web/src/screens/radio/Calls.tsx:9 | strong (first letter of 'Stations') | yes | none found | apps/gale-web/src/screens/radio/Calls.tsx:83 |
-| / | Station |  | action bar: / Station | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/radio/Calls.tsx:84 |
-| x | All stations (conditional) |  | action bar: x All stations | none (no word of the label starts with or holds 'x') | yes | none found | apps/gale-web/src/screens/radio/Calls.tsx:85 |
-| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/radio/Calls.tsx:86 |
-| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/radio/Calls.tsx:87 |
-| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/radio/Calls.tsx:88 |
-| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/radio/Calls.tsx:88 |
-| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/radio/Calls.tsx:88 |
-| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/radio/Calls.tsx:88 |
-| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/radio/Calls.tsx:88 |
-| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/radio/Calls.tsx:88 |
+| Esc | Close |  | action bar: Esc Close | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/radio/Calls.tsx:81 |
+| Enter | Details |  | action bar: Enter Details | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/radio/Calls.tsx:83 |
+| s | Stations heard |  | action bar: s Stations heard; body text apps/gale-web/src/screens/radio/Calls.tsx:9 | strong (first letter of 'Stations') | yes | none found | apps/gale-web/src/screens/radio/Calls.tsx:84 |
+| / | Station |  | action bar: / Station | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/radio/Calls.tsx:85 |
+| x | All stations (conditional) |  | action bar: x All stations | none (no word of the label starts with or holds 'x') | yes | none found | apps/gale-web/src/screens/radio/Calls.tsx:86 |
+| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/radio/Calls.tsx:87 |
+| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/radio/Calls.tsx:88 |
+| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/radio/Calls.tsx:89 |
+| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/radio/Calls.tsx:89 |
+| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/radio/Calls.tsx:89 |
+| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/radio/Calls.tsx:89 |
+| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/radio/Calls.tsx:89 |
+| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/radio/Calls.tsx:89 |
 
 ### CAPTURES (Recordings (CAPTURES))
 
@@ -550,19 +550,19 @@ Layer: station. File: apps/gale-web/src/screens/channels/Channels.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Esc | Close \| Back |  | action bar: Esc Close \| Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/channels/Channels.tsx:189 |
-| Ctrl+Enter | Save | yes | action bar: Ctrl+Enter Save | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/channels/Channels.tsx:191 |
-| a | Add | yes | action bar: a Add | strong (first letter of 'Add') | no | none found | apps/gale-web/src/screens/channels/Channels.tsx:194 |
-| Enter | Edit | yes | action bar: Enter Edit | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/channels/Channels.tsx:195 |
-| Del | Remove | yes | action bar: Del Remove | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/channels/Channels.tsx:196 |
-| r | Reload | yes | action bar: r Reload; body text apps/gale-web/src/screens/channels/Channels.tsx:14 | strong (first letter of 'Reload') | no | none found | apps/gale-web/src/screens/channels/Channels.tsx:197 |
-| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/channels/Channels.tsx:198 |
-| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/channels/Channels.tsx:200 |
-| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/channels/Channels.tsx:200 |
-| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/channels/Channels.tsx:200 |
-| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/channels/Channels.tsx:200 |
-| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/channels/Channels.tsx:200 |
-| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/channels/Channels.tsx:200 |
+| Esc | Close \| Back |  | action bar: Esc Close \| Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/channels/Channels.tsx:190 |
+| Ctrl+Enter | Save | yes | action bar: Ctrl+Enter Save | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/channels/Channels.tsx:192 |
+| a | Add | yes | action bar: a Add | strong (first letter of 'Add') | no | none found | apps/gale-web/src/screens/channels/Channels.tsx:195 |
+| Enter | Edit | yes | action bar: Enter Edit | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/channels/Channels.tsx:196 |
+| Del | Remove | yes | action bar: Del Remove | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/channels/Channels.tsx:197 |
+| r | Reload | yes | action bar: r Reload; body text apps/gale-web/src/screens/channels/Channels.tsx:14 | strong (first letter of 'Reload') | no | none found | apps/gale-web/src/screens/channels/Channels.tsx:198 |
+| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/channels/Channels.tsx:199 |
+| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/channels/Channels.tsx:201 |
+| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/channels/Channels.tsx:201 |
+| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/channels/Channels.tsx:201 |
+| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/channels/Channels.tsx:201 |
+| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/channels/Channels.tsx:201 |
+| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/channels/Channels.tsx:201 |
 
 ### CHAT (Plain chat (CHAT))
 
@@ -606,8 +606,8 @@ Layer: station. File: apps/gale-web/src/screens/forms/FormEdit.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Ctrl+Enter | Queue it \| Run it | yes | action bar: Ctrl+Enter Queue it \| Run it; body text apps/gale-web/src/screens/forms/FormEdit.tsx:120 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/forms/FormEdit.tsx:145 |
-| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/forms/FormEdit.tsx:147 |
+| Ctrl+Enter | Queue it \| Run it | yes | action bar: Ctrl+Enter Queue it \| Run it; body text apps/gale-web/src/screens/forms/FormEdit.tsx:145 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/forms/FormEdit.tsx:172 |
+| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/forms/FormEdit.tsx:174 |
 
 ### FORMS (Forms (FORMS))
 
@@ -670,26 +670,26 @@ Layer: station. File: apps/gale-web/src/screens/keys/Keys.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Ctrl+Enter | <dynamic: { install: 'Install', load: 'Load', open: 'Open', > | yes | action bar: Ctrl+Enter <dynamic: { install: 'Install', load: 'Load', open: 'Open', > | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/keys/Keys.tsx:141 |
-| Esc | Close |  | action bar: Esc Close | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/keys/Keys.tsx:142 |
-| Ctrl+Enter | Accept \| Check | yes | action bar: Ctrl+Enter Accept \| Check | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/keys/Keys.tsx:144 |
-| Esc | Close |  | action bar: Esc Close | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/keys/Keys.tsx:145 |
-| a | Accept | yes | action bar: a Accept | strong (first letter of 'Accept') | no | none found | apps/gale-web/src/screens/keys/Keys.tsx:147 |
-| x | Refuse | yes | action bar: x Refuse | none (no word of the label starts with or holds 'x') | yes | none found | apps/gale-web/src/screens/keys/Keys.tsx:148 |
-| c | Check a card | yes | action bar: c Check a card | strong (first letter of 'Check') | no | none found | apps/gale-web/src/screens/keys/Keys.tsx:149 |
-| L | Load tape | yes | action bar: L Load tape | strong (first letter of 'Load') | no | none found | apps/gale-web/src/screens/keys/Keys.tsx:150 |
-| O | Open tape | yes | action bar: O Open tape | strong (first letter of 'Open') | no | none found | apps/gale-web/src/screens/keys/Keys.tsx:151 |
-| Z | Zeroize | yes | action bar: Z Zeroize | strong (first letter of 'Zeroize') | no | none found | apps/gale-web/src/screens/keys/Keys.tsx:152 |
-| I | Install cipher | yes | action bar: I Install cipher | strong (first letter of 'Install') | no | none found | apps/gale-web/src/screens/keys/Keys.tsx:153 |
-| R | Remove cipher | yes | action bar: R Remove cipher | strong (first letter of 'Remove') | yes | none found | apps/gale-web/src/screens/keys/Keys.tsx:154 |
-| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/keys/Keys.tsx:156 |
-| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/keys/Keys.tsx:157 |
-| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/keys/Keys.tsx:158 |
-| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/keys/Keys.tsx:158 |
-| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/keys/Keys.tsx:158 |
-| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/keys/Keys.tsx:158 |
-| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/keys/Keys.tsx:158 |
-| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/keys/Keys.tsx:158 |
+| Ctrl+Enter | <dynamic: { install: 'Install', load: 'Load', open: 'Open', > | yes | action bar: Ctrl+Enter <dynamic: { install: 'Install', load: 'Load', open: 'Open', > | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/keys/Keys.tsx:142 |
+| Esc | Close |  | action bar: Esc Close | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/keys/Keys.tsx:143 |
+| Ctrl+Enter | Accept \| Check | yes | action bar: Ctrl+Enter Accept \| Check | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/keys/Keys.tsx:145 |
+| Esc | Close |  | action bar: Esc Close | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/keys/Keys.tsx:146 |
+| a | Accept | yes | action bar: a Accept | strong (first letter of 'Accept') | no | none found | apps/gale-web/src/screens/keys/Keys.tsx:148 |
+| x | Refuse | yes | action bar: x Refuse | none (no word of the label starts with or holds 'x') | yes | none found | apps/gale-web/src/screens/keys/Keys.tsx:149 |
+| c | Check a card | yes | action bar: c Check a card | strong (first letter of 'Check') | no | none found | apps/gale-web/src/screens/keys/Keys.tsx:150 |
+| L | Load tape | yes | action bar: L Load tape | strong (first letter of 'Load') | no | none found | apps/gale-web/src/screens/keys/Keys.tsx:151 |
+| O | Open tape | yes | action bar: O Open tape | strong (first letter of 'Open') | no | none found | apps/gale-web/src/screens/keys/Keys.tsx:152 |
+| Z | Zeroize | yes | action bar: Z Zeroize | strong (first letter of 'Zeroize') | no | none found | apps/gale-web/src/screens/keys/Keys.tsx:153 |
+| I | Install cipher | yes | action bar: I Install cipher | strong (first letter of 'Install') | no | none found | apps/gale-web/src/screens/keys/Keys.tsx:154 |
+| R | Remove cipher | yes | action bar: R Remove cipher | strong (first letter of 'Remove') | yes | none found | apps/gale-web/src/screens/keys/Keys.tsx:155 |
+| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/keys/Keys.tsx:157 |
+| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/keys/Keys.tsx:158 |
+| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/keys/Keys.tsx:159 |
+| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/keys/Keys.tsx:159 |
+| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/keys/Keys.tsx:159 |
+| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/keys/Keys.tsx:159 |
+| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/keys/Keys.tsx:159 |
+| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/keys/Keys.tsx:159 |
 
 ### MONTHLY (Monthly station report (MONTHLY))
 
@@ -697,8 +697,8 @@ Layer: operate. File: apps/gale-web/src/screens/msg/MonthlyReport.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| g | Read report |  | action bar, greyed with its reason | none (no word of the label starts with or holds 'g') | no | none found | apps/gale-web/src/screens/msg/MonthlyReport.tsx:44 |
-| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/MonthlyReport.tsx:45 |
+| g | Read report |  | action bar, greyed with its reason | none (no word of the label starts with or holds 'g') | no | none found | apps/gale-web/src/screens/msg/MonthlyReport.tsx:45 |
+| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/MonthlyReport.tsx:46 |
 
 ### MSG-ACTIVITY (What happened (ACTIVITY))
 
@@ -706,17 +706,17 @@ Layer: station. File: apps/gale-web/src/screens/msg/Activity.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Right | Next tab |  | action bar: Right Next tab | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Activity.tsx:173 |
-| Left | Last tab |  | action bar: Left Last tab | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Activity.tsx:174 |
-| / | Events of |  | action bar: / Events of; body text apps/gale-web/src/screens/msg/Activity.tsx:208 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Activity.tsx:175 |
-| c | Clear view |  | action bar: c Clear view | strong (first letter of 'Clear') | no | none found | apps/gale-web/src/screens/msg/Activity.tsx:176 |
-| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Activity.tsx:180 |
-| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Activity.tsx:181 |
-| ArrowDown | Down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Activity.tsx:182 |
-| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Activity.tsx:183 |
-| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Activity.tsx:184 |
-| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Activity.tsx:185 |
-| End | Newest |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Activity.tsx:186 |
+| Right | Next tab |  | action bar: Right Next tab | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Activity.tsx:174 |
+| Left | Last tab |  | action bar: Left Last tab | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Activity.tsx:175 |
+| / | Events of |  | action bar: / Events of; body text apps/gale-web/src/screens/msg/Activity.tsx:209 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Activity.tsx:176 |
+| c | Clear view |  | action bar: c Clear view | strong (first letter of 'Clear') | no | none found | apps/gale-web/src/screens/msg/Activity.tsx:177 |
+| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Activity.tsx:181 |
+| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Activity.tsx:182 |
+| ArrowDown | Down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Activity.tsx:183 |
+| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Activity.tsx:184 |
+| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Activity.tsx:185 |
+| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Activity.tsx:186 |
+| End | Newest |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Activity.tsx:187 |
 
 ### MSG-COMPOSE (New message (COMPOSE))
 
@@ -741,25 +741,25 @@ Layer: operate. File: apps/gale-web/src/screens/msg/Inbox.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Enter | Read |  | action bar: Enter Read | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Inbox.tsx:102 |
-| k | Got it (QSL) | yes | action bar: k Got it (QSL) | none (no word of the label starts with or holds 'k') | yes | ACP 131(F) QSL, PDF p.35 (term only) | apps/gale-web/src/screens/msg/Inbox.tsx:103 |
-| K | Got it + receipt (conditional) | yes | action bar: K Got it + receipt | ok (Shift variant of k 'Got it (QSL)') | no | ACP 131(F) QSL, PDF p.35 (term only) ; AM 6 Annex I AKNLDG, PDF p.5-6; ACP 131(F) ZEV (term only) | apps/gale-web/src/screens/msg/Inbox.tsx:106 |
-| x | Done (PROCESSED) | yes | action bar: x Done (PROCESSED) | none (no word of the label starts with or holds 'x') | yes | none found | apps/gale-web/src/screens/msg/Inbox.tsx:107 |
-| e | Export | yes | action bar: e Export | strong (first letter of 'Export') | yes | none found | apps/gale-web/src/screens/msg/Inbox.tsx:108 |
-| u | Undo | yes | action bar: u Undo; named in help strings apps/gale-web/src/screens/msg/keys.ts:39,45,78 | strong (first letter of 'Undo') | no | none found | apps/gale-web/src/screens/msg/Inbox.tsx:109 |
-| r | Reply |  | action bar: r Reply | strong (first letter of 'Reply') | no | none found | apps/gale-web/src/screens/msg/Inbox.tsx:110 |
-| n | New |  | action bar: n New | strong (first letter of 'New') | no | none found | apps/gale-web/src/screens/msg/Inbox.tsx:111 |
-| / | Find |  | action bar: / Find; body text apps/gale-web/src/screens/msg/Inbox.tsx:137 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Inbox.tsx:112 |
-| M | Mine only |  | not drawn on the action bar; body text apps/gale-web/src/screens/msg/Inbox.tsx:133 | strong (first letter of 'Mine') | no | none found | apps/gale-web/src/screens/msg/Inbox.tsx:113 |
-| D | Hide confirmed delivery |  | not drawn on the action bar; body text apps/gale-web/src/screens/msg/Inbox.tsx:134 | ok (first letter of 'delivery') | yes | none found | apps/gale-web/src/screens/msg/Inbox.tsx:114 |
-| P | Show done |  | not drawn on the action bar; body text apps/gale-web/src/screens/msg/Inbox.tsx:135 | none (no word of the label starts with or holds 'P') | no | none found | apps/gale-web/src/screens/msg/Inbox.tsx:115 |
-| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Inbox.tsx:116 |
-| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Inbox.tsx:117 |
-| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Inbox.tsx:117 |
-| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Inbox.tsx:117 |
-| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Inbox.tsx:117 |
-| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Inbox.tsx:117 |
-| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Inbox.tsx:117 |
+| Enter | Read |  | action bar: Enter Read | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Inbox.tsx:103 |
+| k | Got it (QSL) | yes | action bar: k Got it (QSL) | none (no word of the label starts with or holds 'k') | yes | ACP 131(F) QSL, PDF p.35 (term only) | apps/gale-web/src/screens/msg/Inbox.tsx:104 |
+| K | Got it + receipt (conditional) | yes | action bar: K Got it + receipt | ok (Shift variant of k 'Got it (QSL)') | no | ACP 131(F) QSL, PDF p.35 (term only) ; AM 6 Annex I AKNLDG, PDF p.5-6; ACP 131(F) ZEV (term only) | apps/gale-web/src/screens/msg/Inbox.tsx:107 |
+| x | Done (PROCESSED) | yes | action bar: x Done (PROCESSED) | none (no word of the label starts with or holds 'x') | yes | none found | apps/gale-web/src/screens/msg/Inbox.tsx:108 |
+| e | Export | yes | action bar: e Export | strong (first letter of 'Export') | yes | none found | apps/gale-web/src/screens/msg/Inbox.tsx:109 |
+| u | Undo | yes | action bar: u Undo | strong (first letter of 'Undo') | no | none found | apps/gale-web/src/screens/msg/Inbox.tsx:110 |
+| r | Reply |  | action bar: r Reply | strong (first letter of 'Reply') | no | none found | apps/gale-web/src/screens/msg/Inbox.tsx:111 |
+| n | New |  | action bar: n New | strong (first letter of 'New') | no | none found | apps/gale-web/src/screens/msg/Inbox.tsx:112 |
+| / | Find |  | action bar: / Find; body text apps/gale-web/src/screens/msg/Inbox.tsx:138 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Inbox.tsx:113 |
+| M | Mine only |  | not drawn on the action bar; body text apps/gale-web/src/screens/msg/Inbox.tsx:134 | strong (first letter of 'Mine') | no | none found | apps/gale-web/src/screens/msg/Inbox.tsx:114 |
+| D | Hide confirmed delivery |  | not drawn on the action bar; body text apps/gale-web/src/screens/msg/Inbox.tsx:135 | ok (first letter of 'delivery') | yes | none found | apps/gale-web/src/screens/msg/Inbox.tsx:115 |
+| P | Show done |  | not drawn on the action bar; body text apps/gale-web/src/screens/msg/Inbox.tsx:136 | none (no word of the label starts with or holds 'P') | no | none found | apps/gale-web/src/screens/msg/Inbox.tsx:116 |
+| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Inbox.tsx:117 |
+| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Inbox.tsx:118 |
+| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Inbox.tsx:118 |
+| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Inbox.tsx:118 |
+| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Inbox.tsx:118 |
+| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Inbox.tsx:118 |
+| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Inbox.tsx:118 |
 
 ### MSG-OUTBOX (Waiting to send (OUTBOX))
 
@@ -767,21 +767,21 @@ Layer: operate. File: apps/gale-web/src/screens/msg/Outbox.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Enter | Read |  | action bar: Enter Read | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:121 |
-| h | Hold (conditional) | yes | action bar: h Hold | strong (first letter of 'Hold') | no | none found | apps/gale-web/src/screens/msg/Outbox.tsx:122 |
-| r | Release (conditional) | yes | action bar: r Release | strong (first letter of 'Release') | no | none found | apps/gale-web/src/screens/msg/Outbox.tsx:123 |
-| x | Cancel (conditional) | yes | action bar: x Cancel | none (no word of the label starts with or holds 'x') | yes | ACP 127(G) para 424, PDF p.74 (term only) | apps/gale-web/src/screens/msg/Outbox.tsx:124 |
-| a | Send again (conditional) | yes | action bar: a Send again | ok (first letter of 'again') | no | ACP 127(G) para 424, PDF p.74 (term only) | apps/gale-web/src/screens/msg/Outbox.tsx:125 |
-| e | Export | yes | action bar: e Export | strong (first letter of 'Export') | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:126 |
-| n | New |  | action bar: n New | strong (first letter of 'New') | no | none found | apps/gale-web/src/screens/msg/Outbox.tsx:127 |
-| / | Find |  | action bar: / Find; body text apps/gale-web/src/screens/msg/Outbox.tsx:142 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:128 |
-| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:129 |
-| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:130 |
-| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:130 |
-| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:130 |
-| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:130 |
-| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:130 |
-| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:130 |
+| Enter | Read |  | action bar: Enter Read | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:122 |
+| h | Hold (conditional) | yes | action bar: h Hold | strong (first letter of 'Hold') | no | none found | apps/gale-web/src/screens/msg/Outbox.tsx:123 |
+| r | Release (conditional) | yes | action bar: r Release | strong (first letter of 'Release') | no | none found | apps/gale-web/src/screens/msg/Outbox.tsx:124 |
+| x | Cancel (conditional) | yes | action bar: x Cancel | none (no word of the label starts with or holds 'x') | yes | ACP 127(G) para 424, PDF p.74 (term only) | apps/gale-web/src/screens/msg/Outbox.tsx:125 |
+| a | Send again (conditional) | yes | action bar: a Send again | ok (first letter of 'again') | no | ACP 127(G) para 424, PDF p.74 (term only) | apps/gale-web/src/screens/msg/Outbox.tsx:126 |
+| e | Export | yes | action bar: e Export | strong (first letter of 'Export') | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:127 |
+| n | New |  | action bar: n New | strong (first letter of 'New') | no | none found | apps/gale-web/src/screens/msg/Outbox.tsx:128 |
+| / | Find |  | action bar: / Find; body text apps/gale-web/src/screens/msg/Outbox.tsx:143 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:129 |
+| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:130 |
+| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:131 |
+| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:131 |
+| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:131 |
+| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:131 |
+| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:131 |
+| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Outbox.tsx:131 |
 
 ### MSG-PENDING (Needs action (PENDING))
 
@@ -795,7 +795,7 @@ Layer: station. File: apps/gale-web/src/screens/msg/Pending.tsx.
 | d | Discard (conditional) | yes | action bar: d Discard | strong (first letter of 'Discard') | yes | none found | apps/gale-web/src/screens/msg/Pending.tsx:98 |
 | D | Discard all (conditional) | yes | action bar: D Discard all | strong (first letter of 'Discard') | yes | none found | apps/gale-web/src/screens/msg/Pending.tsx:99 |
 | Tab | Other list |  | action bar: Tab Other list | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Pending.tsx:101 |
-| u | Undo | yes | action bar: u Undo; named in help strings apps/gale-web/src/screens/msg/keys.ts:39,45,78 | strong (first letter of 'Undo') | no | none found | apps/gale-web/src/screens/msg/Pending.tsx:102 |
+| u | Undo | yes | action bar: u Undo | strong (first letter of 'Undo') | no | none found | apps/gale-web/src/screens/msg/Pending.tsx:102 |
 | g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/msg/Pending.tsx:103 |
 | Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Pending.tsx:104 |
 | ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Pending.tsx:105 |
@@ -811,11 +811,11 @@ Layer: station. File: apps/gale-web/src/screens/msg/Reports.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| e | Export | yes | action bar: e Export | strong (first letter of 'Export') | yes | none found | apps/gale-web/src/screens/msg/Reports.tsx:162 |
-| / | Days |  | action bar: / Days | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Reports.tsx:165 |
-| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Reports.tsx:166 |
-| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Reports.tsx:167 |
-| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Reports.tsx:168 |
+| e | Export | yes | action bar: e Export | strong (first letter of 'Export') | yes | none found | apps/gale-web/src/screens/msg/Reports.tsx:168 |
+| / | Days |  | action bar: / Days | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Reports.tsx:171 |
+| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Reports.tsx:172 |
+| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Reports.tsx:173 |
+| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Reports.tsx:174 |
 
 ### MSG-SEARCH (Find a message (SEARCH))
 
@@ -823,17 +823,17 @@ Layer: station. File: apps/gale-web/src/screens/msg/Search.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Ctrl+Enter | Search |  | action bar: Ctrl+Enter Search | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Search.tsx:123 |
-| Enter | Read |  | action bar: Enter Read | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Search.tsx:124 |
-| / | Fields |  | action bar: / Fields | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Search.tsx:125 |
-| n | New search |  | action bar: n New search | strong (first letter of 'New') | no | none found | apps/gale-web/src/screens/msg/Search.tsx:126 |
-| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Search.tsx:127 |
-| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Search.tsx:128 |
-| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Search.tsx:128 |
-| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Search.tsx:128 |
-| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Search.tsx:128 |
-| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Search.tsx:128 |
-| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Search.tsx:128 |
+| Ctrl+Enter | Search |  | action bar: Ctrl+Enter Search | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Search.tsx:124 |
+| Enter | Read |  | action bar: Enter Read | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Search.tsx:125 |
+| / | Fields |  | action bar: / Fields | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Search.tsx:126 |
+| n | New search |  | action bar: n New search | strong (first letter of 'New') | no | none found | apps/gale-web/src/screens/msg/Search.tsx:127 |
+| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Search.tsx:128 |
+| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Search.tsx:129 |
+| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Search.tsx:129 |
+| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Search.tsx:129 |
+| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Search.tsx:129 |
+| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Search.tsx:129 |
+| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/Search.tsx:129 |
 
 ### MSG-VIEW (Read a message (MSG-VIEW))
 
@@ -841,30 +841,30 @@ Layer: operate. File: apps/gale-web/src/screens/msg/View.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Ctrl+Enter | Set the tag | yes | action bar: Ctrl+Enter Set the tag | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/View.tsx:298 |
-| Esc | Close |  | action bar: Esc Close | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/View.tsx:299 |
-| Ctrl+Enter | Save the copy | yes | action bar: Ctrl+Enter Save the copy | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/View.tsx:303 |
-| Esc | Close |  | action bar: Esc Close | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/View.tsx:304 |
-| Ctrl+Enter | Send it again | yes | action bar: Ctrl+Enter Send it again | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/View.tsx:308 |
-| Esc | Close |  | action bar: Esc Close | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/View.tsx:309 |
-| k | Got it (QSL) (conditional) | yes | action bar: k Got it (QSL) | none (no word of the label starts with or holds 'k') | yes | ACP 131(F) QSL, PDF p.35 (term only) | apps/gale-web/src/screens/msg/View.tsx:314 |
-| K | Got it + receipt (conditional) | yes | action bar: K Got it + receipt | ok (Shift variant of k 'Got it (QSL)') | no | ACP 131(F) QSL, PDF p.35 (term only) ; AM 6 Annex I AKNLDG, PDF p.5-6; ACP 131(F) ZEV (term only) | apps/gale-web/src/screens/msg/View.tsx:316 |
-| x | Done (conditional) | yes | action bar: x Done | none (no word of the label starts with or holds 'x') | yes | none found | apps/gale-web/src/screens/msg/View.tsx:317 |
-| d | Discard (conditional) | yes | action bar: d Discard | strong (first letter of 'Discard') | yes | none found | apps/gale-web/src/screens/msg/View.tsx:318 |
-| e | Export | yes | action bar: e Export | strong (first letter of 'Export') | yes | none found | apps/gale-web/src/screens/msg/View.tsx:320 |
-| u | Undo | yes | action bar: u Undo; named in help strings apps/gale-web/src/screens/msg/keys.ts:39,45,78 | strong (first letter of 'Undo') | no | none found | apps/gale-web/src/screens/msg/View.tsx:321 |
-| y | Copy groups |  | action bar: y Copy groups | weak ('y' is inside 'Copy') | yes | none found | apps/gale-web/src/screens/msg/View.tsx:322 |
-| a | Send again | yes | action bar: a Send again | ok (first letter of 'again') | no | none found | apps/gale-web/src/screens/msg/View.tsx:323 |
-| t | Tag (conditional) |  | action bar: t Tag | strong (first letter of 'Tag') | yes | none found | apps/gale-web/src/screens/msg/View.tsx:327 |
-| c | Correct (conditional) |  | action bar: c Correct | strong (first letter of 'Correct') | no | none found | apps/gale-web/src/screens/msg/View.tsx:328 |
-| r | Reply (conditional) |  | action bar: r Reply | strong (first letter of 'Reply') | no | none found | apps/gale-web/src/screens/msg/View.tsx:330 |
-| ArrowRight | Next tab |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/View.tsx:331 |
-| ArrowLeft | Previous tab |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/View.tsx:332 |
-| ArrowDown | Down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/View.tsx:333 |
-| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/View.tsx:334 |
-| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/View.tsx:335 |
-| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/View.tsx:336 |
-| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/View.tsx:337 |
+| Ctrl+Enter | Set the tag | yes | action bar: Ctrl+Enter Set the tag | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/View.tsx:299 |
+| Esc | Close |  | action bar: Esc Close | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/View.tsx:300 |
+| Ctrl+Enter | Save the copy | yes | action bar: Ctrl+Enter Save the copy | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/View.tsx:304 |
+| Esc | Close |  | action bar: Esc Close | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/View.tsx:305 |
+| Ctrl+Enter | Send it again | yes | action bar: Ctrl+Enter Send it again | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/View.tsx:309 |
+| Esc | Close |  | action bar: Esc Close | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/View.tsx:310 |
+| k | Got it (QSL) (conditional) | yes | action bar: k Got it (QSL) | none (no word of the label starts with or holds 'k') | yes | ACP 131(F) QSL, PDF p.35 (term only) | apps/gale-web/src/screens/msg/View.tsx:315 |
+| K | Got it + receipt (conditional) | yes | action bar: K Got it + receipt | ok (Shift variant of k 'Got it (QSL)') | no | ACP 131(F) QSL, PDF p.35 (term only) ; AM 6 Annex I AKNLDG, PDF p.5-6; ACP 131(F) ZEV (term only) | apps/gale-web/src/screens/msg/View.tsx:317 |
+| x | Done (conditional) | yes | action bar: x Done | none (no word of the label starts with or holds 'x') | yes | none found | apps/gale-web/src/screens/msg/View.tsx:318 |
+| d | Discard (conditional) | yes | action bar: d Discard | strong (first letter of 'Discard') | yes | none found | apps/gale-web/src/screens/msg/View.tsx:319 |
+| e | Export | yes | action bar: e Export | strong (first letter of 'Export') | yes | none found | apps/gale-web/src/screens/msg/View.tsx:321 |
+| u | Undo | yes | action bar: u Undo | strong (first letter of 'Undo') | no | none found | apps/gale-web/src/screens/msg/View.tsx:322 |
+| y | Copy groups |  | action bar: y Copy groups | weak ('y' is inside 'Copy') | yes | none found | apps/gale-web/src/screens/msg/View.tsx:323 |
+| a | Send again | yes | action bar: a Send again | ok (first letter of 'again') | no | none found | apps/gale-web/src/screens/msg/View.tsx:324 |
+| t | Tag (conditional) |  | action bar: t Tag | strong (first letter of 'Tag') | yes | none found | apps/gale-web/src/screens/msg/View.tsx:328 |
+| c | Correct (conditional) |  | action bar: c Correct | strong (first letter of 'Correct') | no | none found | apps/gale-web/src/screens/msg/View.tsx:329 |
+| r | Reply (conditional) |  | action bar: r Reply | strong (first letter of 'Reply') | no | none found | apps/gale-web/src/screens/msg/View.tsx:331 |
+| Right | Next tab |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/View.tsx:332 |
+| Left | Previous tab |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/View.tsx:333 |
+| ArrowDown | Down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/View.tsx:334 |
+| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/View.tsx:335 |
+| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/View.tsx:336 |
+| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/View.tsx:337 |
+| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/msg/View.tsx:338 |
 
 ### NET (Run a net (NET))
 
@@ -914,18 +914,18 @@ Layer: station. File: apps/gale-web/src/screens/radio/Radio.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| a | Pick a level |  | action bar: a Pick a level | none (no word of the label starts with or holds 'a') | no | none found | apps/gale-web/src/screens/radio/Radio.tsx:111 |
-| ] | Level up | yes | action bar: ] Level up | none (no word of the label starts with or holds ']') | no | none found | apps/gale-web/src/screens/radio/Radio.tsx:112 |
-| [ | Level down | yes | action bar: [ Level down | none (no word of the label starts with or holds '[') | no | none found | apps/gale-web/src/screens/radio/Radio.tsx:113 |
-| Esc | Close \| Back |  | action bar: Esc Close \| Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/radio/Radio.tsx:158 |
-| Ctrl+Enter | Hold it \| Record, after a question | yes | action bar: Ctrl+Enter Hold it \| Record, after a question | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/radio/Radio.tsx:160 |
-| h | Hold | yes | action bar: h Hold | strong (first letter of 'Hold') | no | none found | apps/gale-web/src/screens/radio/Radio.tsx:163 |
-| H | Hold a window | yes | action bar: H Hold a window | strong (first letter of 'Hold') | no | none found | apps/gale-web/src/screens/radio/Radio.tsx:164 |
-| r | Release | yes | action bar: r Release | strong (first letter of 'Release') | no | none found | apps/gale-web/src/screens/radio/Radio.tsx:165 |
-| c | Record | yes | action bar: c Record | weak ('c' is inside 'Record') | no | none found | apps/gale-web/src/screens/radio/Radio.tsx:166 |
-| Alt+t | Trim off \| Trim (conditional) | yes | action bar: Alt+t Trim off \| Trim | strong (first letter of 'Trim') | no | none found | apps/gale-web/src/screens/radio/Radio.tsx:167 |
-| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/radio/Radio.tsx:169 |
-| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/radio/Radio.tsx:172 |
+| a | Pick a level |  | action bar: a Pick a level | none (no word of the label starts with or holds 'a') | no | none found | apps/gale-web/src/screens/radio/Radio.tsx:112 |
+| ] | Level up | yes | action bar: ] Level up | none (no word of the label starts with or holds ']') | no | none found | apps/gale-web/src/screens/radio/Radio.tsx:113 |
+| [ | Level down | yes | action bar: [ Level down | none (no word of the label starts with or holds '[') | no | none found | apps/gale-web/src/screens/radio/Radio.tsx:114 |
+| Esc | Close \| Back |  | action bar: Esc Close \| Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/radio/Radio.tsx:159 |
+| Ctrl+Enter | Hold it \| Record, after a question | yes | action bar: Ctrl+Enter Hold it \| Record, after a question | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/radio/Radio.tsx:161 |
+| h | Hold | yes | action bar: h Hold | strong (first letter of 'Hold') | no | none found | apps/gale-web/src/screens/radio/Radio.tsx:164 |
+| H | Hold a window | yes | action bar: H Hold a window | strong (first letter of 'Hold') | no | none found | apps/gale-web/src/screens/radio/Radio.tsx:165 |
+| r | Release | yes | action bar: r Release | strong (first letter of 'Release') | no | none found | apps/gale-web/src/screens/radio/Radio.tsx:166 |
+| c | Record | yes | action bar: c Record | weak ('c' is inside 'Record') | no | none found | apps/gale-web/src/screens/radio/Radio.tsx:167 |
+| Alt+t | Trim off \| Trim (conditional) | yes | action bar: Alt+t Trim off \| Trim | strong (first letter of 'Trim') | no | none found | apps/gale-web/src/screens/radio/Radio.tsx:168 |
+| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/radio/Radio.tsx:170 |
+| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/radio/Radio.tsx:173 |
 
 ### RESENDS (Parts asked for again (RESENDS))
 
@@ -933,10 +933,10 @@ Layer: station. File: apps/gale-web/src/screens/resends/Resends.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Enter | Read |  | action bar: Enter Read | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:140 |
-| s | Send | yes | action bar: s Send | strong (first letter of 'Send') | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:141 |
-| A | Send all | yes | action bar: A Send all | ok (first letter of 'all') | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:150 |
-| d | Drop | yes | action bar: d Drop | strong (first letter of 'Drop') | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:154 |
+| Enter | Read |  | action bar: Enter Read | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:138 |
+| s | Send | yes | action bar: s Send | strong (first letter of 'Send') | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:139 |
+| A | Send all | yes | action bar: A Send all | ok (first letter of 'all') | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:149 |
+| d | Drop | yes | action bar: d Drop | strong (first letter of 'Drop') | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:153 |
 | w | When: now \| When: net slot |  | action bar: w When: now \| When: net slot | strong (first letter of 'When') | no | none found | apps/gale-web/src/screens/resends/Resends.tsx:162 |
 | g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/resends/Resends.tsx:170 |
 | Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/resends/Resends.tsx:171 |
@@ -994,34 +994,34 @@ Layer: station. File: apps/gale-web/src/screens/parity/Settings.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Esc | Close \| Back |  | action bar: Esc Close \| Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:277 |
-| Space | Off / on |  | action bar: Space Off / on | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:280 |
-| Ctrl+Enter | Set | yes | action bar: Ctrl+Enter Set | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:281 |
-| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:283 |
-| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:283 |
-| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:283 |
-| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:283 |
-| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:283 |
-| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:283 |
-| Ctrl+Enter | Set | yes | action bar: Ctrl+Enter Set | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:285 |
-| Enter | Change | yes | action bar: Enter Change | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:288 |
-| r | Reset | yes | action bar: r Reset | strong (first letter of 'Reset') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:289 |
-| s | Services | yes | action bar: s Services | strong (first letter of 'Services') | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:291 |
-| a | ALE answers OFF \| ALE answers ON | yes | action bar: a ALE answers OFF \| ALE answers ON | strong (first letter of 'ALE') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:292 |
-| f | ALE follow-on replies OFF \| ALE follow-on replies ON (conditional) | yes | action bar: f ALE follow-on replies OFF \| ALE follow-on replies ON | ok (first letter of 'follow') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:293 |
-| e | Radio silence OFF \| Radio silence ON |  | action bar: e Radio silence OFF \| Radio silence ON | weak ('e' is inside 'silence') | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:297 |
-| / | Find |  | action bar: / Find; body text apps/gale-web/src/screens/parity/Settings.tsx:336 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:300 |
-| n | Schedule |  | action bar: n Schedule | none (no word of the label starts with or holds 'n') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:301 |
-| c | Channels |  | action bar: c Channels | strong (first letter of 'Channels') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:302 |
-| b | Book |  | action bar: b Book | strong (first letter of 'Book') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:303 |
-| p | Steps |  | action bar: p Steps | weak ('p' is inside 'Steps') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:304 |
-| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:305 |
-| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:307 |
-| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:307 |
-| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:307 |
-| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:307 |
-| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:307 |
-| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:307 |
+| Esc | Close \| Back |  | action bar: Esc Close \| Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:280 |
+| Space | Off / on |  | action bar: Space Off / on | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:283 |
+| Ctrl+Enter | Set | yes | action bar: Ctrl+Enter Set | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:284 |
+| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:286 |
+| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:286 |
+| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:286 |
+| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:286 |
+| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:286 |
+| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:286 |
+| Ctrl+Enter | Set | yes | action bar: Ctrl+Enter Set | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:288 |
+| Enter | Change | yes | action bar: Enter Change | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:291 |
+| r | Reset | yes | action bar: r Reset | strong (first letter of 'Reset') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:292 |
+| s | Services | yes | action bar: s Services | strong (first letter of 'Services') | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:294 |
+| a | ALE answers OFF \| ALE answers ON | yes | action bar: a ALE answers OFF \| ALE answers ON | strong (first letter of 'ALE') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:295 |
+| f | ALE follow-on replies OFF \| ALE follow-on replies ON (conditional) | yes | action bar: f ALE follow-on replies OFF \| ALE follow-on replies ON | ok (first letter of 'follow') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:296 |
+| e | Radio silence OFF \| Radio silence ON |  | action bar: e Radio silence OFF \| Radio silence ON | weak ('e' is inside 'silence') | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:300 |
+| / | Find |  | action bar: / Find; body text apps/gale-web/src/screens/parity/Settings.tsx:340 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:303 |
+| n | Schedule |  | action bar: n Schedule | none (no word of the label starts with or holds 'n') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:304 |
+| c | Channels |  | action bar: c Channels | strong (first letter of 'Channels') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:305 |
+| b | Book |  | action bar: b Book | strong (first letter of 'Book') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:306 |
+| p | Steps |  | action bar: p Steps | weak ('p' is inside 'Steps') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:307 |
+| g | Read again |  | action bar: g Read again | weak ('g' is inside 'again') | no | none found | apps/gale-web/src/screens/parity/Settings.tsx:308 |
+| ArrowDown | Pick |  | action bar: ArrowDown Pick | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:310 |
+| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:310 |
+| End | Last |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:310 |
+| Home | First |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:310 |
+| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:310 |
+| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/parity/Settings.tsx:310 |
 
 ### STATION (This station (STATION))
 
@@ -1095,7 +1095,7 @@ Layer: station. File: apps/gale-web/src/screens/tuner/Tuner.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Ctrl+Enter | Set the call sign | yes | action bar: Ctrl+Enter Set the call sign | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/Setup.tsx:166 |
+| Ctrl+Enter | Set the call sign | yes | action bar: Ctrl+Enter Set the call sign | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/Setup.tsx:167 |
 
 ### guide (Guide (GUIDE))
 
@@ -1103,55 +1103,55 @@ Layer: both. File: apps/gale-web/src/screens/guide/Guide.tsx.
 
 | Key | Action | Changes | Where shown | Mnemonic | Key in spec list | Std | file:line |
 |---|---|---|---|---|---|---|---|
-| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:337 |
-| Ctrl+Enter | Save the page | yes | action bar: Ctrl+Enter Save the page | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:340 |
-| Esc | Close |  | action bar: Esc Close | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:347 |
-| Left | Topic |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:351 |
-| Right | Topic |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:352 |
-| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:353 |
-| ArrowDown | Down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:354 |
-| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:355 |
-| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:356 |
-| Home | Top |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:357 |
-| End | End |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:358 |
-| f | NIFOG 2.02 (conditional) |  | action bar: f NIFOG 2.02 | weak ('f' is inside 'NIFOG') | no | none found | apps/gale-web/src/screens/guide/Guide.tsx:360 |
-| a | AUXFOG 1.1 (conditional) |  | action bar: a AUXFOG 1.1; body text apps/gale-web/src/screens/guide/Guide.tsx:457 | strong (first letter of 'AUXFOG') | no | none found | apps/gale-web/src/screens/guide/Guide.tsx:361 |
-| Enter | Open (conditional) |  | action bar: Enter Open; body text apps/gale-web/src/screens/guide/Guide.tsx:426; body text apps/gale-web/src/screens/guide/Guide.tsx:465 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:363 |
-| Enter | Ask more (conditional) |  | action bar: Enter Ask more; body text apps/gale-web/src/screens/guide/Guide.tsx:426; body text apps/gale-web/src/screens/guide/Guide.tsx:465 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:365 |
-| N | New conversation (conditional) |  | action bar: N New conversation; body text apps/gale-web/src/screens/guide/Guide.tsx:465 | strong (first letter of 'New') | no | none found | apps/gale-web/src/screens/guide/Guide.tsx:366 |
-| n | Next step (conditional) |  | action bar: n Next step; body text apps/gale-web/src/screens/guide/Guide.tsx:405 | strong (first letter of 'Next') | no | none found | apps/gale-web/src/screens/guide/Guide.tsx:370 |
-| E | Edit page (conditional) | yes | action bar: E Edit page | strong (first letter of 'Edit') | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:372 |
-| R | Put back as built (conditional) | yes | action bar: R Put back as built; body text apps/gale-web/src/screens/guide/Guide.tsx:519 | none (no word of the label starts with or holds 'R') | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:373 |
-| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:375 |
-| q | Start (conditional) |  | action bar: q Start | weak (q is the usual quit key; the label says Start) | no | none found | apps/gale-web/src/screens/guide/Guide.tsx:379 |
+| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:338 |
+| Ctrl+Enter | Save the page | yes | action bar: Ctrl+Enter Save the page | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:341 |
+| Esc | Close |  | action bar: Esc Close | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:348 |
+| Left | Topic |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:352 |
+| Right | Topic |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:353 |
+| ArrowUp | Up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:354 |
+| ArrowDown | Down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:355 |
+| PageUp | Page up |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:356 |
+| PageDown | Page down |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:357 |
+| Home | Top |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:358 |
+| End | End |  | not drawn on the action bar | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:359 |
+| f | NIFOG 2.02 (conditional) |  | action bar: f NIFOG 2.02 | weak ('f' is inside 'NIFOG') | no | none found | apps/gale-web/src/screens/guide/Guide.tsx:361 |
+| a | AUXFOG 1.1 (conditional) |  | action bar: a AUXFOG 1.1; body text apps/gale-web/src/screens/guide/Guide.tsx:458 | strong (first letter of 'AUXFOG') | no | none found | apps/gale-web/src/screens/guide/Guide.tsx:362 |
+| Enter | Open (conditional) |  | action bar: Enter Open; body text apps/gale-web/src/screens/guide/Guide.tsx:427; body text apps/gale-web/src/screens/guide/Guide.tsx:466 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:364 |
+| Enter | Ask more (conditional) |  | action bar: Enter Ask more; body text apps/gale-web/src/screens/guide/Guide.tsx:427; body text apps/gale-web/src/screens/guide/Guide.tsx:466 | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:366 |
+| N | New conversation (conditional) |  | action bar: N New conversation; body text apps/gale-web/src/screens/guide/Guide.tsx:466 | strong (first letter of 'New') | no | none found | apps/gale-web/src/screens/guide/Guide.tsx:367 |
+| n | Next step (conditional) |  | action bar: n Next step; body text apps/gale-web/src/screens/guide/Guide.tsx:406 | strong (first letter of 'Next') | no | none found | apps/gale-web/src/screens/guide/Guide.tsx:371 |
+| E | Edit page (conditional) | yes | action bar: E Edit page | strong (first letter of 'Edit') | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:373 |
+| R | Put back as built (conditional) | yes | action bar: R Put back as built; body text apps/gale-web/src/screens/guide/Guide.tsx:520 | none (no word of the label starts with or holds 'R') | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:374 |
+| Esc | Back |  | action bar: Esc Back | pass (conventional key name) | yes | none found | apps/gale-web/src/screens/guide/Guide.tsx:376 |
+| q | Start (conditional) |  | action bar: q Start | weak (q is the usual quit key; the label says Start) | no | none found | apps/gale-web/src/screens/guide/Guide.tsx:380 |
 
 ## 6. Field handlers (keys inside a box, not on the action bar)
 
 | Screen | Key | Code | file:line |
 |---|---|---|---|
-| first-run | Enter | `if (e.key === 'Enter' && !e.ctrlKey && !e.altKey) {` | apps/gale-web/src/screens/Setup.tsx:191 |
-| BBS-GUARD | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/bbs/BbsGuard.tsx:136 |
-| BBS-ROUTES | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:208 |
-| BBS-SETUP | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/bbs/BbsSetup.tsx:135 |
-| CHANNELS | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/channels/Channels.tsx:204 |
-| guide | Enter | `if (e.key === 'Enter') return e.preventDefault(), void send(question);` | apps/gale-web/src/screens/guide/Guide.tsx:470 |
-| KEYS | Enter | `onKeyDown={(e) => { if (e.key === 'Enter' && !e.ctrlKey) { e.preventDefault(); tapeGo(); } }} />` | apps/gale-web/src/screens/keys/Keys.tsx:201 |
-| MSG-ACTIVITY | Enter | `onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), search(` | apps/gale-web/src/screens/msg/Activity.tsx:210 |
-| MSG-INBOX | Enter | `onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />` | apps/gale-web/src/screens/msg/Inbox.tsx:139 |
-| MONTHLY | Enter | `if (event.key === 'Enter') {` | apps/gale-web/src/screens/msg/MonthlyReport.tsx:56 |
-| MSG-OUTBOX | Enter | `onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />` | apps/gale-web/src/screens/msg/Outbox.tsx:144 |
-| MSG-REPORTS | Enter | `} else if (e.key === 'Enter') {` | apps/gale-web/src/screens/msg/Reports.tsx:188 |
-| MSG-REPORTS | Enter | `onChange={(e) => setPer(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), e.current` | apps/gale-web/src/screens/msg/Reports.tsx:214 |
-| MSG-SEARCH | Enter | `if (e.key === 'Enter' && !e.ctrlKey && !e.altKey && !e.metaKey) {` | apps/gale-web/src/screens/msg/Search.tsx:134 |
-| MSG-VIEW | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/msg/View.tsx:428 |
-| SETTINGS | Enter | `onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />` | apps/gale-web/src/screens/parity/Settings.tsx:338 |
-| CALLS | Enter | `onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), setFiltering(false), (e.currentTarget as HTMLInput` | apps/gale-web/src/screens/radio/Calls.tsx:125 |
-| RADIO | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/radio/Radio.tsx:176 |
+| first-run | Enter | `if (e.key === 'Enter' && !e.ctrlKey && !e.altKey) {` | apps/gale-web/src/screens/Setup.tsx:192 |
+| BBS-GUARD | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/bbs/BbsGuard.tsx:137 |
+| BBS-ROUTES | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/bbs/BbsRoutes.tsx:209 |
+| BBS-SETUP | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/bbs/BbsSetup.tsx:136 |
+| CHANNELS | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/channels/Channels.tsx:205 |
+| guide | Enter | `if (e.key === 'Enter') return e.preventDefault(), void send(question);` | apps/gale-web/src/screens/guide/Guide.tsx:471 |
+| KEYS | Enter | `onKeyDown={(e) => { if (e.key === 'Enter' && !e.ctrlKey) { e.preventDefault(); tapeGo(); } }} />` | apps/gale-web/src/screens/keys/Keys.tsx:202 |
+| MSG-ACTIVITY | Enter | `onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), search(` | apps/gale-web/src/screens/msg/Activity.tsx:211 |
+| MSG-INBOX | Enter | `onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />` | apps/gale-web/src/screens/msg/Inbox.tsx:140 |
+| MONTHLY | Enter | `if (event.key === 'Enter') {` | apps/gale-web/src/screens/msg/MonthlyReport.tsx:57 |
+| MSG-OUTBOX | Enter | `onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />` | apps/gale-web/src/screens/msg/Outbox.tsx:145 |
+| MSG-REPORTS | Enter | `} else if (e.key === 'Enter') {` | apps/gale-web/src/screens/msg/Reports.tsx:194 |
+| MSG-REPORTS | Enter | `onChange={(e) => setPer(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), e.current` | apps/gale-web/src/screens/msg/Reports.tsx:220 |
+| MSG-SEARCH | Enter | `if (e.key === 'Enter' && !e.ctrlKey && !e.altKey && !e.metaKey) {` | apps/gale-web/src/screens/msg/Search.tsx:135 |
+| MSG-VIEW | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/msg/View.tsx:429 |
+| SETTINGS | Enter | `onChange={(e) => setFilter(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />` | apps/gale-web/src/screens/parity/Settings.tsx:342 |
+| CALLS | Enter | `onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), setFiltering(false), (e.currentTarget as HTMLInput` | apps/gale-web/src/screens/radio/Calls.tsx:126 |
+| RADIO | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/radio/Radio.tsx:177 |
 | RESENDS | Enter | `onChange={(e) => setWhen({ when: 'NET', net: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && (e.prev` | apps/gale-web/src/screens/resends/Resends.tsx:189 |
-| BOOK | Enter | `if (e.key === 'Enter') {` | apps/gale-web/src/screens/settings/Book.tsx:386 |
-| (shared: screens/settings/Identity.tsx) | Enter | `onKeyDown={(e) => { if (e.key === 'Enter' && !e.ctrlKey) { e.preventDefault(); go(); } }} />` | apps/gale-web/src/screens/settings/Identity.tsx:121 |
-| (shared: screens/settings/parts.tsx) | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/settings/parts.tsx:64 |
-| (shared: screens/settings/parts.tsx) | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/settings/parts.tsx:105 |
+| BOOK | Enter | `if (e.key === 'Enter') {` | apps/gale-web/src/screens/settings/Book.tsx:387 |
+| (shared: screens/settings/Identity.tsx) | Enter | `onKeyDown={(e) => { if (e.key === 'Enter' && !e.ctrlKey) { e.preventDefault(); go(); } }} />` | apps/gale-web/src/screens/settings/Identity.tsx:122 |
+| (shared: screens/settings/parts.tsx) | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/settings/parts.tsx:65 |
+| (shared: screens/settings/parts.tsx) | Enter | `if (e.key === 'Enter' && !e.ctrlKey) {` | apps/gale-web/src/screens/settings/parts.tsx:106 |
 
 ## 7. Keys shown nowhere on their screen
 
@@ -1159,14 +1159,14 @@ The owner's rule, 2026-12-26: each key with a specific action is shown on the sc
 
 | Screen | Key | What it does | Open case | file:line |
 |---|---|---|---|---|
-| (every screen) | Ctrl+= / Ctrl++ | text bigger | text bigger: named on the key help page only | apps/gale-web/src/keys.ts:61 |
-| (every screen) | Ctrl+- | text smaller | text smaller: named on the key help page only | apps/gale-web/src/keys.ts:62 |
-| (every screen) | Ctrl+0 | text size as it was | text size as it was: named on the key help page only | apps/gale-web/src/keys.ts:63 |
-| (every screen) | ? | the guide page for this screen | the guide page for this screen: on MAIN's bar, elsewhere on the key help page only | apps/gale-web/src/keys.ts:121 |
+| (every screen) | Ctrl+= / Ctrl++ | text bigger | text bigger: named on the key help page only | apps/gale-web/src/keys.ts:68 |
+| (every screen) | Ctrl+- | text smaller | text smaller: named on the key help page only | apps/gale-web/src/keys.ts:69 |
+| (every screen) | Ctrl+0 | text size as it was | text size as it was: named on the key help page only | apps/gale-web/src/keys.ts:70 |
+| (every screen) | ? | the guide page for this screen | the guide page for this screen: on MAIN's bar, elsewhere on the key help page only | apps/gale-web/src/keys.ts:128 |
 
 ## 8. Blind spots
 
-- Dynamic keys the script cannot read: apps/gale-web/src/screens/Main.tsx:129 (key = `s.key!`); apps/gale-web/src/screens/forms/FormEdit.tsx:146 (key = `String(i + 1)`); apps/gale-web/src/screens/guide/Guide.tsx:367 (key = `String(c.n)`); apps/gale-web/src/screens/guide/Guide.tsx:369 (key = `String(i + 1)`); apps/gale-web/src/screens/msg/Reports.tsx:160 (key = `k.key`).
+- Dynamic keys the script cannot read: apps/gale-web/src/screens/Main.tsx:129 (key = `s.key!`); apps/gale-web/src/screens/forms/FormEdit.tsx:173 (key = `String(i + 1)`); apps/gale-web/src/screens/guide/Guide.tsx:368 (key = `String(c.n)`); apps/gale-web/src/screens/guide/Guide.tsx:370 (key = `String(i + 1)`); apps/gale-web/src/screens/msg/Reports.tsx:166 (key = `k.key`).
 - Key table entries no screen spreads: none.
 - Conditional actions are listed whether or not they are on offer; a screen with several modes lists all modes' keys.
 - Help strings are the source's, not the core's. Keys of the confirm panel (y, Esc, Tab; confirm/protected.ts, ConfirmPanel.tsx) are not screen bindings.
