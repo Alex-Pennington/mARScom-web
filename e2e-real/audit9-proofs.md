@@ -1,6 +1,7 @@
 # Audit 9 proof index
 
-This is the full 399-element set from [the 68-open checkpoint](https://github.com/Alex-Pennington/mARScom-web/blob/d02cb633af1c46b1eae4213028caca86d7437102/e2e-real/audit9.tsv).
+The first 399 entries are unchanged from [the requested sample population](https://github.com/Alex-Pennington/mARScom-web/blob/46f92b751192d11920a4ae78621c9e72c179d711/e2e-real/audit9-proofs.md).
+Eight [receive checks](receive-replay.md) from a6cf214 follow them in the same table, for 407 total.
 The independent auditor chooses the sample. No review verdict is recorded here.
 
 Find an element by name. Its test link opens the exact declaration at the listed
@@ -11,7 +12,7 @@ disabled. The [ledger](audit9.tsv) identifies the individual checks.
 
 | Evidence available | Elements | Reading the links |
 | --- | ---: | --- |
-| Playwright excerpts, matching case and source location | 121 | Pass and fail refer to the same test entry. |
+| Playwright excerpts, matching case and source location | 129 | Pass and fail refer to the same test entry. |
 | Playwright excerpts, earlier negative control | 81 | The failure source is linked separately. |
 | Playwright excerpts, negative revision unpinned | 126 | The title and file match. The original run did not record a revision. |
 | Station owner reports | 71 | These link to published results. Raw runner logs were unavailable here. |
@@ -426,6 +427,14 @@ No independent stand run or full release pass is implied.
 | `tab-TEXT` | [VIEW opens the selected received text and dismisses the tag editor unchanged](https://github.com/Alex-Pennington/mARScom-web/blob/03250d7bbb0d938be55f67109c359682c398e3ae/e2e-real/forms-ledger.spec.ts#L216) | `03250d7` | [Pass 041](#run-041) | [Fail 041](#run-041) |
 | `toggle-D` | [INBOX follows core filters, keeps selection by id and exports only the chosen row](https://github.com/Alex-Pennington/mARScom-web/blob/952b7c8132ec1095a345336e36cbab8068bcdab2/e2e-real/message-work.spec.ts#L46) | `952b7c8` | [Pass 024](#run-024) | [Fail 024 · earlier](#run-024) |
 | `toggle-P` | [INBOX follows core filters, keeps selection by id and exports only the chosen row](https://github.com/Alex-Pennington/mARScom-web/blob/952b7c8132ec1095a345336e36cbab8068bcdab2/e2e-real/message-work.spec.ts#L46) | `952b7c8` | [Pass 024](#run-024) | [Fail 024 · earlier](#run-024) |
+| `decode-tag` | [INBOX and VIEW preserve the no-header warning on the raw scanner copy](https://github.com/Alex-Pennington/mARScom-web/blob/a6cf2146166d1d66b3b918b489b7ea4f72a2d959/e2e-real/receive-replay.spec.ts#L47) | `a6cf214` | [Pass 081](#run-081) | [Fail 081](#run-081) |
+| `no-header` | [INBOX and VIEW preserve the no-header warning on the raw scanner copy](https://github.com/Alex-Pennington/mARScom-web/blob/a6cf2146166d1d66b3b918b489b7ea4f72a2d959/e2e-real/receive-replay.spec.ts#L47) | `a6cf214` | [Pass 081](#run-081) | [Fail 081](#run-081) |
+| `view-unverified` | [INBOX and VIEW preserve the no-header warning on the raw scanner copy](https://github.com/Alex-Pennington/mARScom-web/blob/a6cf2146166d1d66b3b918b489b7ea4f72a2d959/e2e-real/receive-replay.spec.ts#L47) | `a6cf214` | [Pass 081](#run-081) | [Fail 081](#run-081) |
+| `rxlog-burst-line-0` | [RX LOG shows both decoder passes newest first and opens the burst in event order](https://github.com/Alex-Pennington/mARScom-web/blob/a6cf2146166d1d66b3b918b489b7ea4f72a2d959/e2e-real/receive-replay.spec.ts#L18) | `a6cf214` | [Pass 082](#run-082) | [Fail 082](#run-082) |
+| `rxlog-burst-line-2` | [RX LOG shows both decoder passes newest first and opens the burst in event order](https://github.com/Alex-Pennington/mARScom-web/blob/a6cf2146166d1d66b3b918b489b7ea4f72a2d959/e2e-real/receive-replay.spec.ts#L18) | `a6cf214` | [Pass 082](#run-082) | [Fail 082](#run-082) |
+| `rxlog-list-row-0` | [RX LOG shows both decoder passes newest first and opens the burst in event order](https://github.com/Alex-Pennington/mARScom-web/blob/a6cf2146166d1d66b3b918b489b7ea4f72a2d959/e2e-real/receive-replay.spec.ts#L18) | `a6cf214` | [Pass 082](#run-082) | [Fail 082](#run-082) |
+| `rxlog-list-row-1` | [RX LOG shows both decoder passes newest first and opens the burst in event order](https://github.com/Alex-Pennington/mARScom-web/blob/a6cf2146166d1d66b3b918b489b7ea4f72a2d959/e2e-real/receive-replay.spec.ts#L18) | `a6cf214` | [Pass 082](#run-082) | [Fail 082](#run-082) |
+| `rxlog-list-row-2` | [RX LOG shows both decoder passes newest first and opens the burst in event order](https://github.com/Alex-Pennington/mARScom-web/blob/a6cf2146166d1d66b3b918b489b7ea4f72a2d959/e2e-real/receive-replay.spec.ts#L18) | `a6cf214` | [Pass 082](#run-082) | [Fail 082](#run-082) |
 
 ## Paired log excerpts
 
@@ -1651,6 +1660,38 @@ See [scanner inputs and deliberate changes](replay-evidence.md).
 ✘  1 [chromium] › e2e-real/gps-fixture.spec.ts:22:3 › The status strip reports a connected GPS without a fix
 ```
 
+### run-081
+
+**Pass** · `audit9/receive32/local3.log:7`
+
+```text
+✓  2 [chromium] › e2e-real/receive-replay.spec.ts:47:3 › INBOX and VIEW preserve the no-header warning on the raw scanner copy
+```
+
+**Broken page** · `audit9/receive32/negative.log:9`
+
+```text
+✘  2 [chromium] › e2e-real/receive-replay.spec.ts:47:3 › INBOX and VIEW preserve the no-header warning on the raw scanner copy
+```
+
+See [both fresh runs and changed renderers](receive-replay.md#verification).
+
+### run-082
+
+**Pass** · `audit9/receive32/local3.log:6`
+
+```text
+✓  1 [chromium] › e2e-real/receive-replay.spec.ts:18:3 › RX LOG shows both decoder passes newest first and opens the burst in event order
+```
+
+**Broken page** · `audit9/receive32/negative.log:6`
+
+```text
+✘  1 [chromium] › e2e-real/receive-replay.spec.ts:18:3 › RX LOG shows both decoder passes newest first and opens the burst in event order
+```
+
+See [both fresh runs and changed renderers](receive-replay.md#verification).
+
 ## Original log fingerprints
 
 SHA-256 of each full local log before excerpting. A matching digest verifies a copy of that log.
@@ -1672,6 +1713,8 @@ e3ad83b0a0d45cb1c098089ef2e168a3e0a6de60865da558359db35ccd7999a9  audit9/page/fr
 bf18fcc63c2396e5725e1c618282b439d1e644ff1cb7c7a7a4aa30a410835462  audit9/page/indicator-tQmVxk/out.log
 f3bd3687d257a369eca11a0b932578720bb9420c6544268f3a08c6d79cb61a86  audit9/practice-v2.log
 59f52df520ed2015fe53de7f66b52b588bee45f4aa337f9d99059556cb91a85e  audit9/queueNegative.log
+c91252e3811fd68a37addae97bca2df855bceef582f10c5853c52b770defd57a  audit9/receive32/local3.log
+8d3cd0ec4bd3d14566814ed1d22062a033e8cf98dedadf460ca4720f372ba714  audit9/receive32/negative.log
 d0645f213090877aca34429ebe9d83c6946f2591699e0758bf996d81193e0f00  audit9/rednav.log
 783bb141d56466eac5f64723405a6d9620ee53b8bd91cd9c56f326815c53c1b4  audit9/requests-v2.log
 fe90df9a8fcb375138e9ca7182be46bf1dab537d1f4a1671067f69198a546536  audit9/strip1-v2.log

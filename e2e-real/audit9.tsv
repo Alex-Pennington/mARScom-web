@@ -48,7 +48,7 @@ confirm-question	PROVED	03250d7 forms-ledger.spec.ts:188	L210. PENDING opens via
 confirm-title	OPEN	3814903 outbox.spec	Reserved by the sending-side owner. Awaiting a passing run.
 contact	PROVED	b6c3bd4 receive-only.spec.ts:10	L19. The real pair returns five ordered favourites without a word log.
 coredown-band	PROVED	03250d7 audit-status.spec.ts:61	L83–96 close only the browser socket. Check warnings during the outage, the station through the line API and the new real WebSocket reply after recovery.
-decode-tag	OPEN	f12f132 src/screens/msg/MsgList.tsx:23	Requires an unverified message row (rows.ts:55). The fallback without a heard block is at L24.
+decode-tag	PROVED	a6cf214 receive-replay.spec.ts:47	L55. Raw copy checked against list and the recording event. Two fresh runs passed. See receive-replay.md for the broken page.
 details-calls	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L19 on the integration pair.
 details-gps	PROVED	03250d7 gps-fixture.spec.ts:27	L32. Two fresh pairs reported a connected GPS without a fix through the Station simulator and host reader. Hiding this display failed the check.
 details-health	PROVED	952b7c8 detail-panels.spec.ts:8	Lookup L24 on the integration pair.
@@ -144,7 +144,7 @@ main-tx-indicator	PROVED	952b7c8 frame-panels.spec.ts:9	Lookup L24 on the integr
 more	PROVED	03250d7 audit-status.spec.ts:29	L39–50 compare both stores and distinguish a truncated inbox from a complete outbox.
 msg-list-group	PROVED	03250d7 forms-ledger.spec.ts:273	L295. OUTBOX opens via F5. Two records are held in practice under radio silence. list and get confirm the row IDs and missing receipt. The queue stays unchanged.
 msg-list-head	PROVED	952b7c8 message-work.spec.ts:46	Lookup L57 on the integration pair.
-no-header	OPEN	This draft	No matching receive, decode or check record in these walks. The practice list exercises MSG rows.
+no-header	PROVED	a6cf214 receive-replay.spec.ts:47	L56. Raw copy checked against list and the recording event. Two fresh runs passed. See receive-replay.md for the broken page.
 nodata-why	PROVED	952b7c8 missing-store.spec.ts:10	Lookup L30 on the absent-store pair.
 outbox-counts	OPEN	3814903 outbox.spec	Reserved by the sending-side owner. Awaiting a passing run.
 outbox-state-help	OPEN	3814903 outbox.spec	Reserved by the sending-side owner. Awaiting a passing run.
@@ -302,7 +302,7 @@ view-mark-receipt	PROVED	03250d7 forms-ledger.spec.ts:273	L311. OUTBOX opens via
 view-mark-receipt-label	PROVED	03250d7 forms-ledger.spec.ts:273	L310. OUTBOX opens via F5. Two records are held in practice under radio silence. list and get confirm the row IDs and missing receipt. The queue stays unchanged.
 view-receipt-for	OPEN	3814903 view.spec	Reserved by the sending-side owner. Awaiting a passing run.
 view-to	OPEN	3814903 view.spec	Reserved by the sending-side owner. Awaiting a passing run.
-view-unverified	OPEN	f12f132 src/screens/msg/View.tsx:385	637017c src/appliance-core/src/core.cpp:2137 stores a raw modem decode as unverified. No practice inbox record had that state. Offline capture replay remains untested.
+view-unverified	PROVED	a6cf214 receive-replay.spec.ts:47	L60. Raw copy checked against list and the recording event. Two fresh runs passed. See receive-replay.md for the broken page.
 view-voice	OPEN	f12f132 src/screens/msg/View.tsx:378	Requires get.reception.voice.profile for a recognized voice reception. The pair has no such record. 637017c src/appliance-core/src/gale_key.cpp:381 checks controller voice metadata.
 action-/	PROVED	952b7c8 message-work.spec.ts:46	Lookup L74 on the integration pair.
 action-2	PROVED	952b7c8 frame-panels.spec.ts:54	Lookup L60 on the integration pair.
@@ -447,12 +447,12 @@ resends-row-2	PROVED	b6c3bd4 resend-rows.spec.ts:11	L44–53 match four independ
 resends-row-3	PROVED	b6c3bd4 resend-rows.spec.ts:11	L44–53 match four independently verified request IDs with parts_queue in displayed order on the W2 pair.
 rt-last	OPEN	f12f132 src/screens/steps/Steps.tsx:248	Requires a successful roundtrip_status with a non-null unit. #90 checks the unit line only.
 rt-last-text	OPEN	f12f132 src/screens/steps/Steps.tsx:250	Requires a non-null roundtrip_status unit with nonempty last.text. No existing result checked.
-rxlog-burst-line-0	OPEN	f12f132 src/screens/rxlog/RxLog.tsx:291	Needs an opened burst with at least 1 decoder lines. #90 checks the summary and recording separately.
-rxlog-burst-line-2	OPEN	f12f132 src/screens/rxlog/RxLog.tsx:291	Needs an opened burst with at least 3 decoder lines. #90 checks the summary and recording separately.
+rxlog-burst-line-0	PROVED	a6cf214 receive-replay.spec.ts:18	L38. Event order checked against both rx_log replies. Two fresh runs passed. See receive-replay.md for the broken page.
+rxlog-burst-line-2	PROVED	a6cf214 receive-replay.spec.ts:18	L39. Event order checked against both rx_log replies. Two fresh runs passed. See receive-replay.md for the broken page.
 rxlog-list-empty	PROVED	b6c3bd4 receive-only.spec.ts:51	L59. RX-LOG shows an available empty log, with no absent-source warning.
-rxlog-list-row-0	OPEN	f12f132 src/screens/rxlog/RxLog.tsx:252	MsgList.tsx:116 needs at least 1 visible rows of decoder events. No passing assertion for this index.
-rxlog-list-row-1	OPEN	f12f132 src/screens/rxlog/RxLog.tsx:252	MsgList.tsx:116 needs at least 2 visible rows of decoder events. No passing assertion for this index.
-rxlog-list-row-2	OPEN	f12f132 src/screens/rxlog/RxLog.tsx:252	MsgList.tsx:116 needs at least 3 visible rows of decoder events. No passing assertion for this index.
+rxlog-list-row-0	PROVED	a6cf214 receive-replay.spec.ts:18	L26. Event order checked against both rx_log replies. Two fresh runs passed. See receive-replay.md for the broken page.
+rxlog-list-row-1	PROVED	a6cf214 receive-replay.spec.ts:18	L26. Event order checked against both rx_log replies. Two fresh runs passed. See receive-replay.md for the broken page.
+rxlog-list-row-2	PROVED	a6cf214 receive-replay.spec.ts:18	L26. Event order checked against both rx_log replies. Two fresh runs passed. See receive-replay.md for the broken page.
 schedule-row-0	PROVED	952b7c8 record-work.spec.ts:89	Lookup L112 on the integration pair.
 schedule-row-1	PROVED	952b7c8 list-panels.spec.ts:9	Lookup L50 on the integration pair.
 screen-DEV-CONFIRM	GONE	f12f132 src/screens.ts:46	No DEV-CONFIRM screen in src/screens.ts or src/screens/index.tsx. Placeholder renders only registered IDs.

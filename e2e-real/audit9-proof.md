@@ -1,6 +1,6 @@
 # Screen evidence for [audit 9](https://github.com/Alex-Pennington/mARScom-audit/issues/9)
 
-**68 open.** See [replay and owner evidence](replay-evidence.md) for the latest count. Read the [follow-up evidence](follow-up.md) for BOOK, VIEW, GUIDE and the two additional classifications. Use [audit9.tsv](audit9.tsv) for the individual decisions, [page-comparison.md](page-comparison.md) for the two builds, the GUIDE failure and the three physical kiosk observations. No installed station was accessed.
+**60 open.** [Auditor’s index](audit9-proofs.md) covers the [original 399](https://github.com/Alex-Pennington/mARScom-web/blob/46f92b751192d11920a4ae78621c9e72c179d711/e2e-real/audit9-proofs.md) plus eight later [receive checks](receive-replay.md). The reviewer chooses the sample. Independent review and two clean full-suite runs are outstanding. See [scanner and owner evidence](replay-evidence.md) for the preceding count. Read the [follow-up evidence](follow-up.md) for BOOK, VIEW, GUIDE and the two additional classifications. Use [audit9.tsv](audit9.tsv) for the individual decisions, [page-comparison.md](page-comparison.md) for the two builds, the GUIDE failure and the three physical kiosk observations. No installed station was accessed.
 
 ## Recount
 
@@ -8,15 +8,27 @@ In a clean checkout of this draft run `node e2e-real/audit9-count.mjs --open`. O
 
 | Inventory | Proved | Gone | Cannot happen at these pins | Needs hardware | Open |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Literal, 305 | 250 | 0 | 4 | 0 | 51 |
-| Other, 180 | 149 | 3 | 10 | 1 | 17 |
-| All, 485 | 399 | 3 | 14 | 1 | 68 |
+| Literal, 305 | 253 | 0 | 4 | 0 | 48 |
+| Other, 180 | 154 | 3 | 10 | 1 | 12 |
+| All, 485 | 407 | 3 | 14 | 1 | 60 |
 
 The ledger identifies a walk by Web commit and `file.spec.ts:case-line`. The evidence column gives the lookup or core comparison. Read the cited version, including when the current branch has an older file. Most proofs are from the combined Web tree below. The 30 credited unit cases are from the owners' published results at 4fad4a3, 452bc09 and 83e7551, not independent stand runs here. One element can appear in several walks but counts once. A negative assertion is not positive evidence that an element appeared.
 
-The previous 208 proved and three retired names left 274. Of those, the initial assignment split was 174 here, 64 with [#90](https://github.com/Alex-Pennington/mARScom-web/pull/90) including its [#92](https://github.com/Alex-Pennington/mARScom-web/pull/92) repair, and 36 with [the sending owner](https://github.com/Alex-Pennington/mARScom-web/tree/3814903/e2e-real). The remaining 68 split 32, 0 and 36 respectively. These are counts by inventory element across drafts. Six cases in the station owner’s combined suite failed. The controller warning is credited only on the separately tested [#94](https://github.com/Alex-Pennington/mARScom-web/pull/94). The sending suite had no verified passing receipt here. No other owner's walk was rewritten.
+The previous 208 proved and three retired names left 274. Of those, the initial assignment split was 174 here, 64 with [#90](https://github.com/Alex-Pennington/mARScom-web/pull/90) including its [#92](https://github.com/Alex-Pennington/mARScom-web/pull/92) repair, and 36 with [the sending owner](https://github.com/Alex-Pennington/mARScom-web/tree/3814903/e2e-real). The remaining 60 split 24, 0 and 36 respectively. These are counts by inventory element across drafts. Six cases in the station owner’s combined suite failed. The controller warning is credited only on the separately tested [#94](https://github.com/Alex-Pennington/mARScom-web/pull/94). The sending suite had no verified passing receipt here. No other owner's walk was rewritten.
 
 The unproved conditions include controller and scanner replies, additional receive and decoder states, and answers from the configured help service. The loopback pair cannot supply all of them. An absent fixture or unrun test is insufficient to declare a physical device mandatory. In particular the GPS simulator covers the connected, no-fix state. No live help provider, radio or station was used.
+
+### Evidence still needed for the 24 here
+
+| Count | Conditions still open |
+| ---: | --- |
+| 5 | BOOK’s controller and call rows, the active link on MAIN and the applicable SETTINGS answer row. The two read-only panels require successful controller responses. No link was initiated. |
+| 6 | An available GUIDE service answering with actual text, valid highlights and numbered choices including the first and third. Refusal and unreachable tests do not supply these results. |
+| 3 | An active receive check for the inbox mark and legend, and a genuine voice reception for VIEW. Recorded bursts do not have the live check. Core 637017c `src/core.cpp` L2100–2106 and `src/gale_key.cpp` L381–388 distinguish the two inputs. |
+| 8 | Specific RADIO controller rows and audio cells. The station owner checked names and channels in a different set of rows. No coverage is inferred from nearby cells. |
+| 2 | A round-trip unit with actual last-result text. The unit heading alone does not show the result. |
+
+These remain open. The local controller fixture could not open its Unix socket. No live station, external help service or physical equipment was used.
 
 ## Unreachable branches to review, left unchanged
 
