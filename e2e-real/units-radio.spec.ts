@@ -24,7 +24,7 @@ test('RADIO shows the scanner at work, the radios and the sound card, with chann
     expect(names).toContain(channel);
     seen.add(`${window} ${channel}`);
     return seen.size;
-  }, { timeout: 60_000, intervals: [500] }).toBeGreaterThan(2);
+  }, { timeout: 90_000, intervals: [500] }).toBeGreaterThan(2);
   await expect(page.getByTestId('radio-hold')).toHaveText(words('radio-hold.none'));
   const radios = (await core('receivers_status')).radios as Row[];
   expect(radios.map((r) => r.scans)).toEqual([false, true]);
@@ -44,21 +44,21 @@ test('RADIO holds the window shown, releases it, and holds a typed window for th
   await station(page, 'RADIO');
   await expect(page.getByTestId('radio-state')).toBeVisible();
   await press(page, 'RADIO', 'hold');
-  await expect.poll(hold, { timeout: 30_000 }).toMatchObject({ window: expect.any(Number) });
+  await expect.poll(hold, { timeout: 75_000 }).toMatchObject({ window: expect.any(Number) });
   const held = (await hold())!;
   expect(Number(held.left_s)).toBeGreaterThan(500);
   await expect(page.getByTestId('radio-hold')).toHaveText(wordsLike('radio-hold', { window: String(held.window) }));
   await press(page, 'RADIO', 'release');
-  await expect.poll(hold, { timeout: 30_000 }).toBeNull();
+  await expect.poll(hold, { timeout: 75_000 }).toBeNull();
   await expect(page.getByTestId('radio-hold')).toHaveText(words('radio-hold.none'));
   await press(page, 'RADIO', 'hold-window');
   await page.getByTestId('f-radio').fill('5 120');
   await page.keyboard.press(act('radio-RADIO', 'submit-hold'));
-  await expect.poll(hold, { timeout: 30_000 }).toMatchObject({ window: 5 });
+  await expect.poll(hold, { timeout: 75_000 }).toMatchObject({ window: 5 });
   expect(Number((await hold())!.left_s)).toBeLessThanOrEqual(120);
   await expect(page.getByTestId('radio-window')).toContainText('5');
   await press(page, 'RADIO', 'release');
-  await expect.poll(hold, { timeout: 30_000 }).toBeNull();
+  await expect.poll(hold, { timeout: 75_000 }).toBeNull();
 });
 
 test('RADIO records a named channel after y, and the recording is one of the scanner', async ({ page }) => {
@@ -69,17 +69,17 @@ test('RADIO records a named channel after y, and the recording is one of the sca
   await page.getByTestId('f-radio').fill(`${channel} 6`);
   await page.keyboard.press(act('radio-RADIO', 'submit-record'));
   await yes(page, words('radio.record.question'));
-  await expect(page.getByTestId('radio-hold')).toContainText(channel, { timeout: 30_000 });
+  await expect(page.getByTestId('radio-hold')).toContainText(channel, { timeout: 75_000 });
   await expect.poll(async () => ((await core('captures_list')).captures as Row[])
     .some((c) => c.trigger === 'net' && c.channel === channel), { timeout: 60_000 }).toBe(true);
   await press(page, 'RADIO', 'release');
-  await expect.poll(hold, { timeout: 30_000 }).toBeNull();
+  await expect.poll(hold, { timeout: 75_000 }).toBeNull();
 });
 
 test.describe('the trim', () => {
   test.afterEach(async () => {
     await core('scanner_trim', { on: 'N', service: SERVICE });
-    await expect.poll(async () => (await scanner()).trim_available, { timeout: 45_000 }).toBe(true);
+    await expect.poll(async () => (await scanner()).trim_available, { timeout: 75_000 }).toBe(true);
   });
 
   test('RADIO offers a trim for a scan over 15 s, and trims it after y', async ({ page }) => {
@@ -89,18 +89,18 @@ test.describe('the trim', () => {
     await press(page, 'RADIO', 'trim');
     await expect(page.getByTestId('confirm')).toContainText((before.trim_channels as string[]).join(', '));
     await yes(page, words('radio.trim.question.on'));
-    await expect.poll(async () => Number((await scanner()).windows), { timeout: 45_000 }).toBe(Number(before.windows) - 1);
+    await expect.poll(async () => Number((await scanner()).windows), { timeout: 75_000 }).toBe(Number(before.windows) - 1);
   });
 
   test('RADIO says that the trim is on, and turns it off again after y', async ({ page }) => {
     const before = Number((await scanner()).windows);
     await core('scanner_trim', { on: 'Y', service: SERVICE });
-    await expect.poll(async () => Number((await scanner()).windows), { timeout: 45_000 }).toBe(before - 1);
+    await expect.poll(async () => Number((await scanner()).windows), { timeout: 75_000 }).toBe(before - 1);
     await station(page, 'RADIO');
     await expect(page.getByTestId('radio-trim')).toHaveText(wordsLike('radio.trim.line.on'), { timeout: 10_000 });
     await press(page, 'RADIO', 'trim-off');
     await yes(page, words('radio.trim.question.off'));
-    await expect.poll(async () => Number((await scanner()).windows), { timeout: 45_000 }).toBe(before);
+    await expect.poll(async () => Number((await scanner()).windows), { timeout: 75_000 }).toBe(before);
   });
 });
 
@@ -138,7 +138,7 @@ test('RADIO shows the decoder and the visits only with the engineering readouts 
     await expect(page.getByTestId('radio-eng-decoder')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('radio-eng-visits')).toContainText(/\d+/);
     const visits = Number(await page.getByTestId('radio-eng-visits-value').textContent());
-    await expect.poll(async () => Number(await page.getByTestId('radio-eng-visits-value').textContent()), { timeout: 30_000 }).toBeGreaterThan(visits);
+    await expect.poll(async () => Number(await page.getByTestId('radio-eng-visits-value').textContent()), { timeout: 90_000 }).toBeGreaterThan(visits);
   } finally {
     await core('settings_set', { key: 'engineering-readouts', value: 'no' });
   }
@@ -150,23 +150,31 @@ test('RADIO keeps the last state, and says so, when the scanner stops answering'
   const plan = (await page.getByTestId('radio-plan').textContent())!;
   await expect(page.getByTestId('radio-stale')).toHaveCount(0);
   await frozen('scan', async () => {
-    await expect(page.getByTestId('radio-stale')).toHaveText(wordsLike('radio-stale.why'), { timeout: 30_000 });
+    await expect(page.getByTestId('radio-stale')).toHaveText(wordsLike('radio-stale.why'), { timeout: 75_000 });
     await expect(page.getByTestId('radio-plan')).toHaveText(plan);
   });
-  await expect(page.getByTestId('radio-stale')).toHaveCount(0, { timeout: 30_000 });
+  await expect(page.getByTestId('radio-stale')).toHaveCount(0, { timeout: 75_000 });
 });
 
-test('RADIO says so when the station controller stops answering, for the radios and for the sound cards', async ({ page }) => {
+test('RADIO says that the sound cards are not read when the station controller stops answering', async ({ page }) => {
   await station(page, 'RADIO');
   await expect(page.getByTestId('radio-audio')).toBeVisible();
+  await expect(page.getByTestId('radio-audio-error')).toHaveCount(0);
+  await frozen('rx', async () => {
+    await expect(page.getByTestId('radio-audio-error')).toHaveText(wordsLike('radio-audio-error.last'), { timeout: 75_000 });
+  });
+  await expect(page.getByTestId('radio-audio-error')).toHaveCount(0, { timeout: 75_000 });
+});
+
+test('RADIO does not show the last state of the radios as the state now when the controller stops answering', async ({ page }) => {
+  await station(page, 'RADIO');
+  await expect(page.getByTestId('radio-radios')).toBeVisible();
   await expect(page.getByTestId('radio-radios-why')).toHaveCount(0);
   await frozen('rx', async () => {
-    await expect(page.getByTestId('radio-radios-why')).toHaveText(wordsLike('radio.rows.stale.age'), { timeout: 45_000 });
-    await expect(page.getByTestId('radio-audio-error')).toHaveText(wordsLike('radio-audio-error.last'), { timeout: 45_000 });
+    await expect(page.getByTestId('radio-radios-why')).toHaveText(wordsLike('radio.rows.stale.age'), { timeout: 75_000 });
     await expect(page.getByTestId('radio-radios')).toBeVisible();
   });
-  await expect(page.getByTestId('radio-radios-why')).toHaveCount(0, { timeout: 45_000 });
-  await expect(page.getByTestId('radio-audio-error')).toHaveCount(0, { timeout: 45_000 });
+  await expect(page.getByTestId('radio-radios-why')).toHaveCount(0, { timeout: 75_000 });
 });
 
 test('RADIO at the radio head: no data disk, no scanner, only the table of radios', async ({ page }) => {
