@@ -1039,7 +1039,7 @@
     "resends-acts.all-what": "a request in Parts asked for again (RESENDS)",
     "resends-acts.all-when-route": "{when}   Route: {modem}, pinned by the core",
     "resends-acts.book-differs": "{station} asked in {asked}, but the Station book (BOOK) has it in {book}. Find which one is correct.",
-    "resends-acts.changed":"{request}: the resend queue changed after the question. It was not sent. Ask again.",
+    "resends-acts.changed": "{request}: the resend queue changed after the question. It was not sent. Ask again.",
     "resends-acts.drop-gone": "not dropped: request {request} is no longer in Parts asked for again (RESENDS)",
     "resends-acts.drop-kept": "Not touched: {words}.",
     "resends-acts.drop-line": "Drop {parts} of {what} that {station} asked for in request {request} ({words}): {verb} not resent to it.",
