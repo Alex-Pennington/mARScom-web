@@ -49,9 +49,11 @@ test('STEPS rereads the actual refusal on a pair with no controller', async ({ p
   const denied = await line(API, { cmd: 'steps' });
   expect(denied).toMatchObject({ ok: false, why: expect.stringContaining('no station controller') });
   await visit(page, 'SETTINGS');
+  const opening = checkpoint();
   await page.keyboard.press(act('radio-SETTINGS', 'steps'));
   await screen(page, 'STEPS');
   await expect(page.getByTestId('steps-why')).toContainText(String(denied.why));
+  await opening('roundtrip_status');
   const answer = checkpoint();
   await page.keyboard.press(act('steps', 'reread'));
   expect((await answer('steps', {}, false)).why).toBe(denied.why);
@@ -76,7 +78,14 @@ test('RX-LOG uses the core reason for a missing receiver log after refresh', asy
 test('DETAILS leads to real calls, favourite filters and health without inventing contacts', async ({ page }) => {
   const checkpoint = observe(page);
   const key = (id: string, name: string) => page.keyboard.press(act('radio-' + id, name));
+  const opening = checkpoint();
   await visit(page, 'DETAILS');
+  // A second read while the first is still in flight is coalesced. Check both
+  // opening replies and their rendered result before asking for a fresh read.
+  await opening('heard_stations');
+  await opening('word_feed');
+  await expect(page.getByTestId('details-lqa-none')).toHaveText(words('details-lqa-none'));
+  await expect(page.getByTestId('details-calls-none')).not.toHaveText(words('radio.reading'));
   const detail = checkpoint();
   await key('DETAILS', 'again');
   expect((await detail('heard_stations')).stations).toEqual((await read('heard_stations')).stations);
@@ -95,6 +104,7 @@ test('DETAILS leads to real calls, favourite filters and health without inventin
   await expect(page.getByTestId('calls-filter')).toHaveCount(0);
   await key('CALLS', 'stations');
   await screen(page, 'HEARD');
+  await expect(page.getByTestId('heard-list-empty')).toHaveText(words('heard-list.empty'));
   const heard = checkpoint();
   await key('HEARD', 'again');
   expect(await heard('heard_stations')).toMatchObject({ stations: [], available: false });
@@ -112,6 +122,7 @@ test('DETAILS leads to real calls, favourite filters and health without inventin
   await key('DETAILS', 'health');
   await screen(page, 'HEALTH');
   await expect(page.getByTestId('health-table')).toBeVisible();
+  await expect(page.getByTestId('health-scanner')).toContainText(words('radio.scanner.none'));
   const health = checkpoint();
   await key('HEALTH', 'again');
   expect((await health('station_health')).scanner).toBeNull();
@@ -185,6 +196,7 @@ test('FORMS cancels an edit, stores the revised title, checks FORM-EDIT, then pu
   const original = await get();
   expect(original.changed).toBe(false);
   await visit(page, 'FORMS');
+  await expect(page.getByTestId('forms-list').locator('[data-id="BOOK"]')).toBeVisible();
   const key = (name: string) => page.keyboard.press(act('forms', name));
   const list = checkpoint();
   await key('again');
