@@ -1,7 +1,7 @@
 {
  "counts": {
   "files": 164,
-  "operator_strings": 7264
+  "operator_strings": 7267
  },
  "features": [
   {
@@ -236,10 +236,11 @@
      ]
     },
     {
-     "count": 5,
+     "count": 10,
      "name": "INBOX/Inbox",
      "surfaces": [
-      "body text"
+      "body text",
+      "help line"
      ]
     },
     {
@@ -750,7 +751,7 @@
      ]
     },
     {
-     "count": 7,
+     "count": 8,
      "name": "RADIO (id)",
      "surfaces": [
       "body text",
@@ -902,7 +903,7 @@
   },
   {
    "found": "{m ? inbound ? `From $~: $~` : `To $~: $~` : `Message $~`}",
-   "found_at": "apps/gale-web/src/screens/msg/View.tsx:379",
+   "found_at": "apps/gale-web/src/screens/msg/View.tsx:382",
    "kind": "heading differs from menu/title-bar label",
    "menu_at": "apps/gale-web/lang/en/new/frame.json:440",
    "menu_label": "Read a message (MSG-VIEW)",

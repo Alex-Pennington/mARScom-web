@@ -141,9 +141,9 @@
    "apps/gale-web/src/screens/keys/Keys.tsx:183",
    "apps/gale-web/src/screens/radio/radios.ts:122",
    "apps/gale-web/src/screens/rxlog/RxLog.tsx:250",
-   "apps/gale-web/src/screens/rxlog/RxLog.tsx:280",
-   "apps/gale-web/src/screens/rxlog/RxLog.tsx:305",
-   "apps/gale-web/src/screens/rxlog/RxLog.tsx:319",
+   "apps/gale-web/src/screens/rxlog/RxLog.tsx:282",
+   "apps/gale-web/src/screens/rxlog/RxLog.tsx:307",
+   "apps/gale-web/src/screens/rxlog/RxLog.tsx:321",
    "apps/gale-web/src/screens/rxlog/rx.ts:165",
    "apps/gale-web/src/screens/rxlog/rx.ts:166",
    "apps/gale-web/src/screens/rxlog/rx.ts:327",
@@ -185,7 +185,7 @@
    "apps/gale-web/src/screens/radio/Health.tsx:137",
    "apps/gale-web/src/screens/radio/Health.tsx:49",
    "apps/gale-web/src/screens/radio/acts.ts:45",
-   "apps/gale-web/src/screens/rxlog/RxLog.tsx:319",
+   "apps/gale-web/src/screens/rxlog/RxLog.tsx:321",
    "apps/gale-web/src/screens/rxlog/rx.ts:166",
    "apps/gale-web/src/screens/settings/rows.ts:76",
    "apps/gale-web/src/screens/steps/Steps.tsx:171"
@@ -208,8 +208,8 @@
    "standard": 16
   },
   "BBS-SETUP": {
-   "internal": 5,
-   "operator": 35,
+   "internal": 7,
+   "operator": 33,
    "standard": 0
   },
   "BOOK": {
@@ -298,8 +298,8 @@
    "standard": 0
   },
   "KEY-RAIL": {
-   "internal": 8,
-   "operator": 65,
+   "internal": 9,
+   "operator": 64,
    "standard": 16
   },
   "KEYS": {
@@ -393,8 +393,8 @@
    "standard": 21
   },
   "SHARED": {
-   "internal": 107,
-   "operator": 800,
+   "internal": 113,
+   "operator": 797,
    "standard": 71
   },
   "STATION": {
@@ -459,16 +459,16 @@
   },
   {
    "category": "screen code",
-   "hits": 44,
+   "hits": 53,
    "in_guide": 0,
-   "on_every_screen": 16,
-   "on_operate": 22,
+   "on_every_screen": 17,
+   "on_operate": 28,
    "proposal": "Show the plain screen name in the title bar and keep the code second, as the rail already does ('Waiting to send (OUTBOX)').",
    "purpose": "The screen id carried from gale-term's screen spec; the guide and the key help refer to a screen by it.",
    "rule": "screen-code",
-   "score": 222,
+   "score": 256,
    "standard_basis": "none found",
-   "station_only": 6
+   "station_only": 8
   },
   {
    "category": "socket and log state",
@@ -899,15 +899,15 @@
    "layer": "both"
   }
  },
- "source_digest": "a8f2bda40af4161977b51982dfc4f3841884db8db19ec66f1ba663141cfb228c",
+ "source_digest": "6b27846109f73a6c844426f5b2c217df298f413263988112c8402545111a0b0c",
  "standard_terms": [
   {
    "first_uses": [
     "apps/gale-web/src/confirm/controller.ts:1364",
     "apps/gale-web/src/screens/msg/Outbox.tsx:96",
-    "apps/gale-web/src/screens/msg/View.tsx:399",
-    "apps/gale-web/src/screens/msg/View.tsx:401",
-    "apps/gale-web/src/screens/msg/View.tsx:413"
+    "apps/gale-web/src/screens/msg/View.tsx:402",
+    "apps/gale-web/src/screens/msg/View.tsx:404",
+    "apps/gale-web/src/screens/msg/View.tsx:416"
    ],
    "id": "qsl",
    "note": "The receipt a station sends back. Defined as an operating signal; MARSCOMAP uses it as the name of the receipt.",
@@ -935,7 +935,7 @@
    "first_uses": [
     "apps/gale-web/src/screens/msg/Inbox.tsx:30",
     "apps/gale-web/src/screens/msg/Outbox.tsx:87",
-    "apps/gale-web/src/screens/msg/View.tsx:393",
+    "apps/gale-web/src/screens/msg/View.tsx:396",
     "apps/gale-web/src/screens/compose/keys.ts:35"
    ],
    "id": "prec",
@@ -1085,7 +1085,7 @@
    "first_uses": [
     "apps/gale-web/src/screens/msg/Outbox.tsx:29",
     "apps/gale-web/src/screens/msg/Outbox.tsx:94",
-    "apps/gale-web/src/screens/msg/View.tsx:413",
+    "apps/gale-web/src/screens/msg/View.tsx:416",
     "apps/gale-web/src/screens/msg/acts.ts:239",
     "apps/gale-web/src/screens/msg/keys.ts:53"
    ],
@@ -1359,5 +1359,5 @@
    "word": "Idle"
   }
  ],
- "strings": 4187
+ "strings": 4190
 }

@@ -33,7 +33,7 @@
    "lower_label": "Got it (QSL)",
    "related": true,
    "screen": "MSG-INBOX",
-   "upper_help": "QSL, and queue the receipt to the sender: traffic, asks first (press y).",
+   "upper_help": "QSL, and queue the receipt to the sender: traffic, asks first (press {key:confirm.yes}).",
    "upper_label": "Got it + receipt"
   },
   {
@@ -44,7 +44,7 @@
    "lower_label": "Discard",
    "related": true,
    "screen": "MSG-PENDING",
-   "upper_help": "Discard every format error listed here: one question naming exactly which, keyboard y only.",
+   "upper_help": "Discard every format error listed here: one question naming exactly which, keyboard {key:confirm.yes} only.",
    "upper_label": "Discard all"
   },
   {
@@ -55,12 +55,12 @@
    "lower_label": "Done",
    "related": true,
    "screen": "MSG-PENDING",
-   "upper_help": "Mark every message listed here processed: one question naming exactly which, keyboard y only.",
+   "upper_help": "Mark every message listed here processed: one question naming exactly which, keyboard {key:confirm.yes} only.",
    "upper_label": "All done"
   },
   {
    "changes": true,
-   "loc": "apps/gale-web/src/screens/msg/View.tsx:313",
+   "loc": "apps/gale-web/src/screens/msg/View.tsx:316",
    "lower": "k",
    "lower_help": "Mark it received by this station (QSL), at once. Nothing is sent.",
    "lower_label": "Got it (QSL)",
@@ -103,38 +103,8 @@
    "upper_label": "New conversation"
   }
  ],
- "core_ref": "84aa5dd3e3d3a89eb6201117f5a8654857bf80e2",
- "core_spec_keys": {
-  "loc": "gale-web-screens.md:53-54",
-  "main": [
-   "m",
-   "p",
-   "o",
-   "c",
-   "s",
-   "a",
-   "r",
-   "b",
-   "g",
-   "u",
-   "e"
-  ],
-  "screens": [
-   "k",
-   "x",
-   "X",
-   "d",
-   "D",
-   "e",
-   "E",
-   "t",
-   "T",
-   "y",
-   "R",
-   "A",
-   "s"
-  ]
- },
+ "core_ref": null,
+ "core_spec_keys": null,
  "duplicates": [
   {
    "command": "MSG-COMPOSE",
@@ -673,7 +643,7 @@
   {
    "code": "if (e.key === 'Enter' && !e.ctrlKey) {",
    "key": "Enter",
-   "loc": "apps/gale-web/src/screens/msg/View.tsx:425",
+   "loc": "apps/gale-web/src/screens/msg/View.tsx:428",
    "screens": [
     "MSG-VIEW"
    ]
@@ -916,7 +886,7 @@
    },
    {
     "fkey": "F11",
-    "help": "Turn on radio silence (EMCON) now. Press again and confirm with y to turn it off.",
+    "help": "Turn on radio silence (EMCON) now. Press again and confirm with {key:confirm.yes} to turn it off.",
     "label": "EMCON",
     "loc": "apps/gale-web/src/screens.ts:162"
    },
@@ -990,7 +960,7 @@
    },
    {
     "fkey": "F11",
-    "help": "Turn on radio silence (EMCON) now. Press again and confirm with y to turn it off.",
+    "help": "Turn on radio silence (EMCON) now. Press again and confirm with {key:confirm.yes} to turn it off.",
     "label": "EMCON",
     "loc": "apps/gale-web/src/screens.ts:162"
    },
@@ -1842,7 +1812,7 @@
     "what": "F-keys open a screen 'from any screen'"
    },
    {
-    "loc": "gale-web-screens.md:53-54",
+    "loc": "gale-web-screens.md:53-57 (spec not found here)",
     "what": "Core spec section 3: 'F-keys as in section 2'; letters 'from the main screen'; 'Letters go to the focused text field when one has focus'"
    },
    {
