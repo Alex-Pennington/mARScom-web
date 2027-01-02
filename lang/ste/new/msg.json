@@ -180,7 +180,7 @@
         "label": "Release"
       },
       "sendAgain": {
-        "help": "Send it again (REQUEUE). This puts a message back in Messages to send (OUTBOX). The message got no frame ACK, it failed, you cancelled it, it expired, or you hold it. It can also be ready and not on the air. It goes on the air, so the core asks first. Press {key:confirm.yes}.",
+        "help": "Send it again (REQUEUE). This puts a message back in Messages to send (OUTBOX). Use this for a message that got no frame ACK, failed, was cancelled, or expired. Also use it for a message that is held, or is ready and not on the air. It goes on the air, so the core asks first. Press {key:confirm.yes}.",
         "label": "Send again"
       }
     },
@@ -430,7 +430,7 @@
     "ask-qsl.queued": "QSL {id}: the core queued the receipt {out}. It is in Messages to send (OUTBOX)",
     "ask-qsl.queued-held": "QSL {id}: the core queued the receipt {out} (held: radio silence, EMCON). It is in Messages to send (OUTBOX)",
     "ask-release.done": "{id}: {state}. It is in Messages to send (OUTBOX)",
-    "ask-release.line": "{id} to {to} goes back in Messages to send (OUTBOX). The core sends it. Press n to hold it again.",
+    "ask-release.line": "{id} to {to} goes back in Messages to send (OUTBOX) to be sent. Press n to hold it again.",
     "ask-release.question": "Release it?",
     "ask-release.refused": "not released",
     "ask-release.state": "queued",
@@ -576,7 +576,7 @@
     "out-state-help-held": "kept back: {key:msg-outbox.release} releases it, {key:msg-outbox.sendAgain} sends it again",
     "out-state-help-queued": "it waits for its turn to go",
     "out-state-help-sending": "on the air now",
-    "out-state-help-sent": "sent from this station. The core does not confirm delivery",
+    "out-state-help-sent": "sent from this station. Delivery is not confirmed",
     "out-state-help-unacked": "went out and no frame ACK came back: it stays here until you send it again ({key:msg-outbox.sendAgain})",
     "out-state-help-written": "in Messages to send (OUTBOX). It waits for the y that keys it",
     "out-state-queued": "Queued",

@@ -407,7 +407,7 @@
         "label": "Send"
       },
       "send-all": {
-        "help": "Send every request that waits. One question names exactly which requests, the sends. Use the keyboard {key:confirm.yes} only.",
+        "help": "Send every request that waits. One question gives the requests, the sends and the number of sends that this hour permits. Use the keyboard {key:confirm.yes} only.",
         "label": "Send all"
       },
       "when-net": {
@@ -503,12 +503,12 @@
     "bbs-acts.ron-done": "routing ON{practice}",
     "bbs-acts.ron-obey": "They obey radio silence (EMCON). They show in Messages to send (OUTBOX) and What happened (ACTIVITY).",
     "bbs-acts.ron-question": "Turn routing ON?",
-    "bbs-acts.ron-refused": "routing is off",
+    "bbs-acts.ron-refused": "routing was not set to on",
     "bbs-acts.ron-sent": "The core sends messages that match a rule on their route by itself, in the order of the rules. The first match wins.",
     "bbs-acts.ron-service": "routing, which the message center runs,",
     "bbs-acts.ron-standing": "routing",
     "bbs-acts.ron-title": "Routing ON (ROUTING)",
-    "bbs-acts.ron-unread": "routing is off: the core cannot read the settings now ({why})",
+    "bbs-acts.ron-unread": "routing was not set to on: the core cannot read the settings now ({why})",
     "bbs-acts.rule-ale": "The core stores the ALE addresses in the order of the calls for the link controller. It calls nothing now.",
     "bbs-acts.rule-becomes": "The rule becomes: {rule}.",
     "bbs-acts.rule-compress-yes": "yes (noted. The core sends it with no compression)",

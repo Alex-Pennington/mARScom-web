@@ -281,7 +281,7 @@
         "label": "Read again"
       },
       "ale-off": {
-        "help": "Do not answer ALE calls to this station. The core asks first.",
+        "help": "This stops the ALE answers to calls to this station. The station asks first.",
         "label": "ALE answers OFF"
       },
       "ale-on": {
@@ -321,7 +321,7 @@
         "label": "Find"
       },
       "follow-on-off": {
-        "help": "Do not let the station reply by itself to follow-on channel proposals.",
+        "help": "This removes the grant for automatic replies to AQC follow-on channel proposals.",
         "label": "ALE follow-on replies OFF"
       },
       "follow-on-on": {
