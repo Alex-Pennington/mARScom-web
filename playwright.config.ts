@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// The walk runs headless chromium against the dev server with the stub core (?stub=1).
+// The walk runs headless chromium against the dev server (the recorded-reply specs) and the built app.
 // Browsers live in ~/.cache/ms-playwright; set TMPDIR to the worktree's .tmp/ (README).
 // Only the station step supplies the tunneled origin. Keep page diagnostics out of its logs.
 const live = process.env.GALE_WEB_URL;
@@ -26,7 +26,7 @@ export default defineConfig({
       timeout: 60_000,
     },
     {
-      // The built app, as the core will serve it: production build, CSP on, no stub.
+      // The built app, as the core will serve it: production build, CSP on.
       command: 'npm run build && npx vite preview --host 127.0.0.1 --port 4173 --strictPort',
       url: 'http://127.0.0.1:4173/',
       reuseExistingServer: false,
