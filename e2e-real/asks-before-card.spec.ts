@@ -53,14 +53,16 @@ const rowOf = async (tag: string): Promise<Row | undefined> =>
 const uncheckedOf = async (tag: string): Promise<Unchecked | undefined> =>
   ((await queue()).unchecked_rows as Unchecked[] | undefined ?? []).find((r) => r.tag === tag);
 
+const get = async (id: string) => ((await line(API, { cmd: 'get', id })).messages as Out[])[0];
+
 /** This station's sent messages that carry the part of tape `tag`: the resend, once it goes. */
 const partsOut = async (tag: string, before: string[]): Promise<Out[]> => {
   const ids = ((await line(API, { cmd: 'list', dir: 'out', limit: '500' })).messages as Out[])
     .map((m) => m.id).filter((id) => !before.includes(id));
   const mine: Out[] = [];
   for (const id of ids) {
-    const m = (await line(API, { cmd: 'get', id })) as unknown as Out;
-    if (m.body?.includes(`PNA TAPE ${tag}`)) mine.push({ ...m, id });
+    const m = await get(id);
+    if (m?.body?.includes(`PNA TAPE ${tag}`)) mine.push({ ...m, id });
   }
   return mine;
 };
