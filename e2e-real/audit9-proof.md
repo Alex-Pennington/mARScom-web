@@ -32,6 +32,19 @@ The unproved conditions include controller and scanner replies, additional recei
 
 These remain open. The local controller fixture could not open its Unix socket. No live station, external help service or physical equipment was used.
 
+### Existing T1 checks for two open rows
+
+Playwright listed both cases on a clean Web f12f132 checkout. The files below identify the evidence to look for in an existing offline stand run. Neither case ran here. Both rows stay open pending matching results and review of the broken-page controls. Record the Web, core and stand revisions with each result. A suite total alone cannot show that a conditional case ran.
+
+- **`radio-audio-rsp2-card`** — [Station's audio check](https://github.com/Alex-Pennington/mARScom-station/blob/54a42801dd7ecc4c943fe3ece5f80933d76dc095/tests/rt_audio.py#L92-L94) verifies the RSP2 has no sound card and supplies a reason. [The browser case](https://github.com/Alex-Pennington/mARScom-web/blob/f12f132ad2a5d4d25adec03132b7015c81e4465a/e2e-roundtrip/audio.spec.ts#L26-L40) checks for a dash in that exact card cell. Match the RSP2 step and the screen step with `playwright-audio.log` and [the same run’s `audio/audio.json`](https://github.com/Alex-Pennington/mARScom-station/blob/54a42801dd7ecc4c943fe3ece5f80933d76dc095/tests/rt_audio.py#L135-L142). The [launcher](https://github.com/Alex-Pennington/mARScom-web/blob/f12f132ad2a5d4d25adec03132b7015c81e4465a/operator/tools/agent_walk.py#L2953-L2960) can omit this phase. The browser case makes no assertion on `radio-audio-rsp2-why`.
+- **`view-voice`** — [The local voice case](https://github.com/Alex-Pennington/mARScom-web/blob/f12f132ad2a5d4d25adec03132b7015c81e4465a/e2e-roundtrip/voice.spec.ts#L72-L102) requires a plan. [The walk](https://github.com/Alex-Pennington/mARScom-web/blob/f12f132ad2a5d4d25adec03132b7015c81e4465a/e2e-roundtrip/voice.ts#L319-L328) waits for the receiving core to supply audio and then [checks the message ID and profile in VIEW](https://github.com/Alex-Pennington/mARScom-web/blob/f12f132ad2a5d4d25adec03132b7015c81e4465a/e2e-roundtrip/voice.ts#L261-L273). Match the executed case in `voice-kiosk.json` to the successful direction, profile and open-message step in [`roundtrip/voice-t1.json`](https://github.com/Alex-Pennington/mARScom-apps/blob/7ed132f7fc7ff035d1ec9312f5bf41b8a5803a9d/voice/tests/voice_stand_test.py#L93-L114). A decoder-only result leaves the panel unchecked.
+
+This command lists both cases on Web f12f132 without launching a stand or browser.
+
+```sh
+./node_modules/.bin/playwright test -c playwright.roundtrip.config.ts --list --reporter=list audio.spec.ts voice.spec.ts -g '^.*T1 (audio|voice):'
+```
+
 ## Unreachable branches to review, left unchanged
 
 | IDs | Source and condition |

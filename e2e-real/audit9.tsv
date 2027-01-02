@@ -303,7 +303,7 @@ view-mark-receipt-label	PROVED	03250d7 forms-ledger.spec.ts:273	L310. OUTBOX ope
 view-receipt-for	OPEN	3814903 view.spec	Reserved by the sending-side owner. Awaiting a passing run.
 view-to	OPEN	3814903 view.spec	Reserved by the sending-side owner. Awaiting a passing run.
 view-unverified	PROVED	a6cf214 receive-replay.spec.ts:47	L60. Raw copy checked against list and the recording event. Two fresh runs passed. See receive-replay.md for the broken page.
-view-voice	OPEN	f12f132 src/screens/msg/View.tsx:378	Requires get.reception.voice.profile for a recognized voice reception. The pair has no such record. 637017c src/appliance-core/src/gale_key.cpp:381 checks controller voice metadata.
+view-voice	OPEN	f12f132 e2e-roundtrip/voice.spec.ts:72	voice.ts:261–273 checks the exact received message and speech profile after voice_audio. The local pair has no voice reception. See audit9-proof.md for the missing stand results.
 action-/	PROVED	952b7c8 message-work.spec.ts:46	Lookup L74 on the integration pair.
 action-2	PROVED	952b7c8 frame-panels.spec.ts:54	Lookup L60 on the integration pair.
 action-A	PROVED	b6c3bd4 audit-navigation.spec.ts:58	L63–79 compare parts_queue and all sendable services, then change the local NET selection only.
@@ -416,8 +416,8 @@ outbox-row-1	PROVED	03250d7 forms-ledger.spec.ts:273	L299. OUTBOX opens via F5. 
 r-day-14	PROVED	952b7c8 lookup-work.spec.ts:119	Lookup L128 on the integration pair.
 r-day-3	PROVED	952b7c8 lookup-work.spec.ts:119	Lookup L131 on the integration pair.
 radio-audio-ft897d-card	PROVED	4fad4a3 units-radio.spec.ts:12	L38. #90 reports the scanner walk passed. The lookup selects the only capture card on station A (station/tests/rt_stand.py:563 and tools/audio_setup.py:150,194).
-radio-audio-rsp2-card	OPEN	f12f132 src/screens/radio/AudioRows.tsx:30	Requires the rsp2 row of audio_status, even with no card. #90 checks only the row with a capture level.
-radio-audio-rsp2-why	OPEN	f12f132 src/screens/radio/AudioRows.tsx:33	Requires the rsp2 row of audio_status, even with no card. #90 checks only the row with a capture level.
+radio-audio-rsp2-card	OPEN	f12f132 e2e-roundtrip/audio.spec.ts:26	L40 checks the dash for a missing card. Match the stand audio_status check and browser result from one run. See audit9-proof.md. No pinned result available here.
+radio-audio-rsp2-why	OPEN	f12f132 src/screens/radio/AudioRows.tsx:33	Station 54a4280 tests/rt_audio.py:93 checks the reason at the API. The browser walk checks the card, leaving the displayed reason unverified.
 radio-radio-alpha	OPEN	f12f132 src/screens/radio/RadioRows.tsx:35	Requires a alpha controller status row. A receive-only table alone does not supply radios (station_view.cpp:2746). No #90 assertion on this element.
 radio-radio-draws857-channel	OPEN	f12f132 src/screens/radio/RadioRows.tsx:37	Requires a draws857 controller status row. A receive-only table alone does not supply radios (station_view.cpp:2746). No #90 assertion on this element.
 radio-radio-draws857-name	OPEN	f12f132 src/screens/radio/RadioRows.tsx:36	Requires a draws857 controller status row. A receive-only table alone does not supply radios (station_view.cpp:2746). No #90 assertion on this element.
