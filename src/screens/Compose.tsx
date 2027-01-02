@@ -279,9 +279,11 @@ export function Compose() {
   const [voiceFile, setVoiceFile] = useState<{ service: string; profile: string; file: File }>();
   const [voicePick, setVoicePick] = useState("");
   const [modePick, setModePick] = useState<{ service: string; mode: string }>();
-  const [vals, setVals] = useState<Record<Asked, string>>({
+  const [afterWrite, setAfterWrite] = useState(false);
+  const initialVals = afterWrite ? EMPTY : {
     to_station: (draft?.to ?? '').toUpperCase(), subject: draft?.subject ?? '', text: draft?.text ?? '',
-  });
+  };
+  const [vals, setVals] = useState(initialVals);
   /** What is typed in the asked fields (askedFields), by template key; started afresh with each form. */
   const [more, setMore] = useState<Record<string, string>>({});
   const [moreOpen, setMoreOpen] = useState(false);
@@ -326,6 +328,8 @@ export function Compose() {
   }, []);
 
   const all = fields ?? [];
+  const initialMore = (f: FormField) => draft?.values?.[f.key] ?? String(f.default ?? '');
+  const nextMore = (f: FormField) => fieldSecret(f, all) ? '' : initialMore(f);
   const map = memberMap(all);
   // The template could not be read: every typed field is hidden, as gale-term does.
   const blind = loadError !== null;
@@ -407,7 +411,7 @@ export function Compose() {
         const got = (r.fields as FormField[]) ?? [];
         // The asked fields start from a draft's values (reply_draft), else the core's default (empty
         // but for the classification): never a made-up one. For another service alone, what is typed stays.
-        setMore((was) => Object.fromEntries(askedFields(got).map((f) => [f.key, (!fresh ? was[f.key] : undefined) ?? draft?.values?.[f.key] ?? String(f.default ?? '')])));
+        setMore((was) => Object.fromEntries(askedFields(got).map((f) => [f.key, (!fresh ? was[f.key] : undefined) ?? initialMore(f)])));
         setLoadError(null);
         setFields(got);
         setFormFor(formService);
@@ -591,8 +595,11 @@ export function Compose() {
             return next;
           });
         } else if (r.ok && live.current) {
+          // Back compares the next blank message with the same starting values
+          // the form shows. Never restore a submitted secret.
+          setAfterWrite(true);
           setVals(EMPTY);
-          setMore(Object.fromEntries(asked.map((f) => [f.key, ''])));
+          setMore(Object.fromEntries(asked.map((f) => [f.key, nextMore(f)])));
           setPicked('');
           setTransport('');
           setModePick(undefined);
@@ -704,10 +711,10 @@ export function Compose() {
   const [leaving, setLeaving] = useState(false);
   // The labels of what is typed beyond what the draft started with: the member's fields, then the asked ones.
   const typedFields = (): string[] => [
-    ...(Object.keys(vals) as Asked[]).filter((k) => vals[k].trim() !== (k === 'to_station' ? (draft?.to ?? '').toUpperCase() : (k === 'subject' ? draft?.subject : draft?.text) ?? '').trim()).map((k) => labelOf(k)),
+    ...(Object.keys(vals) as Asked[]).filter((k) => vals[k].trim() !== initialVals[k].trim()).map((k) => labelOf(k)),
     // Asked fields start from the draft or the core's default, as in setMore above.
     // Clearing a nonempty default is an edit too.
-    ...asked.filter((f) => (more[f.key] ?? '').trim() !== (draft?.values?.[f.key] ?? String(f.default ?? '')).trim()).map((f) => f.label),
+    ...asked.filter((f) => (more[f.key] ?? '').trim() !== (afterWrite ? nextMore(f) : initialMore(f)).trim()).map((f) => f.label),
   ];
   const leave = () => {
     if (!typedFields().length) return dispatch({ type: 'back' });
