@@ -14,6 +14,8 @@ test('SEARCH: by serial, by DTG and by each filter, as the core answers', async 
   const row = ((await line(API, { cmd: 'get', id: done })).inbox as Row[])[0]!;
   await open(page);
   await page.keyboard.press(fkey('search'));
+  // On MAIN the same key opens DETAILS: wait for SEARCH before its button is used.
+  await expect(page.getByTestId('screen-id')).toHaveText('MSG-SEARCH');
   const shown = () => page.getByTestId('search').locator('[data-id]').evaluateAll((els) => els.map((e) => e.getAttribute('data-id')));
   const newSearch = () => page.getByTestId(actionId('msg-search', 'newSearch')).click();
   for (const [key, value] of [['serial', row.serial!], ['dtg', row.dtg!]] as const) {
