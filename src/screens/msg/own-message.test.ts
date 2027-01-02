@@ -1,8 +1,10 @@
 // RETRANSMIT's From and the words for our own message (web#79). Pure functions: no core.
 import { describe, expect, it } from 'vitest';
+import type { ConfirmSpec } from '../../confirm/controller';
+import type { Api } from '../../core/api';
 import { servicesOf } from '../../core/services';
 import { t } from '../../sheet';
-import { retransmitFrom, sendsText } from './acts';
+import { askRetransmit, retransmitFrom, sendsText } from './acts';
 
 const list = servicesOf({ ok: true, services: [
   { service: 'mars', display_name: 'MARS', identity: false },
@@ -33,5 +35,20 @@ describe('our own message', () => {
     expect(sendsText(true, true)).toBe(t('view-sends.own-corrected'));
     expect(sendsText(false)).toBe(t('view-sends.received'));
     expect(t('view-sends.own')).not.toContain('received');
+  });
+});
+
+describe('the RETRANSMIT question', () => {
+  // The question only: no core is called before the y.
+  const question = (own: boolean) => {
+    const asked: ConfirmSpec[] = [];
+    askRetransmit((spec) => asked.push(spec), {} as Api, { id: 'm1' }, { to: 'TESTB', de: '', ale: '', key: '', compress: false, lines: '' }, () => {}, false, own);
+    const lines = asked[0].lines;
+    return typeof lines === 'function' ? lines('') : lines;
+  };
+  it('says "as written" for our own message, not "as received"', () => {
+    expect(question(true)).toContain(t('view-sends.own'));
+    expect(question(true)).not.toContain(t('view-sends.received'));
+    expect(question(false)).toContain(t('view-sends.received'));
   });
 });
