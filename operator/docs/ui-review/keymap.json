@@ -103,8 +103,38 @@
    "upper_label": "New conversation"
   }
  ],
- "core_ref": null,
- "core_spec_keys": null,
+ "core_ref": "84aa5dd3e3d3a89eb6201117f5a8654857bf80e2",
+ "core_spec_keys": {
+  "loc": "gale-web-screens.md:53-54",
+  "main": [
+   "m",
+   "p",
+   "o",
+   "c",
+   "s",
+   "a",
+   "r",
+   "b",
+   "g",
+   "u",
+   "e"
+  ],
+  "screens": [
+   "k",
+   "x",
+   "X",
+   "d",
+   "D",
+   "e",
+   "E",
+   "t",
+   "T",
+   "y",
+   "R",
+   "A",
+   "s"
+  ]
+ },
  "duplicates": [
   {
    "command": "MSG-COMPOSE",
@@ -1812,7 +1842,7 @@
     "what": "F-keys open a screen 'from any screen'"
    },
    {
-    "loc": "gale-web-screens.md:53-57 (spec not found here)",
+    "loc": "gale-web-screens.md:53-54",
     "what": "Core spec section 3: 'F-keys as in section 2'; letters 'from the main screen'; 'Letters go to the focused text field when one has focus'"
    },
    {
