@@ -61,6 +61,8 @@ async function compose(page: Page, what: string, to: string, two: boolean): Prom
   await page.keyboard.press('Tab');
   await page.keyboard.type('ALL WELL HERE');
   console.log(`[${what}] TYPES: ${fkey('compose')}, ${to}, Tab, ${two ? 'ArrowDown (the service), Tab, ' : ''}subject, Tab, text, ${act('compose', 'send')}, y`);
+  // As a person does: the page refuses a send while the form for the service loads, and says so.
+  await expect(page.getByTestId('shown')).toHaveAttribute('data-compose-ready', 'ready', { timeout: AIR_MS });
   await page.keyboard.press(act('compose', 'send'));
   const question = await answer(page, what);
   expect(question).toContain(`service ${SERVICE.toUpperCase()}`);
