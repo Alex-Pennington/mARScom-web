@@ -1,0 +1,40 @@
+import { expect, test } from '@playwright/test';
+import { act, fkey, ME, open, words } from './core';
+import { observe, read } from './replies';
+
+test.skip(process.env.GALE_REAL_MODE !== 'pair', 'controller-free disposable pair only');
+
+test('BBS reads the core choices and cancels local retention changes without applying a purge', async ({ page }) => {
+  const checkpoint = observe(page);
+  const held = await read('bbs_get');
+  expect(held).toMatchObject({ machine_mode: false, zee_multi: false });
+  await open(page);
+  await page.keyboard.press(fkey('layer-station'));
+  const answer = checkpoint();
+  await page.getByTestId('rail-BBS-SETUP').click();
+  const panel = page.getByTestId('screen-BBS-SETUP');
+  expect(await answer('bbs_get')).toMatchObject({ purge_days: held.purge_days, ack: held.ack, accept: held.accept });
+  await expect(panel.getByTestId('bbs-standing')).toHaveAttribute('data-text-id', 'bbs-standing');
+  await expect(panel.getByTestId('bbs-val-machine_mode')).toHaveText(words('bbs-value.off'));
+  await expect(panel.getByTestId('bbs-val-zee_multi')).toHaveText(words('bbs-value.no'));
+  await expect(panel.getByTestId('bbs-row-accept').getByTestId('bbs-val-accept')).toHaveText(words('bbs-field.accept.' + held.accept));
+  await expect(panel.getByTestId('bbs-row-ack').getByTestId('bbs-val-ack')).toHaveText(words('bbs-field.ack.' + held.ack));
+  const days = panel.getByTestId('bbs-val-purge_days');
+  await expect(days).toHaveText(String(held.purge_days));
+  await page.getByTestId('action-P').click();
+  await expect(panel.getByTestId('panel-purge').getByTestId('f-purge-days')).toHaveValue(String(held.purge_days));
+  await page.getByTestId('action-Escape').click();
+  await expect(panel.getByTestId('panel-purge')).toHaveCount(0);
+  await days.click();
+  await page.keyboard.press(act('bbs-setup', 'change'));
+  const field = panel.getByTestId('panel-bbs-edit').getByTestId('f-bbs-value');
+  await expect(field).toHaveValue(String(held.purge_days));
+  const revised = String(Number(held.purge_days) + 1);
+  await field.fill(revised);
+  await field.press('Enter');
+  await expect(days).toHaveText(revised);
+  await expect(panel.getByTestId('bbs-changed')).toHaveText(words('bbs-changed', { count: 1 }));
+  await page.reload();
+  await expect(page.getByTestId('station')).toHaveText(ME);
+  expect((await read('bbs_get')).purge_days).toBe(held.purge_days);
+});
