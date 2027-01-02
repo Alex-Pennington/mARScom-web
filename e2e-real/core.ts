@@ -125,6 +125,8 @@ async function ourTraffic(): Promise<string[]> {
   const keying = (st.keying ?? {}) as { standing?: string[]; answers_written?: number };
   if (keying.standing?.includes('machine') && keying.answers_written) waiting.push(`${keying.answers_written} answer(s) written`);
   // A written message waits for a y, except one that a standing routing grant keys. A held one is not in the queue.
+  // Not counted while written: a BBS answer under the machine grant and a QSL receipt under auto_qsl. They also key
+  // by themselves, but no reply of the core says which written message is one. The transmitter state shows them on air.
   const routed = keying.standing?.includes('routing') ? ((await line(API, { cmd: 'route_list' })).routed as { out_id: string }[]) : [];
   for (const m of (await line(API, { cmd: 'queue', limit: '1000' })).messages as { id: string; state: string; waiting_for_link?: boolean }[]) {
     const goes = m.state === 'sending' || (m.state === 'queued' && !m.waiting_for_link) || (m.state === 'written' && routed.some((r) => r.out_id === m.id));
