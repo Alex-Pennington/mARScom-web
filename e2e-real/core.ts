@@ -1,6 +1,9 @@
 // Helpers for the real-core walks: one request to a core's line API, the screen opened from the
 // core's own web port, and a trusted keyboard y on the open question.
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 import net from 'node:net';
+import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { guideLines } from '../src/guide-page.mjs';
 import { key, lead, literal, pattern, words, wordsLike } from '../e2e/sheet';
@@ -142,6 +145,49 @@ async function operatorY(port: number, id: string): Promise<void> {
     throw new Error(`key_confirm of ${id}: asked again 5 times`);
   });
   await expect.poll(state, { timeout: AIR_MS }).toBe('sent');
+}
+
+const systemctl = (...args: string[]): string => execFileSync('systemctl', ['--user', ...args], { encoding: 'utf8' });
+
+/** gale-key's fake PTT port of station A: in the folder that the stand runs station A's controller in. */
+export function pttRecord(): string {
+  const units = systemctl('list-units', 'gale-rt-*-a-rx.service', '--plain', '--no-legend').trim().split('\n').map((l) => l.trim().split(/\s+/)[0]!);
+  const files = units
+    .map((u) => join(systemctl('show', '-p', 'WorkingDirectory', '--value', u).trim(), 'gk', 'ptt.fake'))
+    .filter((f) => existsSync(f));
+  expect(files, 'one stand, with its PTT record').toHaveLength(1);
+  return files[0]!;
+}
+
+/** Station A's PTT as the record has it: `rises`, how often RTS or DTR went on; `high`, whether it is on now. */
+export function ptt(record: string): { rises: number; high: boolean } {
+  let high = false;
+  let rises = 0;
+  for (const l of readFileSync(record, 'utf8').split('\n')) {
+    if (!l.trim()) continue;
+    const r = JSON.parse(l) as { rts: number; dtr: number };
+    const now = Boolean(r.rts || r.dtr);
+    if (now && !high) rises += 1;
+    high = now;
+  }
+  return { rises, high };
+}
+
+export const stateOf = async (port: number, id: string): Promise<string> =>
+  String(((await line(port, { cmd: 'get', id })).messages as { state?: string }[] | undefined)?.[0]?.state);
+
+/** The ids of a station's messages, sent (`out`) or received (`in`). */
+export async function ids(port: number, dir: 'in' | 'out'): Promise<string[]> {
+  const r = await line(port, { cmd: 'list', dir, include_processed: 'Y', limit: '500' });
+  expect(r.ok, String(r.error)).toBe(true);
+  return (r.messages as { id: string }[]).map((m) => m.id);
+}
+
+/** COMPOSE, opened and ready for typing. */
+export async function compose(page: Page): Promise<void> {
+  await open(page);
+  await page.keyboard.press(fkey('compose'));
+  await expect(page.getByTestId('shown')).toHaveAttribute('data-compose-ready', 'ready');
 }
 
 export async function yes(page: Page, text?: string | RegExp): Promise<void> {
