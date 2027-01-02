@@ -1,12 +1,12 @@
 /**
- * Key tapes from the page on the real core: a tape made here at run time is loaded, used for one message, and wiped;
+ * Key tapes from the page on the real core: a tape made here at run time is loaded and wiped;
  * a wrong tape is refused. No key is in this file, and only yes or no about a key reaches a report.
  */
 import { randomBytes } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import {
   act, AIR_MS, API, compose, CONTROLLER, fkey, ids, knowPeer, letters, line, needsController, open, PEER, PEER_API,
-  releaseEmcon, screenKey, tape, words, yes,
+  releaseEmcon, screenKey, SERVICE, tape, words, yes,
 } from './core';
 
 test.skip(process.env.GALE_REAL_MODE === 'fresh', 'runs against a loopback pair or the stand, not a fresh core');
@@ -86,55 +86,57 @@ test('KEYS on the real core: a wrong tape is refused with its reason, a good one
   await expect(page.getByTestId('keys-tape')).not.toContainText(`${id}01`);
 });
 
-test('a loaded key enciphers one message that the other station reads; wiped, the next send is refused', CONTROLLER, async ({ page }) => {
+/**
+ * The stand's services are all locked to plain text (tests/fixtures/test-services: messages.encryption false), so no
+ * message goes enciphered there, with any key. The core's own test_codress.cpp covers a message under a loaded key.
+ */
+test('the procedure picked is the one the message goes in; a service locked to plain text says it does not take codress', CONTROLLER, async ({ page }) => {
   await needsController();
   await releaseEmcon();
   await knowPeer();
-  expect(await held(API), 'no key of an earlier run, so the send takes this tape\'s').toEqual([]);
+  const templates = await line(API, { cmd: 'compose_templates' });
+  const titles = templates.procedures as { id: string; title: string; services: string[] }[];
+  const name = (p: string) => words('compose-proc-name', { title: titles.find((x) => x.id === p)!.title, id: p });
+  expect(titles.find((x) => x.id === 'ACP127_CODRESS')!.services).not.toContain(SERVICE);
+  const own = (templates.templates as { id: string; service_procedures: { service: string; procedure: string }[] }[])
+    .find((x) => x.id === 'FREE_FORM')!.service_procedures.find((x) => x.service === SERVICE)!;
+  expect(own.procedure).not.toBe('ACP127_PLAINDRESS');
+  const service = ((await line(API, { cmd: 'services_list' })).services as { service: string; display_name?: string }[]).find((x) => x.service === SERVICE)!;
   const id = letters();
-  const text = tape(id);
-  const mark = `T1 ENCIPHERED ${id}`;
+  const mark = `T1 PROCEDURE ${id}`;
   const out = await ids(API, 'out');
   const added = async () => (await ids(API, 'out')).filter((x) => !out.includes(x));
-  // Compose, with the codress procedure of the free text template.
-  const write = async () => {
+  try {
+    // With a key of today loaded, codress can be picked until the service is known.
+    await keysScreen(page);
+    await load(page, tape(id));
+    await expect.poll(() => held(API)).toContain(`${id}01`);
     await compose(page);
+    const picked = page.getByTestId('f-procedure');
     await page.getByTestId('f-template').selectOption('FREE_FORM');
-    await page.getByTestId('f-procedure').selectOption('ACP127_CODRESS');
+    await picked.selectOption('ACP127_CODRESS');
+    await expect(picked).toHaveValue('ACP127_CODRESS');
+    // To names a station of the plain text service: the page goes to the usual procedure and says so.
     await page.getByTestId('f-to_station').fill(PEER);
+    await expect(page.getByTestId('help-line')).toContainText(words('compose-say-procedure-follows',
+      { name: name(own.procedure), service: service.display_name || SERVICE, was: name('ACP127_CODRESS') }));
+    await expect(picked).toHaveValue(own.procedure);
+    await expect(picked.locator('option[value="ACP127_CODRESS"]')).toHaveCount(0);
+
+    await picked.selectOption('ACP127_PLAINDRESS');
+    await expect(picked).toHaveValue('ACP127_PLAINDRESS');
     await page.getByTestId('f-text').fill(mark);
     await page.keyboard.press(act('compose', 'send'));
-  };
-  try {
-    await keysScreen(page);
-    await load(page, text);
-    await expect.poll(() => held(API)).toEqual([`${id}01`]);
-    const imported = await line(PEER_API, { cmd: 'key_import', text });
-    expect(imported.ok, String(imported.error)).toBe(true);
-
-    // core docs/crypto.md, Codress: a message "in the cipher, under your net's key". Fails if the core sends
-    // it in the clear or under no key (api_server.cpp compose_send, send_key_for).
-    await write();
+    await expect(page.getByTestId('confirm')).toContainText(name('ACP127_PLAINDRESS'));
     await yes(page);
     await expect.poll(async () => (await added()).length).toBe(1);
     const [msg] = await added();
     await expect.poll(async () => (await ids(PEER_API, 'in')).includes(msg!), { timeout: AIR_MS }).toBe(true);
     const read = await line(PEER_API, { cmd: 'parse_traffic', id: msg! });
-    expect(read).toMatchObject({ codress: true, codress_key: `${id}01`, deciphered: true });
+    expect(read).toMatchObject({ procedure: 'ACP127_PLAINDRESS', enciphered: false });
     expect(String(read.text)).toContain(mark);
-
-    await keysScreen(page);
-    await wipe(page, id);
-    await expect.poll(() => held(API)).toEqual([]);
-    // core docs/crypto.md, Codress: "With no key for today, codress isn't offered." Fails without
-    // codress_why_not in compose_check (core src/compose.cpp).
-    await write();
-    await expect(page.getByTestId('help-line')).toContainText('no key for today is loaded on this station', { timeout: AIR_MS });
-    await expect(page.getByTestId('confirm')).toHaveCount(0);
-    expect(await added()).toEqual([msg]);
   } finally {
     await line(API, { cmd: 'key_zeroize', which: id });
-    await line(PEER_API, { cmd: 'key_zeroize', which: id });
   }
 });
 
