@@ -81,7 +81,7 @@ async function questionNames(page: Page, station: string, subject: string, reply
  * Send, up to the question: the core has written the message and nothing is keyed. Reads where the core sends it,
  * holds the question against that, then answers n.
  */
-async function askThenNo(page: Page, added: () => Promise<string[]>, replyTo?: string): Promise<Row> {
+async function askThenNo(page: Page, added: () => Promise<string[]>, replyTo?: string, named = (to: string) => to): Promise<Row> {
   const before = await added();
   const fresh = async () => (await added()).filter((id) => !before.includes(id));
   const subject = (await page.getByTestId('f-subject').inputValue()).trim();
@@ -92,7 +92,7 @@ async function askThenNo(page: Page, added: () => Promise<string[]>, replyTo?: s
   const row = await rowOf(id!);
   const question = page.getByTestId('confirm');
   await expect(question).toBeFocused({ timeout: AIR_MS });
-  await questionNames(page, row.to, subject, replyTo);
+  await questionNames(page, named(row.to), subject, replyTo);
   await page.keyboard.press(act('confirm', 'no'));
   await expect(question).toHaveCount(0);
   expect(await stateOf(API, id!)).toBe('written'); // n: not keyed
@@ -180,6 +180,54 @@ test('after a reply is sent, the screen holds a new message and nothing of the r
     for (const id of ['f-to_station', 'f-subject', 'f-text']) await expect(page.getByTestId(id)).toHaveValue('');
     expect(next.to, 'the core sends to the station in To').toBe(OTHER);
   } finally {
+    await end();
+  }
+});
+
+test('the question names every station in To, also one that is not in the book', CONTROLLER, async ({ page }) => {
+  const { added, end } = await start();
+  try {
+    await open(page);
+    await page.keyboard.press(fkey('compose'));
+    await expect(page.getByTestId('shown')).toHaveAttribute('data-compose-ready', 'ready');
+    const first = 'QQ9DDD4'; // in no book
+    await page.getByTestId('f-to_station').fill(`${first} ${OTHER}`);
+    await page.getByTestId('f-subject').fill('T1 TWO STATIONS');
+    await page.getByTestId('f-text').fill('PRACTICE');
+    const row = await askThenNo(page, added, undefined, () => `${first} ${OTHER}`);
+    expect(row.to).toBe(first);
+    for (const call of [first, OTHER]) expect(row.body).toContain(call);
+  } finally {
+    await end();
+  }
+});
+
+test('a book the page cannot read: the question has the call the core gives a short name, and every other station', CONTROLLER, async ({ page }) => {
+  const { added, end } = await start();
+  const short = `T1${letters()}`;
+  try {
+    const put = await line(API, { cmd: 'book_put', name: short, kind: 'station', call: OTHER, service: SERVICE });
+    expect(put.ok, String(put.error)).toBe(true);
+    // The page's request for the book is lost on the way; everything else goes to the real core and back.
+    let lost = 0;
+    await page.routeWebSocket(/\/ws$/, (ws) => {
+      const core = ws.connectToServer();
+      ws.onMessage((m) => {
+        if ((JSON.parse(String(m)) as { cmd?: string }).cmd === 'book_list') lost += 1;
+        else core.send(m);
+      });
+    });
+    await open(page);
+    await page.keyboard.press(fkey('compose'));
+    await expect(page.getByTestId('shown')).toHaveAttribute('data-compose-ready', 'ready');
+    await page.getByTestId('f-to_station').fill(`${short} ${PEER}`);
+    await page.getByTestId('f-subject').fill('T1 NO BOOK');
+    await page.getByTestId('f-text').fill('PRACTICE');
+    const row = await askThenNo(page, added, undefined, (to) => `${to} (${short}) ${PEER}`);
+    expect(lost).toBeGreaterThan(0);
+    expect(row.to).toBe(OTHER);
+  } finally {
+    await line(API, { cmd: 'book_remove', name: short });
     await end();
   }
 });
