@@ -206,15 +206,22 @@ test('BUNDLE_SEND on the page sends a bundle after a y, and the other station lo
   await yes(page, nameOf(SERVICE));
   await done(page, 'bundle_send');
   await expect(page.getByTestId('form-result')).toContainText(words('form-edit.result-items', { k: 'failed', n: '0' }));
-  let id = '';
+  // The message from this station, received. The other station also keeps the decoder's raw copy of the same burst
+  // (from UNKNOWN, state unverified), which is not the message and which bundle_load refuses.
+  let ids: string[] = [];
   await expect.poll(async () => {
     const list = await line(PEER_API, { cmd: 'list', dir: 'in', include_processed: 'Y', limit: '50' });
-    for (const m of list.messages as { id: string }[]) {
+    const found: string[] = [];
+    for (const m of list.messages as { id: string; from: string; state: string }[]) {
+      if (m.from !== ME || m.state !== 'received') continue;
       const got = (await line(PEER_API, { cmd: 'get', id: m.id })).messages as { body?: string }[] | undefined;
-      if (got?.[0]?.body?.includes(`BOOK ${name}`)) id = m.id;
+      if (got?.[0]?.body?.includes(`BOOK ${name}`)) found.push(m.id);
     }
-    return id;
-  }, { timeout: AIR_MS }).not.toBe('');
+    ids = found;
+    return ids.length;
+  }, { timeout: AIR_MS }).toBeGreaterThan(0);
+  expect(ids, 'more than one received message holds the bundle').toHaveLength(1);
+  const [id] = ids;
   const r = await line(PEER_API, { cmd: 'bundle_load', id, service: SERVICE });
   expect(r.ok, String(r.error)).toBe(true);
   expect(await booked(PEER_API, name)).toBe(true);
