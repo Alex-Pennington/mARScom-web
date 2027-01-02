@@ -284,7 +284,13 @@ export function openItems(r: CoreReply, fields: readonly FormField[] = []): stri
     if (Number(o.frequencies_kept) > 0) out.push(t('forms-open.channels-kept', { n: Number(o.frequencies_kept) }));
     if (o.frequencies === 'sealed_to_other') out.push(t('forms-open.sealed-other'));
     // net_tape: a member with no card got no copy; a copy that could not be sent says why.
-    if (list(o.no_card).length) out.push(t('forms-open.no-card', { list: list(o.no_card).join(' ') }));
+    // An entry is "CALL", or "CALL (why the tape was not sealed to its card)".
+    const bare = list(o.no_card).filter((x) => !x.includes(' ('));
+    if (bare.length) out.push(t('forms-open.no-card', { list: bare.join(' ') }));
+    for (const x of list(o.no_card).filter((n) => n.includes(' ('))) {
+      const at = x.indexOf(' (');
+      out.push(t('forms-open.no-copy', { station: x.slice(0, at), why: x.slice(at + 2, -1) }));
+    }
     for (const x of Array.isArray(o.sealed) ? (o.sealed as { station?: unknown; error?: unknown }[]) : []) {
       if (x?.error) out.push(t('forms-open.not-done', { list: `${String(x.station ?? '?')}: ${hidePaths(String(x.error))}` }));
     }
@@ -312,18 +318,30 @@ export function submitNote(r: CoreReply, form: string, traffic: boolean, fields:
 
 /**
  * The messages a form's call wrote (gale-key prepares each): form_submit returns the call's own
- * reply as `result` (api.md "Forms"), so its ids are there (`ids`, `out_id` or `id`, or each
- * station's `sent[].ids` for a bundle), else at the top of the reply.
+ * reply as `result` (api.md "Forms"). They are there as `ids`, `out_id` or `id`, else in one row for
+ * each send: `sent[]` (a bundle, the resend queue), `resent[]` (parts sent again) or `sealed[]` (a
+ * key tape, one copy for each member), each with `ids` or `id`. `to` is '' when the reply names none.
  */
-export function formIds(r: CoreReply): string[] {
+function formMessages(r: CoreReply): { to: string; ids: string[] }[] {
   if (!r.ok) return [];
   const inner = r.result && typeof r.result === 'object' ? (r.result as Record<string, unknown>) : (r as Record<string, unknown>);
-  if (Array.isArray(inner.sent)) {
-    return (inner.sent as { ids?: unknown }[]).flatMap((x) => (Array.isArray(x?.ids) ? x.ids.map(String) : [])).filter(Boolean);
+  const rows = ['sent', 'resent', 'sealed'].find((k) => Array.isArray(inner[k]));
+  if (rows) {
+    return (inner[rows] as Record<string, unknown>[]).map((x) => ({
+      to: String(x?.station ?? x?.to ?? inner.to ?? ''),
+      ids: (Array.isArray(x?.ids) ? x.ids : [x?.id ?? '']).map(String).filter(Boolean),
+    })).filter((x) => x.ids.length);
   }
   const one = { ...inner, ok: true } as CoreReply;
-  return writtenIds(one, one.out_id !== undefined ? 'out_id' : 'id');
+  const ids = writtenIds(one, one.out_id !== undefined ? 'out_id' : 'id');
+  return ids.length ? [{ to: '', ids }] : [];
 }
+
+export const formIds = (r: CoreReply): string[] => formMessages(r).flatMap((x) => x.ids);
+
+/** For the one question: each station that gets a message, with its messages. */
+export const formGoesTo = (r: CoreReply): string[] =>
+  formMessages(r).filter((x) => x.to).map((x) => t('forms-gates.goes-to', { station: x.to, ids: x.ids.join(', ') }));
 
 /**
  * The one question before form_submit. `check` reads form_check inside the question's own flight
@@ -446,7 +464,7 @@ export function askSubmit(ask: Ask, api: Api, p: {
       write: async () => {
         const r = await api.form_submit(sent);
         p.after(r);
-        return { ...submitNote(r, p.form, true, p.fields), ids: formIds(r) };
+        return { ...submitNote(r, p.form, true, p.fields), ids: formIds(r), lines: formGoesTo(r) };
       },
     });
     return;

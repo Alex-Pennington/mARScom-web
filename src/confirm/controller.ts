@@ -194,6 +194,8 @@ export interface WriteResult {
   text: string;
   error?: boolean;
   ids: string[];
+  /** Lines for the question, when one write goes to several stations: each with its messages. */
+  lines?: string[];
 }
 
 export interface OpenConfirm {
@@ -521,6 +523,7 @@ export class Confirmer {
         if (wr.error) keyLines.push(t('confirm.not-all-written', { text: wr.text }));
         else keyLines.push(wr.text);
         writeText = wr.text;
+        keyLines.push(...(wr.lines ?? []));
         // The core writes on its own tick (core.cpp handle_tx_done): wait for each to be `written`
         // before it is prepared (second review should-fix 3).
         // A write the core has not made one poll on is said, so the wait is never silent: the form
