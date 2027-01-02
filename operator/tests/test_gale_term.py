@@ -5897,6 +5897,33 @@ class RealCoreMessageService(RealCore):
         gale_term.compose_key(a, ord("y"), lambda t, n: "")
         self.assertIn("core queued", a._send_msg)
 
+    def test_a_changed_rule_keeps_its_service_until_the_operator_changes_it(self):
+        a = self.start(peers=["AAM498"], second="all")  # the book: AAM498 in mars
+        a._view = "main"
+        gale_term.key(a, None, ord("u"))
+        answers = iter(["RAAM*", "MAIN", "AAM498", "", "", "n", "y"])
+        gale_term.mm_key(a, ord("a"), lambda t, n: next(answers, ""))
+        self.assertIn("saved, service mars", a._mm["msg"])
+        # the station moves to the other service; only the schedule of the rule is changed
+        r = self.gm.request(self.port, {"cmd": "book_put", "name": "AAM498", "kind": "station", "call": "AAM498",
+                                        "service": "test-b"})
+        self.assertTrue(r.get("ok"), r)
+        seen = []
+
+        def edit(picked):
+            def ask(text, n):
+                seen.append(text)
+                return "0930Z" if text.startswith("schedule") else picked if text.startswith("service (") else ""
+            gale_term.mm_key(a, 10, ask)
+            rule = self.gm.request(self.port, {"cmd": "route_list"})["rules"][0]
+            return rule.get("service") or rule.get("world")
+        self.assertEqual(edit(""), "mars", a._mm["msg"])  # Enter keeps it; the core refuses the crossing
+        self.assertIn("service (book: test-b; rule: mars; Enter: mars): ", seen)
+        self.assertIn("crossing", a._mm["msg"])
+        self.assertEqual(edit("test-b"), "test-b", a._mm["msg"])
+        self.assertIn("saved, service test-b", a._mm["msg"])
+        self.assertIn("test-b", gale_term.render(a, time.time(), 80, 25).text())
+
     def test_the_second_service_composes_with_its_own_call(self):
         # test-b has its own address: a draft loaded with no service holds the station's call as From and DE
         a = self.start(peers=[], second_call="FAKEB9")

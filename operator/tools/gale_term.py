@@ -5793,7 +5793,7 @@ def guard_select(a, n):
 # (dry_run false) is traffic, always: the route and training are checked when it is asked and
 # again after the y, whatever this screen last read.
 
-ROUTE_COLS = "  #  MATCH        ROUTE        ALE ADDRS          KEY      SCHED  COMP PROC"
+ROUTE_COLS = "  #  MATCH        ROUTE        ALE ADDRS          KEY      SCHED  COMP PR SERVICE"
 HHMMZ = re.compile(r"^([01]\d|2[0-3])[0-5]\dZ$")
 
 
@@ -5890,10 +5890,14 @@ def message_service(a, ask, addresses, picked="", of_message=False, short=False)
     return svc, f"service {printable(svc)} ({how})"
 
 
-def rule_service(a, ask, ale, picked):
+def rule_service(a, ask, ale, own):
     """(service, None) or (None, why): the service of a routing rule (settle_service). The core refuses
-    a rule without one. `picked` is the service of the rule being changed."""
-    svc, kind, found, can, read = settle_service(a, ask, ale, picked, offer=True)
+    a rule without one. `own` is the service of the rule being changed: it is kept, and when the
+    Station book says another, only the operator's choice changes it."""
+    svc, kind, found, can, read = settle_service(a, ask, ale, own, offer=True)
+    if kind == "book" and own and svc != own:
+        typed = ask(f"service (book: {printable(svc)}; rule: {printable(own)}; Enter: {printable(own)}): ", 32)
+        svc = (typed or "").strip().lower() or own
     if kind == "two":
         return None, (f"its ALE addresses are of two services ({', '.join(printable(s) for s in found)}): "
                       "a rule routes traffic of one service")
@@ -5951,7 +5955,8 @@ def routes_key(a, k, ask):
         if k in ENTER_KEYS:
             rule["id"] = sel.get("id")
         r = mm_call(a, "route_set", **rule)
-        mm_say(a, f"rule {printable(r.get('id', ''))} saved" if r.get("ok") else f"not saved: {mm_err(r)}",
+        mm_say(a, f"rule {printable(r.get('id', ''))} saved, service {printable(rule['service'])}" if r.get("ok")
+               else f"not saved: {mm_err(r)}",
                not r.get("ok"))
         routes_fetch(a)
     elif k in DEL_KEYS and sel:
@@ -6055,7 +6060,8 @@ def draw_routes(a, c, w, h):
         n = top + i
         row = (f"{printable(x.get('pos', n + 1)):>3}  {printable(x.get('match', ''))[:12]:<13}"
                f"{printable(x.get('route', ''))[:12]:<13}{ale_text(x)[:18]:<19}{printable(x.get('key') or '-')[:8]:<9}"
-               f"{printable(x.get('sched') or '-')[:6]:<7}{yn(x.get('compress')):<5}{yn(x.get('mark_processed'))}")
+               f"{printable(x.get('sched') or '-')[:6]:<7}{yn(x.get('compress')):<5}{yn(x.get('mark_processed')):<3}"
+               f"{printable(item_service(x) or '-')[:6]}")
         c.put(4 + i, 0, row, "selected" if n == sel else "normal", w)
         c.hits.append((4 + i, 0, w, ("row", ("BBS-ROUTES", n)), f"rule {n + 1}: Enter edits, Del removes, +/- moves"))
 
