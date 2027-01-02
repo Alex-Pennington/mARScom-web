@@ -1,6 +1,7 @@
 // Helpers for the real-core walks: one request to a core's line API, the screen opened from the
 // core's own web port, and a trusted keyboard y on the open question.
 import { execFileSync } from 'node:child_process';
+import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import net from 'node:net';
 import { join } from 'node:path';
@@ -279,4 +280,22 @@ export async function expectGuide(page: Page, card: unknown): Promise<void> {
   await expect(shown).toContainText(String(c.text).split('\n')[0]);
   await expect(shown).toContainText(`${words('rail-head-operate')}:`);
   expect(await shown.textContent()).not.toMatch(/^(KEY|HELP) /m);
+}
+
+/** A message from the station on `port` that the station on `to` holds: its id. */
+export async function delivered(port: number, to: number, fields: Record<string, string>): Promise<string> {
+  const id = await send(port, { service: SERVICE, template: 'GENADMIN_SIMPLE', ...fields });
+  await expect.poll(async () => (await ids(to, 'in')).includes(id), { timeout: AIR_MS }).toBe(true);
+  return id;
+}
+
+export const letters = (): string => Array.from({ length: 3 }, () => String.fromCharCode(65 + randomInt(26))).join('');
+const when = (ms: number): string => `${new Date(ms).toISOString().replace(/\D/g, '').slice(0, 12)}Z`;
+
+/** A key tape as core src/keys.cpp reads it, made at run time, with one key that is current now. */
+export function tape(id: string, hex = randomBytes(32).toString('hex')): string {
+  const now = Date.now();
+  const body = ['PNA KEY TAPE 1', 'net T1 TEST', `tape ${id}`, `made ${when(now)}`, 'period-hours 24',
+    `key ${id}01 ${when(now - 3_600_000)} ${when(now + 82_800_000)} ${hex}`, ''].join('\n');
+  return `${body}end ${createHash('sha256').update(body).digest('hex')}\n`;
 }
