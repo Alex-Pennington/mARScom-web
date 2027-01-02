@@ -2,7 +2,7 @@
 id: T11
 title: Ask for help (GUIDE Ask)
 track: member
-task: Ask the help agent a question from any screen and follow its answer back to the screen.
+task: Ask the station owner's own AI a question from any screen and follow its answer back to the screen.
 walk: page GUIDE-ASK
 steps:
   - Left goes to the topic before.
@@ -16,7 +16,7 @@ screens:
 captures:
   - 16-ask.png
 blocked:
-note: The stub gives practice answers. Check the live answer on the real kiosk.
+note: The answer comes from the station owner's own AI. It has full tools. It can change the station and it can transmit. Do not ask for a change that you do not want.
 ---
 # T11 Ask for help (GUIDE Ask)
 
@@ -28,4 +28,4 @@ note: The stub gives practice answers. Check the live answer on the real kiosk.
 6. Press Esc to leave the empty box. Press Enter to return to it. Type “What is on this screen?” Press Enter.
 7. If the answer names a screen part, press Esc to return to MAIN. Find the numbered outline. Press Esc again to clear it.
 
-**Real kiosk only.** Check that the help agent can answer a question about your station. Compare the answer with the screen. The stub gives practice answers. If help cannot connect, try again later.
+**The answer comes from the station owner's own AI.** It has full tools and works as the user of the station. It does not only answer. It can change the station, its messages, records and settings, without asking first. It can transmit. Do not ask for a change that you do not want. In training, Ask still works on the real station. It reads the real facts and can change the real station. If help cannot be reached, try again later.
