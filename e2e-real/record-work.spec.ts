@@ -35,13 +35,15 @@ test('BOOK adds, cancels an edit, changes a note, exports, removes and imports t
   await page.getByTestId('f-name').fill(name);
   await page.getByTestId('f-call').fill(PEER);
   await page.getByTestId('f-service').selectOption(SERVICE);
+  await expect(page.getByTestId('book-edit').getByTestId('f-call')).toHaveValue(PEER);
+  await expect(page.getByTestId('f-ri')).toHaveValue('');
   const note = page.getByTestId('f-note');
   await note.fill('First');
   await key('save');
   await yes(page, name);
   const entry = { name, kind: 'station', call: PEER, service: SERVICE };
   await expect.poll(saved).toMatchObject({ ...entry, note: 'First' });
-  const row = page.getByTestId('book').locator('tr[data-id]').filter({ hasText: name });
+  const row = page.getByTestId('book').locator(`tr[data-id="${name}"]`);
   await row.click();
   await key('edit');
   await expect(note).toHaveValue('First');
@@ -54,6 +56,8 @@ test('BOOK adds, cancels an edit, changes a note, exports, removes and imports t
   await key('save');
   await yes(page, name);
   await expect.poll(saved).toMatchObject({ ...entry, note: 'Revised' });
+  await expect(row).toContainText('Revised');
+  await expect(row).toContainText(name);
   const again = checkpoint();
   await key('reread');
   expect((await again('book_list')).entries).toEqual(await entries());
