@@ -20,7 +20,7 @@ import { hasPath } from '../../frame/radio-state';
 import type { CoreReply } from '../../core/types';
 import css from '../../frame/frame.module.css';
 import { typedOnly } from '../keys/fingerprint';
-import { askSubmit, formDestinations, formGate, formRequest, problemsText, type FormAction, type FormField } from './gates';
+import { askSubmit, boxService, formDestinations, formGate, formRequest, problemsText, type FormAction, type FormField } from './gates';
 import { choiceText, sendable, serviceChoice } from '../compose/service';
 import { listsRead, useServiceLists } from '../compose/lists';
 import { hidePaths } from '../../core/paths';
@@ -96,9 +96,12 @@ export function FormEdit() {
   const traffic = gate.kind === 'traffic' || gate.kind === 'unknown';
   const dest = formDestinations(fields, values, fixed);
   const read = listsRead(lists);
-  const choice = traffic && read ? serviceChoice(dest, picked, lists.book, lists.services) : null;
+  // A Service box the form has, once filled, is the one value shown and sent: no second pick.
+  const box = traffic ? boxService(values, fixed) : '';
+  const choice = traffic && read && !box ? serviceChoice(dest, picked, lists.book, lists.services) : null;
   const notHeld = lists.book === null ? t('form-edit.book-unread') : dest ? t(dest.includes(' ') ? 'form-edit.not-held-pl' : 'form-edit.not-held', { dest }) : t('form-edit.names-none');
-  const serviceText = !read ? t('form-edit.service-reading')
+  const serviceText = box ? shownService(box)
+    : !read ? t('form-edit.service-reading')
     : !choice ? ''
     : choice.kind === 'mixed' ? t('form-edit.service-mixed', { services: choice.services.map(shownService).join(', ') })
     : choice.kind === 'none' ? t('form-edit.service-none', { notHeld, rest: t(choice.canPick ? 'form-edit.service-pick' : 'form-edit.service-no-list') })
@@ -116,7 +119,7 @@ export function FormEdit() {
   const submit = () => {
     if (!reply?.ok) return say(t('form-edit.unread', { rest: reply ? t('form-edit.unread-why', { why: hidePaths(reply.error ?? t('bbs.no-reply')) }) : t('form-edit.unread-yet') }), true);
     // The service, before any question: one send is one service, and none is ever assumed.
-    if (traffic) {
+    if (traffic && !box) {
       if (!read) return say(t('form-edit.loading'), true);
       if (choice?.kind === 'mixed') return say(t('form-edit.mixed', { services: choice.services.map(shownService).join(', ') }), true);
       if (!choice || choice.kind === 'none') return say(t('form-edit.none', { notHeld, rest: t(choice?.canPick ? 'form-edit.none-pick' : 'form-edit.service-no-list') }), true);
@@ -124,7 +127,7 @@ export function FormEdit() {
     const settled = choice && choice.kind !== 'mixed' && choice.kind !== 'none' ? choice.service : undefined;
     askSubmit(ask, api, {
       form, title, origin, fields, values, fixed, actions: formActions,
-      service: settled, serviceText: settled ? serviceText : undefined,
+      service: box || settled, serviceText: settled ? serviceText : undefined,
       refuse: (t) => say(t, true),
       after: (r) => {
         if (!live.current) return;
