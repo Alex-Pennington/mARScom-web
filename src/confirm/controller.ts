@@ -1081,12 +1081,13 @@ export class Confirmer {
    * again, for the messages the core did not send, each with the core's new dialog and its summary
    * (the new channel). A new question (a new seq), so the panel arms afresh and only a new keyboard
    * y keys; No, Esc or a drop cancels the new dialogs and the messages stay written. `said` is
-   * what the first y did for the other messages, kept for the last line.
+   * what the first y did for the other messages, kept for the last line. On a station with no
+   * transmitter no radio moved: the first question's sentence stands in place of the moved line.
    */
   private askAgain(c: OpenConfirm, moved: readonly Moved[], said: readonly string[], head: string, kept: readonly string[]): OpenConfirm {
     const ids = moved.map((m) => m.msg);
     const lines = [
-      ...moved.map((m) => t('confirm.moved-line', { ...fromTo(m), msg: m.msg })),
+      ...(c.noRadio ? [t('gate.controller-no-radio')] : moved.map((m) => t('confirm.moved-line', { ...fromTo(m), msg: m.msg }))),
       ...(said.length ? [t('confirm.first-y-stands', { said: said.join('; ') })] : []),
       ...moved.flatMap((m) => summaryLines(m.reply, c.modem, c.noRadio)),
     ];

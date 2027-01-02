@@ -208,9 +208,15 @@ test('no transmitter: the question asked again for a new channel does not say wh
   station = again.p;
   expect(again.send).toBe(now);
 
+  // Both questions begin with the same sentence. Each question is a new panel, so the first panel must be
+  // gone before anything here is read as the second.
+  const first = await question.elementHandle();
   await page.keyboard.press(act('confirm', 'yes'));
-  await expect(question).toContainText(words('confirm.moved-line', { was, now, msg: '|' }).split('|')[0], { timeout: 30_000 });
-  // The new summary is there: its station ID line. The line of what is keyed is not.
-  await expect(question).toContainText(words('confirm.station-id', { id: '|', more: '', exp: '' }).split('|')[0]);
+  await first!.waitForElementState('hidden', { timeout: 30_000 });
+  // The new summary is there: its station ID line.
+  await expect(question).toContainText(words('confirm.station-id', { id: '|', more: '', exp: '' }).split('|')[0], { timeout: 30_000 });
+  await expect(question.getByTestId('confirm-line').first()).toHaveText(words('gate.controller-no-radio'));
+  // No radio moved here, and nothing is keyed.
+  await expect(question).not.toContainText(words('confirm.moved-line', { was, now, msg: '|' }).split('|')[0]);
   await expect(question).not.toContainText(keyed());
 });
